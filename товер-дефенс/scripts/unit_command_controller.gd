@@ -1,0 +1,335 @@
+class_name UnitCommandController
+extends Node2D
+
+const BattleUnitScript = preload("res://scripts/unit.gd")
+
+signal reserve_changed(kind: StringName, remaining: int)
+
+var game
+var reserve_units: Dictionary = {
+	&"militia": 12,
+	&"archer": 7,
+	&"spearman": 5,
+	&"swordsman": 5,
+	&"crossbowman": 4,
+	&"light_cavalry": 3,
+	&"heavy_cavalry": 2
+}
+var selected_reserve_kind: StringName = &""
+var selected_units: Array[BattleUnit] = []
+var selected_formation: StringName = &"rectangle"
+var right_button_held := false
+var right_dragging := false
+var drag_start := Vector2.ZERO
+var last_left_click_kind: StringName = &""
+var last_left_click_time := -1.0
+
+
+func setup(game_node: Node) -> void:
+	game = game_node
+	set_process_unhandled_input(false)
+
+
+func handle_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_handle_left_click(game.get_global_mouse_position())
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			if event.pressed:
+				right_button_held = true
+				right_dragging = false
+				drag_start = game.get_global_mouse_position()
+			else:
+				right_button_held = false
+				if right_dragging:
+					_complete_box_selection(game.get_global_mouse_position())
+				elif not selected_units.is_empty():
+					_issue_move_order(game.get_global_mouse_position())
+				right_dragging = false
+	elif event is InputEventMouseMotion and right_button_held:
+		if drag_start.distance_to(game.get_global_mouse_position()) >= 12.0:
+			right_dragging = true
+		queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	_purge_dead()
+	if right_button_held:
+		queue_redraw()
+
+
+## Убираем из выделения уничтоженных юнитов — иначе краш
+## "assignment on a base object of type 'previously freed'".
+func _purge_dead() -> void:
+	for i in range(selected_units.size() - 1, -1, -1):
+		if not is_instance_valid(selected_units[i]):
+			selected_units.remove_at(i)
+
+
+func _draw() -> void:
+	if not right_button_held or not right_dragging:
+		return
+	var current_position: Vector2 = game.get_global_mouse_position()
+	var rect := Rect2(drag_start, current_position - drag_start).abs()
+	draw_rect(rect, Color(1.0, 0.82, 0.25, 0.12), true)
+	draw_rect(rect, Color(1.0, 0.82, 0.25), false, 2.0)
+
+
+func select_reserve_unit(kind: StringName) -> void:
+	selected_reserve_kind = kind
+	game.status_label.text = "Разместите отряд: " + unit_name(kind) + " (ЛКМ)"
+
+
+func get_reserve_count(kind: StringName) -> int:
+	return int(reserve_units.get(kind, 0))
+
+
+func _handle_left_click(position: Vector2) -> void:
+	if not selected_reserve_kind.is_empty():
+		_deploy_unit(position)
+		return
+	var clicked_unit: BattleUnit
+	var nearest_distance := INF
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.faction == &"defender":
+			var distance: float = unit.global_position.distance_to(position)
+			if distance < 24.0 and distance < nearest_distance:
+				clicked_unit = unit
+				nearest_distance = distance
+	if clicked_unit == null:
+		_clear_selection()
+		return
+
+	var now := Time.get_ticks_msec() * 0.001
+	if last_left_click_kind == clicked_unit.unit_kind and now - last_left_click_time < 0.45:
+		_select_all_of_kind(clicked_unit.unit_kind)
+	else:
+		_clear_selection()
+		clicked_unit.selected = true
+		selected_units.append(clicked_unit)
+	last_left_click_kind = clicked_unit.unit_kind
+	last_left_click_time = now
+	game.status_label.text = "Выбрано: %d" % selected_units.size()
+
+
+func _deploy_unit(position: Vector2) -> void:
+	var reserve_kind := selected_reserve_kind
+	if get_reserve_count(reserve_kind) <= 0:
+		game.status_label.text = "Резерв этого типа исчерпан"
+		selected_reserve_kind = &""
+		return
+	var kind_map := {
+		&"militia": &"shield",
+		&"swordsman": &"light_sword",
+		&"spearman": &"pikeman",
+		&"archer": &"archer",
+		&"crossbowman": &"crossbow",
+		&"light_cavalry": &"light_cavalry",
+		&"heavy_cavalry": &"heavy_cavalry"
+	}
+	game.spawn_unit(kind_map[reserve_kind], &"defender", position)
+	reserve_units[reserve_kind] -= 1
+	reserve_changed.emit(reserve_kind, reserve_units[reserve_kind])
+	game.status_label.text = "%s размещён. Осталось: %d" % [
+		unit_name(reserve_kind), reserve_units[reserve_kind]
+	]
+	game.update_ui()
+
+
+func unit_name(kind: StringName) -> String:
+	match kind:
+		&"militia": return "пехота со щитом"
+		&"swordsman": return "мечники"
+		&"spearman": return "копейщики"
+		&"archer": return "лучники"
+		&"crossbowman": return "арбалетчики"
+		&"light_cavalry": return "лёгкая конница"
+		&"heavy_cavalry": return "тяжёлая конница"
+	return str(kind)
+
+
+func _clear_selection() -> void:
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.selected = false
+	selected_units.clear()
+
+
+func _select_all_of_kind(kind: StringName) -> void:
+	_clear_selection()
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.faction == &"defender" and unit.unit_kind == kind:
+			unit.selected = true
+			selected_units.append(unit)
+	game.status_label.text = "Выбраны все юниты типа: %d" % selected_units.size()
+
+
+func _complete_box_selection(end_position: Vector2) -> void:
+	var rect := Rect2(drag_start, end_position - drag_start).abs()
+	_clear_selection()
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.faction == &"defender" and rect.has_point(unit.global_position):
+			unit.selected = true
+			selected_units.append(unit)
+	game.status_label.text = "Выбрано рамкой: %d" % selected_units.size()
+
+
+func _issue_move_order(destination: Vector2) -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	var offsets := _formation_offsets(selected_units.size(), selected_formation)
+	for index in selected_units.size():
+		var unit := selected_units[index]
+		unit.move_destination = destination + offsets[index]
+		unit.move_destination_active = true
+		unit.garrison_point = Vector2.ZERO
+		if unit.order_mode in [&"stop", &"garrison", &"stand_range"]:
+			unit.order_mode = &"search"
+	game.status_label.text = "Отряд движется строем: " + str(selected_formation)
+
+
+func _formation_offsets(count: int, formation: StringName) -> Array[Vector2]:
+	var offsets: Array[Vector2] = []
+	if count <= 0:
+		return offsets
+	match formation:
+		&"rectangle":
+			var columns := ceili(sqrt(count))
+			for i in count:
+				offsets.append(Vector2(float(i % columns) * 18.0 - columns * 9.0, float(i / columns) * 18.0))
+		&"square":
+			var side := ceili(sqrt(count))
+			for i in count:
+				offsets.append(Vector2(float(i % side) * 18.0 - side * 9.0, float(i / side) * 18.0 - side * 9.0))
+		&"circle", &"hollow_circle":
+			var radius := 72.0 if formation == &"circle" else 112.0
+			for i in count:
+				var angle := TAU * i / float(count)
+				offsets.append(Vector2(cos(angle), sin(angle)) * radius)
+		&"diamond":
+			var side := ceili(sqrt(count))
+			for i in count:
+				var x := i % side
+				var y := i / side
+				offsets.append(Vector2(float(x - y) * 12.0, float(x + y - side) * 12.0))
+		&"triangle":
+			var row := 0
+			var position_in_row := 0
+			for i in count:
+				if position_in_row >= row + 1:
+					row += 1
+					position_in_row = 0
+				offsets.append(Vector2(float(position_in_row - row) * 18.0, float(row) * 18.0))
+				position_in_row += 1
+		&"shields":
+			for i in count:
+				offsets.append(Vector2(float(i % 10) * 14.0 - 63.0, float(i / 10) * 18.0))
+		&"line":
+			# Растянутся: одна шеренга с шагом 26px.
+			var spacing := 26.0
+			var half := float(count - 1) * spacing * 0.5
+			for i in count:
+				offsets.append(Vector2(float(i) * spacing - half, 0.0))
+		_:
+			for i in count:
+				offsets.append(Vector2(float(i % 8) * 16.0 - 56.0, float(i / 8) * 16.0))
+	return offsets
+
+
+func set_formation(formation: StringName) -> void:
+	_purge_dead()
+	selected_formation = formation
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.shields_raised = formation == &"shields"
+	game.status_label.text = "Строй: " + str(formation)
+
+
+func set_order(order: StringName) -> void:
+	_purge_dead()
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.order_mode = order
+			if order != &"garrison":
+				unit.garrison_point = Vector2.ZERO
+	game.status_label.text = "Приказ: " + str(order)
+
+
+## ---------- Команды войск (кнопки HUD) ----------
+
+## «Защищать позиции»: стоят на месте, бьют только то, что подошло.
+func command_hold_position() -> void:
+	set_order(&"hold")
+	game.hud.add_warning("🛡 Позиция держится — ждём врага")
+
+
+## «Поиск и уничтожение»: сами находят и атакуют ближайшего врага.
+func command_search_destroy() -> void:
+	set_order(&"search")
+	game.hud.add_warning("⚔ Поиск и уничтожение")
+
+
+## «Стать на расстоянии»: стрелки держат дистанцию, отходят от напора.
+func command_stand_range() -> void:
+	set_order(&"stand_range")
+	game.hud.add_warning("🏹 Держим дистанцию")
+
+
+## «Встать в плотный строй»: квадрат в центре выделения.
+func command_form_tight() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	selected_formation = &"square"
+	var centroid := Vector2.ZERO
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			centroid += unit.global_position
+	centroid /= float(selected_units.size())
+	_issue_move_order(centroid)
+	game.hud.add_warning("🧱 Плотный строй — квадрат!")
+
+
+## «Растянуться»: линия; второй клик по карте — куда растянуться.
+func command_spread_line() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	selected_formation = &"line"
+	game.status_label.text = "Строй: линия — теперь клик по карте, чтобы растянуться"
+	game.hud.add_warning("↔ Выберите точку на карте, чтобы растянуться в линию")
+
+
+## «На стены»: поднимаются по башням и расходятся по периметру стен.
+func command_garrison_walls() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	var points: Array[Vector2] = game.wall_garrison_points(selected_units.size())
+	for index in selected_units.size():
+		var unit := selected_units[index]
+		if is_instance_valid(unit):
+			unit.garrison_point = points[index]
+			unit.order_mode = &"garrison"
+	game.status_label.text = "Гарнизон: на стены! (%d)" % selected_units.size()
+	game.hud.add_warning("🏰 Гарнизон на стены — по башням на периметр!")
+
+
+## «Сойти со стен»: спускаются к двору и снова в свободный поиск.
+func command_dismount_walls() -> void:
+	_purge_dead()
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.garrison_point = Vector2.ZERO
+			if unit.order_mode == &"garrison":
+				unit.order_mode = &"search"
+			var to_center: Vector2 = (game.castle_center() - unit.global_position).normalized()
+			unit.move_destination = unit.global_position + to_center * 56.0
+			unit.move_destination_active = true
+	game.status_label.text = "Гарнизон сошёл со стен"
+
+
+## «Ворота»: закрыть/открыть створы.
+func command_toggle_gate() -> void:
+	game.toggle_gate()

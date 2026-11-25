@@ -1,0 +1,868 @@
+{
+ "meta": {
+  "image": "structures.png",
+  "size": {
+   "w": 512,
+   "h": 84
+  },
+  "scale": 1,
+  "tile": 16,
+  "wall_mask_bits": {
+   "N": 1,
+   "E": 2,
+   "S": 4,
+   "W": 8
+  },
+  "note": "wall_*/<mask>: mask bit = neighbour tile is also a wall. Vertical gates: rotate 90."
+ },
+ "frames": {
+  "wall_stone/0": {
+   "frame": {
+    "x": 264,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "wall_stone/1": {
+   "frame": {
+    "x": 281,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "wall_stone/2": {
+   "frame": {
+    "x": 298,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "wall_stone/3": {
+   "frame": {
+    "x": 315,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "wall_stone/4": {
+   "frame": {
+    "x": 332,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "wall_stone/5": {
+   "frame": {
+    "x": 349,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "wall_stone/6": {
+   "frame": {
+    "x": 366,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "wall_stone/7": {
+   "frame": {
+    "x": 383,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "wall_stone/8": {
+   "frame": {
+    "x": 400,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "wall_stone/9": {
+   "frame": {
+    "x": 417,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "wall_stone/10": {
+   "frame": {
+    "x": 434,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "wall_stone/11": {
+   "frame": {
+    "x": 451,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "wall_stone/12": {
+   "frame": {
+    "x": 468,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "wall_stone/13": {
+   "frame": {
+    "x": 485,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "wall_stone/14": {
+   "frame": {
+    "x": 1,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "wall_stone/15": {
+   "frame": {
+    "x": 17,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "wall_wood/0": {
+   "frame": {
+    "x": 34,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "wall_wood/1": {
+   "frame": {
+    "x": 51,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "wall_wood/2": {
+   "frame": {
+    "x": 68,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "wall_wood/3": {
+   "frame": {
+    "x": 85,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "wall_wood/4": {
+   "frame": {
+    "x": 102,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "wall_wood/5": {
+   "frame": {
+    "x": 119,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "wall_wood/6": {
+   "frame": {
+    "x": 136,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "wall_wood/7": {
+   "frame": {
+    "x": 153,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "wall_wood/8": {
+   "frame": {
+    "x": 170,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "wall_wood/9": {
+   "frame": {
+    "x": 187,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "wall_wood/10": {
+   "frame": {
+    "x": 204,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "wall_wood/11": {
+   "frame": {
+    "x": 221,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "wall_wood/12": {
+   "frame": {
+    "x": 238,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "wall_wood/13": {
+   "frame": {
+    "x": 255,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "wall_wood/14": {
+   "frame": {
+    "x": 272,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "wall_wood/15": {
+   "frame": {
+    "x": 289,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "palisade/0": {
+   "frame": {
+    "x": 306,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "palisade/1": {
+   "frame": {
+    "x": 323,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "palisade/2": {
+   "frame": {
+    "x": 340,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "palisade/3": {
+   "frame": {
+    "x": 357,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "palisade/4": {
+   "frame": {
+    "x": 374,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "palisade/5": {
+   "frame": {
+    "x": 391,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "palisade/6": {
+   "frame": {
+    "x": 408,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "palisade/7": {
+   "frame": {
+    "x": 425,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "palisade/8": {
+   "frame": {
+    "x": 442,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "palisade/9": {
+   "frame": {
+    "x": 459,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "palisade/10": {
+   "frame": {
+    "x": 476,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "palisade/11": {
+   "frame": {
+    "x": 493,
+    "y": 33,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "palisade/12": {
+   "frame": {
+    "x": 1,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "palisade/13": {
+   "frame": {
+    "x": 17,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "palisade/14": {
+   "frame": {
+    "x": 34,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "palisade/15": {
+   "frame": {
+    "x": 51,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "tower/round_stone": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "size_tiles": [
+    2,
+    2
+   ]
+  },
+  "tower/square_wood": {
+   "frame": {
+    "x": 33,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "size_tiles": [
+    2,
+    2
+   ]
+  },
+  "gate/wood_closed": {
+   "frame": {
+    "x": 66,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "gate/wood_open": {
+   "frame": {
+    "x": 99,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "gate/reinforced_closed": {
+   "frame": {
+    "x": 132,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "gate/reinforced_open": {
+   "frame": {
+    "x": 165,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "gate/palisade_closed": {
+   "frame": {
+    "x": 198,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "gate/palisade_open": {
+   "frame": {
+    "x": 231,
+    "y": 1,
+    "w": 32,
+    "h": 16
+   },
+   "size_tiles": [
+    2,
+    1
+   ]
+  },
+  "roof/red/tl": {
+   "frame": {
+    "x": 68,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/t": {
+   "frame": {
+    "x": 85,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/tr": {
+   "frame": {
+    "x": 102,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/l": {
+   "frame": {
+    "x": 119,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/c": {
+   "frame": {
+    "x": 136,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/r": {
+   "frame": {
+    "x": 153,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/bl": {
+   "frame": {
+    "x": 170,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/b": {
+   "frame": {
+    "x": 187,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/red/br": {
+   "frame": {
+    "x": 204,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/tl": {
+   "frame": {
+    "x": 221,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/t": {
+   "frame": {
+    "x": 238,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/tr": {
+   "frame": {
+    "x": 255,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/l": {
+   "frame": {
+    "x": 272,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/c": {
+   "frame": {
+    "x": 289,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/r": {
+   "frame": {
+    "x": 306,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/bl": {
+   "frame": {
+    "x": 323,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/b": {
+   "frame": {
+    "x": 340,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/blue/br": {
+   "frame": {
+    "x": 357,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/tl": {
+   "frame": {
+    "x": 374,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/t": {
+   "frame": {
+    "x": 391,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/tr": {
+   "frame": {
+    "x": 408,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/l": {
+   "frame": {
+    "x": 425,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/c": {
+   "frame": {
+    "x": 442,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/r": {
+   "frame": {
+    "x": 459,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/bl": {
+   "frame": {
+    "x": 476,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/b": {
+   "frame": {
+    "x": 493,
+    "y": 50,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/thatch/br": {
+   "frame": {
+    "x": 1,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/tl": {
+   "frame": {
+    "x": 17,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/t": {
+   "frame": {
+    "x": 34,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/tr": {
+   "frame": {
+    "x": 51,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/l": {
+   "frame": {
+    "x": 68,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/c": {
+   "frame": {
+    "x": 85,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/r": {
+   "frame": {
+    "x": 102,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/bl": {
+   "frame": {
+    "x": 119,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/b": {
+   "frame": {
+    "x": 136,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/slate/br": {
+   "frame": {
+    "x": 153,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/ridge": {
+   "frame": {
+    "x": 170,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "roof/skylight": {
+   "frame": {
+    "x": 187,
+    "y": 67,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "door/wood": {
+   "frame": {
+    "x": 204,
+    "y": 67,
+    "w": 16,
+    "h": 8
+   }
+  },
+  "window/shutter": {
+   "frame": {
+    "x": 221,
+    "y": 67,
+    "w": 8,
+    "h": 8
+   }
+  }
+ }
+}
