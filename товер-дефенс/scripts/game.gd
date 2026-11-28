@@ -8,18 +8,25 @@ extends Node2D
 
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
-const BattleUnitScript = preload("res://scripts/unit.gd")
-const MapRendererScript = preload("res://scripts/map_renderer.gd")
-const UnitCommandControllerScript = preload("res://scripts/unit_command_controller.gd")
-const GameHUDScript = preload("res://scripts/game_hud.gd")
+const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
+const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const DevMenuGalleryScript = preload("res://scripts/dev_menu_gallery.gd")
-const AIDirectorScript = preload("res://scripts/ai/ai_director.gd")
-const ReinforcementCouncilScript = preload("res://scripts/reinforcement_council.gd")
+const STARTING_FOOD := 1200.0
+const MAP_SIZES := [
+	Vector2i(128, 92),
+	Vector2i(144, 102),
+	Vector2i(192, 132),
+]
+const UNIT_SPATIAL_CELL_SIZE := 128.0
+const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 
 var world_map: WorldMap
 var save_manager: SaveManager
 var director: AIDirector
 var council: ReinforcementCouncil
+var supply_routes_menu: SupplyRoutesMenu
+var deployment_menu: InitialDeploymentMenu
+var course_manager: PoliticalCourseManager
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -27,22 +34,31 @@ var upgrade_levels := {"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "s
 const BASE_CASTLE_HP := 1000.0
 ## Каталог улучшений: id, метка, описание, макс. уровень, цена за уровень.
 const UPGRADE_CATALOG := [
-	{"id": "walls", "label": "Кладка стен", "desc": "Прочность замка +20% за уровень",
+	{"id": "walls", "branch": "defense", "label": "Кладка стен",
+		"desc": "Прочность замка +20% за уровень",
 		"levels": 3, "cost": [60, 100, 160]},
-	{"id": "garrison", "label": "Щиты гарнизона", "desc": "Защитники +3% блока за уровень",
+	{"id": "garrison", "branch": "defense", "label": "Щиты гарнизона",
+		"desc": "Защитники +3% блока за уровень",
+		"requires": {"walls": 1},
 		"levels": 3, "cost": [50, 90, 140]},
-	{"id": "marksmen", "label": "Стрельба", "desc": "Лучники и арбалетчики +10% урона за уровень",
-		"levels": 3, "cost": [55, 95, 150]},
-	{"id": "smithy", "label": "Кузница", "desc": "Всё войско +5% урона за уровень",
+	{"id": "smithy", "branch": "army", "label": "Кузница",
+		"desc": "Всё войско +5% урона за уровень",
 		"levels": 2, "cost": [80, 140]},
-	{"id": "spirit", "label": "Боевой дух", "desc": "Скорость атаки +8% за уровень",
+	{"id": "marksmen", "branch": "army", "label": "Стрельба",
+		"desc": "Лучники и арбалетчики +10% урона за уровень",
+		"requires": {"smithy": 1},
+		"levels": 3, "cost": [55, 95, 150]},
+	{"id": "spirit", "branch": "army", "label": "Боевой дух",
+		"desc": "Скорость атаки +8% за уровень",
+		"requires": {"marksmen": 1},
 		"levels": 2, "cost": [70, 120]},
-	{"id": "granary", "label": "Амбар", "desc": "+30 еды после каждой волны за уровень",
+	{"id": "granary", "branch": "economy", "label": "Амбар",
+		"desc": "+30 еды после каждой волны за уровень",
 		"levels": 2, "cost": [40, 70]},
 ]
 var rng := RandomNumberGenerator.new()
 
-var resources := {"gold": 120, "food": 220, "population": 30}
+var resources := {"gold": 120, "food": STARTING_FOOD, "population": 30}
 
 var castle_hp := 1000.0
 var castle_max_hp := 1000.0
@@ -61,7 +77,11 @@ var game_map_size := 1
 var configured_save_slot := 1
 var tutorial_enabled := true
 var fast_resources_enabled := false
+var campaign_mode := false
 var starving := false
+var course_aura_timer := 0.0
+var unit_spatial_timer := 0.0
+var unit_spatial_hash: Dictionary = {}
 var camera: Camera2D
 var ui: CanvasLayer
 var status_label: Label
@@ -83,33 +103,40 @@ func _ready() -> void:
 	world_map = WorldMapScript.new()
 	save_manager = SaveManagerScript.new()
 	apply_pending_setup()
-	var map_sizes := [Vector2i(72, 52), Vector2i(96, 68), Vector2i(128, 88)]
-	var selected_size: Vector2i = map_sizes[game_map_size]
+	_load_sap_config()
+	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
-	camera = Camera2D.new()
+	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
-	add_child(camera)
-	map_renderer = MapRendererScript.new()
-	add_child(map_renderer)
+	map_renderer = get_node("MapRenderer") as MapRenderer
 	map_renderer.setup(world_map.columns, world_map.rows)
-	unit_commands = UnitCommandControllerScript.new()
-	add_child(unit_commands)
+	unit_commands = get_node("UnitCommandController") as UnitCommandController
 	unit_commands.setup(self)
 	create_ui()
-	director = AIDirectorScript.new()
-	add_child(director)
+	director = get_node("AIDirector") as AIDirector
 	director.setup(self)
 	director.warning.connect(hud.add_warning)
-	council = ReinforcementCouncilScript.new()
-	add_child(council)
+	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
+	course_manager.setup(self)
+	council = get_node("UI/ReinforcementCouncil") as ReinforcementCouncil
 	council.setup(self)
-	spawn_initial_defenders()
+	supply_routes_menu = get_node("UI/SupplyRoutesMenu") as SupplyRoutesMenu
+	supply_routes_menu.setup(self)
+	deployment_menu = get_node("UI/DeploymentMenu") as InitialDeploymentMenu
+	deployment_menu.setup(self, unit_commands)
+	unit_commands.reset_deployment_reserve()
+	_spawn_town_residents()
 	apply_supply_buffs()
+	if campaign_mode and course_manager.enabled:
+		course_manager.begin_campaign()
+		course_manager.events_held = true
 	current_phase = &"build"
 	queue_redraw()
 	add_to_group("game_world")
+	Sfx.music_for("build")
 	_setup_menu_gallery()
+	deployment_menu.begin_deployment()
 
 
 ## DEV-галерея меню (U/I/P): показывает все меню поверх 2D-сцены для просмотра
@@ -129,6 +156,10 @@ func _setup_menu_gallery() -> void:
 			"solo_only": true,
 			"show": func(): council.open("⚑ Военный совет — просмотр"),
 			"hide": func(): council.close()},
+		{"name": "Карта поставок (M)", "node": supply_routes_menu, "draggable": false, "code": "",
+			"solo_only": true,
+			"show": func(): supply_routes_menu.open(),
+			"hide": func(): supply_routes_menu.close()},
 	], true)
 
 
@@ -144,11 +175,11 @@ func apply_pending_setup() -> void:
 	victory_wave_target = int(config["wave_count"]) if int(config["wave_count"]) > 0 else 999
 	tutorial_enabled = bool(config["tutorial"])
 	fast_resources_enabled = bool(config["fast_resources"])
+	campaign_mode = bool(config.get("campaign_mode", false))
 
 
 func create_ui() -> void:
-	hud = GameHUDScript.new()
-	add_child(hud)
+	hud = get_node("UI/GameHUD") as GameHUD
 	hud.setup(self, unit_commands)
 	ui = hud
 	status_label = hud.status_label
@@ -167,23 +198,85 @@ func get_wagons() -> Array:
 	return director.get_wagons() if director != null else []
 
 
+func get_units_near(position: Vector2, radius: float,
+		faction: StringName = &"") -> Array:
+	if unit_spatial_hash.is_empty():
+		_refresh_unit_spatial_hash()
+	var min_cell := Vector2i(
+			floori((position.x - radius) / UNIT_SPATIAL_CELL_SIZE),
+			floori((position.y - radius) / UNIT_SPATIAL_CELL_SIZE))
+	var max_cell := Vector2i(
+			floori((position.x + radius) / UNIT_SPATIAL_CELL_SIZE),
+			floori((position.y + radius) / UNIT_SPATIAL_CELL_SIZE))
+	var nearby: Array = []
+	var radius_squared := radius * radius
+	for cell_y in range(min_cell.y, max_cell.y + 1):
+		for cell_x in range(min_cell.x, max_cell.x + 1):
+			var cell_units: Array = unit_spatial_hash.get(Vector2i(cell_x, cell_y), [])
+			for unit in cell_units:
+				if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
+					continue
+				if faction != &"" and unit.faction != faction:
+					continue
+				if position.distance_squared_to(unit.global_position) <= radius_squared:
+					nearby.append(unit)
+	return nearby
+
+
+func _refresh_unit_spatial_hash() -> void:
+	unit_spatial_hash.clear()
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if not unit is BattleUnit or not is_instance_valid(unit) or unit.v2_dying >= 0.0:
+			continue
+		var cell := Vector2i(
+				floori(unit.global_position.x / UNIT_SPATIAL_CELL_SIZE),
+				floori(unit.global_position.y / UNIT_SPATIAL_CELL_SIZE))
+		var cell_units: Array = unit_spatial_hash.get(cell, [])
+		cell_units.append(unit)
+		unit_spatial_hash[cell] = cell_units
+
+
 func on_wagon_arrived(food: float) -> void:
+	if course_manager != null and course_manager.enabled:
+		food *= course_manager.get_modifier("wagon_food_mult")
 	resources["food"] = float(resources["food"]) + food
 	hud.add_warning("🛒 Обоз дошёл до замка: +%d еды" % int(food))
 
 
 func on_general_slain() -> void:
 	score += 150
+	if course_manager != null and course_manager.enabled:
+		course_manager.add_will(1)
 
 
 func apply_sap_damage(amount: float) -> void:
 	castle_hp -= amount
+	Sfx.play("wall_crumble", castle_center())
 	hud.add_warning("⚠ Подкоп! Кладка обрушилась (−%d крепости)" % int(amount))
 	_check_castle_fall()
 
 
+## Урон обрушения на одного сапёра: tactics/sapping/sap_damage из ТЗ
+## (ai_generals.json), делённый на sap_squad, чтобы отряд сапы целиком
+## наносил ровно указанный урон.
+var sap_damage_per_digger := 55.0
+
+
+func _load_sap_config() -> void:
+	var file := FileAccess.open("res://data/ai_generals.json", FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary and parsed["tactics"] is Dictionary:
+		var sap: Dictionary = parsed["tactics"].get("sapping", {})
+		var total := float(sap.get("sap_damage", 220.0))
+		var squad := maxf(1.0, float(sap.get("sap_squad", 4)))
+		sap_damage_per_digger = total / squad
+
+
 func apply_catapult_hit(amount: float) -> void:
 	castle_hp -= amount
+	Sfx.projectile("stone", "hit", castle_center())
 	_check_castle_fall()
 
 
@@ -193,6 +286,9 @@ func _check_castle_fall() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if course_manager != null and course_manager.is_event_open():
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
 			unit_commands.handle_input(event)
@@ -214,7 +310,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_ESCAPE:
-				if council != null and council.visible:
+				if supply_routes_menu != null and supply_routes_menu.visible:
+					supply_routes_menu.close()
+				elif council != null and council.visible:
 					council.close()
 				else:
 					toggle_pause()
@@ -244,6 +342,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				restart_current_game()
 			KEY_C:
 				toggle_council()
+			KEY_M:
+				toggle_supply_routes()
 			KEY_G:
 				toggle_gate()
 			_:
@@ -318,36 +418,75 @@ func start_siege() -> void:
 	current_phase = &"siege"
 	wave += 1
 	build_time = 0.0
+	if course_manager != null:
+		course_manager.on_wave_started(wave)
+	var steppe_wave := campaign_mode and course_manager != null \
+			and course_manager.current_year >= 995 \
+			and course_manager.current_year <= 1008
+	Sfx.music_for("siege", "", steppe_wave, wave)
+	Sfx.wave_start("pecheneg" if steppe_wave else "rus",
+			wave >= victory_wave_target)
 	status_label.text = "Волна %d началась!" % wave
 	if director != null:
 		director.launch_wave(wave)
+	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
 	update_ui()
 
 
-func spawn_initial_defenders() -> void:
-	var center := world_map.to_world(world_map.castle_position)
-	var defenders := [
-		[&"shield", 12],
-		[&"archer", 7],
-		[&"pikeman", 5],
-		[&"light_sword", 5],
-		[&"crossbow", 4],
-		[&"light_cavalry", 3],
-		[&"heavy_cavalry", 2]
+func _spawn_town_residents() -> void:
+	var walk_cells: Array[Vector2i] = []
+	var bounds := world_map.castle_cell_bounds()
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if not world_map.castle_contains_cell(cell):
+				continue
+			var tile: int = world_map.get_tile(x, y)
+			if tile in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+				walk_cells.append(cell)
+	var homes: Array[Dictionary] = []
+	for building in world_map.buildings:
+		if bool(building.get("residence", false)):
+			var door_cell: Vector2i = building["door_cell"]
+			if world_map.is_cell_passable(door_cell, gate_open):
+				homes.append(building)
+	if walk_cells.is_empty() or homes.is_empty():
+		push_warning("Castle town has no walkable cells or resident houses")
+		return
+	var resident_random := RandomNumberGenerator.new()
+	resident_random.seed = world_map.seed_value + 991
+	var resident_kinds := [
+		"farmer", "peasant_man", "peasant_woman", "child",
+		"merchant", "blacksmith", "builder", "priest",
 	]
-	for group in defenders:
-		for i in group[1]:
-			spawn_unit(group[0], &"defender", center + Vector2(rng.randf_range(-90, 90), rng.randf_range(-70, 70)))
+	var resident_count := clampi(homes.size() + 2, 8, 12)
+	for index in resident_count:
+		var resident = TownResidentScene.instantiate()
+		var kind: String = resident_kinds[
+				resident_random.randi_range(0, resident_kinds.size() - 1)]
+		var palette: String = ["a", "b", "c", "d"][
+				resident_random.randi_range(0, 3)]
+		resident.call("setup", world_map, walk_cells, homes, kind, palette,
+				resident_random)
+		resident.position = world_map.to_world(
+				walk_cells[resident_random.randi_range(0, walk_cells.size() - 1)])
+		add_child(resident)
 
 
 func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> BattleUnit:
-	var unit: BattleUnit = BattleUnitScript.new()
+	var unit := BattleUnitScene.instantiate() as BattleUnit
 	unit.configure(faction, kind)
 	unit.game_ref = self
-	unit.position = position
+	if faction == &"enemy" and course_manager != null and course_manager.enabled \
+			and kind in [&"enemy_cav", &"enemy_champion", &"enemy_general"]:
+		unit.course_speed_mult = course_manager.get_modifier("enemy_cavalry_speed_mult")
+	unit.position = world_map.nearest_passable_world(position, gate_open)
+	if faction == &"defender":
+		unit.order_mode = &"hold"
 	unit.add_to_group("battle_units")
 	add_child(unit)
+	unit_spatial_timer = 0.0
 	return unit
 
 
@@ -373,13 +512,18 @@ func toggle_council() -> void:
 	if council.visible:
 		council.close()
 	else:
+		if supply_routes_menu != null and supply_routes_menu.visible:
+			supply_routes_menu.close()
 		council.open("⚑ Военный совет — волна %d отражена" % wave)
+
+
+func toggle_supply_routes() -> void:
+	if supply_routes_menu != null:
+		supply_routes_menu.toggle()
 
 
 ## Покупка улучшения: true — куплено (золото списано, эффект применён).
 func apply_upgrade(id: String) -> bool:
-	if not upgrade_levels.has(id):
-		return false
 	var spec: Dictionary = {}
 	for entry in UPGRADE_CATALOG:
 		if str(entry["id"]) == id:
@@ -387,8 +531,10 @@ func apply_upgrade(id: String) -> bool:
 			break
 	if spec.is_empty():
 		return false
-	var level := int(upgrade_levels[id])
+	var level := int(upgrade_levels.get(id, 0))
 	if level >= int(spec["levels"]):
+		return false
+	if not upgrade_requirements_met(id):
 		return false
 	var price := int(spec["cost"][level])
 	if int(resources["gold"]) < price:
@@ -397,6 +543,22 @@ func apply_upgrade(id: String) -> bool:
 	upgrade_levels[id] = level + 1
 	_apply_upgrade_effects(id, level + 1)
 	return true
+
+
+func upgrade_requirements_met(id: String) -> bool:
+	var current_level := int(upgrade_levels.get(id, 0))
+	if current_level > 0:
+		return true
+	for spec in UPGRADE_CATALOG:
+		if str(spec["id"]) != id:
+			continue
+		var requirements: Dictionary = spec.get("requires", {})
+		for prerequisite_id in requirements:
+			if int(upgrade_levels.get(str(prerequisite_id), 0)) \
+					< int(requirements[prerequisite_id]):
+				return false
+		return true
+	return false
 
 
 func _apply_upgrade_effects(id: String, level: int) -> void:
@@ -409,6 +571,23 @@ func _apply_upgrade_effects(id: String, level: int) -> void:
 			resources["food"] = float(resources["food"]) + 30.0 * float(level)
 	# Боевые улучшения бойцам применяет apply_supply_buffs.
 	apply_supply_buffs()
+
+
+func apply_course_upgrade(id: String, levels: int) -> void:
+	var spec: Dictionary = {}
+	for entry: Dictionary in UPGRADE_CATALOG:
+		if str(entry["id"]) == id:
+			spec = entry
+			break
+	if spec.is_empty():
+		push_error("Unknown political-course upgrade: %s" % id)
+		return
+	for _index in maxi(0, levels):
+		var current_level := int(upgrade_levels.get(id, 0))
+		if current_level >= int(spec["levels"]):
+			return
+		upgrade_levels[id] = current_level + 1
+		_apply_upgrade_effects(id, current_level + 1)
 
 
 ## Точка входа подкреплений: южный конец дороги у ворот (зп карты).
@@ -434,6 +613,9 @@ func on_reinforcement_arrived(payload: Dictionary, castle_name: String) -> void:
 		var supply_type := str(supply["type"])
 		var amount := int(supply["amount"])
 		if supply_type == "food":
+			if course_manager != null and course_manager.enabled:
+				amount = int(round(float(amount)
+						* course_manager.get_modifier("wagon_food_mult")))
 			resources["food"] = float(resources["food"]) + float(amount)
 			parts.append("еда +%d" % amount)
 		else:
@@ -446,20 +628,37 @@ func on_reinforcement_arrived(payload: Dictionary, castle_name: String) -> void:
 
 ## Пересчёт бонусов припасов и прокачки всем защитникам.
 func apply_supply_buffs() -> void:
+	var course_modifiers: Dictionary = {}
+	if course_manager != null and course_manager.enabled:
+		course_modifiers = course_manager.get_modifiers()
+	var enemy_cavalry_speed := float(course_modifiers.get(
+			"enemy_cavalry_speed_mult", 1.0))
 	var smithy_l := float(upgrade_levels.get("smithy", 0))
 	var marksmen_l := float(upgrade_levels.get("marksmen", 0))
 	var garrison_l := float(upgrade_levels.get("garrison", 0))
 	var spirit_l := float(upgrade_levels.get("spirit", 0))
 	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
+		if not unit is BattleUnit or not is_instance_valid(unit):
+			continue
+		unit.course_speed_mult = enemy_cavalry_speed \
+				if unit.faction == &"enemy" and unit.unit_kind in [
+					&"enemy_cav", &"enemy_champion", &"enemy_general"] else 1.0
+		if unit.faction == &"defender":
 			var mult := 1.0 + 0.05 * minf(float(supply_stocks["weapons"]), 10.0) \
 					+ 0.05 * smithy_l
-			if unit.unit_kind in [&"archer", &"crossbow"]:
+			if unit.unit_kind in [&"archer", &"crossbow", &"horse_archer"]:
 				mult += 0.08 * minf(float(supply_stocks["arrows"]), 8.0) + 0.10 * marksmen_l
+				mult *= float(course_modifiers.get("ranged_damage_mult", 1.0))
+			else:
+				mult *= float(course_modifiers.get("melee_damage_mult", 1.0))
+			mult *= float(course_modifiers.get("damage_mult", 1.0))
 			unit.damage_mult = minf(mult, 2.2)
 			unit.extra_block = minf(
-					0.03 * float(supply_stocks["armor"]) + 0.03 * garrison_l, 0.45)
-			unit.cooldown_mult = maxf(0.6, 1.0 - 0.08 * spirit_l)
+					0.03 * float(supply_stocks["armor"]) + 0.03 * garrison_l
+					+ float(course_modifiers.get("block_add", 0.0)), 0.45)
+			unit.cooldown_mult = maxf(0.6, 1.0 - 0.08 * spirit_l) \
+					/ maxf(0.5, float(course_modifiers.get("attack_speed_mult", 1.0)))
+			unit.aura_damage_mult = 1.0
 
 
 ## Точки на стенах, равномерно раскиданные по периметру (для гарнизона).
@@ -486,6 +685,14 @@ func _count_kind(kind: StringName) -> int:
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
+	unit_spatial_timer -= delta
+	if unit_spatial_timer <= 0.0:
+		_refresh_unit_spatial_hash()
+		unit_spatial_timer = UNIT_SPATIAL_REFRESH_INTERVAL
+	course_aura_timer += delta
+	if course_aura_timer >= 0.25:
+		course_aura_timer = 0.0
+		_update_course_auras()
 	if current_phase == &"build":
 		build_time -= delta
 		if build_time <= 0.0:
@@ -497,6 +704,24 @@ func _process(delta: float) -> void:
 	update_ui()
 
 
+func _update_course_auras() -> void:
+	var defenders: Array = []
+	var heroes: Array = []
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if not unit is BattleUnit or not is_instance_valid(unit) \
+				or unit.faction != &"defender":
+			continue
+		unit.aura_damage_mult = 1.0
+		defenders.append(unit)
+		if unit.unit_kind == &"bogatyr":
+			heroes.append(unit)
+	for hero: BattleUnit in heroes:
+		for ally: BattleUnit in defenders:
+			if ally != hero and ally.global_position.distance_squared_to(
+					hero.global_position) <= 14400.0:
+				ally.aura_damage_mult = 1.1
+
+
 func _tick_starvation(delta: float) -> void:
 	# Еда расходуется гарнизоном во время осады; обозы её привозят.
 	var drain_rate := 0.12
@@ -505,6 +730,8 @@ func _tick_starvation(delta: float) -> void:
 	var drain := drain_rate * float(resources["population"])
 	if fast_resources_enabled:
 		drain *= 0.5
+	if course_manager != null and course_manager.enabled:
+		drain *= course_manager.get_modifier("hunger_mult")
 	resources["food"] = maxf(0.0, float(resources["food"]) - drain * delta)
 	var was_starving := starving
 	starving = float(resources["food"]) <= 0.0
@@ -545,28 +772,58 @@ func check_siege_end() -> void:
 		return
 	if director != null:
 		director.wave_cleared()
+	if supply_routes_menu != null:
+		supply_routes_menu.on_wave_cleared()
 	score += 100
+	if course_manager != null:
+		course_manager.on_wave_cleared(wave)
 	if wave >= victory_wave_target:
 		current_phase = &"victory"
+		Sfx.wave_end("victory_campaign")
+		Sfx.music_for("epilogue")
 		status_label.text = "Победа: замок выдержал все %d волн" % victory_wave_target
 		update_ui()
+		if course_manager != null:
+			course_manager.release_queued_events()
 		return
 	current_phase = &"build"
-	build_time = 45.0
-	resources["gold"] = int(resources["gold"]) + 45
+	Sfx.wave_end("repelled")
+	Sfx.music_for("build")
+	var course_modifiers: Dictionary = {}
+	if course_manager != null and course_manager.enabled:
+		course_modifiers = course_manager.get_modifiers()
+	build_time = 45.0 + float(course_modifiers.get("build_time_add", 0.0))
+	resources["gold"] = int(resources["gold"]) + int(round(
+			45.0 * float(course_modifiers.get("wave_gold_mult", 1.0))
+			+ float(course_modifiers.get("wave_gold_add", 0.0))))
 	resources["food"] = float(resources["food"]) + 60.0 \
-			+ 30.0 * float(upgrade_levels.get("granary", 0))
+			+ 30.0 * float(upgrade_levels.get("granary", 0)) \
+			+ float(course_modifiers.get("wave_food_add", 0.0))
+	var between_wave_healing := float(course_modifiers.get("between_wave_healing", 0.0))
+	if between_wave_healing > 0.0:
+		for unit in get_tree().get_nodes_in_group("battle_units"):
+			if unit is BattleUnit and unit.faction == &"defender" \
+					and is_instance_valid(unit):
+				unit.hp = minf(unit.max_hp, unit.hp + unit.max_hp * between_wave_healing)
+	var militia_count := int(course_modifiers.get("militia_after_wave", 0.0))
+	for index in militia_count:
+		spawn_unit(&"shield", &"defender", castle_center()
+				+ Vector2(rng.randf_range(-48.0, 48.0), rng.randf_range(-32.0, 32.0)))
 	starving = false
 	status_label.text = "Волна отражена. Началось время подготовки."
 	update_ui()
 	if council != null:
 		council.open_for_wave()
+	if course_manager != null:
+		course_manager.release_queued_events()
 
 
 func defeat() -> void:
 	if current_phase == &"defeat":
 		return
 	current_phase = &"defeat"
+	Sfx.wave_end("defeat")
+	Sfx.music_for("epilogue")
 	if council != null and council.visible:
 		council.close()
 	if director != null:
@@ -590,7 +847,9 @@ func update_ui() -> void:
 		resources["population"], supplies_text
 	]
 	var phase_text := ""
-	if current_phase == &"build":
+	if deployment_menu != null and deployment_menu.visible:
+		phase_text = "Расстановка войск · игра на паузе"
+	elif current_phase == &"build":
 		phase_text = "Подготовка: %d сек | Волна %d" % [ceili(build_time), wave + 1]
 	elif current_phase == &"siege":
 		phase_text = "Осада: волна %d | Замок: %d%%" % [wave, int(castle_hp / castle_max_hp * 100.0)]
@@ -598,13 +857,17 @@ func update_ui() -> void:
 		phase_text = "Замок взят"
 	elif current_phase == &"victory":
 		phase_text = "Победа | Очки: %d" % score
+	if course_manager != null and course_manager.enabled:
+		phase_text += " | %d год" % course_manager.get_available_year()
 	if starving:
 		phase_text += " | ⚠ ГОЛОД"
 	phase_label.text = phase_text
 	if debug_visible:
 		hud.update_debug(_build_debug_info())
 	if hud != null:
+		hud.update_resource_display()
 		hud.update_unit_counts()
+		hud.update_course_display()
 		if hud.council_button != null:
 			hud.council_button.visible = current_phase == &"build"
 
@@ -648,14 +911,14 @@ func restart_current_game() -> void:
 	paused = false
 	pause_panel.visible = false
 	Engine.time_scale = 1.0
-	var map_sizes := [Vector2i(72, 52), Vector2i(96, 68), Vector2i(128, 88)]
-	var selected_size: Vector2i = map_sizes[game_map_size]
+	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
 	map_renderer.setup(world_map.columns, world_map.rows)
-	map_renderer.set_buildings([])
+	if supply_routes_menu != null:
+		supply_routes_menu.reset_routes()
 	gate_open = true
 	map_renderer.set_gate_closed(false)
-	resources = {"gold": 120, "food": 220, "population": 30}
+	resources = {"gold": 120, "food": STARTING_FOOD, "population": 30}
 	supply_stocks = {"arrows": 0, "armor": 0, "weapons": 0}
 	upgrade_levels = {"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0}
 	castle_hp = BASE_CASTLE_HP
@@ -673,10 +936,14 @@ func restart_current_game() -> void:
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if is_instance_valid(unit):
 			unit.queue_free()
-	spawn_initial_defenders()
+	unit_commands.reset_deployment_reserve()
 	if council != null:
 		council.reset_run()
 	apply_supply_buffs()
+	if course_manager != null and campaign_mode:
+		course_manager.begin_campaign()
+		course_manager.events_held = campaign_mode and course_manager.enabled
+	deployment_menu.begin_deployment()
 	queue_redraw()
 	update_ui()
 
@@ -696,6 +963,9 @@ func save_slot(slot: int) -> void:
 	var data := {
 		"seed": world_map.seed_value,
 		"map_size": game_map_size,
+		"difficulty": difficulty_level,
+		"campaign_mode": campaign_mode,
+		"victory_wave_target": victory_wave_target,
 		"wave": wave,
 		"score": score,
 		"elapsed_time": elapsed_time,
@@ -707,6 +977,9 @@ func save_slot(slot: int) -> void:
 		"supplies": supply_stocks.duplicate(true),
 		"upgrades": upgrade_levels.duplicate(true),
 		"council": council.get_save_data() if council != null else {},
+		"course": course_manager.get_save_data() if course_manager != null else {},
+		"supply_routes": supply_routes_menu.get_save_data()
+				if supply_routes_menu != null else {},
 		"units": units_data
 	}
 	if save_manager.save_game(slot, data):
@@ -720,10 +993,11 @@ func load_slot(slot: int) -> void:
 		return
 	active_save_slot = slot
 	game_map_size = int(data.get("map_size", 1))
-	var map_sizes := [Vector2i(72, 52), Vector2i(96, 68), Vector2i(128, 88)]
-	var selected_size: Vector2i = map_sizes[game_map_size]
+	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
 	map_renderer.setup(world_map.columns, world_map.rows)
+	if supply_routes_menu != null:
+		supply_routes_menu.rebuild_routes(data.get("supply_routes", {}))
 	gate_open = true
 	map_renderer.set_gate_closed(false)
 	resources = data["resources"].duplicate(true)
@@ -740,15 +1014,24 @@ func load_slot(slot: int) -> void:
 	build_time = float(data["build_time"])
 	castle_hp = float(data["castle_hp"])
 	castle_max_hp = float(data["castle_max_hp"])
+	difficulty_level = int(data.get("difficulty", 1))
+	victory_wave_target = int(data.get("victory_wave_target", 10))
+	campaign_mode = bool(data.get("campaign_mode", false))
+	if course_manager != null:
+		course_manager.load_save_data(data.get("course", {}))
+	if council != null:
+		council.refresh_campaign_tab()
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if is_instance_valid(unit):
 			unit.queue_free()
 	for unit_data in data["units"]:
-		var unit: BattleUnit = BattleUnitScript.new()
+		var unit := BattleUnitScene.instantiate() as BattleUnit
 		unit.configure(StringName(unit_data["faction"]), StringName(unit_data["kind"]))
 		unit.game_ref = self
 		unit.position = Vector2(float(unit_data["x"]), float(unit_data["y"]))
 		unit.hp = float(unit_data["hp"])
+		if unit.faction == &"defender":
+			unit.order_mode = &"hold"
 		unit.add_to_group("battle_units")
 		add_child(unit)
 	apply_supply_buffs()

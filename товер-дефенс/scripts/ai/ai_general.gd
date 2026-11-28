@@ -13,6 +13,8 @@ enum State { GATHERING, ADVANCE, ASSAULT, RETREAT, BROKEN }
 
 const FORMATION_SPACING := 24.0
 const TIGHT_SPACING := 13.0
+const PHALANX_SPACING := 18.0
+const DETACHMENT_GAP := 48.0
 const GATHER_RADIUS := 46.0
 const ADVANCE_ARRIVE := 100.0
 const WEDGE_COUNTS := [6, 10, 28, 36]  # чётные треугольные числа
@@ -32,6 +34,7 @@ var rally_point := Vector2.ZERO
 var advance_point := Vector2.ZERO
 var retreat_point := Vector2.ZERO
 var gather_deadline := 0.0
+var advance_deadline := 0.0
 var initial_strength := 1
 var initial_value := 0
 var plan: Array[Dictionary] = []
@@ -59,7 +62,10 @@ func setup(p_game: Node2D, p_director: Node, p_name: String, p_tactic_id: String
 	hold_deadline = gather_deadline + float(tactic.get("hold_timeout", 95.0))
 	probe_timer = float(tactic.get("probe_interval", 22.0))
 	# Вероятность, что генерал вообще займётся перерезанием подвоза.
-	raid_enabled = randf() < float(tactic.get("raid_chance", 0.3))
+	# Рейды начинаются не раньше волны из ТЗ (ai_generals.json → raid/start_wave = 3).
+	var wave_num := int(game.get("wave")) if game != null else 999
+	var raid_from_wave := int(p_director._cfg("raid/start_wave", 3))
+	raid_enabled = wave_num >= raid_from_wave and randf() < float(tactic.get("raid_chance", 0.3))
 
 
 ## ---------- Покупка войска на очки (все отряды — чётные) ----------
@@ -126,14 +132,15 @@ func _apply_counter_weights(weights: Dictionary) -> void:
 	var ranged := 0
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender":
-			if unit.unit_kind in [&"light_cavalry", &"heavy_cavalry"]:
+			if unit.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"horse_archer"]:
 				cav += 1
-			elif unit.attack_range >= 120.0:
+			elif unit.unit_kind in [&"archer", &"crossbow"] \
+					or unit.attack_range >= 120.0:
 				ranged += 1
-	if cav >= 4:
-		weights["spear"] = int(weights.get("spear", 0)) + 3
-	if ranged >= 8:
-		weights["archer"] = int(weights.get("archer", 0)) + 2
+	if cav >= 3 and int(weights.get("spear", 0)) > 0:
+		weights["spear"] = int(weights["spear"]) + mini(4, ceili(float(cav) / 3.0))
+	if ranged >= 6 and int(weights.get("cav", 0)) > 0:
+		weights["cav"] = int(weights["cav"]) + mini(3, ceili(float(ranged) / 6.0))
 
 
 func _weighted_slot(weights: Dictionary, remaining: int, costs: Dictionary) -> String:
@@ -177,8 +184,10 @@ func _choose_formation(slot: String, count: int) -> String:
 				return "cuneus"
 			if preferred == "orbis" and count >= 8:
 				return "orbis"
-			return "acies"
-		"spear", "archer":
+			return "phalanx"
+		"spear":
+			return "phalanx"
+		"archer":
 			return "acies"
 		"cav":
 			return "cornu" if count >= 4 else "column"
@@ -198,6 +207,8 @@ func _defense_ranged_count() -> int:
 func formation_offsets(formation: String, count: int) -> Array[Vector2]:
 	var offsets: Array[Vector2] = []
 	match formation:
+		"phalanx":
+			offsets = _phalanx_offsets(count)
 		"cuneus":
 			offsets = _wedge_offsets(count)
 		"testudo":
@@ -210,6 +221,55 @@ func formation_offsets(formation: String, count: int) -> Array[Vector2]:
 			offsets = _column_offsets(count)
 		_:
 			offsets = _rect_offsets(count, FORMATION_SPACING)
+	return offsets
+
+
+func detachment_layout(detachments: Array[Dictionary]) -> Array[Dictionary]:
+	var layouts: Array[Dictionary] = []
+	var widths: Array[float] = []
+	var total_width := 0.0
+	for detachment in detachments:
+		var offsets := formation_offsets(str(detachment["formation"]),
+				int(detachment["count"]))
+		var width := maxf(40.0, _formation_width(offsets))
+		widths.append(width)
+		total_width += width
+	if detachments.size() > 1:
+		total_width += DETACHMENT_GAP * float(detachments.size() - 1)
+	var lateral_cursor := -total_width * 0.5
+	for index in detachments.size():
+		var detachment: Dictionary = detachments[index]
+		var offsets := formation_offsets(str(detachment["formation"]),
+				int(detachment["count"]))
+		layouts.append({
+			"offsets": offsets,
+			"lateral": lateral_cursor + widths[index] * 0.5
+		})
+		lateral_cursor += widths[index] + DETACHMENT_GAP
+	return layouts
+
+
+func _formation_width(offsets: Array[Vector2]) -> float:
+	if offsets.is_empty():
+		return 0.0
+	var min_lateral := INF
+	var max_lateral := -INF
+	for offset in offsets:
+		min_lateral = minf(min_lateral, offset.y)
+		max_lateral = maxf(max_lateral, offset.y)
+	return max_lateral - min_lateral
+
+
+func _phalanx_offsets(count: int) -> Array[Vector2]:
+	var offsets: Array[Vector2] = []
+	if count <= 0:
+		return offsets
+	var columns := mini(count, maxi(2, ceili(sqrt(float(count)) * 1.6)))
+	for i in count:
+		var row := floori(float(i) / float(columns))
+		var column := i % columns
+		offsets.append(Vector2(float(row) * PHALANX_SPACING,
+				(float(column) - float(columns - 1) * 0.5) * PHALANX_SPACING))
 	return offsets
 
 
@@ -306,10 +366,23 @@ func _recruit(unit: BattleUnit) -> void:
 	unit.army_general = self
 	unit.game_ref = game
 	unit.ai_aggro_range = float(tactic.get("aggro_range", 110.0))
-	if state in [State.ASSAULT, State.BROKEN]:
-		unit.order_mode = &"search"
-	else:
-		_assign_rally_slot(unit)
+	unit.ai_assault_point = director.assault_point(side)
+	match state:
+		State.GATHERING:
+			unit.order_mode = &"rally"
+			_assign_rally_slot(unit)
+		State.ADVANCE:
+			unit.order_mode = &"rally"
+			unit.ai_rally_point = advance_point
+		State.ASSAULT:
+			unit.order_mode = &"search"
+		State.RETREAT:
+			unit.order_mode = &"retreat"
+			unit.retreat_point = retreat_point
+		State.BROKEN:
+			unit.order_mode = &"search"
+			unit.ai_routed = true
+			unit.ai_assault_point = Vector2.ZERO
 
 
 func _assign_rally_slot(unit: BattleUnit) -> void:
@@ -364,27 +437,47 @@ func _army_centroid() -> Vector2:
 func _tick_gathering() -> void:
 	var now := Time.get_ticks_msec() * 0.001
 	var gathered := 0
+	var alive := 0
 	for unit in army:
+		if not is_instance_valid(unit):
+			continue
+		alive += 1
 		if unit.global_position.distance_to(unit.ai_rally_point) <= GATHER_RADIUS:
 			gathered += 1
-	var fraction := float(gathered) / float(maxi(1, army.size()))
-	if fraction >= float(tactic.get("gather_threshold", 0.85)) or now >= gather_deadline:
+	var fraction := float(gathered) / float(maxi(1, alive))
+	var gather_threshold := clampf(float(tactic.get("gather_threshold", 0.85)), 0.0, 1.0)
+	if fraction >= gather_threshold or now >= gather_deadline:
 		_begin_advance()
 
 
 func _begin_advance() -> void:
 	state = State.ADVANCE
+	advance_deadline = Time.get_ticks_msec() * 0.001 \
+			+ float(tactic.get("advance_timeout", 60.0))
 	var index := 0
-	for detachment in plan:
+	var formation_units: Array[BattleUnit] = []
+	for unit in army:
+		if unit != banner:
+			formation_units.append(unit)
+	var layouts := detachment_layout(plan)
+	var assault_center: Vector2 = director.assault_point(side)
+	for detachment_index in plan.size():
+		var detachment: Dictionary = plan[detachment_index]
+		var layout: Dictionary = layouts[detachment_index]
 		var formation: String = detachment["formation"]
 		used_formation = formation
-		var offsets := formation_offsets(formation, int(detachment["count"]))
+		var offsets: Array[Vector2] = layout["offsets"]
+		var lateral_offset := float(layout["lateral"])
 		for i in int(detachment["count"]):
-			if index >= army.size():
+			if index >= formation_units.size():
 				break
-			var unit := army[index]
+			var unit := formation_units[index]
 			unit.order_mode = &"rally"
-			unit.ai_rally_point = advance_point + _world_offset(offsets[i])
+			var offset: Vector2 = offsets[i] + Vector2(0.0, lateral_offset)
+			unit.ai_rally_point = advance_point + _world_offset(offset)
+			unit.ai_assault_point = assault_center \
+					+ _world_offset(Vector2(-offsets[i].x, offsets[i].y + lateral_offset))
+			unit.army_formation = formation
 			_apply_formation_mods(unit, formation, &"advance")
 			if detachment["slot"] in ["catapult", "trebuchet"]:
 				# Машины встают на огневую позицию ближе к замку и бомбардируют.
@@ -421,34 +514,40 @@ func _send_sappers() -> void:
 
 
 func _tick_advance() -> void:
-	# Блокада: стоим на подступах, пока гарнизон не ослабнет голодом.
+	var formation_units: Array[BattleUnit] = []
+	for unit in army:
+		if unit != banner:
+			formation_units.append(unit)
+	var arrived := 0
+	for unit in formation_units:
+		if unit.global_position.distance_to(unit.ai_rally_point) <= ADVANCE_ARRIVE:
+			arrived += 1
+	var required := ceili(float(formation_units.size()) * 0.9)
+	var formation_ready := formation_units.is_empty() or arrived >= required
+	# Блокада ждёт истощения, но только после того, как войско заняло строй.
 	if bool(tactic.get("hold_until_starvation", false)):
 		var now := Time.get_ticks_msec() * 0.001
-		if game.starving or now >= hold_deadline:
+		if formation_ready and (game.starving or now >= hold_deadline):
 			_begin_assault()
-			return
 		return
-	var engaged := false
-	for unit in army:
-		var target := unit.find_target()
-		if target != null and unit.global_position.distance_to(target.global_position) <= unit.attack_range:
-			engaged = true
-			break
-	var arrived := _army_centroid().distance_to(advance_point) <= ADVANCE_ARRIVE
-	if arrived or (engaged and bool(tactic.get("assault_when_engaged", true))):
+	if formation_ready or Time.get_ticks_msec() * 0.001 >= advance_deadline:
 		_begin_assault()
 
 
 func _begin_assault() -> void:
 	state = State.ASSAULT
 	for unit in army:
+		if unit.unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
+			unit.order_mode = &"bombard"
+			continue
 		unit.order_mode = &"search"
-		if used_formation == "cuneus" and unit.unit_kind in [&"enemy_infantry", &"enemy_champion"]:
+		if unit.army_formation == "cuneus" \
+				and unit.unit_kind in [&"enemy_infantry", &"enemy_champion"]:
 			_apply_formation_mods(unit, "cuneus", &"assault")
-		elif used_formation == "cornu" and unit.unit_kind == &"enemy_cav":
+		elif unit.army_formation == "cornu" and unit.unit_kind == &"enemy_cav":
 			_apply_formation_mods(unit, "cornu", &"assault")
 		else:
-			_apply_formation_mods(unit, "acies", &"assault")
+			_apply_formation_mods(unit, unit.army_formation, &"assault")
 	if tactic_id == "probes":
 		for unit in army:
 			unit.order_mode = &"rally"
@@ -472,6 +571,7 @@ func _apply_formation_mods(unit: BattleUnit, formation: String, phase: StringNam
 
 func _formation_russian(formation: String) -> String:
 	match formation:
+		"phalanx": return "фаланга"
 		"cuneus": return "клин (cuneus)"
 		"testudo": return "черепаха (testudo)"
 		"orbis": return "круг (orbis)"
@@ -607,6 +707,8 @@ func _on_banner_died(_unit: BattleUnit) -> void:
 	state = State.BROKEN
 	for unit in army:
 		if is_instance_valid(unit):
+			unit.ai_routed = true
+			unit.ai_assault_point = Vector2.ZERO
 			if unit.unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
 				unit.order_mode = &"bombard"  # брошенные машины продолжают обстрел
 			else:
@@ -614,6 +716,8 @@ func _on_banner_died(_unit: BattleUnit) -> void:
 			_apply_formation_mods(unit, "acies", &"retreat")
 	for unit in raiders:
 		if is_instance_valid(unit):
+			unit.ai_routed = true
+			unit.ai_assault_point = Vector2.ZERO
 			unit.order_mode = &"search"
 	director.on_general_broke(self)
 

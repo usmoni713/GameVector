@@ -54,13 +54,6 @@ func take_damage(amount: float, _source: Vector2 = Vector2.ZERO,
 
 
 func _draw() -> void:
-	# телега: кузов, колёса, мешки зерна
-	draw_rect(Rect2(-11.0, -7.0, 22.0, 10.0), Color(0.55, 0.38, 0.22))
-	draw_rect(Rect2(-11.0, -7.0, 22.0, 2.0), Color(0.68, 0.5, 0.3))
-	draw_rect(Rect2(-6.0, -10.0, 5.0, 3.0), Color(0.85, 0.72, 0.35))
-	draw_rect(Rect2(0.0, -10.0, 5.0, 3.0), Color(0.85, 0.72, 0.35))
-	draw_circle(Vector2(-6.0, 5.0), 3.0, Color(0.2, 0.15, 0.1))
-	draw_circle(Vector2(6.0, 5.0), 3.0, Color(0.2, 0.15, 0.1))
 	# полоска здоровья
 	var ratio := clampf(hp / max_hp, 0.0, 1.0)
 	draw_rect(Rect2(-11.0, -16.0, 22.0, 2.5), Color(0.12, 0.12, 0.12))

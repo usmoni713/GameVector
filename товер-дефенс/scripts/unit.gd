@@ -1,6 +1,12 @@
 class_name BattleUnit
 extends Node2D
 
+const TARGET_RESCAN_INTERVAL := 0.2
+const ALLY_SEPARATION_RADIUS := 22.0
+const WALL_CLIMB_DELAY := 5.0
+const ENEMY_WALL_CLIMB_DELAY := 1.0
+const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
+
 var faction: StringName = &"defender"
 var unit_kind: StringName = &"shield"
 var max_hp: float = 100.0
@@ -25,8 +31,11 @@ var unit_sprite: Sprite2D
 var selected: bool = false
 var order_mode: StringName = &"search"
 var formation_offset: Vector2 = Vector2.ZERO
+var army_formation := "acies"
 var move_destination: Vector2 = Vector2.ZERO
 var move_destination_active: bool = false
+var ai_assault_point: Vector2 = Vector2.ZERO
+var ai_routed := false
 var shields_raised: bool = false
 ## ---------- Полевые приказы ИИ (генералы врага) ----------
 signal died(unit: BattleUnit)
@@ -42,8 +51,10 @@ var extra_block: float = 0.0
 var is_general_banner: bool = false
 ## Модификаторы строя (черепаха/клин/круг/крылья/колонна)
 var form_speed_mult: float = 1.0
+var course_speed_mult: float = 1.0
 var form_ranged_block: float = 0.0
 var form_charge_mult: float = 1.0
+var aura_damage_mult: float = 1.0
 ## Подкоп (сапа)
 var dig_point: Vector2 = Vector2.ZERO
 var dig_time_total: float = 14.0
@@ -53,14 +64,27 @@ var harass_anchor: Vector2 = Vector2.ZERO
 var harass_timer: float = 0.0
 ## ---------- Стены/башни/ворота ----------
 var on_wall := false
+var climbing_wall := false
+var wall_climb_remaining := 0.0
+var wall_climb_cell := Vector2i.ZERO
 var garrison_point := Vector2.ZERO
 ## ---------- Путь по сетке (обход стен/воды) ----------
 var path_waypoints: PackedVector2Array = PackedVector2Array()
 var path_index := 0
 var path_goal := Vector2.ZERO
 var path_cooldown := 0.0
+var path_failed := false
+var path_failed_gate_open := true
+var path_failed_revision := -1
+var wall_path_cache_target_id := 0
+var wall_path_cache_start := Vector2i(-1, -1)
+var wall_path_cache_goal := Vector2i(-1, -1)
+var wall_path_cache_gate_open := true
+var wall_path_cache_revision := -1
+var wall_path_cache_result := false
 ## Модификатор скорости атаки (прокачка «Боевой дух»).
 var cooldown_mult := 1.0
+var target_scan_timer := 0.0
 ## ---------- Процедурная анимация (спрайты однослойные) ----------
 var anim_last_pos := Vector2.ZERO
 var walk_phase := 0.0
@@ -68,6 +92,19 @@ var attack_anim := 0.0
 var attack_dir := Vector2.ZERO
 var hit_flash := 0.0
 var visual_lift := 0.0
+## ---------- Спрайты v2 (атлас: тип × команда × направление × кадр) ----------
+var v2_active := false
+var v2_facing := &"s"
+var v2_team := "blue"
+var v2_dying := -1.0  # >= 0 — играет анимацию смерти
+var v2_tint := Color.WHITE
+var v2_scale_mult := 1.0
+## ---------- Правила из unit_balance.json → rules ----------
+var wall_cover_ranged_mult := 0.7
+var siege_ignores_armor := true
+@export var sprite_texture_override: Texture2D
+@export_range(0.1, 3.0, 0.1) var sprite_scale_override := 1.0
+@export var sprite_offset_override := Vector2.ZERO
 
 
 func configure(p_faction: StringName, p_kind: StringName) -> void:
@@ -109,51 +146,142 @@ func configure(p_faction: StringName, p_kind: StringName) -> void:
 	vs_cavalry_mult = float(unit_data["vs_cavalry_mult"])
 	armor_melee = float(armor_data["block_melee"])
 	armor_ranged = float(armor_data["block_ranged"])
+	# Правила боя из ТЗ (unit_balance.json → rules).
+	var rules: Dictionary = balance.get("rules", {})
+	wall_cover_ranged_mult = float(rules.get("wall_cover_ranged_mult", 0.7))
+	siege_ignores_armor = bool(rules.get("siege_ignores_armor", true))
 	hp = max_hp
+	target_scan_timer = randf_range(0.0, TARGET_RESCAN_INTERVAL)
 	destination = global_position
 	create_unit_sprite()
 	queue_redraw()
 
 
 func create_unit_sprite() -> void:
-	if is_instance_valid(unit_sprite):
-		unit_sprite.queue_free()
-	unit_sprite = Sprite2D.new()
+	unit_sprite = get_node("UnitSprite") as Sprite2D
+	unit_sprite.region_enabled = false
+	unit_sprite.visible = true
 	unit_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var texture_name := "militia"
-	match unit_kind:
-		&"shield": texture_name = "militia"
-		&"archer": texture_name = "archer"
-		&"crossbow": texture_name = "crossbowman"
-		&"pikeman": texture_name = "spearman"
-		&"light_sword": texture_name = "swordsman"
-		&"light_cavalry": texture_name = "light_cavalry"
-		&"heavy_cavalry": texture_name = "heavy_cavalry"
-		&"enemy", &"enemy_infantry":
-			texture_name = "militia"
-		&"enemy_heavy": texture_name = "swordsman"
-		&"enemy_archer": texture_name = "archer"
-		&"enemy_spear": texture_name = "spearman"
-		&"enemy_cav": texture_name = "light_cavalry"
-		&"enemy_champion", &"enemy_general":
-			texture_name = "heavy_cavalry"
-		&"enemy_catapult":
-			# Осадная машина — отдельный спрайт из папки siege
-			unit_sprite.texture = load("res://assets_improved/pixel_native/siege/catapult.png")
-			unit_sprite.scale = Vector2(0.6, 0.6)
-			add_child(unit_sprite)
-			return
-		&"enemy_trebuchet":
-			unit_sprite.texture = load("res://assets_improved/pixel_native/siege/trebuchet.png")
-			unit_sprite.scale = Vector2(0.55, 0.55)
-			add_child(unit_sprite)
-			return
+	v2_active = false
+	v2_tint = Color.WHITE
+	v2_scale_mult = 1.0
+	if sprite_texture_override != null:
+		unit_sprite.texture = sprite_texture_override
+		unit_sprite.scale = Vector2.ONE * sprite_scale_override
+		unit_sprite.position = sprite_offset_override
+		return
+	unit_sprite.texture = null
+	unit_sprite.scale = Vector2.ONE * sprite_scale_override
+	unit_sprite.position = sprite_offset_override
+	if unit_kind == &"enemy_catapult":
+		# Осадная машина — отдельный спрайт из папки siege
+		unit_sprite.texture = load("res://assets_improved/pixel_native/siege/catapult.png")
+		unit_sprite.scale = Vector2(0.6, 0.6) * sprite_scale_override
+		return
+	if unit_kind == &"enemy_trebuchet":
+		unit_sprite.texture = load("res://assets_improved/pixel_native/siege/trebuchet.png")
+		unit_sprite.scale = Vector2(0.55, 0.55) * sprite_scale_override
+		return
+	# Генерал и чемпион врага — тяжёлая конница с отличиями: генерал крупнее и
+	# золотистый (плюс знамя и золотая полоса здоровья), чемпион темнее.
+	if unit_kind == &"enemy_general":
+		v2_tint = Color(1.25, 1.08, 0.6)
+		v2_scale_mult = 1.12
+	elif unit_kind == &"enemy_champion":
+		v2_tint = Color(0.8, 0.62, 0.72)
+		v2_scale_mult = 1.18
+	var texture_name := _v2_texture_name()
 	var team := "blue" if faction == &"defender" else "red"
-	var texture_path := "res://assets_improved/pixel_native/units/%s_%s.png" % [texture_name, team]
-	unit_sprite.texture = load(texture_path)
-	unit_sprite.scale = Vector2(1.0, 1.0)
-	unit_sprite.position = Vector2.ZERO
-	add_child(unit_sprite)
+	if texture_name == "" or not _v2_atlas_exists():
+		# Запасной вариант: одиночные спрайты старого формата 32×32.
+		var legacy := "militia"
+		match unit_kind:
+			&"light_sword", &"enemy_heavy": legacy = "swordsman"
+			&"pikeman", &"enemy_spear": legacy = "spearman"
+			&"archer", &"enemy_archer": legacy = "archer"
+			&"crossbow": legacy = "crossbowman"
+			&"light_cavalry", &"enemy_cav": legacy = "light_cavalry"
+			&"horse_archer": legacy = "light_cavalry"
+			&"heavy_cavalry", &"bogatyr", &"enemy_champion", &"enemy_general": legacy = "heavy_cavalry"
+			&"varangian": legacy = "swordsman"
+			_: legacy = "militia"
+		unit_sprite.texture = load("res://assets_improved/pixel_native/units/%s_%s.png" % [legacy, team])
+		unit_sprite.scale = Vector2.ONE * sprite_scale_override
+		unit_sprite.position = sprite_offset_override
+		return
+	v2_team = team
+	unit_sprite.texture = load(V2_ATLAS_PATH)
+	unit_sprite.region_enabled = true
+	unit_sprite.region_rect = _v2_rect("idle0")
+	var base_scale := V2_INFANTRY_SCALE if texture_name in V2_INFANTRY_NAMES else V2_MOUNTED_SCALE
+	unit_sprite.scale = Vector2.ONE * base_scale * v2_scale_mult * sprite_scale_override
+	unit_sprite.position = sprite_offset_override
+	v2_active = true
+
+
+## ---------- Атлас спрайтов v2 (пехота 32×32, конница 48×48) ----------
+
+const V2_FRAME_SIZE := 48.0
+const V2_ATLAS_PATH := "res://assets_improved/sprites_v2/units_atlas.png"
+const V2_ATLAS_JSON_PATH := "res://assets_improved/sprites_v2/units_atlas.json"
+## Пехота v2: фигура ~21px против ~27px у старых спрайтов 32×32 (замер по
+## непрозрачным пикселям) — увеличиваем, чтобы размер на поле сохранился.
+## Конница/обозы v2 рисованы в тех же 48×48 клетках, что и старые файлы.
+const V2_INFANTRY_SCALE := 1.25
+const V2_MOUNTED_SCALE := 1.0
+const V2_INFANTRY_NAMES := ["militia", "swordsman", "spearman", "archer", "crossbowman"]
+static var _v2_frames: Dictionary = {}
+
+
+## Имя типа в атласе v2 для юнита (пусто — кадра нет).
+func _v2_texture_name() -> String:
+	match unit_kind:
+		&"shield", &"enemy", &"enemy_infantry":
+			return "militia"
+		&"light_sword", &"enemy_heavy":
+			return "swordsman"
+		&"pikeman", &"enemy_spear":
+			return "spearman"
+		&"archer", &"enemy_archer":
+			return "archer"
+		&"crossbow":
+			return "crossbowman"
+		&"varangian":
+			return "swordsman"
+		&"horse_archer", &"light_cavalry", &"enemy_cav":
+			return "light_cavalry"
+		&"heavy_cavalry", &"bogatyr", &"enemy_champion", &"enemy_general":
+			return "heavy_cavalry"
+	return ""
+
+
+static func _v2_atlas_exists() -> bool:
+	return ResourceLoader.exists(V2_ATLAS_PATH) and FileAccess.file_exists(V2_ATLAS_JSON_PATH)
+
+
+## Прямоугольник кадра «тип/направление/анимация» из JSON-атласа (кэш один на класс).
+static func _v2_frame(key: String) -> Rect2:
+	if _v2_frames.is_empty():
+		var file := FileAccess.open(V2_ATLAS_JSON_PATH, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			if parsed is Dictionary:
+				var frames: Dictionary = parsed.get("frames", {})
+				for frame_key in frames:
+					var rect: Variant = frames[frame_key]
+					if not (rect is Array) or rect.size() < 4:
+						continue
+					_v2_frames[frame_key] = Rect2(float(rect[0]), float(rect[1]),
+							float(rect[2]), float(rect[3]))
+	var found: Variant = _v2_frames.get(key)
+	if found is Rect2:
+		return found
+	push_warning("Нет кадра v2: " + key)
+	return Rect2(0.0, 0.0, V2_FRAME_SIZE, V2_FRAME_SIZE)
+
+
+func _v2_rect(anim: String) -> Rect2:
+	return _v2_frame("%s/%s/%s/%s" % [_v2_texture_name(), v2_team, v2_facing, anim])
 
 
 func load_balance() -> Dictionary:
@@ -170,7 +298,15 @@ func load_balance() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if v2_dying >= 0.0:
+		_tick_visuals(delta)  # доигрываем анимацию смерти и освобождаем узел
+		return
+	if climbing_wall:
+		_tick_wall_climb(delta)
+		queue_redraw()
+		return
 	cooldown = maxf(0.0, cooldown - delta)
+	target_scan_timer = maxf(0.0, target_scan_timer - delta)
 	attack_anim = maxf(0.0, attack_anim - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
 	_update_wall_state()
@@ -180,30 +316,26 @@ func _process(delta: float) -> void:
 	if move_destination_active:
 		var move_distance := global_position.distance_to(move_destination)
 		if move_distance > 8.0:
-			var move_direction := (move_destination - global_position).normalized()
-			_try_step(move_direction * speed * delta)
+			_step_toward(move_destination, delta)
 			queue_redraw()
 			return
 		move_destination_active = false
 
 	if selected and shields_raised:
-		target = find_target()
+		target = _acquire_target()
 		if target != null:
 			var shield_distance := global_position.distance_to(target.global_position)
 			if shield_distance <= effective_range() and cooldown <= 0.0:
-				var outgoing_damage := damage
-				target.take_damage(outgoing_damage, global_position, &"melee", pierce_ratio)
-				cooldown = attack_cooldown * cooldown_mult
+				_attack_target(target)
 			queue_redraw()
 		return
 
 	if order_mode == &"hold":
-		target = find_target()
+		target = _acquire_target()
 		if target != null:
 			var hold_distance := global_position.distance_to(target.global_position)
 			if hold_distance <= effective_range() and cooldown <= 0.0:
-				target.take_damage(damage, global_position, &"melee", pierce_ratio)
-				cooldown = attack_cooldown * cooldown_mult
+				_attack_target(target)
 		queue_redraw()
 		return
 
@@ -233,13 +365,30 @@ func _process(delta: float) -> void:
 		_tick_garrison(delta)
 		return
 
-	target = find_target()
+	target = _acquire_target()
 	if target == null:
+		if faction == &"enemy" and not ai_routed and ai_assault_point != Vector2.ZERO:
+			_step_toward(ai_assault_point, delta)
+			queue_redraw()
 		return
 	var distance := global_position.distance_to(target.global_position)
-	# Рассеянный отряд (знамя пало) бьёт только то, что близко — не гонится через карту.
+	if faction == &"enemy" and ai_routed and distance > ai_aggro_range:
+		return
 	if faction == &"enemy" and distance > ai_aggro_range:
+		var approach_distance := global_position.distance_to(ai_assault_point)
+		if ai_assault_point != Vector2.ZERO and approach_distance > 48.0:
+			_step_toward(ai_assault_point, delta)
+		elif _should_scale_wall(target):
+			_tick_scale_wall(delta, target)
+		elif (game_ref != null and bool(game_ref.get("gate_open"))) \
+				or ai_assault_point == Vector2.ZERO:
+			_step_toward(target.global_position, delta)
+		else:
+			_step_toward(ai_assault_point, delta)
 		queue_redraw()
+		return
+	if _is_ranged_kind(unit_kind):
+		_tick_ranged_engagement(target, delta)
 		return
 	if distance <= effective_range():
 		if cooldown <= 0.0:
@@ -256,26 +405,142 @@ func _process(delta: float) -> void:
 
 
 func find_target() -> BattleUnit:
-	var nearest: BattleUnit
-	var nearest_distance := INF
-	for other in get_tree().get_nodes_in_group("battle_units"):
+	var best: BattleUnit
+	var best_score := INF
+	var scan_radius := _target_scan_radius()
+	var candidates: Array = get_tree().get_nodes_in_group("battle_units")
+	var castle_position := Vector2.ZERO
+	if game_ref != null and game_ref.has_method("get_units_near"):
+		candidates = game_ref.get_units_near(global_position, scan_radius)
+	if faction == &"defender" and game_ref != null \
+			and game_ref.has_method("castle_center"):
+		castle_position = game_ref.castle_center()
+	for other in candidates:
 		if not is_instance_valid(other) or other == self:
 			continue
-		if other is BattleUnit and other.faction != faction:
-			var distance := global_position.distance_to(other.global_position)
-			if distance < nearest_distance:
-				nearest = other
-				nearest_distance = distance
-	return nearest
+		if other is BattleUnit and _is_valid_target(other):
+			var score := _target_score(other, castle_position)
+			if score < best_score:
+				best = other
+				best_score = score
+	return best
+
+
+func _acquire_target(force_rescan: bool = false) -> BattleUnit:
+	if target != null and not _is_valid_target(target):
+		target = null
+		force_rescan = true
+	if not force_rescan and target_scan_timer > 0.0:
+		return target
+	target_scan_timer = TARGET_RESCAN_INTERVAL + randf_range(-0.025, 0.025)
+	var candidate := find_target()
+	if candidate == null:
+		return target
+	if _is_valid_target(target):
+		var current_score := _target_score(target, _castle_position_for_targeting())
+		var candidate_score := _target_score(candidate, _castle_position_for_targeting())
+		if candidate != target and candidate_score >= current_score * 0.84:
+			return target
+	target = candidate
+	return target
+
+
+func _is_valid_target(candidate: BattleUnit) -> bool:
+	if not is_instance_valid(candidate) or candidate.faction == faction \
+			or candidate.v2_dying >= 0.0 or not candidate.is_in_group("battle_units"):
+		return false
+	var scan_radius := _target_scan_radius()
+	return global_position.distance_squared_to(candidate.global_position) \
+			<= scan_radius * scan_radius * 1.8
+
+
+func _target_scan_radius() -> float:
+	if faction == &"defender":
+		return 1050.0 if selected else 620.0
+	return maxf(180.0, ai_aggro_range * 1.5 + effective_range())
+
+
+func _castle_position_for_targeting() -> Vector2:
+	if game_ref != null and game_ref.has_method("castle_center"):
+		return game_ref.castle_center()
+	return Vector2.ZERO
+
+
+func _target_score(candidate: BattleUnit, castle_position: Vector2) -> float:
+	var distance := global_position.distance_to(candidate.global_position)
+	var health_ratio := clampf(candidate.hp / maxf(1.0, candidate.max_hp), 0.0, 1.0)
+	var score := distance * (0.88 + health_ratio * 0.24)
+	if candidate.target == self:
+		score *= 0.84
+	if faction == &"defender":
+		if candidate.unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
+			score *= 0.48
+		elif candidate.unit_kind == &"enemy_general":
+			score *= 0.62
+		elif candidate.unit_kind == &"enemy_champion":
+			score *= 0.82
+		if unit_kind == &"pikeman" and _is_cavalry_kind(candidate.unit_kind):
+			score *= 0.62
+		elif _is_cavalry_kind(unit_kind) and _is_ranged_kind(candidate.unit_kind):
+			score *= 0.78
+		if castle_position != Vector2.ZERO:
+			var castle_distance := candidate.global_position.distance_to(castle_position)
+			score *= lerpf(0.68, 1.0, clampf(castle_distance / 650.0, 0.0, 1.0))
+		if not on_wall and candidate.on_wall and not _is_ranged_kind(unit_kind):
+			score *= 1.18
+	else:
+		if _is_cavalry_kind(unit_kind) and _is_ranged_kind(candidate.unit_kind):
+			score *= 0.72
+		if candidate.selected:
+			score *= 0.88
+	return score
+
+
+func _is_ranged_kind(kind: StringName) -> bool:
+	return kind in [&"archer", &"crossbow", &"horse_archer", &"enemy_archer"]
+
+
+func _is_cavalry_kind(kind: StringName) -> bool:
+	return kind in [&"light_cavalry", &"heavy_cavalry", &"horse_archer",
+			&"enemy_cav", &"enemy_champion", &"enemy_general"]
+
+
+func _tick_ranged_engagement(victim: BattleUnit, delta: float) -> void:
+	var distance := global_position.distance_to(victim.global_position)
+	var attack_distance := effective_range()
+	if distance <= attack_distance:
+		if cooldown <= 0.0:
+			_attack_target(victim)
+		if not _is_ranged_kind(victim.unit_kind) and distance < attack_distance * 0.48:
+			var away := (global_position - victim.global_position).normalized()
+			if away == Vector2.ZERO:
+				away = Vector2.RIGHT.rotated(float(get_instance_id() % 360) * TAU / 360.0)
+			_step_toward(global_position + away * maxf(48.0, attack_distance * 0.5), delta)
+	else:
+		var direction := (victim.global_position - global_position).normalized()
+		var preferred_gap := minf(attack_distance * 0.72, 180.0)
+		_step_toward(victim.global_position - direction * preferred_gap, delta)
+	queue_redraw()
 
 
 func take_damage(amount: float, source: Vector2, damage_kind: StringName = &"melee", pierce: float = 0.0) -> void:
+	if v2_dying >= 0.0:
+		return  # уже умирает
 	var block := armor_melee if damage_kind == &"melee" else armor_ranged
+	# Осадный удар (камни/брёвна): по правилам ТЗ игнорирует броню цели.
+	if damage_kind == &"siege":
+		if siege_ignores_armor:
+			pierce = 1.0
+		else:
+			block = armor_ranged
 	# Строй (черепаха/круг) даёт дополнительную защиту от стрел.
-	if damage_kind == &"ranged" and form_ranged_block > 0.0:
+	elif damage_kind == &"ranged" and form_ranged_block > 0.0:
 		block = maxf(block, form_ranged_block)
-	if shields_raised:
+	if shields_raised and damage_kind != &"siege":
 		block = maxf(block, 0.55 if damage_kind == &"melee" else 0.65)
+	# Укрытие парапета: стрелковый урон по стоящим на стене ослаблен.
+	if damage_kind == &"ranged" and on_wall:
+		amount *= wall_cover_ranged_mult
 	# Стоящий на стене недосягаем для ближнего боя с земли.
 	if on_wall and damage_kind == &"melee" and not _point_on_wall(source):
 		block = maxf(block, 0.45)
@@ -286,7 +551,22 @@ func take_damage(amount: float, source: Vector2, damage_kind: StringName = &"mel
 	hit_flash = 0.14
 	if hp <= 0.0:
 		died.emit(self)
+		_start_v2_death()
+	queue_redraw()
+
+
+## Смерть с анимацией: сразу выбываем из группы и приказов, узел освобождается
+## после последнего кадра.
+func _start_v2_death() -> void:
+	Sfx.play("death_male", global_position)
+	v2_dying = 0.0  # защита от повторного died.emit в тот же кадр
+	if not v2_active or unit_sprite == null:
 		queue_free()
+		return
+	remove_from_group("battle_units")
+	selected = false
+	target = null
+	order_mode = &"stop"
 	queue_redraw()
 
 
@@ -297,49 +577,128 @@ func _step_toward(point: Vector2, delta: float) -> void:
 	# Прямая видимость — шагаем напрямик со скольжением.
 	if _line_passable(global_position, point):
 		_drop_path()
-		_try_step((point - global_position).normalized() * speed * form_speed_mult * delta)
+		_try_step(_separated_direction(point - global_position)
+				* speed * form_speed_mult * course_speed_mult * delta)
 		return
-	# Перекрыто. Маршрута нет — строим (с задержкой), пока не выйдет.
+	var wm: WorldMap = game_ref.world_map if game_ref != null else null
+	var gate_open := bool(game_ref.get("gate_open")) if game_ref != null else true
+	if path_failed and wm != null and path_goal.distance_to(point) <= 56.0 \
+			and path_failed_gate_open == gate_open \
+			and path_failed_revision == wm.navigation_revision:
+		return
+	# Перестраиваем маршрут, когда цель сместилась или путь исчерпан.
+	if path_waypoints.is_empty() or path_goal.distance_to(point) > 56.0:
+		if path_cooldown <= 0.0:
+			_request_path(point)
+	if path_waypoints.is_empty():
+		return
+	while path_index < path_waypoints.size() \
+			and global_position.distance_to(path_waypoints[path_index]) < 10.0:
+		path_index += 1
 	if path_index >= path_waypoints.size():
 		if path_cooldown <= 0.0:
 			_request_path(point)
-		_try_step((point - global_position).normalized() * speed * form_speed_mult * delta)
 		return
-	# Идём по маршруту: дошли до точки — переходим к следующей.
+	# Убираем лишние повороты, если до более дальней точки есть прямая видимость.
+	for index in range(path_index + 1, path_waypoints.size()):
+		if _line_passable(global_position, path_waypoints[index]):
+			path_index = index
+		else:
+			break
 	var waypoint := path_waypoints[path_index]
-	if global_position.distance_to(waypoint) < 10.0:
-		path_index += 1
-		waypoint = point if path_index >= path_waypoints.size() else path_waypoints[path_index]
-	_try_step((waypoint - global_position).normalized() * speed * form_speed_mult * delta)
-	# Цель сильно сместилась — пересчитываем маршрут.
-	if global_position.distance_to(path_goal) > 56.0 and path_cooldown <= 0.0:
-		_request_path(point)
+	_try_step(_separated_direction(waypoint - global_position)
+			* speed * form_speed_mult * course_speed_mult * delta)
+
+
+func _separated_direction(desired: Vector2) -> Vector2:
+	var direction := desired.normalized()
+	if game_ref == null or not game_ref.has_method("get_units_near"):
+		return direction
+	var separation := Vector2.ZERO
+	for ally in game_ref.get_units_near(global_position, ALLY_SEPARATION_RADIUS, faction):
+		if ally == self:
+			continue
+		var away: Vector2 = global_position - ally.global_position
+		var distance_squared := away.length_squared()
+		if distance_squared >= ALLY_SEPARATION_RADIUS * ALLY_SEPARATION_RADIUS:
+			continue
+		if distance_squared < 0.001:
+			var id_difference: int = get_instance_id() - ally.get_instance_id()
+			var angle := float(abs(id_difference) % 360) * TAU / 360.0
+			if id_difference < 0:
+				angle += PI
+			away = Vector2.RIGHT.rotated(angle)
+		else:
+			away = away.normalized()
+		separation += away * (1.0 - sqrt(distance_squared) / ALLY_SEPARATION_RADIUS)
+	if separation.length_squared() < 0.001:
+		return direction
+	var adjusted := (direction + separation * 0.9).normalized()
+	if adjusted == Vector2.ZERO or not _tile_passable(global_position + adjusted * 4.0):
+		return direction
+	return adjusted
 
 
 func _attack_target(victim: BattleUnit) -> void:
-	var outgoing := damage * morale_mult * damage_mult
+	var outgoing := damage * morale_mult * damage_mult * aura_damage_mult
 	if unit_kind in [&"pikeman", &"enemy_spear"] \
 			and victim.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav"]:
 		outgoing *= vs_cavalry_mult
 	if not charge_used and unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav", &"enemy_champion"]:
 		outgoing *= charge_bonus * form_charge_mult
 		charge_used = true
-	var damage_kind := &"ranged" if unit_kind in [&"archer", &"crossbow", &"enemy_archer"] else &"melee"
-	victim.take_damage(outgoing, global_position, damage_kind, pierce_ratio)
+	var damage_kind := &"ranged" if unit_kind in [
+		&"archer", &"crossbow", &"horse_archer", &"enemy_archer"] else &"melee"
+	if unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
+		damage_kind = &"siege"  # камни/брёвна: игнорируют броню (rules ТЗ)
+	if damage_kind == &"ranged":
+		if not _launch_ranged_projectile(victim, outgoing):
+			return
+	else:
+		victim.take_damage(outgoing, global_position, damage_kind, pierce_ratio)
+		_play_attack_sound(victim, damage_kind)
 	cooldown = attack_cooldown * cooldown_mult
 	# Анимация выпада в сторону жертвы.
 	attack_anim = 0.18
 	attack_dir = (victim.global_position - global_position).normalized()
 
 
+func _launch_ranged_projectile(victim: BattleUnit, amount: float) -> bool:
+	var projectile_parent: Node = game_ref if is_instance_valid(game_ref) else get_parent()
+	if projectile_parent == null:
+		push_warning("Cannot fire ranged projectile without a scene parent")
+		return false
+	var projectile := RangedProjectileScene.instantiate() as ArrowProjectile
+	var projectile_kind := "projectile/bolt" if unit_kind == &"crossbow" \
+			else "projectile/arrow"
+	projectile_parent.add_child(projectile)
+	projectile.global_position = global_position + Vector2(0.0, -6.0)
+	projectile.launch(victim, amount, pierce_ratio, global_position, projectile_kind)
+	Sfx.projectile(projectile_kind, "fire", global_position)
+	return true
+
+
+func _play_attack_sound(victim: BattleUnit, damage_kind: StringName) -> void:
+	if damage_kind == &"siege":
+		var projectile_kind := "boulder" if unit_kind == &"enemy_trebuchet" else "stone"
+		Sfx.projectile(projectile_kind, "fire", global_position)
+		Sfx.projectile(projectile_kind, "hit", victim.global_position)
+	elif unit_kind in [&"pikeman", &"enemy_spear"]:
+		Sfx.play("spear_thrust", global_position)
+		Sfx.play("spear_hit", victim.global_position)
+	elif unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav",
+			&"enemy_champion", &"enemy_general", &"bogatyr"]:
+		Sfx.play("cavalry_impact", victim.global_position)
+	elif unit_kind in [&"shield", &"enemy", &"enemy_infantry"]:
+		Sfx.play("militia_hit", victim.global_position)
+	else:
+		Sfx.play("sword_swing", global_position)
+		Sfx.play("sword_hit_shield" if victim.shields_raised else "sword_hit_flesh",
+				victim.global_position)
+
+
 func _tick_rally(delta: float) -> void:
-	# Держим точку сбора/строй; врага в радиусе атаки бьём с места.
-	target = find_target()
-	if target != null and global_position.distance_to(target.global_position) <= effective_range():
-		if cooldown <= 0.0:
-			_attack_target(target)
-		queue_redraw()
-		return
+	# Во время сбора и перестроения не вступаем в бой.
 	var rally := ai_rally_point if ai_rally_point != Vector2.ZERO else global_position
 	if global_position.distance_to(rally) > 8.0:
 		_step_toward(rally, delta)
@@ -377,7 +736,7 @@ func _nearest_wagon() -> Node:
 
 func _tick_retreat(delta: float) -> void:
 	# Отходим, отбиваясь на ходу.
-	target = find_target()
+	target = _acquire_target()
 	if target != null and global_position.distance_to(target.global_position) <= effective_range() \
 			and cooldown <= 0.0:
 		_attack_target(target)
@@ -397,7 +756,9 @@ func _tick_dig(delta: float) -> void:
 	queue_redraw()
 	if dig_progress >= dig_time_total:
 		if game_ref != null and game_ref.has_method("apply_sap_damage"):
-			game_ref.apply_sap_damage(damage * 6.0)
+			# Урон обрушения из ТЗ (ai_generals.json → tactics/sapping/sap_damage),
+			# поделённый на число сапёров: отряд целиком наносит 220.
+			game_ref.apply_sap_damage(game_ref.sap_damage_per_digger)
 		order_mode = &"search"
 
 
@@ -407,7 +768,7 @@ func _tick_harass(delta: float) -> void:
 	if harass_timer <= 0.0:
 		order_mode = &"search"
 		return
-	target = find_target()
+	target = _acquire_target()
 	if target == null:
 		if global_position.distance_to(harass_anchor) > 10.0:
 			_step_toward(harass_anchor, delta)
@@ -416,7 +777,7 @@ func _tick_harass(delta: float) -> void:
 	var distance := global_position.distance_to(target.global_position)
 	if distance < 70.0:
 		var away := (global_position - target.global_position).normalized()
-		_try_step(away * speed * form_speed_mult * delta)
+		_try_step(away * speed * form_speed_mult * course_speed_mult * delta)
 	elif distance <= effective_range():
 		if cooldown <= 0.0:
 			_attack_target(target)
@@ -448,6 +809,9 @@ func _draw() -> void:
 		draw_rect(Rect2(-11.0, -30.0, 22.0, 2.5), Color(0.12, 0.12, 0.12))
 		draw_rect(Rect2(-11.0, -30.0, 22.0 * health_ratio, 2.5), Color(0.9, 0.5, 0.2))
 		return
+	if selected and _is_ranged_kind(unit_kind):
+		draw_arc(Vector2.ZERO, effective_range(), 0.0, TAU, 96,
+				Color(0.35, 0.8, 1.0, 0.18), 2.0, true)
 	var bar_width := 14.0
 	var bar_color := Color(0.2, 0.85, 0.3)
 	if faction == &"enemy":
@@ -464,8 +828,9 @@ func _draw() -> void:
 	elif unit_kind == &"enemy_general":
 		pass
 	else:
-		draw_rect(Rect2(-7.0, -12.0, bar_width, 2.5), Color(0.12, 0.12, 0.12))
-		draw_rect(Rect2(-7.0, -12.0, bar_width * health_ratio, 2.5), bar_color)
+		var bar_y := -17.0 if v2_active else -12.0  # у v2 фигура выше — полоса над головой
+		draw_rect(Rect2(-7.0, bar_y, bar_width, 2.5), Color(0.12, 0.12, 0.12))
+		draw_rect(Rect2(-7.0, bar_y, bar_width * health_ratio, 2.5), bar_color)
 	if selected:
 		draw_circle(Vector2.ZERO, 10.0, Color(1.0, 0.82, 0.25, 0.15), false, 2.0)
 	if shields_raised:
@@ -500,32 +865,28 @@ func _request_path(point: Vector2) -> void:
 	if game_ref == null or game_ref.get("world_map") == null:
 		return
 	var wm: WorldMap = game_ref.world_map
-	var found := wm.find_path(wm.to_grid(global_position), wm.to_grid(point),
-			bool(game_ref.get("gate_open")))
+	path_failed_gate_open = bool(game_ref.get("gate_open"))
+	path_failed_revision = wm.navigation_revision
+	var found := wm.find_path_world(global_position, point, path_failed_gate_open)
 	if not found.is_empty():
 		path_waypoints = found
 		path_index = 0
+		path_failed = false
+	else:
+		path_failed = true
 
 
 func _drop_path() -> void:
 	path_waypoints = PackedVector2Array()
 	path_index = 0
+	path_failed = false
 
 func _tile_passable(point: Vector2) -> bool:
 	if game_ref == null or game_ref.get("world_map") == null:
 		return true
 	var wm: WorldMap = game_ref.world_map
-	var cell := wm.to_grid(point)
-	var tile: int = wm.get_tile(cell.x, cell.y)
-	if tile == WorldMap.Tile.WATER or tile == WorldMap.Tile.KEEP \
-			or tile == WorldMap.Tile.BUILDING or tile == WorldMap.Tile.PALISADE:
-		return false
-	if tile == WorldMap.Tile.WALL:
-		return on_wall
-	if tile == WorldMap.Tile.GATE:
-		return on_wall or bool(game_ref.get("gate_open"))
-	# Мосты и поля проходимы (лес — обычная суша для юнитов).
-	return true
+	return wm.is_navigation_cell_passable(wm.navigation_grid(point),
+			bool(game_ref.get("gate_open")), on_wall)
 
 
 ## Шаг со скольжением вдоль препятствия: если прямо нельзя,
@@ -568,39 +929,76 @@ func _update_wall_state() -> void:
 func _tick_visuals(delta: float) -> void:
 	if unit_sprite == null:
 		return
-	var walking := global_position.distance_to(anim_last_pos) > 0.4
+	if v2_dying >= 0.0:
+		# Пять кадров смерти, затем растворение и queue_free.
+		v2_dying += delta
+		var death_anim := "dead%d" % clampi(int(v2_dying / 0.1), 0, 4)
+		if v2_active:
+			unit_sprite.region_rect = _v2_rect(death_anim)
+			unit_sprite.modulate = Color(1.0, 1.0, 1.0,
+					1.0 - clampf((v2_dying - 0.5) / 0.4, 0.0, 1.0))
+		if v2_dying > 0.9:
+			queue_free()
+		return
+	var moved := global_position - anim_last_pos
+	var walking := moved.length() > 0.4
 	anim_last_pos = global_position
 	if walking:
 		walk_phase += delta * 11.0
-	var bob := (sin(walk_phase) * 1.6) if walking else 0.0
+		# Разворот в сторону движения (4 направления атласа v2).
+		if absf(moved.x) >= absf(moved.y):
+			v2_facing = &"e" if moved.x > 0.0 else &"w"
+		else:
+			v2_facing = &"s" if moved.y > 0.0 else &"n"
+	if v2_active:
+		_update_v2_frame(walking)
+	var bob := (sin(walk_phase) * 1.6) if walking and not v2_active else 0.0
 	var lift_target := -9.0 if on_wall else 0.0
 	visual_lift = lerpf(visual_lift, lift_target, minf(1.0, delta * 9.0))
 	var lift := visual_lift
 	var lunge := Vector2.ZERO
 	if attack_anim > 0.0:
 		lunge = attack_dir * 4.5 * (attack_anim / 0.18)
-	unit_sprite.position = Vector2(0.0, bob + lift) + lunge
+	unit_sprite.position = sprite_offset_override + Vector2(0.0, bob + lift) + lunge
 	if hit_flash > 0.0:
 		unit_sprite.modulate = Color(1.8, 0.5, 0.5)
 	else:
-		unit_sprite.modulate = Color(1.0, 1.0, 1.0)
+		unit_sprite.modulate = v2_tint if v2_active else Color(1.0, 1.0, 1.0)
+
+
+## Выбор кадра атласа v2 по состоянию: выпад → урон → шаг → покой.
+func _update_v2_frame(walking: bool) -> void:
+	var anim := "idle0"
+	if attack_anim > 0.0:
+		# Выпад: 6 кадров за 0.18 с.
+		var phase := 1.0 - attack_anim / 0.18
+		anim = "attack%d" % clampi(int(phase * 6.0), 0, 5)
+	elif hit_flash > 0.0:
+		anim = "hurt0"
+	elif walking:
+		anim = "walk%d" % clampi(int(fposmod(walk_phase / TAU, 1.0) * 8.0), 0, 7)
+	else:
+		anim = "idle%d" % clampi(int(fposmod(walk_phase / TAU, 1.0) * 4.0), 0, 3)
+	var rect := _v2_rect(anim)
+	if unit_sprite.region_rect != rect:
+		unit_sprite.region_rect = rect  # спрайт перерисуется сам, без redraw родителя
 
 
 ## ---------- Новые приказы игрока ----------
 
 func _tick_stand_range(delta: float) -> void:
 	# «Стать на расстоянии»: не подпускать врага, держать дистанцию.
-	target = find_target()
+	target = _acquire_target()
 	if target == null:
 		return
 	var dist := global_position.distance_to(target.global_position)
 	var ideal := effective_range() * 0.8
 	if dist < ideal:
 		_try_step((global_position - target.global_position).normalized()
-				* speed * form_speed_mult * delta)
+				* speed * form_speed_mult * course_speed_mult * delta)
 	elif dist > effective_range():
 		_try_step((target.global_position - global_position).normalized()
-				* speed * form_speed_mult * delta)
+				* speed * form_speed_mult * course_speed_mult * delta)
 	elif cooldown <= 0.0:
 		_attack_target(target)
 	queue_redraw()
@@ -619,9 +1017,12 @@ func _tick_garrison(delta: float) -> void:
 		if global_position.distance_to(climb) > 24.0:
 			_step_toward(climb, delta)
 			return
-		on_wall = true  # поднялись по башне
+		if not _climb_onto_wall(climb):
+			return
+		if climbing_wall:
+			return
 	_walk_wall_toward(delta, garrison_point)
-	target = find_target()
+	target = _acquire_target()
 	if target != null and global_position.distance_to(target.global_position) <= effective_range() \
 			and cooldown <= 0.0:
 		_attack_target(target)
@@ -649,15 +1050,62 @@ func _should_scale_wall(target: BattleUnit) -> bool:
 	if game_ref == null or on_wall:
 		return false
 	# Штурмуют враги при закрытых воротах; защитники лезут по приказу гарнизона.
-	if faction != &"enemy" or bool(game_ref.get("gate_open")):
+	var gate_open := bool(game_ref.get("gate_open"))
+	if faction != &"enemy" or gate_open:
 		return false
 	if target.on_wall:
 		return true
 	if _line_passable(global_position, target.global_position):
 		return false
 	var wm: WorldMap = game_ref.world_map
-	return wm.find_path(wm.to_grid(global_position), wm.to_grid(target.global_position),
-			bool(game_ref.get("gate_open"))).is_empty()
+	var start_cell := wm.navigation_grid(global_position)
+	var goal_cell := wm.navigation_grid(target.global_position)
+	var target_id := target.get_instance_id()
+	if wall_path_cache_target_id == target_id \
+			and wall_path_cache_start == start_cell \
+			and wall_path_cache_goal == goal_cell \
+			and wall_path_cache_gate_open == gate_open \
+			and wall_path_cache_revision == wm.navigation_revision:
+		return wall_path_cache_result
+	wall_path_cache_target_id = target_id
+	wall_path_cache_start = start_cell
+	wall_path_cache_goal = goal_cell
+	wall_path_cache_gate_open = gate_open
+	wall_path_cache_revision = wm.navigation_revision
+	wall_path_cache_result = wm.find_path_world(global_position,
+			target.global_position, gate_open).is_empty()
+	return wall_path_cache_result
+
+
+func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
+	var wm: WorldMap = game_ref.world_map
+	var cell := wm.to_grid(point)
+	var tile: int = wm.get_tile(cell.x, cell.y)
+	if tile != WorldMap.Tile.WALL and tile != WorldMap.Tile.GATE:
+		return false
+	climbing_wall = true
+	wall_climb_remaining = delay
+	wall_climb_cell = cell
+	global_position = wm.to_world(cell)
+	visible = false
+	_drop_path()
+	return true
+
+
+func _tick_wall_climb(delta: float) -> void:
+	wall_climb_remaining = maxf(0.0, wall_climb_remaining - delta)
+	if wall_climb_remaining > 0.0:
+		return
+	if game_ref != null and game_ref.get("world_map") != null:
+		var wm: WorldMap = game_ref.world_map
+		var tile: int = wm.get_tile(wall_climb_cell.x, wall_climb_cell.y)
+		if tile == WorldMap.Tile.WALL or tile == WorldMap.Tile.GATE:
+			global_position = wm.to_world(wall_climb_cell)
+			on_wall = true
+		else:
+			on_wall = false
+	climbing_wall = false
+	visible = true
 
 
 func _tick_scale_wall(delta: float, target: BattleUnit) -> void:
@@ -669,7 +1117,11 @@ func _tick_scale_wall(delta: float, target: BattleUnit) -> void:
 		if global_position.distance_to(climb) > 24.0:
 			_step_toward(climb, delta)
 			return
-		on_wall = true  # взобрались по лестнице у башни
+		if not _climb_onto_wall(climb, ENEMY_WALL_CLIMB_DELAY):
+			_step_toward(target.global_position, delta)
+			return
+		if climbing_wall:
+			return
 	# На стене: цель на стене — идём по периметру и бьём; иначе слезаем к цели.
 	if target.on_wall:
 		_walk_wall_toward(delta, target.global_position)
@@ -688,7 +1140,8 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 	var ring := float(wm.wall_perimeter_length())
 	var diff := fposmod(goal_t - my_t + ring * 0.5, ring) - ring * 0.5
 	if absf(diff) > 8.0:
-		var step_amount := signf(diff) * minf(absf(diff), speed * form_speed_mult * delta)
+		var step_amount := signf(diff) * minf(absf(diff),
+				speed * form_speed_mult * course_speed_mult * delta)
 		global_position = wm.wall_point(my_t + step_amount)
 
 
@@ -705,7 +1158,8 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 	var ring := float(wm.wall_perimeter_length())
 	var diff := fposmod(climb_t - my_t + ring * 0.5, ring) - ring * 0.5
 	if absf(diff) > 8.0:
-		var step_amount := signf(diff) * minf(absf(diff), speed * form_speed_mult * delta)
+		var step_amount := signf(diff) * minf(absf(diff),
+				speed * form_speed_mult * course_speed_mult * delta)
 		global_position = wm.wall_point(my_t + step_amount)
 		return
 	# Слезаем: шаг с кольца в сторону цели.

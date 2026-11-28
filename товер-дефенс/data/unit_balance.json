@@ -107,6 +107,39 @@
       "charge_bonus": 1.75,
       "vs_cavalry_mult": 1.0
     },
+    "varangian": {
+      "armor_class": "medium",
+      "hp": 115,
+      "damage": 22,
+      "attack_interval": 1.3,
+      "range": 1.4,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.15,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "horse_archer": {
+      "armor_class": "light",
+      "hp": 75,
+      "damage": 11,
+      "attack_interval": 1.5,
+      "range": 22,
+      "base_speed": 7.2,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "bogatyr": {
+      "armor_class": "heavy",
+      "hp": 340,
+      "damage": 38,
+      "attack_interval": 1.25,
+      "range": 1.5,
+      "base_speed": 6.0,
+      "pierce_ratio": 0.2,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
     "enemy_infantry": {
       "armor_class": "light",
       "hp": 72,

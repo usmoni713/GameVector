@@ -1,34 +1,85 @@
 class_name PixelArtTheme
 extends RefCounted
 
-const ROOT := "res://assets_improved/pixel_native"
+const ROOT := "res://assets_improved/pixel_kit"
+const BASE_THEME = preload("res://assets_improved/pixel_kit/pixel_art_theme.tres")
+static var _atlas_cache: Dictionary = {}
+static var _frame_cache: Dictionary = {}
 
 
 static func create_theme() -> Theme:
-	var theme := Theme.new()
-	var normal := _texture_style(ROOT + "/menu/button_normal.png", Vector2(6, 6))
-	var hover := _texture_style(ROOT + "/menu/button_hover.png", Vector2(6, 6))
-
-	for control_type in ["Button", "OptionButton"]:
-		theme.set_stylebox("normal", control_type, normal)
-		theme.set_stylebox("hover", control_type, hover)
-		theme.set_stylebox("pressed", control_type, hover)
-		theme.set_stylebox("disabled", control_type, normal)
-		theme.set_color("font_color", control_type, Color(0.95, 0.83, 0.57))
-		theme.set_color("font_hover_color", control_type, Color(1.0, 0.93, 0.72))
-		theme.set_color("font_pressed_color", control_type, Color(0.98, 0.86, 0.62))
-
-	theme.set_stylebox("panel", "PanelContainer", _texture_style(ROOT + "/menu/panel.png", Vector2(10, 10)))
-	theme.set_color("font_color", "Label", Color(0.95, 0.86, 0.67))
-	theme.set_color("font_color", "CheckButton", Color(0.95, 0.86, 0.67))
-	return theme
+	return BASE_THEME.duplicate(true) as Theme
 
 
-static func _texture_style(path: String, margin: Vector2) -> StyleBoxTexture:
+static func panel_style(atlas_name: StringName, frame_name: String) -> StyleBoxTexture:
+	return _frame_style(atlas_name, frame_name)
+
+
+static func frame_texture(atlas_name: StringName, frame_name: String) -> AtlasTexture:
+	var cache_key := "%s/%s" % [atlas_name, frame_name]
+	if _frame_cache.has(cache_key):
+		return _frame_cache[cache_key]
+	var frame := _get_frame_data(atlas_name, frame_name)
+	if frame.is_empty():
+		push_error("Missing pixel-art atlas frame: " + cache_key)
+		return null
+	var atlas_path := _atlas_path(atlas_name)
+	var atlas := load(atlas_path) as Texture2D
+	if atlas == null:
+		push_error("Could not load pixel-art atlas: " + atlas_path)
+		return null
+	var rect: Dictionary = frame.get("frame", {})
+	var texture := AtlasTexture.new()
+	texture.atlas = atlas
+	texture.region = Rect2(float(rect.get("x", 0)), float(rect.get("y", 0)),
+			float(rect.get("w", 0)), float(rect.get("h", 0)))
+	_frame_cache[cache_key] = texture
+	return texture
+
+
+static func _frame_style(atlas_name: StringName, frame_name: String) -> StyleBoxTexture:
+	var frame := _get_frame_data(atlas_name, frame_name)
 	var style := StyleBoxTexture.new()
-	style.texture = load(path)
-	style.texture_margin_left = margin.x
-	style.texture_margin_top = margin.y
-	style.texture_margin_right = margin.x
-	style.texture_margin_bottom = margin.y
+	style.texture = frame_texture(atlas_name, frame_name)
+	var slice: Array = frame.get("slice", [0, 0, 0, 0])
+	if slice.size() == 4:
+		style.texture_margin_left = float(slice[0])
+		style.texture_margin_top = float(slice[1])
+		style.texture_margin_right = float(slice[2])
+		style.texture_margin_bottom = float(slice[3])
+		style.content_margin_left = maxf(4.0, float(slice[0]) * 0.75)
+		style.content_margin_top = maxf(3.0, float(slice[1]) * 0.75)
+		style.content_margin_right = maxf(4.0, float(slice[2]) * 0.75)
+		style.content_margin_bottom = maxf(3.0, float(slice[3]) * 0.75)
 	return style
+
+
+static func _get_frame_data(atlas_name: StringName, frame_name: String) -> Dictionary:
+	var cache_key := str(atlas_name)
+	if not _atlas_cache.has(cache_key):
+		var json_path := _atlas_path(atlas_name).get_basename() + ".json"
+		var file := FileAccess.open(json_path, FileAccess.READ)
+		if file == null:
+			push_error("Could not open pixel-art atlas metadata: " + json_path)
+			return {}
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if typeof(parsed) != TYPE_DICTIONARY:
+			push_error("Invalid pixel-art atlas metadata: " + json_path)
+			return {}
+		_atlas_cache[cache_key] = parsed.get("frames", {})
+	var frames: Dictionary = _atlas_cache[cache_key]
+	var frame: Variant = frames.get(frame_name, {})
+	return frame if typeof(frame) == TYPE_DICTIONARY else {}
+
+
+static func _atlas_path(atlas_name: StringName) -> String:
+	match atlas_name:
+		&"ui", &"icons", &"menu_parts", &"menu_parts_hd":
+			return "%s/%s.png" % [ROOT, atlas_name]
+		&"game_buttons":
+			return ROOT + "/game_buttons/game_buttons.png"
+		&"pause_trade":
+			return ROOT + "/pause_trade/pause_trade.png"
+	push_error("Unknown pixel-art atlas: " + str(atlas_name))
+	return ""

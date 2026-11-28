@@ -7,6 +7,7 @@ extends RefCounted
 
 const NAMES := ["Березовка", "Тихая Гавань", "Сосновск", "Каменный Брод",
 		"Луговое", "Ясенево", "Заречье", "Холмогорье", "Радогощ", "Старый Дол"]
+const CASTLE_BUILDING_CLEARANCE := 23.0
 
 
 func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
@@ -21,7 +22,7 @@ func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
 		var cy := random.randi_range(half + 2, map.rows - half - 3)
 		var center := Vector2i(cx, cy)
 		# Отступы: от замка игрока и внешних замков, между городами.
-		if center.distance_to(map.castle_position) < 16.0:
+		if center.distance_to(map.castle_position) < CASTLE_BUILDING_CLEARANCE + half:
 			continue
 		var too_close := false
 		for existing in map.reserved_rects:

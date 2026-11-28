@@ -100,6 +100,7 @@
     "survivor_points_ratio": 0.3
   },
   "formations": {
+    "phalanx": {"название": "Фаланга — плотные ряды", "speed_mult": 0.9, "ranged_block": 0.15, "charge_mult": 0.85},
     "acies":   {"название": "Acies — линия/прямоугольник", "speed_mult": 1.0, "ranged_block": 0.0, "charge_mult": 1.0},
     "cuneus":  {"название": "Cuneus — клин", "speed_mult": 1.15, "ranged_block": 0.0, "charge_mult": 1.35},
     "testudo": {"название": "Testudo — черепаха", "speed_mult": 0.6, "ranged_block": 0.5, "charge_mult": 1.0},

@@ -22,38 +22,30 @@ func generate(map: WorldMap, _random: RandomNumberGenerator) -> void:
 	map.validation_log.append(summary)
 
 
-## Целостность замка игрока: кольцо стен 17x13 и ровно 2 клетки ворот на юге.
+## Целостность кольца стен и обеих пар ворот.
 func _fix_castle_integrity(map: WorldMap) -> void:
-	var cx := map.castle_position.x
-	var cy := map.castle_position.y
-	var hw := WorldMap.CASTLE_HALF_W
-	var hh := WorldMap.CASTLE_HALF_H
+	var preferred_gate_x := map.gate_cells[0].x if map.gate_cells.size() == 2 else -1
+	map.gate_cells = map.castle_gate_cells(preferred_gate_x)
 	var repaired := 0
-	for x in range(cx - hw, cx + hw + 1):
-		if map.get_tile(x, cy - hh) != WorldMap.Tile.WALL:
-			map.set_tile(x, cy - hh, WorldMap.Tile.WALL)
+	for cell in map.castle_wall_cells():
+		var expected := WorldMap.Tile.WALL
+		if map.gate_cells.has(cell):
+			expected = WorldMap.Tile.GATE
+		if map.get_tile(cell.x, cell.y) != expected:
+			map.set_tile(cell.x, cell.y, expected)
 			repaired += 1
-		if map.get_tile(x, cy + hh) != WorldMap.Tile.GATE:
-			map.set_tile(x, cy + hh, WorldMap.Tile.WALL)
+	for cell in map.gate_cells:
+		if map.get_tile(cell.x, cell.y) != WorldMap.Tile.GATE:
+			map.set_tile(cell.x, cell.y, WorldMap.Tile.GATE)
 			repaired += 1
-	for y in range(cy - hh, cy + hh + 1):
-		if map.get_tile(cx - hw, y) != WorldMap.Tile.WALL:
-			map.set_tile(cx - hw, y, WorldMap.Tile.WALL)
+	for cell in map.inner_gate_cells:
+		if map.get_tile(cell.x, cell.y) != WorldMap.Tile.GATE:
+			map.set_tile(cell.x, cell.y, WorldMap.Tile.GATE)
 			repaired += 1
-		if map.get_tile(cx + hw, y) != WorldMap.Tile.WALL:
-			map.set_tile(cx + hw, y, WorldMap.Tile.WALL)
-			repaired += 1
-	# Ворота: ровно две клетки (cx-1, cy+hh) и (cx, cy+hh).
-	for x in range(cx - hw, cx + hw + 1):
-		if map.get_tile(x, cy + hh) == WorldMap.Tile.GATE and \
-				x != cx - 1 and x != cx:
-			map.set_tile(x, cy + hh, WorldMap.Tile.WALL)
-			repaired += 1
-	map.set_tile(cx - 1, cy + hh, WorldMap.Tile.GATE)
-	map.set_tile(cx, cy + hh, WorldMap.Tile.GATE)
-	map.gate_cells = [Vector2i(cx - 1, cy + hh), Vector2i(cx, cy + hh)]
 	if repaired > 0:
 		map.validation_log.append("Замок: восстановлено клеток стен/ворот — %d" % repaired)
+	map.validation_log.append("Замок: %s, площадь %d/%d клеток" % [
+			map.castle_shape, map.castle_area_cells, map.castle_target_area_cells])
 	# Двор проверяет _check_drownings: внутри стен живут дома и дорога — их не стираем.
 
 
@@ -63,15 +55,18 @@ func _ensure_south_passage(map: WorldMap) -> void:
 	if gates.is_empty():
 		return
 	var target: Vector2i = gates[0]
-	var start := Vector2i(-1, -1)
-	# Старт: любая проходимая клетка южного края.
-	for x in range(1, map.columns - 1):
-		if _passable(map, Vector2i(x, map.rows - 1)):
-			start = Vector2i(x, map.rows - 1)
-			break
+	var start := Vector2i(gates[0].x, map.rows - 1)
+	if not _passable(map, start) and gates.size() > 1:
+		start.x = gates[1].x
+	if not _passable(map, start):
+		start = Vector2i(-1, -1)
+		for x in range(1, map.columns - 1):
+			if _passable(map, Vector2i(x, map.rows - 1)):
+				start = Vector2i(x, map.rows - 1)
+				break
 	if start == Vector2i(-1, -1):
 		map.validation_log.append("Нет проходимой клетки на южном крае — прорубаю дорогу")
-		start = Vector2i(map.castle_position.x - 1, map.rows - 1)
+		start = Vector2i(gates[0].x, map.rows - 1)
 		for y in range(map.rows):
 			map.set_tile(start.x, y, WorldMap.Tile.ROAD)
 	# BFS от старта к воротам.
@@ -88,7 +83,7 @@ func _ensure_south_passage(map: WorldMap) -> void:
 			var n: Vector2i = current + offset
 			if n.x < 0 or n.y < 0 or n.x >= map.columns or n.y >= map.rows:
 				continue
-			if visited.has(n) or not _passable(map, n):
+			if visited.has(n) or (n != target and not _passable(map, n)):
 				continue
 			visited[n] = true
 			came_from[n] = current
@@ -132,15 +127,13 @@ func _check_bridges(map: WorldMap) -> void:
 
 ## Проверка «утопленных» дворов: клетки двора должны быть сухими.
 func _check_drownings(map: WorldMap) -> void:
-	var cx := map.castle_position.x
-	var cy := map.castle_position.y
-	var hw := WorldMap.CASTLE_HALF_W
-	var hh := WorldMap.CASTLE_HALF_H
-	for y in range(cy - hh, cy + hh + 1):
-		for x in range(cx - hw, cx + hw + 1):
-			if map.get_tile(x, y) == WorldMap.Tile.WATER:
+	var bounds := map.castle_cell_bounds()
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if map.castle_contains_cell(cell) and map.get_tile(x, y) == WorldMap.Tile.WATER:
 				map.set_tile(x, y, WorldMap.Tile.COURTYARD)
-				map.validation_log.append("Осушена вода во дворе замка: %s" % str(Vector2i(x, y)))
+				map.validation_log.append("Осушена вода во дворе замка: %s" % str(cell))
 
 
 func _passable(map: WorldMap, cell: Vector2i) -> bool:

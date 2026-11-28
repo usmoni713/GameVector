@@ -1,0 +1,595 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game_hud.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="2_theme"]
+
+[node name="GameHUD" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="HUDRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="MainMargin" type="MarginContainer" parent="HUDRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+mouse_filter = 2
+
+[node name="MainLayout" type="VBoxContainer" parent="HUDRoot/MainMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="ResourceSummary" type="Label" parent="HUDRoot/MainMargin/MainLayout"]
+visible = false
+layout_mode = 2
+
+[node name="ResourcePanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
+layout_mode = 2
+
+[node name="ResourceRow" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="GoldStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/GoldStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/GoldStat"]
+layout_mode = 2
+text = "Золото: 0"
+mouse_filter = 2
+
+[node name="FoodStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/FoodStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/FoodStat"]
+layout_mode = 2
+text = "Еда: 0"
+mouse_filter = 2
+
+[node name="PopulationStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/PopulationStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/PopulationStat"]
+layout_mode = 2
+text = "Жители: 0"
+mouse_filter = 2
+
+[node name="ArrowsStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/ArrowsStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/ArrowsStat"]
+layout_mode = 2
+text = "Стрелы: 0"
+mouse_filter = 2
+
+[node name="ArmorStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/ArmorStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/ArmorStat"]
+layout_mode = 2
+text = "Броня: 0"
+mouse_filter = 2
+
+[node name="WeaponsStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WeaponsStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WeaponsStat"]
+layout_mode = 2
+text = "Оружие: 0"
+mouse_filter = 2
+
+[node name="CourseStatusPanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
+visible = false
+layout_mode = 2
+
+[node name="CourseStatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/CourseStatusPanel"]
+layout_mode = 2
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="PhasePanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
+layout_mode = 2
+
+[node name="PhaseRow" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/PhasePanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PhaseIcon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/PhasePanel/PhaseRow"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PhaseLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/PhasePanel/PhaseRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout"]
+layout_mode = 2
+text = "Подготовка к осаде. Управление: мышь — выделить/приказ, Esc — пауза, F1 — справка."
+
+[node name="UnitBar" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="UnitBarLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+layout_mode = 2
+text = "Отряды:"
+mouse_filter = 2
+
+[node name="ShieldButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="ArcherButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="PikemanButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="LightSwordButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="CrossbowButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="LightCavalryButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="HeavyCavalryButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="VarangianButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="HorseArcherButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="BogatyrButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "0"
+
+[node name="CountsHint" type="Label" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CouncilButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+layout_mode = 2
+text = "⚑ Совет (C)"
+visible = false
+
+[node name="CommandBar" type="HBoxContainer" parent="HUDRoot"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_top = -88.0
+offset_bottom = -10.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HoldCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/HoldCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Позиция — удерживать строй"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/HoldCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Позиция"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="AttackCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/AttackCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Атака — искать и уничтожать"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/AttackCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Атака"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="RangeCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/RangeCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Дистанция — держать рубеж"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/RangeCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Дистанция"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="TightCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/TightCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Плотный строй"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/TightCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Строй"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="LineCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/LineCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Линия — растянуть отряд"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/LineCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Линия"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="WallCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/WallCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "На стены — занять башни"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/WallCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "На стены"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="DismountCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/DismountCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Сойти со стен"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/DismountCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Сойти"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="GateCommand" type="VBoxContainer" parent="HUDRoot/CommandBar"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Button" type="TextureButton" parent="HUDRoot/CommandBar/GateCommand"]
+custom_minimum_size = Vector2(48, 28)
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 1
+tooltip_text = "Ворота — открыть или закрыть"
+
+[node name="Label" type="Label" parent="HUDRoot/CommandBar/GateCommand"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Ворота"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="RoutesButton" type="Button" parent="HUDRoot"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 64.0
+grow_horizontal = 0
+text = "M"
+
+[node name="WarningPanel" type="PanelContainer" parent="HUDRoot"]
+visible = false
+offset_left = 12.0
+offset_top = 108.0
+offset_right = 392.0
+offset_bottom = 180.0
+
+[node name="WarningFeed" type="VBoxContainer" parent="HUDRoot/WarningPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="DebugPanel" type="PanelContainer" parent="HUDRoot"]
+visible = false
+offset_left = 12.0
+offset_top = 320.0
+offset_right = 352.0
+offset_bottom = 480.0
+
+[node name="Layout" type="VBoxContainer" parent="HUDRoot/DebugPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUDRoot/DebugPanel/Layout"]
+layout_mode = 2
+text = "— DEV ПАНЕЛЬ (F3) —"
+
+[node name="DebugLabel" type="Label" parent="HUDRoot/DebugPanel/Layout"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="HelpPanel" type="PanelContainer" parent="HUDRoot"]
+visible = false
+offset_left = 340.0
+offset_top = 32.0
+offset_right = 940.0
+offset_bottom = 452.0
+
+[node name="Layout" type="VBoxContainer" parent="HUDRoot/HelpPanel"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="HUDRoot/HelpPanel/Layout"]
+layout_mode = 2
+text = "— УПРАВЛЕНИЕ —"
+
+[node name="HelpScroll" type="ScrollContainer" parent="HUDRoot/HelpPanel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="HelpContent" type="VBoxContainer" parent="HUDRoot/HelpPanel/Layout/HelpScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="HelpLine1" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "ЛКМ — выделить отряд | ПКМ — приказ/снятие выделения"
+autowrap_mode = 3
+
+[node name="HelpLine2" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Колесо — зум | WASD — камера | Esc — пауза | M — торговые пути | F11 — весь экран"
+autowrap_mode = 3
+
+[node name="HelpLine3" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "F1 — эта справка | F2 — сохранить (слот 1) | G — ворота"
+autowrap_mode = 3
+
+[node name="HelpLine4" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "U — галерея меню: все меню сразу (I — по одному,"
+autowrap_mode = 3
+
+[node name="HelpLine5" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "C — военный совет: улучшения, отряды и припасы."
+autowrap_mode = 3
+
+[node name="HelpLine6" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Кнопки «Отряды» — выделить всех юнитов типа,"
+autowrap_mode = 3
+
+[node name="HelpLine7" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Кнопки команд: держать позицию, поиск и уничтожение,"
+autowrap_mode = 3
+
+[node name="HelpLine8" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "держать дистанцию, плотный строй, растянуться (линией),"
+autowrap_mode = 3
+
+[node name="HelpLine9" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "на стены (через башни), сойти со стен."
+autowrap_mode = 3
+
+[node name="HelpLine10" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Юниты не проходят сквозь стены, воду и закрытые ворота."
+autowrap_mode = 3
+
+[node name="HelpLine11" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Со стен дальность атаки +30%, стрелки с земли почти не достают."
+autowrap_mode = 3
+
+[node name="HelpLine12" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "DEV: F3 отладка, F4 начать волну, F5 зачистить врагов,"
+autowrap_mode = 3
+
+[node name="HelpLine13" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "F6 ресурсы, F7 урон замку, F8 ремонт, F9 ×3 время,"
+autowrap_mode = 3
+
+[node name="HelpLine14" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "F10 обоз, F12 заново"
+autowrap_mode = 3
+
+[node name="SaveBar" type="HBoxContainer" parent="HUDRoot"]
+visible = false
+offset_left = 20.0
+offset_top = 90.0
+theme_override_constants/separation = 6
+
+[node name="SaveSlot1" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Слот 1: сохранить"
+
+[node name="LoadSlot1" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Загрузить 1"
+
+[node name="SaveSlot2" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Слот 2: сохранить"
+
+[node name="LoadSlot2" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Загрузить 2"
+
+[node name="SaveSlot3" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Слот 3: сохранить"
+
+[node name="LoadSlot3" type="Button" parent="HUDRoot/SaveBar"]
+layout_mode = 2
+text = "Загрузить 3"
+
+[node name="PausePanel" type="PanelContainer" parent="HUDRoot"]
+visible = false
+offset_left = 450.0
+offset_top = 200.0
+offset_right = 830.0
+offset_bottom = 520.0
+custom_minimum_size = Vector2(380, 320)
+
+[node name="Layout" type="VBoxContainer" parent="HUDRoot/PausePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUDRoot/PausePanel/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Пауза"
+
+[node name="ContinueButton" type="Button" parent="HUDRoot/PausePanel/Layout"]
+layout_mode = 2
+text = "Продолжить"
+
+[node name="RoutesButton" type="Button" parent="HUDRoot/PausePanel/Layout"]
+layout_mode = 2
+text = "Карта поставок (M)"
+
+[node name="SaveButton" type="Button" parent="HUDRoot/PausePanel/Layout"]
+layout_mode = 2
+text = "Сохранить игру"
+
+[node name="RestartButton" type="Button" parent="HUDRoot/PausePanel/Layout"]
+layout_mode = 2
+text = "Заново"

@@ -1,7 +1,7 @@
 class_name MapRenderer
 extends Node2D
 ## Рендер процедурной локации: карта собирается попиксельно из атласов
-## pixel_kit (terrain/props/structures) в один статичный Image → одна
+## pixel_kit (terrain/props/structures/buildings) в один статичный Image → одна
 ## текстура на весь тайлсет. Вода анимируется поверх (4 кадра).
 ## Старая статичная карта castle_map_wood.png полностью удалена.
 
@@ -9,14 +9,18 @@ const TILE_SIZE := 32.0
 const KIT_ROOT := "res://assets_improved/pixel_kit"
 const SIEGE_ROOT := "res://assets_improved/pixel_native/siege"
 const CELL := 16
+const WALL_RENDER_SCALE := 1.5
+const TOWER_RENDER_SCALE := 1.75
+const GATE_RENDER_SCALE := 1.25
 
 var map_sprite: Sprite2D
-var siege_nodes: Array[Sprite2D] = []
 var gate_overlay: Sprite2D
+var inner_gate_overlay: Sprite2D
+var fog_overlay: Sprite2D
 var world_map: WorldMap
 
 var frames: Dictionary = {}          # ключ кадра -> Rect2 (по всем атласам)
-var atlas_textures: Dictionary = {}  # "terrain"/"props"/"structures" -> Texture2D
+var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
 var blob_lookup: Array = []          # маска 256 -> индекс 0..46
 var water_cells: Array[Vector2i] = []
 var water_frame := 0
@@ -29,7 +33,9 @@ func setup(p_width: int, p_height: int) -> void:
 	map_width = p_width
 	map_height = p_height
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_clear_nodes(siege_nodes)
+	map_sprite = get_node("MapSprite") as Sprite2D
+	gate_overlay = get_node("GateOverlay") as Sprite2D
+	inner_gate_overlay = get_node("InnerGateOverlay") as Sprite2D
 	world_map = null
 	var parent := get_parent()
 	if parent != null:
@@ -41,6 +47,7 @@ func setup(p_width: int, p_height: int) -> void:
 		return
 	_load_atlases()
 	_render_static()
+	_render_fog_of_war()
 	water_frame = 0
 	anim_timer = 0.0
 	queue_redraw()
@@ -50,7 +57,7 @@ func _load_atlases() -> void:
 	frames.clear()
 	atlas_textures.clear()
 	blob_lookup.clear()
-	for atlas_name in ["terrain", "props", "structures"]:
+	for atlas_name in ["terrain", "props", "structures", "buildings"]:
 		var texture_path := "%s/%s.png" % [KIT_ROOT, atlas_name]
 		var json_path := "%s/%s.json" % [KIT_ROOT, atlas_name]
 		if not ResourceLoader.exists(texture_path) or not FileAccess.file_exists(json_path):
@@ -81,6 +88,7 @@ func _render_static() -> void:
 	var terrain_img := _atlas_image("terrain")
 	var props_img := _atlas_image("props")
 	var structures_img := _atlas_image("structures")
+	var buildings_img := _atlas_image("buildings")
 	if terrain_img == null:
 		return
 	var img := Image.create_empty(map_width * CELL, map_height * CELL, false, Image.FORMAT_RGBA8)
@@ -90,19 +98,41 @@ func _render_static() -> void:
 		for x in map_width:
 			_blit_cell(img, terrain_img, rng, x, y)
 	if structures_img != null:
-		_blit_walls_and_castle(img, structures_img)
+		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
 		_blit_props(img, props_img)
 	var tex := ImageTexture.create_from_image(img)
-	if is_instance_valid(map_sprite):
-		map_sprite.queue_free()
-	map_sprite = Sprite2D.new()
 	map_sprite.texture = tex
 	map_sprite.centered = false
 	map_sprite.scale = Vector2(TILE_SIZE / float(CELL), TILE_SIZE / float(CELL))
 	map_sprite.z_index = -10
 	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(map_sprite)
+
+
+func _render_fog_of_war() -> void:
+	var image := Image.create_empty(map_width, map_height, false, Image.FORMAT_RGBA8)
+	var fog_color := Color(0.015, 0.02, 0.035, 0.96)
+	var clear_color := Color(0.0, 0.0, 0.0, 0.0)
+	for y in map_height:
+		for x in map_width:
+			var cell := Vector2i(x, y)
+			image.set_pixel(x, y,
+					clear_color if world_map.castle_contains_cell(cell) else fog_color)
+	if fog_overlay == null:
+		fog_overlay = Sprite2D.new()
+		fog_overlay.name = "FogOfWar"
+		fog_overlay.centered = false
+		fog_overlay.z_index = 100
+		fog_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(fog_overlay)
+	fog_overlay.texture = ImageTexture.create_from_image(image)
+	fog_overlay.scale = Vector2(TILE_SIZE, TILE_SIZE)
+	fog_overlay.visible = true
+
+
+func reveal_entire_map() -> void:
+	if fog_overlay != null:
+		fog_overlay.visible = false
 
 
 func _atlas_image(atlas_name: String) -> Image:
@@ -132,9 +162,13 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 		WorldMap.Tile.SAND:
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
 			_blit_blob(img, terrain_img, "auto/sand_on_grass", &"sand", x, y, dst)
-		WorldMap.Tile.ROAD, WorldMap.Tile.COURTYARD, WorldMap.Tile.GATE, WorldMap.Tile.KEEP:
+		WorldMap.Tile.ROAD, WorldMap.Tile.GATE:
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
-			_blit_blob(img, terrain_img, "auto/flag_on_grass", &"flag", x, y, dst)
+			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
+		WorldMap.Tile.COURTYARD, WorldMap.Tile.KEEP:
+			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			if tile == WorldMap.Tile.COURTYARD:
+				_blit_decal(img, terrain_img, rng, dst)
 		WorldMap.Tile.BRIDGE:
 			# Мост: дощатый настил (края воды дорисует _draw()).
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
@@ -145,9 +179,8 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 			if (x + y) % 2 == 0:
 				_blit_key(img, terrain_img, "decal/mud/%d" % ((x + y) % 3), dst)
 		WorldMap.Tile.BUILDING:
-			# Основание под крышей (крышу рисует _blit_building).
+			# Основание под готовым спрайтом здания.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
-			_blit_blob(img, terrain_img, "auto/flag_on_grass", &"flag", x, y, dst)
 		WorldMap.Tile.PALISADE:
 			# Ограда города: трава-земля, сами колья — в structures-проходе.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
@@ -176,7 +209,8 @@ func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst
 		_blit_key(img, terrain_img, key, dst)
 
 
-func _blit_walls_and_castle(img: Image, structures_img: Image) -> void:
+func _blit_walls_and_castle(img: Image, structures_img: Image,
+		buildings_img: Image) -> void:
 	# Стены: 4-битная маска (N=1 E=2 S=4 W=8) по соседям; палисад — своей маской.
 	for y in map_height:
 		for x in map_width:
@@ -191,7 +225,8 @@ func _blit_walls_and_castle(img: Image, structures_img: Image) -> void:
 					mask += 4
 				if world_map.get_tile(x - 1, y) == WorldMap.Tile.WALL:
 					mask += 8
-				_blit_key(img, structures_img, "wall_stone/%d" % mask, Vector2i(x * CELL, y * CELL))
+				_blit_scaled_key(img, structures_img, "wall_std_stone/%d" % mask,
+						Vector2i(x * CELL, y * CELL), WALL_RENDER_SCALE)
 			elif tile == WorldMap.Tile.PALISADE:
 				var mask := 0
 				if world_map.get_tile(x, y - 1) == WorldMap.Tile.PALISADE:
@@ -203,63 +238,67 @@ func _blit_walls_and_castle(img: Image, structures_img: Image) -> void:
 				if world_map.get_tile(x - 1, y) == WorldMap.Tile.PALISADE:
 					mask += 8
 				_blit_key(img, structures_img, "palisade/%d" % mask, Vector2i(x * CELL, y * CELL))
-	# Ворота: главные замковые (wood), прочие GATE-клетки — палисадные.
-	if world_map.gate_cells.size() >= 1:
-		var gate: Vector2i = world_map.gate_cells[0]
-		_blit_key(img, structures_img, "gate/wood_open",
-				Vector2i(gate.x * CELL, gate.y * CELL))
+	# Обе пары замковых ворот используют деревянные створки.
 	var player_gates := {}
-	for gate_cell in world_map.gate_cells:
-		player_gates[gate_cell] = true
+	var gate_groups: Array = [world_map.gate_cells, world_map.inner_gate_cells]
+	for gate_group in gate_groups:
+		for gate_cell in gate_group:
+			player_gates[gate_cell] = true
 	for y in map_height:
 		for x in map_width:
 			var gate_tile: int = world_map.get_tile(x, y)
 			if gate_tile == WorldMap.Tile.GATE and not player_gates.has(Vector2i(x, y)):
-				_blit_key(img, structures_img, "gate/palisade_open", Vector2i(x * CELL, y * CELL))
+				_blit_key(img, structures_img, "gate_palisade/open", Vector2i(x * CELL, y * CELL))
 	# Башни по карте: круглые у замка игрока, деревянные у внешних.
 	for tower in world_map.towers:
 		var tower_cell: Vector2i = tower["cell"]
-		_blit_key(img, structures_img, "tower/%s" % str(tower.get("kind", "round_stone")),
-				Vector2i(tower_cell.x * CELL - 8, tower_cell.y * CELL - 12))
-	# Здания: крыша 9-slice + дверь (донжон — сланцевая крыша).
+		var tower_kind := str(tower.get("kind", "round_stone"))
+		var tower_key := "tower_std/square" if tower_kind == "square_wood" \
+				else ("tower_exp/round" if str(tower.get("size", "standard")) == "large" \
+						else "tower_std/round")
+		if not frames.has(tower_key):
+			push_error("MapRenderer: отсутствует спрайт башни %s" % tower_key)
+			continue
+		var tower_frame: Rect2 = frames[tower_key]
+		var tower_image := structures_img.get_region(Rect2i(
+				int(tower_frame.position.x), int(tower_frame.position.y),
+				int(tower_frame.size.x), int(tower_frame.size.y)))
+		if tower_key == "tower_exp/round":
+			tower_image.resize(roundi(tower_frame.size.x * TOWER_RENDER_SCALE),
+					roundi(tower_frame.size.y * TOWER_RENDER_SCALE), Image.INTERPOLATE_NEAREST)
+		var tower_size := tower_image.get_size()
+		var tower_offset := Vector2i(
+				int((tower_size.x - CELL) / 2.0),
+				int((tower_size.y - CELL) / 2.0) + 4)
+		img.blend_rect(tower_image, Rect2i(Vector2i.ZERO, tower_size),
+				Vector2i(tower_cell.x * CELL, tower_cell.y * CELL) - tower_offset)
+	for gate_group in gate_groups:
+		if gate_group.size() >= 2:
+			var gate: Vector2i = gate_group[0]
+			_blit_scaled_key(img, structures_img, "gate_std/wood_open",
+					Vector2i(gate.x * CELL, gate.y * CELL), GATE_RENDER_SCALE)
+	# Все замковые здания используют готовые спрайты атласа buildings.
 	for building in world_map.buildings:
-		_blit_building(img, structures_img, building)
+		_blit_building_sprite(img, buildings_img, building)
 
 
-## Здание: крыша 9-slice (t/tl/tr/l/c/r/bl/b/br) на площади w x h + дверь.
-func _blit_building(img: Image, structures_img: Image, building: Dictionary) -> void:
+func _blit_building_sprite(img: Image, buildings_img: Image,
+		building: Dictionary) -> void:
+	if buildings_img == null:
+		push_error("MapRenderer: отсутствует атлас buildings")
+		return
+	var key := str(building.get("sprite_key", ""))
+	if key.is_empty() and bool(building.get("residence", false)):
+		key = "house/%s/%s" % [
+			str(building.get("sprite_shape", "")),
+			str(building.get("roof", "thatch")),
+		]
+	if not frames.has(key):
+		push_error("MapRenderer: в атласе buildings нет спрайта для здания %s: %s" % [
+				str(building.get("kind", "unknown")), key])
+		return
 	var cell: Vector2i = building["cell"]
-	var w: int = int(building.get("w", 2))
-	var h: int = int(building.get("h", 2))
-	var roof: String = str(building.get("roof", "thatch"))
-	if not frames.has("roof/%s/c" % roof):
-		roof = "thatch"
-	for dy in h:
-		for dx in w:
-			var part := "c"
-			if dy == 0 and dx == 0:
-				part = "tl"
-			elif dy == 0 and dx == w - 1:
-				part = "tr"
-			elif dy == h - 1 and dx == 0:
-				part = "bl"
-			elif dy == h - 1 and dx == w - 1:
-				part = "br"
-			elif dy == 0:
-				part = "t"
-			elif dy == h - 1:
-				part = "b"
-			elif dx == 0:
-				part = "l"
-			elif dx == w - 1:
-				part = "r"
-			_blit_key(img, structures_img, "roof/%s/%s" % [roof, part],
-					Vector2i((cell.x + dx) * CELL, (cell.y + dy) * CELL))
-	# Дверь по центру нижней грани.
-	if frames.has("door/wood"):
-		var door_x := cell.x + (w >> 1)
-		_blit_key(img, structures_img, "door/wood",
-				Vector2i(door_x * CELL, (cell.y + h - 1) * CELL))
+	_safe_blit(img, buildings_img, frames[key], Vector2i(cell.x * CELL, cell.y * CELL))
 
 
 func _blit_props(img: Image, props_img: Image) -> void:
@@ -290,6 +329,20 @@ func _blit_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
 	_safe_blit(img, src, frames[key], dst)
 
 
+func _blit_scaled_key(img: Image, src: Image, key: String,
+		dst: Vector2i, scale: float) -> void:
+	if not frames.has(key):
+		return
+	var frame: Rect2 = frames[key]
+	var source := src.get_region(Rect2i(int(frame.position.x), int(frame.position.y),
+			int(frame.size.x), int(frame.size.y)))
+	var scaled_size := Vector2i(roundi(frame.size.x * scale), roundi(frame.size.y * scale))
+	source.resize(scaled_size.x, scaled_size.y, Image.INTERPOLATE_NEAREST)
+	var offset := Vector2i(roundi((frame.size.x - scaled_size.x) * 0.5),
+			roundi((frame.size.y - scaled_size.y) * 0.5))
+	img.blend_rect(source, Rect2i(Vector2i.ZERO, scaled_size), dst + offset)
+
+
 ## Блоб-автотайл (8 соседей): dirt/sand/flag поверх травы, вода — в _draw().
 func _blit_blob(img: Image, terrain_img: Image, prefix: String, group: StringName,
 		x: int, y: int, dst: Vector2i) -> void:
@@ -318,12 +371,10 @@ func _in_group(cell: Vector2i, group: StringName) -> bool:
 		&"water":
 			return tile == WorldMap.Tile.WATER
 		&"dirt":
-			return tile == WorldMap.Tile.DIRT
+			return tile == WorldMap.Tile.DIRT or tile == WorldMap.Tile.ROAD \
+					or tile == WorldMap.Tile.GATE
 		&"sand":
 			return tile == WorldMap.Tile.SAND
-		&"flag":
-			return tile in [WorldMap.Tile.ROAD, WorldMap.Tile.COURTYARD,
-					WorldMap.Tile.GATE, WorldMap.Tile.KEEP, WorldMap.Tile.BUILDING]
 	return false
 
 
@@ -376,29 +427,41 @@ func set_gate_closed(closed: bool) -> void:
 	if world_map == null or world_map.gate_cells.is_empty():
 		return
 	if closed:
-		if not is_instance_valid(gate_overlay):
-			gate_overlay = Sprite2D.new()
+		if gate_overlay.texture == null:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = load(KIT_ROOT + "/structures.png")
-			if frames.has("gate/wood_closed"):
-				atlas.region = frames["gate/wood_closed"]
+			if frames.has("gate_std/wood_closed"):
+				atlas.region = frames["gate_std/wood_closed"]
 			gate_overlay.texture = atlas
-			gate_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			gate_overlay.centered = false
-			gate_overlay.z_index = -5
-			add_child(gate_overlay)
-		var gate: Vector2i = world_map.gate_cells[0]
-		gate_overlay.position = Vector2(gate.x * TILE_SIZE, gate.y * TILE_SIZE)
-		gate_overlay.scale = Vector2(TILE_SIZE / float(CELL), TILE_SIZE / float(CELL))
-		gate_overlay.visible = true
-	elif is_instance_valid(gate_overlay):
+		inner_gate_overlay.texture = gate_overlay.texture
+		var gate_groups: Array = [world_map.gate_cells, world_map.inner_gate_cells]
+		var overlays: Array[Sprite2D] = [gate_overlay, inner_gate_overlay]
+		for index in overlays.size():
+			var overlay: Sprite2D = overlays[index]
+			var gate_cells: Array = gate_groups[index]
+			if gate_cells.is_empty():
+				overlay.visible = false
+				continue
+			var gate: Vector2i = gate_cells[0]
+			var base_size := Vector2(2.0 * TILE_SIZE, TILE_SIZE)
+			var scaled_size := base_size * GATE_RENDER_SCALE
+			overlay.position = Vector2(gate.x * TILE_SIZE, gate.y * TILE_SIZE) \
+					- (scaled_size - base_size) * 0.5
+			overlay.scale = Vector2(TILE_SIZE / float(CELL) * GATE_RENDER_SCALE,
+					TILE_SIZE / float(CELL) * GATE_RENDER_SCALE)
+			overlay.visible = true
+	else:
 		gate_overlay.visible = false
+		inner_gate_overlay.visible = false
 
 
 ## ---------- Осадные машины / бывшие здания ----------
 
 func add_siege_equipment(wave: int, p_width: int, p_height: int) -> void:
-	_clear_nodes(siege_nodes)
+	var names := ["Ram", "SiegeTower", "Catapult", "Trebuchet"]
+	var root := get_node("SiegeEquipment")
+	for node in root.get_children():
+		(node as Sprite2D).visible = false
 	var siege_root := SIEGE_ROOT + "/"
 	var equipment := [
 		["ram.png", Vector2(p_width * TILE_SIZE * 0.42, 70.0)],
@@ -409,24 +472,12 @@ func add_siege_equipment(wave: int, p_width: int, p_height: int) -> void:
 	if wave >= 4:
 		equipment.append(["trebuchet.png",
 				Vector2(p_width * TILE_SIZE - 110.0, p_height * TILE_SIZE * 0.28)])
-	for item in equipment:
-		var sprite := Sprite2D.new()
-		sprite.texture = load(siege_root + item[0])
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for index in equipment.size():
+		var item: Array = equipment[index]
+		var sprite := root.get_node(names[index]) as Sprite2D
+		if sprite.texture == null:
+			sprite.texture = load(siege_root + item[0])
 		sprite.position = item[1]
 		sprite.scale = Vector2(0.9, 0.9)
 		sprite.z_index = 1
-		add_child(sprite)
-		siege_nodes.append(sprite)
-
-
-func set_buildings(value: Array[Dictionary]) -> void:
-	# Здания убраны из игры; метод оставлен для совместимости вызовов.
-	pass
-
-
-func _clear_nodes(nodes: Array) -> void:
-	for node in nodes:
-		if is_instance_valid(node):
-			node.queue_free()
-	nodes.clear()
+		sprite.visible = true

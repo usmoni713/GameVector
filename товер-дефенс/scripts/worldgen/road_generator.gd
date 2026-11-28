@@ -149,12 +149,13 @@ func _bridge_span(map: WorldMap, from: Vector2i, dir: Vector2i) -> void:
 
 ## Случайная клетка главной дороги (вертикаль x = cx-1 или cx под замком).
 func _random_main_road_cell(map: WorldMap, random: RandomNumberGenerator) -> Vector2i:
-	var cx := map.castle_position.x
+	if map.gate_cells.size() != 2:
+		return Vector2i(-1, -1)
 	var candidates: Array[Vector2i] = []
-	for y in range(map.castle_position.y + 4, map.rows):
-		for x in range(cx - 1, cx + 1):
-			if map.get_tile(x, y) == WorldMap.Tile.ROAD:
-				candidates.append(Vector2i(x, y))
+	for y in range(map.gate_cells[0].y + 1, map.rows):
+		for gate_cell in map.gate_cells:
+			if map.get_tile(gate_cell.x, y) == WorldMap.Tile.ROAD:
+				candidates.append(Vector2i(gate_cell.x, y))
 	if candidates.is_empty():
 		return Vector2i(-1, -1)
 	return candidates[random.randi_range(0, candidates.size() - 1)]

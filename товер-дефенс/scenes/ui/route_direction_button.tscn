@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[node name="RouteDirectionButton" type="Button"]
+custom_minimum_size = Vector2(58, 58)
+
+[node name="ArrowIcon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(38, 38)
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

@@ -1,20 +1,14 @@
 class_name UnitCommandController
 extends Node2D
 
-const BattleUnitScript = preload("res://scripts/unit.gd")
-
 signal reserve_changed(kind: StringName, remaining: int)
 
 var game
 var reserve_units: Dictionary = {
-	&"militia": 12,
-	&"archer": 7,
-	&"spearman": 5,
-	&"swordsman": 5,
-	&"crossbowman": 4,
-	&"light_cavalry": 3,
-	&"heavy_cavalry": 2
+	&"swordsman": 100,
+	&"archer": 100,
 }
+const DEPLOYMENT_SPACING := 22.0
 var selected_reserve_kind: StringName = &""
 var selected_units: Array[BattleUnit] = []
 var selected_formation: StringName = &"rectangle"
@@ -28,6 +22,99 @@ var last_left_click_time := -1.0
 func setup(game_node: Node) -> void:
 	game = game_node
 	set_process_unhandled_input(false)
+
+
+func reset_deployment_reserve() -> void:
+	reserve_units = {
+		&"swordsman": 100,
+		&"archer": 100,
+	}
+	selected_reserve_kind = &""
+
+
+func place_selected_unit(position: Vector2) -> void:
+	if selected_reserve_kind.is_empty():
+		return
+	var reserve_kind := selected_reserve_kind
+	var count := get_reserve_count(reserve_kind)
+	if count <= 0:
+		return
+	var positions := _find_deployment_square(position, count)
+	if positions.is_empty():
+		game.status_label.text = "Не найдено свободного места для всего отряда квадратом."
+		return
+	var kind_map := {
+		&"militia": &"shield",
+		&"swordsman": &"light_sword",
+		&"spearman": &"pikeman",
+		&"archer": &"archer",
+		&"crossbowman": &"crossbow",
+		&"light_cavalry": &"light_cavalry",
+		&"heavy_cavalry": &"heavy_cavalry"
+	}
+	for unit_position in positions:
+		game.spawn_unit(kind_map[reserve_kind], &"defender", unit_position)
+	reserve_units[reserve_kind] = 0
+	selected_reserve_kind = &""
+	reserve_changed.emit(reserve_kind, 0)
+	game.status_label.text = "%s ×%d размещены квадратом." % [
+		unit_name(reserve_kind), count
+	]
+	game.update_ui()
+
+
+func _find_deployment_square(target_position: Vector2, count: int) -> Array[Vector2]:
+	var map: WorldMap = game.world_map
+	var candidate_centers: Array[Vector2] = []
+	var bounds := map.castle_cell_bounds()
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if not map.castle_contains_cell(cell):
+				continue
+			var tile: int = map.get_tile(x, y)
+			if tile in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+				candidate_centers.append(map.to_world(cell))
+	candidate_centers.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		return a.distance_squared_to(target_position) < b.distance_squared_to(target_position))
+
+	var occupied_positions: Array[Vector2] = []
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.faction == &"defender":
+			occupied_positions.append(unit.global_position)
+	for center in candidate_centers:
+		var positions := _square_positions(center, count)
+		if _is_clear_deployment_square(positions, occupied_positions):
+			return positions
+	return []
+
+
+func _square_positions(center: Vector2, count: int) -> Array[Vector2]:
+	var positions: Array[Vector2] = []
+	var side := ceili(sqrt(float(count)))
+	var half_span := float(side - 1) * DEPLOYMENT_SPACING * 0.5
+	for index in count:
+		var column := index % side
+		var row := index / side
+		positions.append(center + Vector2(
+				float(column) * DEPLOYMENT_SPACING - half_span,
+				float(row) * DEPLOYMENT_SPACING - half_span))
+	return positions
+
+
+func _is_clear_deployment_square(positions: Array[Vector2],
+		occupied_positions: Array[Vector2]) -> bool:
+	for position in positions:
+		var cell: Vector2i = game.world_map.to_grid(position)
+		if not game.world_map.castle_contains_cell(cell):
+			return false
+		var tile: int = game.world_map.get_tile(cell.x, cell.y)
+		if tile not in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+			return false
+		for occupied in occupied_positions:
+			if position.distance_squared_to(occupied) < 324.0:
+				return false
+	return true
 
 
 func handle_input(event: InputEvent) -> void:
@@ -77,7 +164,7 @@ func _draw() -> void:
 
 func select_reserve_unit(kind: StringName) -> void:
 	selected_reserve_kind = kind
-	game.status_label.text = "Разместите отряд: " + unit_name(kind) + " (ЛКМ)"
+	game.status_label.text = "Разместите отряд в замке: " + unit_name(kind) + " (ЛКМ)"
 
 
 func get_reserve_count(kind: StringName) -> int:
@@ -86,7 +173,7 @@ func get_reserve_count(kind: StringName) -> int:
 
 func _handle_left_click(position: Vector2) -> void:
 	if not selected_reserve_kind.is_empty():
-		_deploy_unit(position)
+		place_selected_unit(position)
 		return
 	var clicked_unit: BattleUnit
 	var nearest_distance := INF
@@ -112,34 +199,10 @@ func _handle_left_click(position: Vector2) -> void:
 	game.status_label.text = "Выбрано: %d" % selected_units.size()
 
 
-func _deploy_unit(position: Vector2) -> void:
-	var reserve_kind := selected_reserve_kind
-	if get_reserve_count(reserve_kind) <= 0:
-		game.status_label.text = "Резерв этого типа исчерпан"
-		selected_reserve_kind = &""
-		return
-	var kind_map := {
-		&"militia": &"shield",
-		&"swordsman": &"light_sword",
-		&"spearman": &"pikeman",
-		&"archer": &"archer",
-		&"crossbowman": &"crossbow",
-		&"light_cavalry": &"light_cavalry",
-		&"heavy_cavalry": &"heavy_cavalry"
-	}
-	game.spawn_unit(kind_map[reserve_kind], &"defender", position)
-	reserve_units[reserve_kind] -= 1
-	reserve_changed.emit(reserve_kind, reserve_units[reserve_kind])
-	game.status_label.text = "%s размещён. Осталось: %d" % [
-		unit_name(reserve_kind), reserve_units[reserve_kind]
-	]
-	game.update_ui()
-
-
 func unit_name(kind: StringName) -> String:
 	match kind:
 		&"militia": return "пехота со щитом"
-		&"swordsman": return "мечники"
+		&"swordsman": return "мечники со щитами"
 		&"spearman": return "копейщики"
 		&"archer": return "лучники"
 		&"crossbowman": return "арбалетчики"

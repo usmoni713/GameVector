@@ -1,0 +1,257 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/supply_routes_menu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/supply_route_map.tscn" id="2_map"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="4_theme"]
+
+[node name="SupplyRoutesMenu" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("4_theme")
+
+[node name="Shade" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.015, 0.022, 0.04, 0.9)
+
+[node name="OuterMargin" type="MarginContainer" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Layout" type="HBoxContainer" parent="Screen/OuterMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MapPanel" type="PanelContainer" parent="Screen/OuterMargin/Layout"]
+custom_minimum_size = Vector2(480, 400)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="MapSurface" type="Control" parent="Screen/OuterMargin/Layout/MapPanel"]
+layout_mode = 2
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -9.0
+clip_contents = true
+
+[node name="RouteMap" parent="Screen/OuterMargin/Layout/MapPanel/MapSurface" instance=ExtResource("2_map")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CityMarkerLayer" type="Control" parent="Screen/OuterMargin/Layout/MapPanel/MapSurface"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SidebarPanel" type="PanelContainer" parent="Screen/OuterMargin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SidebarMargin" type="MarginContainer" parent="Screen/OuterMargin/Layout/SidebarPanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Sidebar" type="VBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CloseButton" type="Button" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Header"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+tooltip_text = "Закрыть · Esc"
+
+[node name="Title" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "ТОРГОВЫЕ ПУТИ"
+horizontal_alignment = 1
+
+[node name="HeaderSpacer" type="Control" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Header"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+
+[node name="Balances" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="GoldIcon" type="TextureRect" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Balances"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldBalance" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Balances"]
+layout_mode = 2
+
+[node name="FoodIcon" type="TextureRect" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Balances"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FoodBalance" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Balances"]
+layout_mode = 2
+
+[node name="RoutePointsLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "ОЧКИ ТОРГОВЫХ ПУТЕЙ · 0"
+
+[node name="StatusLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "За отражение каждой волны начисляется 1 очко. Новый путь стоит 1 очко."
+autowrap_mode = 3
+
+[node name="RouteCountLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+
+[node name="RouteListScroll" type="ScrollContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RouteList" type="VBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/RouteListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="SelectedPanel" type="PanelContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+
+[node name="SelectedMargin" type="MarginContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/SelectedPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="SelectedLayout" type="VBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/SelectedPanel/SelectedMargin"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="SelectedTitle" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/SelectedPanel/SelectedMargin/SelectedLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+
+[node name="SelectedDetails" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/SelectedPanel/SelectedMargin/SelectedLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ConvoyPanel" type="PanelContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+
+[node name="ConvoyLayout" type="VBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="ConvoyHeading" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel/ConvoyLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "ОБОЗЫ В ПУТИ"
+
+[node name="ConvoyRow" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel/ConvoyLayout"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ConvoyStatusLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel/ConvoyLayout/ConvoyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Legend" type="VBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="FogLegend" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="FogMarker" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/FogLegend"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+text = "?"
+horizontal_alignment = 1
+
+[node name="FogLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/FogLegend"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Туман войны"
+
+[node name="CastleLegend" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="CastleIcon" type="TextureRect" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/CastleLegend"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CastleLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/CastleLegend"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Замок"
+
+[node name="RouteLegend" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="RouteIcon" type="TextureRect" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/RouteLegend"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RouteLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/RouteLegend"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Торговый путь"
+
+[node name="ActionButton" type="Button" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "ПОДТВЕРДИТЬ"

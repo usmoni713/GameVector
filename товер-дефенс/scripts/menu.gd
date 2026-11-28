@@ -1,15 +1,26 @@
+@tool
 extends Control
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const MAIN_MENU_BUTTON_PATH := "MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout/"
 
 var slot_panel: PanelContainer
 var setup_panel: PanelContainer
+var main_panel: PanelContainer
+var modal_shade: ColorRect
 var difficulty_button: OptionButton
 var size_button: OptionButton
 var slot_button: OptionButton
 var tutorial_check: CheckButton
 var fast_resources_check: CheckButton
+var campaign_check: CheckButton
 var waves_check: OptionButton
+var day_clock_label: Label
+var castle_layer: Node2D
+var sky_elapsed := 130.0
+var sky_redraw_timer := 0.0
+const DAY_CYCLE_SECONDS := 180.0
+const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
 static var pending_config: Dictionary = {}
 
 
@@ -18,161 +29,315 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	theme = PixelThemeScript.create_theme()
+	_apply_menu_theme()
+	clip_contents = true
+	castle_layer = get_node("CastleLayer")
+	main_panel = get_node("MainPanel")
+	modal_shade = get_node("ModalShade")
+	day_clock_label = get_node("MainPanel/Margin/Layout/DayClockLabel")
+	slot_panel = get_node("SlotsPanel")
+	setup_panel = get_node("SetupPanel")
+	difficulty_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") as OptionButton
+	size_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/MapSizeRow/MapSize") as OptionButton
+	slot_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow/SaveSlot") as OptionButton
+	waves_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/WavesRow/Waves") as OptionButton
+	tutorial_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/Tutorial") as CheckButton
+	fast_resources_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/FastResources") as CheckButton
+	campaign_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/Campaign") as CheckButton
+	_populate_setup_options()
+	if Engine.is_editor_hint():
+		_fit_castle_layer()
+		_update_castle_tint()
+		_update_day_clock()
+		_layout_dialogs()
+		return
 
-	var background := TextureRect.new()
-	background.texture = load("res://assets_improved/pixel_native/menu/menu_background.png")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(background)
-
-	var panel := TextureRect.new()
-	panel.texture = load("res://assets_improved/pixel_native/menu/panel.png")
-	panel.position = Vector2(80, 150)
-	panel.size = Vector2(360, 420)
-	panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	panel.stretch_mode = TextureRect.STRETCH_SCALE
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(panel)
-
-	var layout := VBoxContainer.new()
-	layout.position = Vector2(125, 210)
-	layout.size = Vector2(270, 300)
-	layout.add_theme_constant_override("separation", 16)
-	add_child(layout)
-
-	var title := Label.new()
-	title.text = "ALDMARK\nCALLS FOR AID"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 30)
-	layout.add_child(title)
-
-	add_menu_button(layout, "Новая игра", start_new_game)
-	add_menu_button(layout, "Загрузить игру", show_slots)
-	add_menu_button(layout, "Выход", quit_game)
-
-	slot_panel = PanelContainer.new()
-	slot_panel.visible = false
-	slot_panel.position = Vector2(500, 230)
-	slot_panel.size = Vector2(420, 260)
-	add_child(slot_panel)
-
-	var slot_layout := VBoxContainer.new()
-	slot_layout.add_theme_constant_override("separation", 10)
-	slot_panel.add_child(slot_layout)
-
-	var slot_title := Label.new()
-	slot_title.text = "Слоты сохранения"
-	slot_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slot_layout.add_child(slot_title)
-
+	Sfx.music_for("menu")
 	for slot in range(1, 4):
-		var slot_row := HBoxContainer.new()
-		slot_layout.add_child(slot_row)
-		var load_button := Button.new()
-		load_button.text = "Загрузить слот %d" % slot
-		load_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		load_button.pressed.connect(load_slot.bind(slot))
-		slot_row.add_child(load_button)
-		var delete_button := Button.new()
-		delete_button.text = "Удалить"
-		delete_button.pressed.connect(delete_slot.bind(slot))
-		slot_row.add_child(delete_button)
-
-	var back_button := Button.new()
-	back_button.text = "Назад"
-	back_button.pressed.connect(show_slots)
-	slot_layout.add_child(back_button)
-
-	setup_panel = PanelContainer.new()
-	setup_panel.visible = false
-	setup_panel.position = Vector2(470, 150)
-	setup_panel.size = Vector2(620, 430)
-	add_child(setup_panel)
-
-	var setup_layout := VBoxContainer.new()
-	setup_layout.add_theme_constant_override("separation", 10)
-	setup_panel.add_child(setup_layout)
-
-	var setup_title := Label.new()
-	setup_title.text = "Настройка осады"
-	setup_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	setup_layout.add_child(setup_title)
-
-	difficulty_button = add_option(setup_layout, "Сложность", ["Обучающая", "Стандартная", "Тяжёлая", "Экстремальная"])
-	size_button = add_option(setup_layout, "Размер карты", ["Малая", "Средняя", "Большая"])
-	slot_button = add_option(setup_layout, "Сохранение", ["Слот 1", "Слот 2", "Слот 3"])
-	waves_check = add_option(setup_layout, "Количество волн", ["5", "7", "10", "Без лимита"])
-
-	tutorial_check = CheckButton.new()
-	tutorial_check.text = "Обучение и подсказки"
-	tutorial_check.button_pressed = true
-	setup_layout.add_child(tutorial_check)
-
-	fast_resources_check = CheckButton.new()
-	fast_resources_check.text = "Ускоренное производство"
-	setup_layout.add_child(fast_resources_check)
-
-	var setup_actions := HBoxContainer.new()
-	setup_layout.add_child(setup_actions)
-	var start_button := Button.new()
-	start_button.text = "Начать осаду"
-	start_button.pressed.connect(confirm_new_game)
-	setup_actions.add_child(start_button)
-	var setup_back := Button.new()
-	setup_back.text = "Назад"
-	setup_back.pressed.connect(show_setup)
-	setup_actions.add_child(setup_back)
+		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
+		slot_row.get_node("LoadButton").pressed.connect(load_slot.bind(slot))
+		slot_row.get_node("DeleteButton").pressed.connect(delete_slot.bind(slot))
+	get_node("SlotsPanel/Margin/Layout/BackButton").pressed.connect(_close_dialogs)
+	get_node("SetupPanel/Margin/Layout/Actions/StartButton").pressed.connect(confirm_new_game)
+	get_node("SetupPanel/Margin/Layout/Actions/BackButton").pressed.connect(_close_dialogs)
+	get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton").pressed.connect(start_new_game)
+	get_node(MAIN_MENU_BUTTON_PATH + "LoadGameButton").pressed.connect(show_slots)
+	get_node(MAIN_MENU_BUTTON_PATH + "ExitButton").pressed.connect(quit_game)
+	get_viewport().size_changed.connect(_layout_dialogs)
+	get_viewport().size_changed.connect(_fit_castle_layer)
+	_layout_dialogs()
+	_fit_castle_layer()
+	_update_day_clock()
 
 
-func add_menu_button(parent: Container, text: String, callback: Callable) -> void:
+func _populate_setup_options() -> void:
+	for value in ["Обучающая", "Стандартная", "Тяжёлая", "Экстремальная"]:
+		difficulty_button.add_item(value)
+	for value in ["Малая", "Средняя", "Большая"]:
+		size_button.add_item(value)
+	for value in ["Слот 1", "Слот 2", "Слот 3"]:
+		slot_button.add_item(value)
+	for value in ["5", "7", "10", "Без лимита"]:
+		waves_check.add_item(value)
+
+
+func _process(delta: float) -> void:
+	sky_elapsed = fposmod(sky_elapsed + delta, DAY_CYCLE_SECONDS)
+	sky_redraw_timer -= delta
+	_update_castle_tint()
+	if sky_redraw_timer <= 0.0:
+		sky_redraw_timer = 0.04
+		queue_redraw()
+		_update_day_clock()
+
+
+func _draw() -> void:
+	_draw_menu_backdrop()
+
+
+func _draw_menu_backdrop() -> void:
+	var viewport_size := get_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var scale_x := viewport_size.x / MENU_SCENE_SIZE.x
+	var scale_y := viewport_size.y / MENU_SCENE_SIZE.y
+	var phase := sky_elapsed / DAY_CYCLE_SECONDS
+	var sky_tints: Array[Color] = [
+		Color(1.0, 0.7, 0.64),
+		Color(0.68, 0.84, 1.0),
+		Color(1.0, 0.55, 0.36),
+		Color(0.25, 0.32, 0.62),
+		Color(1.0, 0.7, 0.64)
+	]
+	var tint_position := phase * 4.0
+	var tint_segment := mini(3, floori(tint_position))
+	var sky_tint := sky_tints[tint_segment].lerp(
+			sky_tints[tint_segment + 1], tint_position - float(tint_segment))
+	var landscape_tint := _landscape_tint(phase)
+	var night_strength := clampf(-sin(phase * TAU) * 1.5, 0.0, 1.0)
+	var star_alpha := night_strength * 0.72
+
+	_draw_tiled_menu_frame("sky_tile", 0.0, MENU_SCENE_SIZE.y,
+			sky_tint, scale_x, scale_y, viewport_size.x)
+	_draw_menu_frame("stars", Vector2.ZERO, Color(1.0, 1.0, 1.0, star_alpha),
+			scale_x, scale_y)
+	_draw_menu_twinkles(phase, scale_x, scale_y, star_alpha)
+	_draw_moon(phase, scale_x, scale_y, star_alpha)
+	_draw_menu_cloud("cloud/0", Vector2(100.0, 40.0), 2.1,
+			sky_elapsed, scale_x, scale_y, landscape_tint)
+	_draw_menu_cloud("cloud/1", Vector2(20.0, 100.0), 1.2,
+			sky_elapsed, scale_x, scale_y, landscape_tint)
+	_draw_menu_cloud("cloud/2", Vector2(180.0, 58.0), 1.7,
+			sky_elapsed, scale_x, scale_y, landscape_tint)
+	_draw_tiled_menu_frame("hills/far", 118.0, 90.0,
+			landscape_tint, scale_x, scale_y, viewport_size.x)
+	_draw_tiled_menu_frame("hills/mid", 136.0, 80.0,
+			landscape_tint, scale_x, scale_y, viewport_size.x)
+	_draw_menu_frame("pine/1", Vector2(150.0, 131.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_menu_frame("pine/0", Vector2(170.0, 141.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_menu_frame("pine/3", Vector2(190.0, 134.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_menu_frame("pine/1", Vector2(330.0, 137.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_menu_frame("pine/2", Vector2(350.0, 143.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_menu_frame("pine/0", Vector2(365.0, 145.5), landscape_tint,
+			scale_x, scale_y, 1.25)
+	_draw_tiled_menu_frame("hills/near", 154.0, 60.0,
+			landscape_tint, scale_x, scale_y, viewport_size.x)
+	_draw_tiled_menu_frame("ground", 176.0, 40.0,
+			landscape_tint, scale_x, scale_y, viewport_size.x)
+
+
+func _landscape_tint(phase: float) -> Color:
+	var daylight := maxf(0.0, sin(phase * TAU))
+	var twilight := clampf(1.0 - absf(sin(phase * TAU)) * 3.0, 0.0, 1.0)
+	return Color(0.46, 0.53, 0.73).lerp(
+			Color(1.0, 0.98, 0.88), daylight).lerp(
+			Color(1.0, 0.58, 0.43), twilight * 0.72)
+
+
+func _fit_castle_layer() -> void:
+	if castle_layer == null:
+		return
+	var viewport_size := get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	castle_layer.scale = viewport_size / MENU_SCENE_SIZE
+
+
+func _update_castle_tint() -> void:
+	if castle_layer != null:
+		castle_layer.modulate = _landscape_tint(sky_elapsed / DAY_CYCLE_SECONDS)
+
+
+func _draw_tiled_menu_frame(frame_name: String, scene_y: float, scene_height: float,
+		modulate: Color, scale_x: float, scale_y: float, viewport_width: float) -> void:
+	var texture := PixelThemeScript.frame_texture(&"menu_parts", frame_name)
+	if texture == null:
+		return
+	var tile_width := texture.get_width() * scale_x
+	if tile_width <= 0.0:
+		return
+	var tile_count := ceili(viewport_width / tile_width)
+	for tile_index in tile_count:
+		var rect := Rect2(float(tile_index) * tile_width, scene_y * scale_y,
+				tile_width, scene_height * scale_y)
+		draw_texture_rect(texture, rect, false, modulate)
+
+
+func _draw_menu_frame(frame_name: String, scene_position: Vector2,
+		modulate: Color, scale_x: float, scale_y: float,
+		size_multiplier: float = 1.0,
+		atlas_name: StringName = &"menu_parts") -> void:
+	var texture := PixelThemeScript.frame_texture(atlas_name, frame_name)
+	if texture == null:
+		return
+	var frame_size := texture.get_size() * size_multiplier
+	var rect := Rect2(scene_position.x * scale_x, scene_position.y * scale_y,
+			frame_size.x * scale_x, frame_size.y * scale_y)
+	draw_texture_rect(texture, rect, false, modulate)
+
+
+func _draw_menu_cloud(frame_name: String, origin: Vector2, drift: float,
+		elapsed: float, scale_x: float, scale_y: float, modulate: Color) -> void:
+	var texture := PixelThemeScript.frame_texture(&"menu_parts", frame_name)
+	if texture == null:
+		return
+	var scene_x := fposmod(origin.x + elapsed * drift, MENU_SCENE_SIZE.x)
+	scene_x -= texture.get_width()
+	for copy_index in 2:
+		_draw_menu_frame(frame_name,
+				Vector2(scene_x + float(copy_index) * MENU_SCENE_SIZE.x, origin.y),
+				modulate, scale_x, scale_y)
+
+
+func _draw_menu_twinkles(phase: float, scale_x: float, scale_y: float,
+		star_alpha: float) -> void:
+	var positions: Array[Vector2] = [
+		Vector2(54.0, 29.0), Vector2(106.0, 72.0), Vector2(208.0, 32.0),
+		Vector2(275.0, 66.0), Vector2(345.0, 42.0)
+	]
+	for index in positions.size():
+		var frame := int(sky_elapsed * 3.0 + float(index)) % 4
+		var twinkle_alpha := star_alpha * (0.45 + 0.55 * absf(sin(
+				(phase * 4.0 + float(index) * 0.37) * PI)))
+		_draw_menu_frame("twinkle/%d" % frame, positions[index],
+				Color(1.0, 0.94, 0.72, twinkle_alpha),
+				scale_x, scale_y, 1.7)
+
+
+func _draw_moon(phase: float, scale_x: float, scale_y: float,
+		star_alpha: float) -> void:
+	if phase < 0.5 or star_alpha <= 0.01:
+		return
+	var night_progress := (phase - 0.5) * 2.0
+	var moon_position := Vector2(26.0 + night_progress * 318.0,
+			46.0 - sin(night_progress * PI) * 31.0)
+	var moon_alpha := clampf(star_alpha * 1.7, 0.0, 1.0)
+	_draw_menu_frame("moon", moon_position, Color(1.0, 1.0, 0.91, moon_alpha),
+			scale_x, scale_y, 0.42)
+
+
+func _update_day_clock() -> void:
+	if day_clock_label == null:
+		return
+	var phase := sky_elapsed / DAY_CYCLE_SECONDS
+	var total_minutes := posmod(int(phase * 24.0 * 60.0) + 360, 1440)
+	var hour := total_minutes / 60
+	var minute := total_minutes % 60
+	var phase_name := "РАССВЕТ"
+	if phase >= 0.12 and phase < 0.4:
+		phase_name = "ДЕНЬ"
+	elif phase >= 0.4 and phase < 0.6:
+		phase_name = "ЗАКАТ"
+	elif phase >= 0.6 and phase < 0.9:
+		phase_name = "НОЧЬ"
+	day_clock_label.text = "%02d:%02d · %s" % [hour, minute, phase_name]
+
+
+func _apply_menu_theme() -> void:
+	for control_type in ["Button", "OptionButton"]:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			theme.set_stylebox(state, control_type,
+					PixelThemeScript.panel_style(&"game_buttons",
+							"blank/rect/brown/%s" % state))
+		theme.set_stylebox("focus", control_type,
+				PixelThemeScript.panel_style(&"game_buttons",
+						"blank/rect/brown/hover"))
+		theme.set_color("font_color", control_type, Color(0.91, 0.87, 0.78))
+		theme.set_color("font_hover_color", control_type, Color(1.0, 0.91, 0.69))
+		theme.set_color("font_pressed_color", control_type, Color(1.0, 0.86, 0.57))
+		theme.set_color("font_disabled_color", control_type, Color(0.48, 0.47, 0.43))
+	theme.set_color("font_color", "Button", Color(0.91, 0.87, 0.78))
+	theme.set_color("font_hover_color", "Button", Color(1.0, 0.91, 0.69))
+	theme.set_color("font_pressed_color", "Button", Color(1.0, 0.86, 0.57))
+	theme.set_color("font_color", "Label", Color(0.9, 0.86, 0.76))
+	theme.set_color("font_color", "CheckButton", Color(0.9, 0.86, 0.76))
+
+
+func _layout_dialogs() -> void:
+	var viewport_size := get_viewport_rect().size
+	var available_width := maxf(1.0, viewport_size.x - 32.0)
+	var available_height := maxf(1.0, viewport_size.y - 32.0)
+	var main_size := Vector2(minf(470.0, maxf(1.0, viewport_size.x - 48.0)),
+			minf(560.0, maxf(1.0, viewport_size.y - 32.0)))
+	main_panel.custom_minimum_size = main_size
+	main_panel.size = main_size
+	main_panel.position = Vector2(maxf(24.0, viewport_size.x * 0.06),
+			(viewport_size.y - main_size.y) * 0.5)
+	var slot_size := Vector2(
+			minf(460.0, available_width), minf(300.0, available_height))
+	slot_panel.custom_minimum_size = slot_size
+	slot_panel.size = slot_size
+	var setup_size := Vector2(
+			minf(620.0, available_width), minf(470.0, available_height))
+	setup_panel.custom_minimum_size = setup_size
+	setup_panel.size = setup_size
+	slot_panel.position = Vector2(
+			maxf(16.0, (viewport_size.x - slot_panel.size.x) * 0.5),
+			maxf(16.0, (viewport_size.y - slot_panel.size.y) * 0.5))
+	setup_panel.position = Vector2(
+			maxf(16.0, (viewport_size.x - setup_panel.size.x) * 0.5),
+			maxf(16.0, (viewport_size.y - setup_panel.size.y) * 0.5))
+
+
+func add_menu_button(parent: Container, text: String, callback: Callable,
+		primary: bool = false) -> void:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(270, 52)
-	button.add_theme_font_size_override("font_size", 20)
-	var normal := load("res://assets_improved/pixel_native/menu/button_normal.png")
-	var hover := load("res://assets_improved/pixel_native/menu/button_hover.png")
-	var normal_style := StyleBoxTexture.new()
-	normal_style.texture = normal
-	normal_style.texture_margin_left = 12
-	normal_style.texture_margin_top = 8
-	normal_style.texture_margin_right = 12
-	normal_style.texture_margin_bottom = 8
-	var hover_style := StyleBoxTexture.new()
-	hover_style.texture = hover
-	hover_style.texture_margin_left = 12
-	hover_style.texture_margin_top = 8
-	hover_style.texture_margin_right = 12
-	hover_style.texture_margin_bottom = 8
-	button.add_theme_stylebox_override("normal", normal_style)
-	button.add_theme_stylebox_override("hover", hover_style)
-	button.add_theme_stylebox_override("pressed", hover_style)
+	button.custom_minimum_size = Vector2(0, 56 if primary else 50)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", 18 if primary else 16)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if primary:
+		button.add_theme_color_override("font_color", Color(1.0, 0.84, 0.53))
+		button.add_theme_color_override("font_hover_color", Color(1.0, 0.93, 0.7))
+		button.add_theme_color_override("font_pressed_color", Color(1.0, 0.78, 0.42))
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
 
-func add_option(parent: Container, label_text: String, values: Array) -> OptionButton:
-	var row := HBoxContainer.new()
-	parent.add_child(row)
-	var label := Label.new()
-	label.text = label_text
-	label.custom_minimum_size = Vector2(190, 0)
-	row.add_child(label)
-	var button := OptionButton.new()
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for value in values:
-		button.add_item(str(value))
-	row.add_child(button)
-	return button
-
-
 func start_new_game() -> void:
-	show_setup()
+	Sfx.play("ui_open_panel")
+	_show_dialog(setup_panel)
 
 
-func show_setup() -> void:
-	setup_panel.visible = not setup_panel.visible
+func _show_dialog(dialog: PanelContainer) -> void:
+	main_panel.visible = false
+	modal_shade.visible = true
+	slot_panel.visible = dialog == slot_panel
+	setup_panel.visible = dialog == setup_panel
+
+
+func _close_dialogs() -> void:
+	Sfx.play("ui_close_panel")
+	modal_shade.visible = false
+	slot_panel.visible = false
+	setup_panel.visible = false
+	main_panel.visible = true
 
 
 func confirm_new_game() -> void:
@@ -182,19 +347,22 @@ func confirm_new_game() -> void:
 		"save_slot": slot_button.selected + 1,
 		"wave_count": [5, 7, 10, 0][waves_check.selected],
 		"tutorial": tutorial_check.button_pressed,
-		"fast_resources": fast_resources_check.button_pressed
+		"fast_resources": fast_resources_check.button_pressed,
+		"campaign_mode": campaign_check.button_pressed
 	}
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
 func show_slots() -> void:
-	slot_panel.visible = not slot_panel.visible
+	Sfx.play("ui_open_panel")
+	_show_dialog(slot_panel)
 
 
 func load_slot(slot: int) -> void:
 	var save_manager: SaveManager = load("res://scripts/save_manager.gd").new()
 	if save_manager.load_game(slot).is_empty():
 		return
+	pending_config.clear()
 	var game_scene := load("res://scenes/main.tscn")
 	var packed_instance: Node = game_scene.instantiate()
 	packed_instance.call_deferred("load_slot", slot)

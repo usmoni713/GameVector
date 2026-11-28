@@ -1,9 +1,10 @@
 class_name ForestGenerator
 extends RefCounted
 ## Подсистема 5: леса. Массивы неправильной формы (случайное блуждание
-## с утолщением), а не шумовые кляксы: 3–6 крупных массивов + 2–4 рощи.
-## Рваные края, редкие поляны внутри, береговой лес вдоль воды с пропусками.
-## Ставит только Tile.FOREST на свободных тайлах.
+## с утолщением), а не шумовые кляксы: 4–8 крупных массивов + 3–5 рощи,
+## плюс полоса леса по краям карты. Рваные края, редкие поляны внутри,
+## береговой лес вдоль воды с пропусками. Ставит только Tile.FOREST
+## на свободных тайлах.
 
 const PROTECTED := [
 	WorldMap.Tile.WATER, WorldMap.Tile.WALL, WorldMap.Tile.GATE,
@@ -14,14 +15,20 @@ const PROTECTED := [
 
 
 func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
-	# Крупные массивы.
-	var arrays := random.randi_range(3, 6)
+	var castle_wall_buffer := map.castle_wall_buffer_cells()
+	for cell: Vector2i in castle_wall_buffer:
+		if _in_bounds(map, cell) and map.get_tile(cell.x, cell.y) == WorldMap.Tile.FOREST:
+			map.set_tile(cell.x, cell.y, WorldMap.Tile.GRASS)
+	# Крупные массивы — больше и крупнее, чтобы леса были густыми.
+	var arrays := random.randi_range(4, 8)
 	for i in arrays:
-		_grow_massif(map, random, random.randi_range(25, 90))
+		_grow_massif(map, random, random.randi_range(40, 140))
 	# Рощи.
-	var groves := random.randi_range(2, 4)
+	var groves := random.randi_range(3, 5)
 	for g in groves:
-		_grow_massif(map, random, random.randi_range(6, 14))
+		_grow_massif(map, random, random.randi_range(10, 20))
+	# Лесная полоса по краям карты — вместо водных блоков по периметру.
+	_edge_forests(map, random)
 	# Береговой лес: цепочки деревьев вдоль воды с пропусками.
 	_shore_forest(map, random)
 
@@ -42,7 +49,7 @@ func _grow_massif(map: WorldMap, random: RandomNumberGenerator, target: int) -> 
 		if _can_plant(map, cell):
 			map.set_tile(cell.x, cell.y, WorldMap.Tile.FOREST)
 			placed += 1
-		# Соседи в очередь, но с рваным краем: часть пропускаем.
+		# Соседи в очереди, но с рваным краем: часть пропускаем.
 		for offset in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
 			if random.randf() < 0.22:
 				continue
@@ -64,6 +71,19 @@ func _grow_massif(map: WorldMap, random: RandomNumberGenerator, target: int) -> 
 			map.set_tile(any.x, any.y, WorldMap.Tile.GRASS)
 
 
+## Лесная полоса по краям карты (внутри буфера 3 клеток от периметра),
+## чтобы по краям были густые леса, а не вода или пустота.
+func _edge_forests(map: WorldMap, random: RandomNumberGenerator) -> void:
+	var buffer := 3
+	for y in map.rows:
+		for x in map.columns:
+			var dist_to_edge := mini(mini(x, y), mini(map.columns - 1 - x, map.rows - 1 - y))
+			if dist_to_edge > buffer:
+				continue
+			if random.randf() < 0.55:
+				_can_plant_and_set(map, Vector2i(x, y))
+
+
 ## Береговой лес: вдоль клеток воды, с пропусками (каждая 2-я-3-я).
 func _shore_forest(map: WorldMap, random: RandomNumberGenerator) -> void:
 	var candidates: Array[Vector2i] = []
@@ -79,18 +99,23 @@ func _shore_forest(map: WorldMap, random: RandomNumberGenerator) -> void:
 			if near_water:
 				candidates.append(Vector2i(x, y))
 	for cell in candidates:
-		if random.randf() < 0.4 and _can_plant(map, cell):
+		if random.randf() < 0.5 and _can_plant(map, cell):
 			map.set_tile(cell.x, cell.y, WorldMap.Tile.FOREST)
 
 
-## Лес не растёт вплотную к замку игрока (минус 3 клетки от стен).
+## Посадить лес, если можно (обёртка, которая не ломается на защищённых тайлах).
+func _can_plant_and_set(map: WorldMap, cell: Vector2i) -> void:
+	if _can_plant(map, cell):
+		map.set_tile(cell.x, cell.y, WorldMap.Tile.FOREST)
+
+## Лес не растёт внутри буфера вокруг стен замка.
 func _can_plant(map: WorldMap, cell: Vector2i) -> bool:
 	if not _in_bounds(map, cell):
 		return false
 	var tile: int = map.get_tile(cell.x, cell.y)
 	if tile in PROTECTED:
 		return false
-	if cell.distance_to(map.castle_position) < 8.0:
+	if map.castle_wall_buffer_cells().has(cell):
 		return false
 	for reserved in map.reserved_rects:
 		if reserved.has_point(cell):

@@ -5,7 +5,6 @@ extends RefCounted
 ## 0–2 притока. Реки обходят замок игрока (зона отчуждения), берега песчаные.
 ## Заполняет map.rivers / map.river_cells, ставит Tile.WATER.
 
-const CASTLE_CLEARANCE := 8   # реки не подходят ближе к замку игрока
 const MAX_STEPS := 500        # предохранитель от бесконечного русла
 
 
@@ -154,4 +153,5 @@ func _elevation_at(map: WorldMap, cell: Vector2i) -> float:
 
 
 func _near_player_castle(map: WorldMap, cell: Vector2i) -> bool:
-	return cell.distance_to(map.castle_position) < CASTLE_CLEARANCE
+	return map.castle_cell_bounds().grow(1).has_point(cell) \
+			or map.castle_wall_buffer_cells().has(cell)

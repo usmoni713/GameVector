@@ -10,11 +10,12 @@ extends Node
 
 signal warning(text: String)
 
-const GeneralScript = preload("res://scripts/ai/ai_general.gd")
-const WagonScript = preload("res://scripts/ai/supply_wagon.gd")
+const GeneralScene = preload("res://scenes/units/ai_general.tscn")
+const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
+const MINIMUM_ENEMY_ARMY := 200
 ## Множитель дальнего боя в цене (стрелок живёт дольше, чем успевает нанести).
 const RANGED_PRICE_MULT := 2.2
 
@@ -142,6 +143,9 @@ func wave_budget(wave: int) -> int:
 	var idx := clampi(game.difficulty_level, 0, 3)
 	var mult: float = float(_cfg("difficulty_mult", [0.75, 1.0, 1.35, 1.75])[idx])
 	var budget := int(round((base + per_wave * float(wave - 1)) * mult)) + carryover_points
+	if game.course_manager != null and game.course_manager.enabled:
+		budget = int(round(float(budget)
+				* game.course_manager.get_modifier("enemy_budget_mult")))
 	if budget % 2 != 0:
 		budget += 1
 	return maxi(4, budget)
@@ -159,8 +163,20 @@ func launch_wave(wave: int) -> void:
 		general_count = clampi(int(per_wave_generals[wave - 1]), 1, 3)
 	else:
 		general_count = 3
+	if game.course_manager != null and game.course_manager.enabled:
+		general_count = clampi(general_count + int(
+				game.course_manager.get_modifier("enemy_general_count_add")), 1, 3)
+	var final_sides: Array = []
+	if game.course_manager != null and game.course_manager.enabled \
+			and game.course_manager.current_year >= 1015:
+		if bool(game.course_manager.flags.get("single_final_front", false)):
+			general_count = 1
+			final_sides = [2]
+		elif bool(game.course_manager.flags.get("final_north_front", false)):
+			general_count = 2
+			final_sides = [2, 3]
 	var veteran_mult := _veteran_mult(wave)
-	var sides := _pick_sides(general_count)
+	var sides := final_sides if not final_sides.is_empty() else _pick_sides(general_count)
 
 	var total_budget := wave_budget(wave)
 	# Бюджет делится поровну и чётно между генералами.
@@ -168,9 +184,8 @@ func launch_wave(wave: int) -> void:
 	share -= share % 2
 
 	generals.clear()
-	var spawn_index := 0
 	for i in general_count:
-		var general: AIGeneral = GeneralScript.new()
+		var general := GeneralScene.instantiate() as AIGeneral
 		var side: int = sides[i]
 		var tactic_id := _pick_tactic()
 		var general_name := _next_general_name()
@@ -181,7 +196,7 @@ func launch_wave(wave: int) -> void:
 		generals.append(general)
 
 		var banner: BattleUnit = game.spawn_unit(&"enemy_general", &"enemy",
-				general.rally_point + Vector2(0.0, -30.0))
+				general.rally_point + general._world_offset(Vector2(-28.0, 0.0)))
 		if banner != null:
 			banner.max_hp *= (1.0 + float(_cfg("general_hp_bonus", 0.6))) * veteran_mult
 			banner.hp = banner.max_hp
@@ -192,23 +207,40 @@ func launch_wave(wave: int) -> void:
 			budget_for_general = maxi(share, total_budget - share * (general_count - 1))
 			budget_for_general -= budget_for_general % 2
 		var plan := general.build_army(budget_for_general)
+		var planned_units := 0
+		for detachment in plan:
+			planned_units += int(detachment["count"])
+		var minimum_per_general := ceili(float(MINIMUM_ENEMY_ARMY) / general_count)
+		if planned_units < minimum_per_general:
+			plan.append({
+				"kind": &"enemy_infantry",
+				"slot": "infantry",
+				"count": minimum_per_general - planned_units,
+				"formation": "phalanx"
+			})
 
 		warning.emit("👁 Разведка: %s «%s» собирает войско на %s (бюджет %d)" % [
 			general_name, tactic_config(tactic_id).get("название", tactic_id),
 			SIDE_NAMES[side], budget_for_general])
 
-		for detachment in plan:
-			var offsets := general.formation_offsets(detachment["formation"], int(detachment["count"]))
+		var layouts := general.detachment_layout(plan)
+		for detachment_index in plan.size():
+			var detachment: Dictionary = plan[detachment_index]
+			var layout: Dictionary = layouts[detachment_index]
+			var offsets: Array = layout["offsets"]
+			var lateral_offset := float(layout["lateral"])
 			for u in int(detachment["count"]):
-				var spawn_position: Vector2 = general.rally_point \
-						+ general._world_offset(offsets[u]) \
-						+ Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0))
+				var local_offset: Vector2 = offsets[u] + Vector2(0.0, lateral_offset)
+				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
+				var spawn_position := rally_slot \
+						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
 				var unit: BattleUnit = game.spawn_unit(detachment["kind"], &"enemy", spawn_position)
 				if unit != null:
 					unit.max_hp *= veteran_mult
 					unit.hp = unit.max_hp
 					general.recruit(unit)
-				spawn_index += 1
+					unit.ai_rally_point = rally_slot
+					unit.army_formation = str(detachment["formation"])
 
 	for general in generals:
 		general.initial_strength = maxi(1, general.army_strength())
@@ -260,11 +292,47 @@ func _veteran_mult(wave: int) -> float:
 
 
 func _pick_sides(count: int) -> Array:
-	if count == 1:
-		return [randi_range(0, 3)]
-	if count == 2:
-		return [[0, 1], [2, 3]][randi_range(0, 1)]
-	return [[0, 1, 2], [0, 2, 3], [1, 2, 3]][randi_range(0, 2)]
+	var defenders: Array[BattleUnit] = []
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
+			defenders.append(unit)
+	var sides: Array = []
+	for side in 4:
+		sides.append({"side": side, "score": _flank_defense_score(side, defenders)})
+	var picked: Array = []
+	for _i in mini(count, sides.size()):
+		var best_index := 0
+		for index in range(1, sides.size()):
+			var current_score := float(sides[index]["score"])
+			var best_score := float(sides[best_index]["score"])
+			if current_score < best_score \
+					or (is_equal_approx(current_score, best_score) and randf() < 0.5):
+				best_index = index
+		picked.append(int(sides[best_index]["side"]))
+		sides.remove_at(best_index)
+	return picked
+
+
+func _flank_defense_score(side: int, defenders: Array[BattleUnit]) -> float:
+	var direction := _side_direction(side)
+	var castle := castle_world()
+	var wall_distance := _castle_wall_distance(direction)
+	var score := 0.0
+	for unit in defenders:
+		var relative := unit.global_position - castle
+		var forward := relative.dot(direction)
+		if forward < -float(WorldMap.TILE_SIZE):
+			continue
+		var lateral := absf(relative.cross(direction))
+		var lateral_cover := clampf(1.0 - lateral / 240.0, 0.0, 1.0)
+		if lateral_cover <= 0.0:
+			continue
+		var depth_cover := clampf((forward + float(WorldMap.TILE_SIZE))
+				/ maxf(1.0, wall_distance + float(WorldMap.TILE_SIZE)), 0.15, 1.0)
+		var health_ratio := clampf(unit.hp / maxf(1.0, unit.max_hp), 0.25, 1.0)
+		var range_bonus := 1.0 + clampf(unit.attack_range / 400.0, 0.0, 0.25)
+		score += depth_cover * lateral_cover * health_ratio * range_bonus
+	return score
 
 
 ## ---------- Геометрия ----------
@@ -279,39 +347,71 @@ func castle_world() -> Vector2:
 
 func _edge_point(side: int) -> Vector2:
 	var size := map_size()
+	var point: Vector2
 	match side:
-		0: return Vector2(30.0, randf_range(80.0, size.y - 80.0))
-		1: return Vector2(size.x - 30.0, randf_range(80.0, size.y - 80.0))
-		2: return Vector2(randf_range(80.0, size.x - 80.0), 30.0)
-		_: return Vector2(randf_range(80.0, size.x - 80.0), size.y - 30.0)
+		0: point = Vector2(30.0, randf_range(80.0, size.y - 80.0))
+		1: point = Vector2(size.x - 30.0, randf_range(80.0, size.y - 80.0))
+		2: point = Vector2(randf_range(80.0, size.x - 80.0), 30.0)
+		_: point = Vector2(randf_range(80.0, size.x - 80.0), size.y - 30.0)
+	return game.world_map.nearest_passable_world(point, true)
+
+
+func _edge_spawn_point(side: int) -> Vector2:
+	var size := map_size()
+	var point: Vector2
+	match side:
+		0: point = Vector2(WorldMap.TILE_SIZE, size.y * 0.5)
+		1: point = Vector2(size.x - WorldMap.TILE_SIZE, size.y * 0.5)
+		2: point = Vector2(size.x * 0.5, WorldMap.TILE_SIZE)
+		_: point = Vector2(size.x * 0.5, size.y - WorldMap.TILE_SIZE)
+	return game.world_map.nearest_passable_world(point, true)
 
 
 func _rally_point(side: int) -> Vector2:
-	var point := _edge_point(side)
-	var direction := (castle_world() - point).normalized()
-	# Большой замок: сбор в 90px ЗА кольцом стен, а не от центра.
-	var offset := _castle_wall_distance(direction) + 90.0
-	return castle_world() - direction * offset
+	return _edge_spawn_point(side)
+
+
+func _side_direction(side: int) -> Vector2:
+	match side:
+		0: return Vector2.LEFT
+		1: return Vector2.RIGHT
+		2: return Vector2.UP
+		_: return Vector2.DOWN
 
 
 ## Расстояние от центра замка до кольца стен вдоль направления (пиксели).
 func _castle_wall_distance(direction: Vector2) -> float:
-	var hw := float(WorldMap.CASTLE_HALF_W) * WorldMap.TILE_SIZE
-	var hh := float(WorldMap.CASTLE_HALF_H) * WorldMap.TILE_SIZE
-	var tx := hw / absf(direction.x) if absf(direction.x) > 0.001 else INF
-	var ty := hh / absf(direction.y) if absf(direction.y) > 0.001 else INF
-	return minf(tx, ty)
+	var world_map: WorldMap = game.world_map
+	var center := world_map.castle_center_world()
+	var vertices := world_map.castle_wall_vertices()
+	var best := INF
+	for index in vertices.size():
+		var start := world_map.to_world(vertices[index]) - center
+		var finish := world_map.to_world(vertices[(index + 1) % vertices.size()]) - center
+		var edge := finish - start
+		var denominator := direction.cross(edge)
+		if absf(denominator) < 0.001:
+			continue
+		var distance := start.cross(edge) / denominator
+		var along_edge := start.cross(direction) / denominator
+		if distance >= 0.0 and along_edge >= 0.0 and along_edge <= 1.0:
+			best = minf(best, distance)
+	return 0.0 if is_inf(best) else best
 
 
 func _advance_point(side: int) -> Vector2:
 	var castle := castle_world()
-	var point := _edge_point(side)
-	var direction := (castle - point).normalized()
+	var direction := _side_direction(side)
 	var wall := _castle_wall_distance(direction)
-	var candidate := castle - direction * (wall + 280.0)
-	if candidate.distance_to(castle) < wall + 200.0:
-		candidate = castle - direction * (wall + 200.0)
-	return candidate
+	return game.world_map.nearest_passable_world(
+			castle + direction * (wall + 280.0), true)
+
+
+func assault_point(side: int) -> Vector2:
+	var direction := _side_direction(side)
+	var distance := _castle_wall_distance(direction) + float(WorldMap.TILE_SIZE)
+	return game.world_map.nearest_passable_world(
+			castle_world() + direction * distance, bool(game.get("gate_open")))
 
 
 func sap_point(side: int) -> Vector2:
@@ -336,11 +436,14 @@ func _process(delta: float) -> void:
 		_spawn_wagon()
 		var base := float(_cfg("supply/wagon_interval", 26.0))
 		var jitter := float(_cfg("supply/wagon_interval_jitter", 6.0))
-		wagon_timer = base + randf_range(-jitter, jitter)
+		var interval := base + randf_range(-jitter, jitter)
+		if game.course_manager != null and game.course_manager.enabled:
+			interval *= game.course_manager.get_modifier("wagon_interval_mult")
+		wagon_timer = maxf(4.0, interval)
 
 
 func _spawn_wagon() -> void:
-	var wagon: SupplyWagon = WagonScript.new()
+	var wagon := WagonScene.instantiate() as SupplyWagon
 	game.add_child(wagon)
 	wagon.global_position = _edge_point(randi_range(0, 3))
 	wagon.configure(game, castle_world() + Vector2(randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)),
@@ -413,7 +516,7 @@ func adopt_existing_enemies() -> void:
 		if distance < best_distance:
 			best_distance = distance
 			best_side = side
-	var general: AIGeneral = GeneralScript.new()
+	var general := GeneralScene.instantiate() as AIGeneral
 	general.setup(game, self, "Заместитель командующего", "escalade", best_side,
 			_rally_point(best_side), _advance_point(best_side), _edge_point(best_side))
 	game.add_child(general)

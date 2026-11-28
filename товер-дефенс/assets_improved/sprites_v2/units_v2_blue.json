@@ -1,0 +1,4653 @@
+{
+ "frames": {
+  "militia/s/idle0": {
+   "frame": [
+    0,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/idle1": {
+   "frame": [
+    48,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk0": {
+   "frame": [
+    96,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk1": {
+   "frame": [
+    144,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk2": {
+   "frame": [
+    192,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk3": {
+   "frame": [
+    240,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk4": {
+   "frame": [
+    288,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/walk5": {
+   "frame": [
+    336,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/attack0": {
+   "frame": [
+    384,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/attack1": {
+   "frame": [
+    432,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/attack2": {
+   "frame": [
+    480,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/attack3": {
+   "frame": [
+    528,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/hurt": {
+   "frame": [
+    576,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/die0": {
+   "frame": [
+    624,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/die1": {
+   "frame": [
+    672,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/s/dead": {
+   "frame": [
+    720,
+    0,
+    48,
+    48
+   ]
+  },
+  "militia/w/idle0": {
+   "frame": [
+    0,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/idle1": {
+   "frame": [
+    48,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk0": {
+   "frame": [
+    96,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk1": {
+   "frame": [
+    144,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk2": {
+   "frame": [
+    192,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk3": {
+   "frame": [
+    240,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk4": {
+   "frame": [
+    288,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/walk5": {
+   "frame": [
+    336,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/attack0": {
+   "frame": [
+    384,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/attack1": {
+   "frame": [
+    432,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/attack2": {
+   "frame": [
+    480,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/attack3": {
+   "frame": [
+    528,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/hurt": {
+   "frame": [
+    576,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/die0": {
+   "frame": [
+    624,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/die1": {
+   "frame": [
+    672,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/w/dead": {
+   "frame": [
+    720,
+    48,
+    48,
+    48
+   ]
+  },
+  "militia/n/idle0": {
+   "frame": [
+    0,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/idle1": {
+   "frame": [
+    48,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk0": {
+   "frame": [
+    96,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk1": {
+   "frame": [
+    144,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk2": {
+   "frame": [
+    192,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk3": {
+   "frame": [
+    240,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk4": {
+   "frame": [
+    288,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/walk5": {
+   "frame": [
+    336,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/attack0": {
+   "frame": [
+    384,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/attack1": {
+   "frame": [
+    432,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/attack2": {
+   "frame": [
+    480,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/attack3": {
+   "frame": [
+    528,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/hurt": {
+   "frame": [
+    576,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/die0": {
+   "frame": [
+    624,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/die1": {
+   "frame": [
+    672,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/n/dead": {
+   "frame": [
+    720,
+    96,
+    48,
+    48
+   ]
+  },
+  "militia/e/idle0": {
+   "frame": [
+    0,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/idle1": {
+   "frame": [
+    48,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk0": {
+   "frame": [
+    96,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk1": {
+   "frame": [
+    144,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk2": {
+   "frame": [
+    192,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk3": {
+   "frame": [
+    240,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk4": {
+   "frame": [
+    288,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/walk5": {
+   "frame": [
+    336,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/attack0": {
+   "frame": [
+    384,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/attack1": {
+   "frame": [
+    432,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/attack2": {
+   "frame": [
+    480,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/attack3": {
+   "frame": [
+    528,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/hurt": {
+   "frame": [
+    576,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/die0": {
+   "frame": [
+    624,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/die1": {
+   "frame": [
+    672,
+    144,
+    48,
+    48
+   ]
+  },
+  "militia/e/dead": {
+   "frame": [
+    720,
+    144,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/idle0": {
+   "frame": [
+    0,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/idle1": {
+   "frame": [
+    48,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk0": {
+   "frame": [
+    96,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk1": {
+   "frame": [
+    144,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk2": {
+   "frame": [
+    192,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk3": {
+   "frame": [
+    240,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk4": {
+   "frame": [
+    288,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/walk5": {
+   "frame": [
+    336,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/attack0": {
+   "frame": [
+    384,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/attack1": {
+   "frame": [
+    432,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/attack2": {
+   "frame": [
+    480,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/attack3": {
+   "frame": [
+    528,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/hurt": {
+   "frame": [
+    576,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/die0": {
+   "frame": [
+    624,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/die1": {
+   "frame": [
+    672,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/s/dead": {
+   "frame": [
+    720,
+    192,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/idle0": {
+   "frame": [
+    0,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/idle1": {
+   "frame": [
+    48,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk0": {
+   "frame": [
+    96,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk1": {
+   "frame": [
+    144,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk2": {
+   "frame": [
+    192,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk3": {
+   "frame": [
+    240,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk4": {
+   "frame": [
+    288,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/walk5": {
+   "frame": [
+    336,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/attack0": {
+   "frame": [
+    384,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/attack1": {
+   "frame": [
+    432,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/attack2": {
+   "frame": [
+    480,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/attack3": {
+   "frame": [
+    528,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/hurt": {
+   "frame": [
+    576,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/die0": {
+   "frame": [
+    624,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/die1": {
+   "frame": [
+    672,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/w/dead": {
+   "frame": [
+    720,
+    240,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/idle0": {
+   "frame": [
+    0,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/idle1": {
+   "frame": [
+    48,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk0": {
+   "frame": [
+    96,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk1": {
+   "frame": [
+    144,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk2": {
+   "frame": [
+    192,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk3": {
+   "frame": [
+    240,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk4": {
+   "frame": [
+    288,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/walk5": {
+   "frame": [
+    336,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/attack0": {
+   "frame": [
+    384,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/attack1": {
+   "frame": [
+    432,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/attack2": {
+   "frame": [
+    480,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/attack3": {
+   "frame": [
+    528,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/hurt": {
+   "frame": [
+    576,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/die0": {
+   "frame": [
+    624,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/die1": {
+   "frame": [
+    672,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/n/dead": {
+   "frame": [
+    720,
+    288,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/idle0": {
+   "frame": [
+    0,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/idle1": {
+   "frame": [
+    48,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk0": {
+   "frame": [
+    96,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk1": {
+   "frame": [
+    144,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk2": {
+   "frame": [
+    192,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk3": {
+   "frame": [
+    240,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk4": {
+   "frame": [
+    288,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/walk5": {
+   "frame": [
+    336,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/attack0": {
+   "frame": [
+    384,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/attack1": {
+   "frame": [
+    432,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/attack2": {
+   "frame": [
+    480,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/attack3": {
+   "frame": [
+    528,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/hurt": {
+   "frame": [
+    576,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/die0": {
+   "frame": [
+    624,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/die1": {
+   "frame": [
+    672,
+    336,
+    48,
+    48
+   ]
+  },
+  "swordsman/e/dead": {
+   "frame": [
+    720,
+    336,
+    48,
+    48
+   ]
+  },
+  "spearman/s/idle0": {
+   "frame": [
+    0,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/idle1": {
+   "frame": [
+    48,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk0": {
+   "frame": [
+    96,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk1": {
+   "frame": [
+    144,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk2": {
+   "frame": [
+    192,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk3": {
+   "frame": [
+    240,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk4": {
+   "frame": [
+    288,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/walk5": {
+   "frame": [
+    336,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/attack0": {
+   "frame": [
+    384,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/attack1": {
+   "frame": [
+    432,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/attack2": {
+   "frame": [
+    480,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/attack3": {
+   "frame": [
+    528,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/hurt": {
+   "frame": [
+    576,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/die0": {
+   "frame": [
+    624,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/die1": {
+   "frame": [
+    672,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/s/dead": {
+   "frame": [
+    720,
+    384,
+    48,
+    48
+   ]
+  },
+  "spearman/w/idle0": {
+   "frame": [
+    0,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/idle1": {
+   "frame": [
+    48,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk0": {
+   "frame": [
+    96,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk1": {
+   "frame": [
+    144,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk2": {
+   "frame": [
+    192,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk3": {
+   "frame": [
+    240,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk4": {
+   "frame": [
+    288,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/walk5": {
+   "frame": [
+    336,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/attack0": {
+   "frame": [
+    384,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/attack1": {
+   "frame": [
+    432,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/attack2": {
+   "frame": [
+    480,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/attack3": {
+   "frame": [
+    528,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/hurt": {
+   "frame": [
+    576,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/die0": {
+   "frame": [
+    624,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/die1": {
+   "frame": [
+    672,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/w/dead": {
+   "frame": [
+    720,
+    432,
+    48,
+    48
+   ]
+  },
+  "spearman/n/idle0": {
+   "frame": [
+    0,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/idle1": {
+   "frame": [
+    48,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk0": {
+   "frame": [
+    96,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk1": {
+   "frame": [
+    144,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk2": {
+   "frame": [
+    192,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk3": {
+   "frame": [
+    240,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk4": {
+   "frame": [
+    288,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/walk5": {
+   "frame": [
+    336,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/attack0": {
+   "frame": [
+    384,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/attack1": {
+   "frame": [
+    432,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/attack2": {
+   "frame": [
+    480,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/attack3": {
+   "frame": [
+    528,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/hurt": {
+   "frame": [
+    576,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/die0": {
+   "frame": [
+    624,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/die1": {
+   "frame": [
+    672,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/n/dead": {
+   "frame": [
+    720,
+    480,
+    48,
+    48
+   ]
+  },
+  "spearman/e/idle0": {
+   "frame": [
+    0,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/idle1": {
+   "frame": [
+    48,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk0": {
+   "frame": [
+    96,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk1": {
+   "frame": [
+    144,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk2": {
+   "frame": [
+    192,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk3": {
+   "frame": [
+    240,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk4": {
+   "frame": [
+    288,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/walk5": {
+   "frame": [
+    336,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/attack0": {
+   "frame": [
+    384,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/attack1": {
+   "frame": [
+    432,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/attack2": {
+   "frame": [
+    480,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/attack3": {
+   "frame": [
+    528,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/hurt": {
+   "frame": [
+    576,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/die0": {
+   "frame": [
+    624,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/die1": {
+   "frame": [
+    672,
+    528,
+    48,
+    48
+   ]
+  },
+  "spearman/e/dead": {
+   "frame": [
+    720,
+    528,
+    48,
+    48
+   ]
+  },
+  "archer/s/idle0": {
+   "frame": [
+    0,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/idle1": {
+   "frame": [
+    48,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk0": {
+   "frame": [
+    96,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk1": {
+   "frame": [
+    144,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk2": {
+   "frame": [
+    192,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk3": {
+   "frame": [
+    240,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk4": {
+   "frame": [
+    288,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/walk5": {
+   "frame": [
+    336,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/attack0": {
+   "frame": [
+    384,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/attack1": {
+   "frame": [
+    432,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/attack2": {
+   "frame": [
+    480,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/attack3": {
+   "frame": [
+    528,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/hurt": {
+   "frame": [
+    576,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/die0": {
+   "frame": [
+    624,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/die1": {
+   "frame": [
+    672,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/s/dead": {
+   "frame": [
+    720,
+    576,
+    48,
+    48
+   ]
+  },
+  "archer/w/idle0": {
+   "frame": [
+    0,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/idle1": {
+   "frame": [
+    48,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk0": {
+   "frame": [
+    96,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk1": {
+   "frame": [
+    144,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk2": {
+   "frame": [
+    192,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk3": {
+   "frame": [
+    240,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk4": {
+   "frame": [
+    288,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/walk5": {
+   "frame": [
+    336,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/attack0": {
+   "frame": [
+    384,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/attack1": {
+   "frame": [
+    432,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/attack2": {
+   "frame": [
+    480,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/attack3": {
+   "frame": [
+    528,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/hurt": {
+   "frame": [
+    576,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/die0": {
+   "frame": [
+    624,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/die1": {
+   "frame": [
+    672,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/w/dead": {
+   "frame": [
+    720,
+    624,
+    48,
+    48
+   ]
+  },
+  "archer/n/idle0": {
+   "frame": [
+    0,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/idle1": {
+   "frame": [
+    48,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk0": {
+   "frame": [
+    96,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk1": {
+   "frame": [
+    144,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk2": {
+   "frame": [
+    192,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk3": {
+   "frame": [
+    240,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk4": {
+   "frame": [
+    288,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/walk5": {
+   "frame": [
+    336,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/attack0": {
+   "frame": [
+    384,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/attack1": {
+   "frame": [
+    432,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/attack2": {
+   "frame": [
+    480,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/attack3": {
+   "frame": [
+    528,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/hurt": {
+   "frame": [
+    576,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/die0": {
+   "frame": [
+    624,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/die1": {
+   "frame": [
+    672,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/n/dead": {
+   "frame": [
+    720,
+    672,
+    48,
+    48
+   ]
+  },
+  "archer/e/idle0": {
+   "frame": [
+    0,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/idle1": {
+   "frame": [
+    48,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk0": {
+   "frame": [
+    96,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk1": {
+   "frame": [
+    144,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk2": {
+   "frame": [
+    192,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk3": {
+   "frame": [
+    240,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk4": {
+   "frame": [
+    288,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/walk5": {
+   "frame": [
+    336,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/attack0": {
+   "frame": [
+    384,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/attack1": {
+   "frame": [
+    432,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/attack2": {
+   "frame": [
+    480,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/attack3": {
+   "frame": [
+    528,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/hurt": {
+   "frame": [
+    576,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/die0": {
+   "frame": [
+    624,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/die1": {
+   "frame": [
+    672,
+    720,
+    48,
+    48
+   ]
+  },
+  "archer/e/dead": {
+   "frame": [
+    720,
+    720,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/idle0": {
+   "frame": [
+    0,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/idle1": {
+   "frame": [
+    48,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk0": {
+   "frame": [
+    96,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk1": {
+   "frame": [
+    144,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk2": {
+   "frame": [
+    192,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk3": {
+   "frame": [
+    240,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk4": {
+   "frame": [
+    288,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/walk5": {
+   "frame": [
+    336,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/attack0": {
+   "frame": [
+    384,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/attack1": {
+   "frame": [
+    432,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/attack2": {
+   "frame": [
+    480,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/attack3": {
+   "frame": [
+    528,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/hurt": {
+   "frame": [
+    576,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/die0": {
+   "frame": [
+    624,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/die1": {
+   "frame": [
+    672,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/s/dead": {
+   "frame": [
+    720,
+    768,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/idle0": {
+   "frame": [
+    0,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/idle1": {
+   "frame": [
+    48,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk0": {
+   "frame": [
+    96,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk1": {
+   "frame": [
+    144,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk2": {
+   "frame": [
+    192,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk3": {
+   "frame": [
+    240,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk4": {
+   "frame": [
+    288,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/walk5": {
+   "frame": [
+    336,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/attack0": {
+   "frame": [
+    384,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/attack1": {
+   "frame": [
+    432,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/attack2": {
+   "frame": [
+    480,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/attack3": {
+   "frame": [
+    528,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/hurt": {
+   "frame": [
+    576,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/die0": {
+   "frame": [
+    624,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/die1": {
+   "frame": [
+    672,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/w/dead": {
+   "frame": [
+    720,
+    816,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/idle0": {
+   "frame": [
+    0,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/idle1": {
+   "frame": [
+    48,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk0": {
+   "frame": [
+    96,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk1": {
+   "frame": [
+    144,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk2": {
+   "frame": [
+    192,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk3": {
+   "frame": [
+    240,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk4": {
+   "frame": [
+    288,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/walk5": {
+   "frame": [
+    336,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/attack0": {
+   "frame": [
+    384,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/attack1": {
+   "frame": [
+    432,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/attack2": {
+   "frame": [
+    480,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/attack3": {
+   "frame": [
+    528,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/hurt": {
+   "frame": [
+    576,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/die0": {
+   "frame": [
+    624,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/die1": {
+   "frame": [
+    672,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/n/dead": {
+   "frame": [
+    720,
+    864,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/idle0": {
+   "frame": [
+    0,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/idle1": {
+   "frame": [
+    48,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk0": {
+   "frame": [
+    96,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk1": {
+   "frame": [
+    144,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk2": {
+   "frame": [
+    192,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk3": {
+   "frame": [
+    240,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk4": {
+   "frame": [
+    288,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/walk5": {
+   "frame": [
+    336,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/attack0": {
+   "frame": [
+    384,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/attack1": {
+   "frame": [
+    432,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/attack2": {
+   "frame": [
+    480,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/attack3": {
+   "frame": [
+    528,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/hurt": {
+   "frame": [
+    576,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/die0": {
+   "frame": [
+    624,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/die1": {
+   "frame": [
+    672,
+    912,
+    48,
+    48
+   ]
+  },
+  "crossbowman/e/dead": {
+   "frame": [
+    720,
+    912,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/idle0": {
+   "frame": [
+    0,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/idle1": {
+   "frame": [
+    48,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk0": {
+   "frame": [
+    96,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk1": {
+   "frame": [
+    144,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk2": {
+   "frame": [
+    192,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk3": {
+   "frame": [
+    240,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk4": {
+   "frame": [
+    288,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/walk5": {
+   "frame": [
+    336,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/attack0": {
+   "frame": [
+    384,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/attack1": {
+   "frame": [
+    432,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/attack2": {
+   "frame": [
+    480,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/attack3": {
+   "frame": [
+    528,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/hurt": {
+   "frame": [
+    576,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/die0": {
+   "frame": [
+    624,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/die1": {
+   "frame": [
+    672,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/s/dead": {
+   "frame": [
+    720,
+    960,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/idle0": {
+   "frame": [
+    0,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/idle1": {
+   "frame": [
+    48,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk0": {
+   "frame": [
+    96,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk1": {
+   "frame": [
+    144,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk2": {
+   "frame": [
+    192,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk3": {
+   "frame": [
+    240,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk4": {
+   "frame": [
+    288,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/walk5": {
+   "frame": [
+    336,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/attack0": {
+   "frame": [
+    384,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/attack1": {
+   "frame": [
+    432,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/attack2": {
+   "frame": [
+    480,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/attack3": {
+   "frame": [
+    528,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/hurt": {
+   "frame": [
+    576,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/die0": {
+   "frame": [
+    624,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/die1": {
+   "frame": [
+    672,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/w/dead": {
+   "frame": [
+    720,
+    1008,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/idle0": {
+   "frame": [
+    0,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/idle1": {
+   "frame": [
+    48,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk0": {
+   "frame": [
+    96,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk1": {
+   "frame": [
+    144,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk2": {
+   "frame": [
+    192,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk3": {
+   "frame": [
+    240,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk4": {
+   "frame": [
+    288,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/walk5": {
+   "frame": [
+    336,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/attack0": {
+   "frame": [
+    384,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/attack1": {
+   "frame": [
+    432,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/attack2": {
+   "frame": [
+    480,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/attack3": {
+   "frame": [
+    528,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/hurt": {
+   "frame": [
+    576,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/die0": {
+   "frame": [
+    624,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/die1": {
+   "frame": [
+    672,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/n/dead": {
+   "frame": [
+    720,
+    1056,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/idle0": {
+   "frame": [
+    0,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/idle1": {
+   "frame": [
+    48,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk0": {
+   "frame": [
+    96,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk1": {
+   "frame": [
+    144,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk2": {
+   "frame": [
+    192,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk3": {
+   "frame": [
+    240,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk4": {
+   "frame": [
+    288,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/walk5": {
+   "frame": [
+    336,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/attack0": {
+   "frame": [
+    384,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/attack1": {
+   "frame": [
+    432,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/attack2": {
+   "frame": [
+    480,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/attack3": {
+   "frame": [
+    528,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/hurt": {
+   "frame": [
+    576,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/die0": {
+   "frame": [
+    624,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/die1": {
+   "frame": [
+    672,
+    1104,
+    48,
+    48
+   ]
+  },
+  "light_cavalry/e/dead": {
+   "frame": [
+    720,
+    1104,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/idle0": {
+   "frame": [
+    0,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/idle1": {
+   "frame": [
+    48,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk0": {
+   "frame": [
+    96,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk1": {
+   "frame": [
+    144,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk2": {
+   "frame": [
+    192,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk3": {
+   "frame": [
+    240,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk4": {
+   "frame": [
+    288,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/walk5": {
+   "frame": [
+    336,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/attack0": {
+   "frame": [
+    384,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/attack1": {
+   "frame": [
+    432,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/attack2": {
+   "frame": [
+    480,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/attack3": {
+   "frame": [
+    528,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/hurt": {
+   "frame": [
+    576,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/die0": {
+   "frame": [
+    624,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/die1": {
+   "frame": [
+    672,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/s/dead": {
+   "frame": [
+    720,
+    1152,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/idle0": {
+   "frame": [
+    0,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/idle1": {
+   "frame": [
+    48,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk0": {
+   "frame": [
+    96,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk1": {
+   "frame": [
+    144,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk2": {
+   "frame": [
+    192,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk3": {
+   "frame": [
+    240,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk4": {
+   "frame": [
+    288,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/walk5": {
+   "frame": [
+    336,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/attack0": {
+   "frame": [
+    384,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/attack1": {
+   "frame": [
+    432,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/attack2": {
+   "frame": [
+    480,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/attack3": {
+   "frame": [
+    528,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/hurt": {
+   "frame": [
+    576,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/die0": {
+   "frame": [
+    624,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/die1": {
+   "frame": [
+    672,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/w/dead": {
+   "frame": [
+    720,
+    1200,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/idle0": {
+   "frame": [
+    0,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/idle1": {
+   "frame": [
+    48,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk0": {
+   "frame": [
+    96,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk1": {
+   "frame": [
+    144,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk2": {
+   "frame": [
+    192,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk3": {
+   "frame": [
+    240,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk4": {
+   "frame": [
+    288,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/walk5": {
+   "frame": [
+    336,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/attack0": {
+   "frame": [
+    384,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/attack1": {
+   "frame": [
+    432,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/attack2": {
+   "frame": [
+    480,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/attack3": {
+   "frame": [
+    528,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/hurt": {
+   "frame": [
+    576,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/die0": {
+   "frame": [
+    624,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/die1": {
+   "frame": [
+    672,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/n/dead": {
+   "frame": [
+    720,
+    1248,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/idle0": {
+   "frame": [
+    0,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/idle1": {
+   "frame": [
+    48,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk0": {
+   "frame": [
+    96,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk1": {
+   "frame": [
+    144,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk2": {
+   "frame": [
+    192,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk3": {
+   "frame": [
+    240,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk4": {
+   "frame": [
+    288,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/walk5": {
+   "frame": [
+    336,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/attack0": {
+   "frame": [
+    384,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/attack1": {
+   "frame": [
+    432,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/attack2": {
+   "frame": [
+    480,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/attack3": {
+   "frame": [
+    528,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/hurt": {
+   "frame": [
+    576,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/die0": {
+   "frame": [
+    624,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/die1": {
+   "frame": [
+    672,
+    1296,
+    48,
+    48
+   ]
+  },
+  "heavy_cavalry/e/dead": {
+   "frame": [
+    720,
+    1296,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/idle0": {
+   "frame": [
+    0,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/idle1": {
+   "frame": [
+    48,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk0": {
+   "frame": [
+    96,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk1": {
+   "frame": [
+    144,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk2": {
+   "frame": [
+    192,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk3": {
+   "frame": [
+    240,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk4": {
+   "frame": [
+    288,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/walk5": {
+   "frame": [
+    336,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/attack0": {
+   "frame": [
+    384,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/attack1": {
+   "frame": [
+    432,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/attack2": {
+   "frame": [
+    480,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/attack3": {
+   "frame": [
+    528,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/hurt": {
+   "frame": [
+    576,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/die0": {
+   "frame": [
+    624,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/die1": {
+   "frame": [
+    672,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/s/dead": {
+   "frame": [
+    720,
+    1344,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/idle0": {
+   "frame": [
+    0,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/idle1": {
+   "frame": [
+    48,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk0": {
+   "frame": [
+    96,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk1": {
+   "frame": [
+    144,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk2": {
+   "frame": [
+    192,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk3": {
+   "frame": [
+    240,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk4": {
+   "frame": [
+    288,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/walk5": {
+   "frame": [
+    336,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/attack0": {
+   "frame": [
+    384,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/attack1": {
+   "frame": [
+    432,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/attack2": {
+   "frame": [
+    480,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/attack3": {
+   "frame": [
+    528,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/hurt": {
+   "frame": [
+    576,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/die0": {
+   "frame": [
+    624,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/die1": {
+   "frame": [
+    672,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/w/dead": {
+   "frame": [
+    720,
+    1392,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/idle0": {
+   "frame": [
+    0,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/idle1": {
+   "frame": [
+    48,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk0": {
+   "frame": [
+    96,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk1": {
+   "frame": [
+    144,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk2": {
+   "frame": [
+    192,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk3": {
+   "frame": [
+    240,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk4": {
+   "frame": [
+    288,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/walk5": {
+   "frame": [
+    336,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/attack0": {
+   "frame": [
+    384,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/attack1": {
+   "frame": [
+    432,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/attack2": {
+   "frame": [
+    480,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/attack3": {
+   "frame": [
+    528,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/hurt": {
+   "frame": [
+    576,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/die0": {
+   "frame": [
+    624,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/die1": {
+   "frame": [
+    672,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/n/dead": {
+   "frame": [
+    720,
+    1440,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/idle0": {
+   "frame": [
+    0,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/idle1": {
+   "frame": [
+    48,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk0": {
+   "frame": [
+    96,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk1": {
+   "frame": [
+    144,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk2": {
+   "frame": [
+    192,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk3": {
+   "frame": [
+    240,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk4": {
+   "frame": [
+    288,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/walk5": {
+   "frame": [
+    336,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/attack0": {
+   "frame": [
+    384,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/attack1": {
+   "frame": [
+    432,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/attack2": {
+   "frame": [
+    480,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/attack3": {
+   "frame": [
+    528,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/hurt": {
+   "frame": [
+    576,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/die0": {
+   "frame": [
+    624,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/die1": {
+   "frame": [
+    672,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart/e/dead": {
+   "frame": [
+    720,
+    1488,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/idle0": {
+   "frame": [
+    0,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/idle1": {
+   "frame": [
+    48,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk0": {
+   "frame": [
+    96,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk1": {
+   "frame": [
+    144,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk2": {
+   "frame": [
+    192,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk3": {
+   "frame": [
+    240,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk4": {
+   "frame": [
+    288,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/walk5": {
+   "frame": [
+    336,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/attack0": {
+   "frame": [
+    384,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/attack1": {
+   "frame": [
+    432,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/attack2": {
+   "frame": [
+    480,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/attack3": {
+   "frame": [
+    528,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/hurt": {
+   "frame": [
+    576,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/die0": {
+   "frame": [
+    624,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/die1": {
+   "frame": [
+    672,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/s/dead": {
+   "frame": [
+    720,
+    1536,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/idle0": {
+   "frame": [
+    0,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/idle1": {
+   "frame": [
+    48,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk0": {
+   "frame": [
+    96,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk1": {
+   "frame": [
+    144,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk2": {
+   "frame": [
+    192,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk3": {
+   "frame": [
+    240,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk4": {
+   "frame": [
+    288,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/walk5": {
+   "frame": [
+    336,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/attack0": {
+   "frame": [
+    384,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/attack1": {
+   "frame": [
+    432,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/attack2": {
+   "frame": [
+    480,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/attack3": {
+   "frame": [
+    528,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/hurt": {
+   "frame": [
+    576,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/die0": {
+   "frame": [
+    624,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/die1": {
+   "frame": [
+    672,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/w/dead": {
+   "frame": [
+    720,
+    1584,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/idle0": {
+   "frame": [
+    0,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/idle1": {
+   "frame": [
+    48,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk0": {
+   "frame": [
+    96,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk1": {
+   "frame": [
+    144,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk2": {
+   "frame": [
+    192,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk3": {
+   "frame": [
+    240,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk4": {
+   "frame": [
+    288,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/walk5": {
+   "frame": [
+    336,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/attack0": {
+   "frame": [
+    384,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/attack1": {
+   "frame": [
+    432,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/attack2": {
+   "frame": [
+    480,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/attack3": {
+   "frame": [
+    528,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/hurt": {
+   "frame": [
+    576,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/die0": {
+   "frame": [
+    624,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/die1": {
+   "frame": [
+    672,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/n/dead": {
+   "frame": [
+    720,
+    1632,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/idle0": {
+   "frame": [
+    0,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/idle1": {
+   "frame": [
+    48,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk0": {
+   "frame": [
+    96,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk1": {
+   "frame": [
+    144,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk2": {
+   "frame": [
+    192,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk3": {
+   "frame": [
+    240,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk4": {
+   "frame": [
+    288,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/walk5": {
+   "frame": [
+    336,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/attack0": {
+   "frame": [
+    384,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/attack1": {
+   "frame": [
+    432,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/attack2": {
+   "frame": [
+    480,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/attack3": {
+   "frame": [
+    528,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/hurt": {
+   "frame": [
+    576,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/die0": {
+   "frame": [
+    624,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/die1": {
+   "frame": [
+    672,
+    1680,
+    48,
+    48
+   ]
+  },
+  "supply_cart_empty/e/dead": {
+   "frame": [
+    720,
+    1680,
+    48,
+    48
+   ]
+  }
+ },
+ "meta": {
+  "cell": [
+   48,
+   48
+  ],
+  "directions": [
+   "s",
+   "w",
+   "n",
+   "e"
+  ],
+  "frames_order": [
+   "idle0",
+   "idle1",
+   "walk0",
+   "walk1",
+   "walk2",
+   "walk3",
+   "walk4",
+   "walk5",
+   "attack0",
+   "attack1",
+   "attack2",
+   "attack3",
+   "hurt",
+   "die0",
+   "die1",
+   "dead"
+  ],
+  "units": [
+   "militia",
+   "swordsman",
+   "spearman",
+   "archer",
+   "crossbowman",
+   "light_cavalry",
+   "heavy_cavalry",
+   "supply_cart",
+   "supply_cart_empty"
+  ]
+ }
+}

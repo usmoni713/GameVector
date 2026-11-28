@@ -1,6 +1,168 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="5_theme"]
+
+[sub_resource type="StyleBoxFlat" id="MainPanelStyle"]
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.67, 0.42, 0.95)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0, 0, 0, 0)
+shadow_size = 0
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="MenuButtonNormal"]
+bg_color = Color(0.12, 0.15, 0.2, 0.34)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.63, 0.4, 0.48)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MenuButtonHover"]
+bg_color = Color(0.31, 0.25, 0.15, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8, 0.49, 0.96)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MenuButtonPressed"]
+bg_color = Color(0.38, 0.28, 0.15, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.73, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MenuButtonDisabled"]
+bg_color = Color(0.08, 0.09, 0.11, 0.24)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.49, 0.45, 0.28)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MainMenuButtonNormal"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.67, 0.42, 0.56)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MainMenuButtonHover"]
+bg_color = Color(0.82, 0.67, 0.42, 0.1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.82, 0.54, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MainMenuButtonPressed"]
+bg_color = Color(0.82, 0.67, 0.42, 0.18)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.73, 0.38, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="MainMenuButtonDisabled"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.49, 0.45, 0.28)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="ButtonGroupStyle"]
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.67, 0.42, 0.62)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -10,3 +172,380 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+theme = ExtResource("5_theme")
+
+[node name="CastleLayer" type="Node2D" parent="."]
+
+[node name="CastleArtwork" parent="CastleLayer" instance=ExtResource("2_castle")]
+position = Vector2(69.12, 38.88)
+scale = Vector2(0.82, 0.82)
+
+[node name="BackdropShade" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.015, 0.025, 0.045, 0.08)
+
+[node name="MainPanel" type="PanelContainer" parent="."]
+offset_right = 470.0
+offset_bottom = 560.0
+theme_override_styles/panel = SubResource("MainPanelStyle")
+
+[node name="Margin" type="MarginContainer" parent="MainPanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 26
+
+[node name="Layout" type="VBoxContainer" parent="MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+text = "PRINCES' ROOSTER RUMBLE"
+
+[node name="SubtitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
+text = "CALLS FOR AID"
+
+[node name="Divider" type="ColorRect" parent="MainPanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.68, 0.43, 0.2, 0.9)
+
+[node name="IntroLabel" type="Label" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.83, 0.82, 0.76, 1)
+text = "Замок ждёт своего защитника.\nВыберите судьбу похода."
+autowrap_mode = 3
+
+[node name="MenuSpace" type="Control" parent="MainPanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="ButtonGroup" type="PanelContainer" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("ButtonGroupStyle")
+
+[node name="GroupMargin" type="MarginContainer" parent="MainPanel/Margin/Layout/ButtonGroup"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="ButtonsLayout" type="VBoxContainer" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NewGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Новая игра"
+alignment = 0
+
+[node name="LoadGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.81, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Загрузить игру"
+alignment = 0
+
+[node name="ExitButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.81, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Выход"
+alignment = 0
+
+[node name="FooterSpace" type="Control" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DayClockLabel" type="Label" parent="MainPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.67, 0.63, 0.55, 1)
+text = "12:00 · ДЕНЬ"
+
+[node name="ModalShade" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.012, 0.018, 0.03, 0.78)
+
+[node name="SlotsPanel" type="PanelContainer" parent="."]
+visible = false
+offset_right = 460.0
+offset_bottom = 300.0
+theme_override_styles/panel = SubResource("MainPanelStyle")
+
+[node name="Margin" type="MarginContainer" parent="SlotsPanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="Layout" type="VBoxContainer" parent="SlotsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SlotsPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Слоты сохранения"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="SlotsPanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SlotRows" type="VBoxContainer" parent="SlotsPanel/Margin/Layout/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Slot1" type="HBoxContainer" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows"]
+layout_mode = 2
+
+[node name="LoadButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Загрузить слот 1"
+
+[node name="DeleteButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot1"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Удалить"
+
+[node name="Slot2" type="HBoxContainer" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows"]
+layout_mode = 2
+
+[node name="LoadButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Загрузить слот 2"
+
+[node name="DeleteButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot2"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Удалить"
+
+[node name="Slot3" type="HBoxContainer" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows"]
+layout_mode = 2
+
+[node name="LoadButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot3"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Загрузить слот 3"
+
+[node name="DeleteButton" type="Button" parent="SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot3"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Удалить"
+
+[node name="BackButton" type="Button" parent="SlotsPanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Назад"
+
+[node name="SetupPanel" type="PanelContainer" parent="."]
+visible = false
+offset_right = 620.0
+offset_bottom = 470.0
+theme_override_styles/panel = SubResource("MainPanelStyle")
+
+[node name="Margin" type="MarginContainer" parent="SetupPanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="Layout" type="VBoxContainer" parent="SetupPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SetupPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Новая игра"
+horizontal_alignment = 1
+
+[node name="OptionsScroll" type="ScrollContainer" parent="SetupPanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Options" type="VBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="DifficultyRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Сложность"
+
+[node name="Difficulty" type="OptionButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MapSizeRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/MapSizeRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Размер карты"
+
+[node name="MapSize" type="OptionButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/MapSizeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SaveSlotRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Сохранение"
+
+[node name="SaveSlot" type="OptionButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WavesRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/WavesRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Количество волн"
+
+[node name="Waves" type="OptionButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/WavesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Tutorial" type="CheckButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+button_pressed = true
+text = "Обучение и подсказки"
+
+[node name="FastResources" type="CheckButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+text = "Ускоренное производство"
+
+[node name="Campaign" type="CheckButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
+layout_mode = 2
+text = "Поход Владимира (политический курс)"
+
+[node name="Actions" type="HBoxContainer" parent="SetupPanel/Margin/Layout"]
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="SetupPanel/Margin/Layout/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Начать игру"
+
+[node name="BackButton" type="Button" parent="SetupPanel/Margin/Layout/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+text = "Назад"
