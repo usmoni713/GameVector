@@ -409,8 +409,18 @@ func _process(delta: float) -> void:
 
 	target = _acquire_target()
 	if target == null:
-		if faction == &"enemy" and not ai_routed and ai_assault_point != Vector2.ZERO:
-			_step_toward(ai_assault_point, delta)
+		if faction == &"enemy" and not ai_routed and game_ref != null \
+				and game_ref.get("world_map") != null:
+			var wm: WorldMap = game_ref.world_map
+			if bool(game_ref.get("gate_open")) and not on_wall:
+				_step_toward(wm.castle_center_world(), delta)
+			elif on_wall:
+				_tick_scale_wall(delta)
+			elif ai_assault_point != Vector2.ZERO:
+				if global_position.distance_to(ai_assault_point) > 48.0:
+					_step_toward(ai_assault_point, delta)
+				else:
+					_tick_scale_wall(delta)
 		return
 	var distance := global_position.distance_to(target.global_position)
 	if faction == &"enemy" and ai_routed and distance > ai_aggro_range:
@@ -1170,7 +1180,7 @@ func _tick_wall_climb(delta: float) -> void:
 	visible = true
 
 
-func _tick_scale_wall(delta: float, target: BattleUnit) -> void:
+func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 	if not on_wall:
 		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
 			var route := nearest_climb_route(global_position)
@@ -1192,13 +1202,15 @@ func _tick_scale_wall(delta: float, target: BattleUnit) -> void:
 		if climbing_wall:
 			return
 	# На стене: цель на стене — идём по периметру и бьём; иначе слезаем к цели.
-	if target.on_wall:
+	if target != null and target.on_wall:
 		_walk_wall_toward(delta, target.global_position)
 		if global_position.distance_to(target.global_position) <= effective_range() \
 				and cooldown <= 0.0:
 			_attack_target(target)
 		return
-	_descend_toward(delta, target.global_position)
+	var descent_goal := target.global_position if target != null \
+			else (game_ref.world_map as WorldMap).castle_center_world()
+	_descend_toward(delta, descent_goal)
 
 
 ## Ходьба по центр-линии периметра стен к точке.

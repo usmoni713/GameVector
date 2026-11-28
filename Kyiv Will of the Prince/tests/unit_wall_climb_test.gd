@@ -23,6 +23,7 @@ func _run() -> void:
 	var map := WorldMap.new()
 	map.columns = 4
 	map.rows = 4
+	map.castle_position = Vector2i(2, 2)
 	map.tiles.resize(map.rows)
 	for y in range(map.rows):
 		var row: Array = []
@@ -47,6 +48,8 @@ func _run() -> void:
 	var unit := load("res://scripts/unit.gd").new() as BattleUnit
 	unit.game_ref = game
 	unit.position = map.to_world(Vector2i(1, 0))
+	unit.ai_assault_point = unit.global_position
+	unit.add_to_group("battle_units")
 	get_tree().root.add_child(unit)
 
 	unit.faction = &"enemy"
@@ -79,7 +82,11 @@ func _run() -> void:
 		push_error("Enemy ladder approach must be on a traversable cell outside the castle")
 		_finish_test(1, game, unit, target)
 		return
-	unit._tick_scale_wall(0.01, target)
+	if unit._acquire_target(true) != null:
+		push_error("Siege test requires an enemy with no nearby defender target")
+		_finish_test(1, game, unit, target)
+		return
+	unit._process(0.01)
 	if not unit.climbing_wall or unit.visible \
 			or unit.global_position != map.to_world(wall_cell) \
 			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.ENEMY_WALL_CLIMB_DELAY):
@@ -111,7 +118,7 @@ func _run() -> void:
 		return
 
 	target.on_wall = false
-	unit._tick_scale_wall(0.1, target)
+	unit._tick_scale_wall(0.1)
 	if unit.on_wall or map.to_grid(unit.global_position) != Vector2i(2, 2) \
 			or unit._should_scale_wall(target):
 		push_error("Climbers must descend inside and not climb the same wall again")
