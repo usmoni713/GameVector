@@ -55,12 +55,15 @@ func _ready() -> void:
 		return
 	var wave_rect := hud.wave_status_panel.get_global_rect()
 	var phase_rect := hud.phase_panel.get_global_rect()
+	var resource_rect := resource_panel.get_global_rect()
 	if not is_equal_approx(wave_rect.position.x, phase_rect.position.x) \
+			or not is_equal_approx(wave_rect.position.x, resource_rect.position.x) \
 			or not is_equal_approx(wave_rect.size.x, phase_rect.size.x) \
-			or wave_rect.size.x > 280.0 or wave_rect.size.y >= 100.0 \
-			or phase_rect.size.y >= 80.0 \
+			or not is_equal_approx(wave_rect.size.x, resource_rect.size.x) \
+			or wave_rect.size.x > 280.0 \
+			or wave_rect.position.y < resource_rect.end.y \
 			or phase_rect.position.y < wave_rect.end.y:
-		_fail("The smaller wave and phase panels must align and stack cleanly")
+		_fail("Wave and phase panels must match the resource box width below it")
 		return
 	var speed_row := hud.speed_panel.get_node("SpeedLayout/SpeedRow") as HBoxContainer
 	var speed_row_bottom: float = speed_row.get_global_rect().end.y
@@ -86,8 +89,8 @@ func _ready() -> void:
 
 	hud.update_wave_display(3, 14, true)
 	if hud.wave_number_label.text != "ВОЛНА 3" \
-			or hud.wave_timer_label.text != "ДО НАЧАЛА: 14 СЕК":
-		_fail("The next wave and countdown must appear in the top-center panel")
+			or hud.wave_timer_label.text != "ДО ВОЛНЫ: 14с":
+		_fail("The wave and countdown must fit in the resource-width panel")
 		return
 	hud.update_wave_display(3, 0, false)
 	if hud.wave_timer_label.visible:

@@ -305,7 +305,7 @@ func update_wave_display(display_wave: int, seconds_to_wave: int,
 	wave_number_label.text = "ВОЛНА %d" % maxi(1, display_wave)
 	wave_timer_label.visible = show_countdown
 	if show_countdown:
-		wave_timer_label.text = "ДО НАЧАЛА: %d СЕК" % maxi(0, seconds_to_wave)
+		wave_timer_label.text = "ДО ВОЛНЫ: %dс" % maxi(0, seconds_to_wave)
 
 
 func update_game_status(castle_health: float, castle_max_health: float,
@@ -1253,33 +1253,35 @@ func _layout_overlays() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
 	var main_layout := get_node("HUDRoot/MainMargin/MainLayout") as VBoxContainer
-	var center_panel_width := minf(250.0, maxf(220.0, viewport_size.x - 24.0))
+	var resource_panel := get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
 	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	main_margin.position = Vector2(12.0, 12.0)
 	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
+	var resource_width := resource_panel.custom_minimum_size.x
+	var wave_left := main_margin.position.x + 12.0
+	var wave_top := main_margin.position.y + 12.0 \
+			+ resource_panel.get_combined_minimum_size().y + 8.0
 	if wave_status_panel != null:
-		var wave_left := (viewport_size.x - center_panel_width) * 0.5
 		wave_status_panel.anchor_left = 0.0
 		wave_status_panel.anchor_top = 0.0
 		wave_status_panel.anchor_right = 0.0
 		wave_status_panel.anchor_bottom = 0.0
 		wave_status_panel.offset_left = wave_left
-		wave_status_panel.offset_top = 12.0
-		wave_status_panel.offset_right = wave_left + center_panel_width
-		wave_status_panel.offset_bottom = 88.0
+		wave_status_panel.offset_top = wave_top
+		wave_status_panel.offset_right = wave_left + resource_width
+		wave_status_panel.offset_bottom = wave_top + 76.0
 	if phase_panel != null:
-		var phase_left := (viewport_size.x - center_panel_width) * 0.5
-		var phase_top := wave_status_panel.position.y + wave_status_panel.size.y + 6.0 \
-				if wave_status_panel != null else 102.0
+		var phase_top := wave_top + 82.0
 		phase_panel.anchor_left = 0.0
 		phase_panel.anchor_top = 0.0
 		phase_panel.anchor_right = 0.0
 		phase_panel.anchor_bottom = 0.0
-		phase_panel.offset_left = phase_left
+		phase_panel.offset_left = wave_left
 		phase_panel.offset_top = phase_top
-		phase_panel.offset_right = phase_left + center_panel_width
+		phase_panel.offset_right = wave_left + resource_width
 		phase_panel.offset_bottom = phase_top + 68.0
 	if squad_panel != null:
 		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
