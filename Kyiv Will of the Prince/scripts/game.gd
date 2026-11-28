@@ -441,6 +441,8 @@ func start_siege() -> void:
 	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
 	update_ui()
+	if hud != null:
+		hud.show_wave_start_notification(wave)
 
 
 func _spawn_town_residents() -> void:
@@ -923,9 +925,9 @@ func update_ui() -> void:
 	if deployment_menu != null and deployment_menu.visible:
 		phase_text = "Расстановка войск · игра на паузе"
 	elif current_phase == &"build":
-		phase_text = "Подготовка: %d сек | Волна %d" % [ceili(build_time), wave + 1]
+		phase_text = "Подготовка к следующей волне"
 	elif current_phase == &"siege":
-		phase_text = "Осада: волна %d | Замок: %d%%" % [wave, int(castle_hp / castle_max_hp * 100.0)]
+		phase_text = "Осада | Замок: %d%%" % int(castle_hp / castle_max_hp * 100.0)
 	elif current_phase == &"defeat":
 		phase_text = "Замок взят"
 	elif current_phase == &"victory":
@@ -941,6 +943,9 @@ func update_ui() -> void:
 		hud.update_resource_display()
 		hud.update_unit_counts()
 		hud.update_course_display()
+		hud.update_wave_display(
+				wave + 1 if current_phase == &"build" else maxi(1, wave),
+				ceili(build_time), current_phase == &"build")
 		if hud.council_button != null:
 			hud.council_button.visible = current_phase == &"build"
 

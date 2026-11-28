@@ -8,6 +8,39 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	var hud: GameHUD = game.hud
+	var resource_row := hud.get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
+	if resource_row == null or hud.unit_bar.get_parent() != hud.get_node("HUDRoot"):
+		_fail("Resources must stack vertically and the squad bar must be a HUD-level control")
+		return
+	var command_bottom := hud.command_bar.get_global_rect().end.y
+	var unit_bar_top := hud.unit_bar.get_global_rect().position.y
+	if unit_bar_top < command_bottom:
+		_fail("The squad buttons must appear below the command buttons")
+		return
+
+	hud.update_wave_display(3, 14, true)
+	if hud.wave_number_label.text != "ВОЛНА 3" \
+			or hud.wave_timer_label.text != "ДО НАЧАЛА: 14 СЕК":
+		_fail("The next wave and countdown must appear in the top-center panel")
+		return
+	hud.update_wave_display(3, 0, false)
+	if hud.wave_timer_label.visible:
+		_fail("The wave countdown must hide once the wave starts")
+		return
+	hud.show_wave_start_notification(3)
+	if not hud.wave_start_alert.visible \
+			or hud.wave_start_alert_label.text != "НАЧАЛАСЬ ВОЛНА 3!":
+		_fail("Starting a wave must show its blinking red alert")
+		return
+	hud._hide_wave_start_notification()
+	var expected_wave := int(game.wave) + 1
+	game.start_siege()
+	if int(game.wave) != expected_wave or not hud.wave_start_alert.visible \
+			or hud.wave_start_alert_label.text != "НАЧАЛАСЬ ВОЛНА %d!" % expected_wave:
+		_fail("Starting a siege wave must display its matching alert")
+		return
+
 	hud._set_game_speed(2.0)
 	if not is_equal_approx(Engine.time_scale, 2.0) \
 			or not hud.speed_buttons[1].button_pressed:

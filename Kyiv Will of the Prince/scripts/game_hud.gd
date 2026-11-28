@@ -34,6 +34,13 @@ var help_button: Button
 var units_button: Button
 var speed_panel: PanelContainer
 var speed_buttons: Array[Button] = []
+var wave_status_panel: PanelContainer
+var wave_number_label: Label
+var wave_timer_label: Label
+var wave_start_alert: PanelContainer
+var wave_start_alert_label: Label
+var wave_alert_timer: Timer
+var wave_alert_tween: Tween
 var message_inbox_button: Button
 var message_center_panel: PanelContainer
 var message_list: VBoxContainer
@@ -103,7 +110,7 @@ func _apply_editor_preview() -> void:
 		"HorseArcherButton": "light_cavalry", "BogatyrButton": "heavy_cavalry"
 	}
 	for button_name in unit_icons:
-		var button := get_node("HUDRoot/MainMargin/MainLayout/UnitBar/" + button_name) as Button
+		var button := get_node("HUDRoot/UnitBar/" + button_name) as Button
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(
 					&"icons", "portrait/%s" % unit_icons[button_name])
@@ -177,7 +184,7 @@ func _build() -> void:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	status_label = get_node("HUDRoot/MainMargin/MainLayout/StatusLabel") as Label
 
-	_build_unit_bar(get_node("HUDRoot/MainMargin/MainLayout/UnitBar") as Container)
+	_build_unit_bar(get_node("HUDRoot/UnitBar") as Container)
 	_build_command_bar()
 	_build_action_dock()
 	_build_routes_button()
@@ -189,6 +196,7 @@ func _build() -> void:
 	_build_message_center()
 	_build_unit_roster()
 	_build_speed_controls()
+	_build_wave_display()
 	get_viewport().size_changed.connect(_layout_overlays)
 	_layout_overlays()
 
@@ -196,6 +204,8 @@ func _build() -> void:
 func _build_resource_panel(parent: Container) -> void:
 	var panel := parent as PanelContainer
 	panel.theme = pixel_theme
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	panel.custom_minimum_size.x = 150.0
 	gold_value_label = _configure_resource_stat(panel, "GoldStat", "icon/gold", "Золото")
 	food_value_label = _configure_resource_stat(panel, "FoodStat", "icon/food", "Еда")
 	population_value_label = _configure_resource_stat(
@@ -224,6 +234,63 @@ func update_resource_display() -> void:
 	arrows_value_label.text = str(int(game.supply_stocks["arrows"]))
 	armor_value_label.text = str(int(game.supply_stocks["armor"]))
 	weapons_value_label.text = str(int(game.supply_stocks["weapons"]))
+
+
+func _build_wave_display() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	wave_status_panel = get_node("HUDRoot/WaveStatusPanel") as PanelContainer
+	wave_status_panel.theme = pixel_theme
+	wave_number_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveNumberLabel") as Label
+	wave_timer_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveTimerLabel") as Label
+	wave_start_alert = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert") as PanelContainer
+	wave_start_alert_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert/WaveStartAlertLabel") as Label
+
+	var alert_style := StyleBoxFlat.new()
+	alert_style.bg_color = Color(0.48, 0.025, 0.02, 0.96)
+	alert_style.border_color = Color(1.0, 0.2, 0.15, 1.0)
+	alert_style.set_border_width_all(2)
+	alert_style.set_content_margin_all(5.0)
+	wave_start_alert.add_theme_stylebox_override("panel", alert_style)
+
+	wave_alert_timer = Timer.new()
+	wave_alert_timer.one_shot = true
+	wave_alert_timer.ignore_time_scale = true
+	wave_alert_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud_root.add_child(wave_alert_timer)
+	wave_alert_timer.timeout.connect(_hide_wave_start_notification)
+
+
+func update_wave_display(display_wave: int, seconds_to_wave: int,
+		show_countdown: bool) -> void:
+	wave_number_label.text = "ВОЛНА %d" % maxi(1, display_wave)
+	wave_timer_label.visible = show_countdown
+	if show_countdown:
+		wave_timer_label.text = "ДО НАЧАЛА: %d СЕК" % maxi(0, seconds_to_wave)
+
+
+func show_wave_start_notification(wave: int) -> void:
+	wave_start_alert_label.text = "НАЧАЛАСЬ ВОЛНА %d!" % wave
+	wave_start_alert.visible = true
+	wave_start_alert.modulate.a = 1.0
+	if wave_alert_tween != null and wave_alert_tween.is_running():
+		wave_alert_tween.kill()
+	wave_alert_tween = create_tween()
+	wave_alert_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	wave_alert_tween.set_loops(8)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 0.25, 0.2)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 1.0, 0.2)
+	wave_alert_timer.start(3.2)
+
+
+func _hide_wave_start_notification() -> void:
+	if wave_alert_tween != null and wave_alert_tween.is_running():
+		wave_alert_tween.kill()
+	wave_start_alert.visible = false
+	wave_start_alert.modulate.a = 1.0
 
 
 func update_course_display() -> void:
@@ -341,7 +408,7 @@ func _build_command_bar() -> void:
 	command_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	command_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	command_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	command_bar.position.y -= 10.0
+	command_bar.position.y -= 68.0
 	var commands := [
 		["Позиция — удерживать строй", "Позиция", "defend",
 				func(): game.unit_commands.command_hold_position()],
@@ -866,6 +933,13 @@ func _layout_overlays() -> void:
 	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
+	if unit_bar != null:
+		unit_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var unit_bar_size := unit_bar.get_combined_minimum_size()
+		unit_bar.size = unit_bar_size
+		unit_bar.position = Vector2(
+				maxf(8.0, (viewport_size.x - unit_bar_size.x) * 0.5),
+				maxf(8.0, viewport_size.y - unit_bar_size.y - 10.0))
 	if right_action_dock != null:
 		right_action_dock.custom_minimum_size.x = minf(184.0,
 				maxf(152.0, viewport_size.x - 24.0))

@@ -40,9 +40,9 @@ layout_mode = 2
 [node name="ResourcePanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
 layout_mode = 2
 
-[node name="ResourceRow" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
+[node name="ResourceRow" type="VBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 4
 
 [node name="GoldStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
 layout_mode = 2
@@ -171,66 +171,66 @@ mouse_filter = 2
 layout_mode = 2
 text = "Подготовка к осаде. Управление: мышь — выделить/приказ, Esc — пауза, F1 — справка."
 
-[node name="UnitBar" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout"]
-layout_mode = 2
+[node name="UnitBar" type="HBoxContainer" parent="HUDRoot"]
 theme_override_constants/separation = 6
+mouse_filter = 2
 
-[node name="UnitBarLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="UnitBarLabel" type="Label" parent="HUDRoot/UnitBar"]
 layout_mode = 2
 text = "Отряды:"
 mouse_filter = 2
 
-[node name="ShieldButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="ShieldButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="ArcherButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="ArcherButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="PikemanButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="PikemanButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="LightSwordButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="LightSwordButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="CrossbowButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="CrossbowButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="LightCavalryButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="LightCavalryButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="HeavyCavalryButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="HeavyCavalryButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="VarangianButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="VarangianButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="HorseArcherButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="HorseArcherButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="BogatyrButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="BogatyrButton" type="Button" parent="HUDRoot/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
 layout_mode = 2
 text = "0"
 
-[node name="CountsHint" type="Label" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
+[node name="CountsHint" type="Label" parent="HUDRoot/UnitBar"]
 layout_mode = 2
 mouse_filter = 2
 
@@ -442,9 +442,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -260.0
-offset_top = -58.0
+offset_top = -112.0
 offset_right = -12.0
-offset_bottom = -12.0
+offset_bottom = -66.0
 grow_horizontal = 0
 grow_vertical = 0
 
@@ -477,6 +477,43 @@ layout_mode = 2
 toggle_mode = true
 text = "3×"
 tooltip_text = "Ускорить игру втрое"
+
+[node name="WaveStatusPanel" type="PanelContainer" parent="HUDRoot"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -154.0
+offset_top = 12.0
+offset_right = 154.0
+offset_bottom = 122.0
+grow_horizontal = 2
+
+[node name="WaveStatusLayout" type="VBoxContainer" parent="HUDRoot/WaveStatusPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="WaveNumberLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ВОЛНА 1"
+horizontal_alignment = 1
+
+[node name="WaveTimerLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "ДО НАЧАЛА: 45 СЕК"
+horizontal_alignment = 1
+
+[node name="WaveStartAlert" type="PanelContainer" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="WaveStartAlertLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "НАЧАЛАСЬ ВОЛНА!"
+horizontal_alignment = 1
 
 [node name="WarningPanel" type="PanelContainer" parent="HUDRoot"]
 visible = false

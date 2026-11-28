@@ -1,0 +1,71 @@
+# ТЕКСТУРА: TERRAIN (ЗЕМЛЯ И ТЕРРИТОРИЯ)
+# Статус: ✅ ХОРОШО - проверено в отчете "есть_текстуры"
+# Кадров: 541 (auto 470 / ground 37 / decal 34)
+
+## ОПИСАНИЕ СТИЛИ
+**Эстетика:** Пиксель-арт с автотайлом
+**Палитра:** Земные тона
+- Сухая трава: #C1B7A8
+- Грязь: #A0522D
+- Песок: #F5DEB3
+- Трава: #7CFC00
+- Камень: #2F4F4F
+
+**Размер спрайта:** 32×32 пикселя
+**Формат:** PNG с прозрачностью
+**Направления:** 4 направления (север, юг, запад, восток)
+**Автотайл:** blob-автотайл 47 (маска 256 → индекс 0..46 из terrain.json)
+
+## СОВЕРШЕНСТВО
+### ✅ ЕСТЬ В ИГРЕ
+- `terrain/grass/0-3` — 4 вариации травы
+- `terrain/dry_grass/0-3` — сухая трава
+- `terrain/forest_floor/0-3` — пол пола леса
+- `terrain/woodfloor/0-2` — дощатый пол (мосты)
+- `blob-автотайлы auto/dirt_on_grass`
+- `auto/sand_on_grass` — накат песка
+- `auto/flag_on_grass` (0-46) — флаги
+- `auto/water_on_grass/0-46/f0-f3` — анимация воды (4 кадра)
+
+### ❌ НЕ ТРОБУЕТСЯ
+- `bridge/0-1` — настил с перилами (горизонтальный + вертикальный)
+- `ground/field/0-3` — пашня с бороздами
+- `reed/0-1` — камыш по берегам рек
+- `tower/ruined/0-1` — руины башен
+
+## ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+### 1. ДОБАВИТЬ БРОНИ РОДОВ
+- `bridge/0-1` — настил с перилами H и V
+  - Кадры: `bridge/0-1` (H-ориентация), `bridge/1` (V-ориентация)
+  
+### 2. ПАШНЯ И КАМНЫ
+- `ground/field/0-3` — пашня с бороздами (4 варианта)
+  - Кадры: `field/0`, `field/1`, `field/2`, `field/3`
+- `ground/sand/0-3` — песок
+  - Кадры: `sand/0-3`
+- `ground/forest_floor/0-3` — лесной пол
+  - Кадры: `forest_floor/0-3`
+
+### 3. КАМЫШ ПО БЕРЕГАМ РЕК
+- `reed/0-1` — камыш по берегам
+  - Кадры: `reed/0`, `reed/1` (16×24, у кромки воды)
+
+### 3. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art terrain atlas, 541 frames, blob auto-tiling 47, ground textures with dirt and sand variation, forest floor decals, water animation 4 frames, bridge with rails, plowed field, reeds at water edge, vintage pixel art style, 32x32 pixels, retro gaming aesthetic, vintage color palette, CRT filter, retro gaming aesthetic
+```
+
+### 4. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Обновлить `terrain.json` новыми фреймами
+- Добать entries в `terrain.json::meta.blob.lookup`
+- Интегрировать в `world_map.gd::terrain_generator`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Создать `bridge/0-1` с перилами (H и V вариации)
+2. Добать `ground/field/0-3` с бороздами
+3. Добать `reed/0-1` по берегам рек
+4. Интегрировать в `world_map.gd::river_generator`
+5. Добать `terrain/ruined/0-1` для разрушаемых построек
+
+---

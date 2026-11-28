@@ -1,0 +1,69 @@
+# ТЕКСТУРА: UI КНОПКИ
+# Статус: ✅ ХОРОШО - подключена в pixel_art_theme.tres
+# Кадров: 260 (192 кнопки + 60 blank + 8 иконок)
+# Атлас: units_atlas.json с форматом {ключ → [x,y,w,h]}
+
+## ОПИСАНИЕ СТИЛИ
+**Эстетика:** Пиксель-арт 16-bit эпохи
+**Палитра:** Средневековые тона
+- Коричневый: #8B4513
+- Красный: #8B0000
+- Золотой: #FFD700
+- Синий: #4169E1
+- Зеленый: #228B22
+
+**Размер спрайта:** 32×32 или 64×64 пикселя
+**Формат:** PNG с полной прозрачностью (альфа-часть)
+**Направления:** 4 направления (север, юг, запад, восток)
+**Кадры на спрайте:** idle (0-3), hover, pressed, disabled
+
+## СОВЕРШЕНСТВО
+### ✅ ЕСТЬ В ИГРЕ
+- ButtonNormalAtlas: регион (560, 256, 24, 20)
+- ButtonHoverAtlas: регион (585, 256, 24, 20)
+- ButtonPressedAtlas: регион (610, 256, 24, 20)
+- ButtonDisabledAtlas: регион (635, 256, 24, 20)
+- Все стили подключены в pixel_art_theme.gd
+
+### ❌ НЕ ТРОБУЕТСЯ
+- Отдельные катоды для меню настроек (уровень, размер карты, слот)
+- Иконки для HUD кнопок отрядов
+- Новые вариации кнопок для тем инвентаря
+
+## ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+### 1. УВЕЛИЧЕНИЕ КАДРОВ
+- Добать 4 новых катода кнопок для меню настроек:
+  - `difficulty_normal`, `difficulty_hover`, `difficulty_pressed`, `difficulty_disabled`
+  - `map_size_normal`, `map_size_hover`, `map_size_pressed`, `map_size_disabled`
+  - `slot_normal`, `slot_hover`, `slot_pressed`, `slot_disabled`
+
+### 2. НОВЫЕ ИКОНКИ
+- Создать иконки для:
+  - `army_icon` — армия игроков
+  - `gold_icon` — золото
+  - `food_icon` — еда
+  - `weapon_icon` — оружие
+  - `shield_icon` — щит
+
+### 3. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art button set, 32x32 pixels, vintage game UI, vintage color palette, CRT filter, retro gaming aesthetic, buttons with states: normal, hover, pressed, disabled, gold accents, vintage frame, 16-bit style
+```
+
+### 4. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Обновлить `pixel_art_theme.gd` для загрузки новых катодов
+- Добать новые области в `units_atlas.json`:
+  ```json
+  "button_difficulty_normal": {"x": 0, "y": 0, "w": 24, "h": 20},
+  "button_difficulty_hover": {"x": 24, "y": 0, "w": 24, "h": 20},
+  "button_difficulty_pressed": {"x": 48, "y": 0, "w": 24, "h": 20},
+  "button_difficulty_disabled": {"x": 72, "y": 0, "w": 24, "h": 20},
+  ```
+- Интегрировать в `pixel_art_theme.gd::frame_texture()`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Экспортировать кнопки в отдельный атлас `ui_buttons_v2.png`
+2. Добавить анимацию наведения (glow effect)
+3. Создать иконки для HUD элементов
+4. Добавить аnimated состояния (pulsing glow на активных кнопках)
