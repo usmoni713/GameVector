@@ -1307,8 +1307,8 @@ func _layout_overlays() -> void:
 				maxf(12.0, viewport_size.x - right_action_panel.size.x - 12.0),
 				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
 	if speed_panel != null:
-		var speed_size := Vector2(
-				minf(318.0, maxf(260.0, viewport_size.x - 24.0)), 172.0)
+		var speed_size := speed_panel.get_combined_minimum_size()
+		speed_size.x = minf(speed_size.x, viewport_size.x - 24.0)
 		var speed_right := viewport_size.x - 12.0
 		var speed_bottom := right_action_panel.position.y - 10.0 \
 				if right_action_panel != null else viewport_size.y - 12.0
