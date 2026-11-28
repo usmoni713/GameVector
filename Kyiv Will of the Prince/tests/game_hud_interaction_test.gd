@@ -21,22 +21,25 @@ func _ready() -> void:
 	if squad_top < command_bottom:
 		_fail("The boxed squad buttons must appear below the command buttons")
 		return
-	var wave_size := hud.wave_status_panel.size
-	if not is_equal_approx(hud.phase_panel.size.x, wave_size.x) \
-			or not is_equal_approx(hud.phase_panel.size.y, wave_size.y) \
-			or hud.phase_panel.position.y < hud.wave_status_panel.position.y + wave_size.y:
-		_fail("The castle status panel must match and sit below the wave counter")
+	var wave_rect := hud.wave_status_panel.get_global_rect()
+	var phase_rect := hud.phase_panel.get_global_rect()
+	if not is_equal_approx(wave_rect.position.x, phase_rect.position.x) \
+			or not is_equal_approx(wave_rect.size.x, phase_rect.size.x) \
+			or wave_rect.size.x > 280.0 or wave_rect.size.y >= 100.0 \
+			or phase_rect.size.y >= 80.0 \
+			or phase_rect.position.y < wave_rect.end.y:
+		_fail("The smaller wave and phase panels must align and stack cleanly")
 		return
 	var speed_row := hud.speed_panel.get_node("SpeedLayout/SpeedRow") as HBoxContainer
 	var speed_row_bottom: float = speed_row.get_global_rect().end.y
-	var saved_messages_top := hud.saved_messages_panel.get_global_rect().position.y
-	var game_time_bottom := hud.game_time_label.get_global_rect().end.y
 	if hud.castle_health_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom \
-			or saved_messages_top < game_time_bottom \
+			or hud.saved_messages_panel.get_parent() != hud.get_node("HUDRoot") \
+			or hud.saved_messages_panel.visible \
+			or hud.speed_panel.find_child("SavedMessagesList", true, false) != null \
 			or hud.speed_panel.get_global_rect().end.y > get_viewport().get_visible_rect().end.y:
-		_fail("Health, time, and saved messages must fit below the speed buttons")
+		_fail("Health and time must fit below speed controls, with messages in a separate tab")
 		return
 	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
 		_fail("The command buttons must be visibly larger")
@@ -93,11 +96,14 @@ func _ready() -> void:
 	var toast: Button = hud._warning_labels.back()
 	var toast_label := toast.get_child(0) as Label
 	var warning_bottom := hud.warning_panel.get_global_rect().end.y
-	var speed_panel_top := hud.speed_panel.get_global_rect().position.y
+	var game_time_top := hud.game_time_label.get_global_rect().position.y
+	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxFlat
 	if toast.custom_minimum_size.y > 36.0 \
 			or toast_label.text.length() > 43 \
-			or warning_bottom > speed_panel_top:
-		_fail("Notifications must be compact and appear above the speed controls")
+			or warning_bottom > game_time_top \
+			or toast_style == null or toast_style.bg_color.a >= 1.0 \
+			or toast_style.bg_color.b <= toast_style.bg_color.r:
+		_fail("Notifications must be compact, blue, translucent, and above game time")
 		return
 	if not hud.message_inbox_button.visible:
 		_fail("The right-side inbox button must remain available")
@@ -128,8 +134,38 @@ func _ready() -> void:
 		return
 
 	hud.message_inbox_button.pressed.emit()
-	if not hud.message_center_panel.visible:
-		_fail("The right-side inbox button must open all saved messages")
+	if not hud.saved_messages_panel.visible \
+			or hud.message_center_panel.visible \
+			or get_tree().paused != was_tree_paused:
+		_fail("The inbox button must open a separate message tab without pausing")
+		return
+	var saved_close_button := hud.saved_messages_panel.find_child(
+			"SavedMessagesCloseButton", true, false) as Button
+	if saved_close_button == null:
+		_fail("The saved-message tab must have a close button")
+		return
+	saved_close_button.pressed.emit()
+	if hud.saved_messages_panel.visible:
+		_fail("The saved-message tab must close from its close button")
+		return
+	hud.message_inbox_button.pressed.emit()
+	hud.message_inbox_button.pressed.emit()
+	if hud.saved_messages_panel.visible:
+		_fail("The inbox button must also toggle the saved-message tab closed")
+		return
+	hud.message_inbox_button.pressed.emit()
+	var saved_message_button: Button
+	for child in hud.saved_messages_list.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			saved_message_button = child
+			break
+	if saved_message_button == null:
+		_fail("The saved-message tab must list archived messages")
+		return
+	saved_message_button.pressed.emit()
+	if not hud.message_center_panel.visible or not get_tree().paused \
+			or hud.message_detail_body.text != message_text:
+		_fail("Selecting a saved message must open its full detail")
 		return
 	hud._close_message_center()
 	hud.add_warning("Новое сообщение")

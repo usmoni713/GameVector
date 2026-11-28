@@ -153,10 +153,10 @@ mouse_filter = 2
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -154.0
-offset_top = 130.0
-offset_right = 154.0
-offset_bottom = 240.0
+offset_left = -135.0
+offset_top = 102.0
+offset_right = 135.0
+offset_bottom = 166.0
 grow_horizontal = 2
 
 [node name="PhaseLayout" type="VBoxContainer" parent="HUDRoot/PhasePanel"]
@@ -445,7 +445,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -330.0
-offset_top = -340.0
+offset_top = -184.0
 offset_right = -12.0
 offset_bottom = -12.0
 grow_horizontal = 0
@@ -507,38 +507,14 @@ layout_mode = 2
 text = "ВРЕМЯ ИГРЫ: 00:00:00"
 horizontal_alignment = 1
 
-[node name="SavedMessagesPanel" type="PanelContainer" parent="HUDRoot/SpeedPanel/SpeedLayout"]
-custom_minimum_size = Vector2(0, 156)
-layout_mode = 2
-
-[node name="SavedMessagesLayout" type="VBoxContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="SavedMessagesTitle" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout"]
-layout_mode = 2
-text = "СОХРАНЁННЫЕ СООБЩЕНИЯ"
-horizontal_alignment = 1
-
-[node name="SavedMessagesScroll" type="ScrollContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout"]
-custom_minimum_size = Vector2(0, 120)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="SavedMessagesList" type="VBoxContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout/SavedMessagesScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
-
 [node name="WaveStatusPanel" type="PanelContainer" parent="HUDRoot"]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -154.0
+offset_left = -135.0
 offset_top = 12.0
-offset_right = 154.0
-offset_bottom = 122.0
+offset_right = 135.0
+offset_bottom = 96.0
 grow_horizontal = 2
 
 [node name="WaveStatusLayout" type="VBoxContainer" parent="HUDRoot/WaveStatusPanel"]
@@ -547,13 +523,13 @@ theme_override_constants/separation = 2
 
 [node name="WaveNumberLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 19
 text = "ВОЛНА 1"
 horizontal_alignment = 1
 
 [node name="WaveTimerLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 14
 text = "ДО НАЧАЛА: 45 СЕК"
 horizontal_alignment = 1
 

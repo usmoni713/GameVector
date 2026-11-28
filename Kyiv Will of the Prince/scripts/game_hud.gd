@@ -194,6 +194,8 @@ func _build() -> void:
 	phase_label = get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseLabel") as Label
 	phase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phase_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	phase_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	phase_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	phase_panel = get_node("HUDRoot/PhasePanel") as PanelContainer
 	phase_panel.theme = pixel_theme
 	phase_panel.add_theme_stylebox_override("panel",
@@ -542,7 +544,8 @@ func _build_warning_feed() -> void:
 	warning_panel = get_node("HUDRoot/WarningPanel") as PanelContainer
 	warning_panel.theme = pixel_theme
 	warning_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+			_notification_style(Color(0.06, 0.2, 0.42, 0.54),
+					Color(0.34, 0.66, 1.0, 0.72)))
 	warning_feed = get_node("HUDRoot/WarningPanel/WarningFeed") as VBoxContainer
 	warning_feed.add_theme_constant_override("separation", 3)
 	warning_feed.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -559,7 +562,8 @@ func _build_expanded_notification() -> void:
 	expanded_notification_panel.theme = pixel_theme
 	expanded_notification_panel.custom_minimum_size = Vector2(310.0, 150.0)
 	expanded_notification_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+			_notification_style(Color(0.08, 0.26, 0.52, 0.82),
+					Color(0.34, 0.66, 1.0, 0.92)))
 	hud_root.add_child(expanded_notification_panel)
 
 	var margin := MarginContainer.new()
@@ -583,6 +587,10 @@ func _build_expanded_notification() -> void:
 	expanded_notification_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	expanded_notification_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_scroll.add_child(expanded_notification_body)
+	expanded_notification_title.add_theme_color_override("font_color",
+			Color(0.9, 0.96, 1.0, 1.0))
+	expanded_notification_body.add_theme_color_override("font_color",
+			Color(0.9, 0.96, 1.0, 1.0))
 
 	expanded_notification_timer = Timer.new()
 	expanded_notification_timer.name = "ExpandedNotificationTimer"
@@ -592,6 +600,16 @@ func _build_expanded_notification() -> void:
 	expanded_notification_timer.process_mode = Node.PROCESS_MODE_ALWAYS
 	expanded_notification_timer.timeout.connect(_hide_expanded_notification)
 	hud_root.add_child(expanded_notification_timer)
+
+
+func _notification_style(background: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(5.0)
+	return style
 
 
 func add_warning(text: String) -> void:
@@ -621,12 +639,23 @@ func add_warning(text: String) -> void:
 	toast.set_meta("message_id", message_id)
 	toast.custom_minimum_size = Vector2(0.0, 34.0)
 	toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toast.add_theme_stylebox_override("normal",
+			_notification_style(Color(0.08, 0.26, 0.52, 0.78),
+					Color(0.34, 0.66, 1.0, 0.88)))
+	toast.add_theme_stylebox_override("hover",
+			_notification_style(Color(0.11, 0.34, 0.64, 0.88),
+					Color(0.48, 0.74, 1.0, 1.0)))
+	toast.add_theme_stylebox_override("pressed",
+			_notification_style(Color(0.06, 0.20, 0.42, 0.94),
+					Color(0.34, 0.66, 1.0, 1.0)))
 	toast.tooltip_text = text
 	toast.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	toast.pressed.connect(_open_message_from_toast.bind(toast, message_id))
 	var label := WarningLineScene.instantiate() as Label
 	label.text = _notification_summary(text)
 	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 1.0))
+	label.modulate = Color.WHITE
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.clip_text = true
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -737,7 +766,8 @@ func _build_message_center() -> void:
 	message_inbox_button = get_node("HUDRoot/RightActionDock/MessageInboxButton") as Button
 	message_inbox_button.theme = pixel_theme
 	message_inbox_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	message_inbox_button.pressed.connect(open_message_center)
+	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
+	_build_saved_messages_panel(hud_root)
 	_update_message_inbox()
 	message_center_panel = PanelContainer.new()
 	message_center_panel.name = "MessageCenterPanel"
@@ -819,9 +849,70 @@ func _build_message_center() -> void:
 	footer.add_child(continue_button)
 
 
+func _build_saved_messages_panel(hud_root: Control) -> void:
+	saved_messages_panel = PanelContainer.new()
+	saved_messages_panel.name = "SavedMessagesPanel"
+	saved_messages_panel.visible = false
+	saved_messages_panel.z_index = 28
+	saved_messages_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	saved_messages_panel.theme = pixel_theme
+	saved_messages_panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	hud_root.add_child(saved_messages_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	saved_messages_panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	margin.add_child(layout)
+
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "СОХРАНЁННЫЕ СООБЩЕНИЯ"
+	title.add_theme_font_size_override("font_size", 15)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_button := Button.new()
+	close_button.name = "SavedMessagesCloseButton"
+	close_button.text = "×"
+	close_button.custom_minimum_size = Vector2(34.0, 34.0)
+	close_button.tooltip_text = "Закрыть список сообщений"
+	close_button.pressed.connect(_close_saved_messages_panel)
+	header.add_child(close_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0.0, 250.0)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	saved_messages_list = VBoxContainer.new()
+	saved_messages_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saved_messages_list.add_theme_constant_override("separation", 3)
+	scroll.add_child(saved_messages_list)
+	_refresh_saved_messages()
+
+
+func _toggle_saved_messages_panel() -> void:
+	saved_messages_panel.visible = not saved_messages_panel.visible
+	if saved_messages_panel.visible:
+		_refresh_saved_messages()
+	_layout_overlays()
+
+
+func _close_saved_messages_panel() -> void:
+	saved_messages_panel.visible = false
+
+
 func open_message_center(message_id: int = -1) -> void:
 	if unit_roster_panel != null:
 		unit_roster_panel.visible = false
+	if saved_messages_panel != null:
+		saved_messages_panel.visible = false
 	_hide_expanded_notification()
 	_pause_for_modal()
 	message_center_panel.visible = true
@@ -967,6 +1058,8 @@ func _build_unit_roster() -> void:
 func open_unit_roster() -> void:
 	if message_center_panel != null:
 		message_center_panel.visible = false
+	if saved_messages_panel != null:
+		saved_messages_panel.visible = false
 	_pause_for_modal()
 	unit_roster_panel.visible = true
 	_refresh_unit_roster()
@@ -1031,14 +1124,6 @@ func _build_speed_controls() -> void:
 	speed_panel.theme = pixel_theme
 	speed_panel.add_theme_stylebox_override("panel",
 			PixelThemeScript.panel_style(&"ui", "panel/inset"))
-	saved_messages_panel = get_node(
-			"HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel") as PanelContainer
-	saved_messages_panel.theme = pixel_theme
-	saved_messages_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
-	saved_messages_list = get_node(
-			"HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout/SavedMessagesScroll/SavedMessagesList") as VBoxContainer
-	_refresh_saved_messages()
 	for entry in [
 		["Speed1Button", 1.0],
 		["Speed2Button", 2.0],
@@ -1137,11 +1222,26 @@ func _layout_overlays() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
 	var main_layout := get_node("HUDRoot/MainMargin/MainLayout") as VBoxContainer
+	var center_panel_width := minf(270.0, maxf(220.0, viewport_size.x - 24.0))
 	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	main_margin.position = Vector2(12.0, 12.0)
 	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
+	if wave_status_panel != null:
+		wave_status_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		wave_status_panel.custom_minimum_size = Vector2(center_panel_width, 84.0)
+		wave_status_panel.size = wave_status_panel.custom_minimum_size
+		wave_status_panel.position = Vector2(
+				(viewport_size.x - center_panel_width) * 0.5, 12.0)
+	if phase_panel != null:
+		phase_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		phase_panel.custom_minimum_size = Vector2(center_panel_width, 64.0)
+		phase_panel.size = phase_panel.custom_minimum_size
+		var phase_top := wave_status_panel.position.y + wave_status_panel.size.y + 6.0 \
+				if wave_status_panel != null else 102.0
+		phase_panel.position = Vector2(
+				(viewport_size.x - center_panel_width) * 0.5, phase_top)
 	if squad_panel != null:
 		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var squad_size := squad_panel.get_combined_minimum_size()
@@ -1163,6 +1263,14 @@ func _layout_overlays() -> void:
 				maxf(152.0, viewport_size.x - 24.0))
 	if message_inbox_button != null:
 		message_inbox_button.custom_minimum_size = Vector2(184.0, 40.0)
+	if saved_messages_panel != null:
+		var drawer_size := Vector2(
+				minf(340.0, maxf(260.0, viewport_size.x - 24.0)),
+				minf(420.0, maxf(280.0, viewport_size.y - 24.0)))
+		saved_messages_panel.custom_minimum_size = drawer_size
+		saved_messages_panel.size = drawer_size
+		saved_messages_panel.position = Vector2(
+				maxf(12.0, viewport_size.x - drawer_size.x - 12.0), 12.0)
 	if help_panel != null:
 		var help_size := Vector2(
 				minf(700.0, maxf(320.0, viewport_size.x - 32.0)),
@@ -1224,6 +1332,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_message_center()
 	elif unit_roster_panel != null and unit_roster_panel.visible:
 		_close_unit_roster()
+	elif saved_messages_panel != null and saved_messages_panel.visible:
+		_close_saved_messages_panel()
 	elif help_panel != null and help_panel.visible:
 		help_panel.visible = false
 	elif bool(game.get("paused")):
