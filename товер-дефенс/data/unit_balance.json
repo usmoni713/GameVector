@@ -1,0 +1,232 @@
+{
+  "armor_classes": {
+    "none": {
+      "block_melee": 0.0,
+      "block_ranged": 0.0,
+      "block_siege": 0.0,
+      "speed_mult": 1.0
+    },
+    "light": {
+      "block_melee": 0.15,
+      "block_ranged": 0.20,
+      "block_siege": 0.0,
+      "speed_mult": 0.95
+    },
+    "medium": {
+      "block_melee": 0.30,
+      "block_ranged": 0.35,
+      "block_siege": 0.0,
+      "speed_mult": 0.85
+    },
+    "heavy": {
+      "block_melee": 0.45,
+      "block_ranged": 0.55,
+      "block_siege": 0.0,
+      "speed_mult": 0.70
+    }
+  },
+  "rules": {
+    "wall_cover_ranged_mult": 0.7,
+    "siege_ignores_armor": true
+  },
+  "units": {
+    "militia": {
+      "armor_class": "none",
+      "hp": 60,
+      "damage": 7,
+      "attack_interval": 1.2,
+      "range": 1.2,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "swordsman": {
+      "armor_class": "medium",
+      "hp": 80,
+      "damage": 14,
+      "attack_interval": 1.0,
+      "range": 1.3,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "spearman": {
+      "armor_class": "light",
+      "hp": 85,
+      "damage": 9,
+      "attack_interval": 1.1,
+      "range": 2.2,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 2.5
+    },
+    "archer": {
+      "armor_class": "light",
+      "hp": 55,
+      "damage": 9,
+      "attack_interval": 1.6,
+      "range": 28,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "crossbowman": {
+      "armor_class": "medium",
+      "hp": 75,
+      "damage": 18,
+      "attack_interval": 2.6,
+      "range": 24,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.5,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "light_cavalry": {
+      "armor_class": "light",
+      "hp": 120,
+      "damage": 16,
+      "attack_interval": 1.2,
+      "range": 1.6,
+      "base_speed": 8.4,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.5,
+      "vs_cavalry_mult": 1.0
+    },
+    "heavy_cavalry": {
+      "armor_class": "heavy",
+      "hp": 220,
+      "damage": 28,
+      "attack_interval": 1.4,
+      "range": 1.8,
+      "base_speed": 8.5,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.75,
+      "vs_cavalry_mult": 1.0
+    },
+    "varangian": {
+      "armor_class": "medium",
+      "hp": 115,
+      "damage": 22,
+      "attack_interval": 1.3,
+      "range": 1.4,
+      "base_speed": 3.5,
+      "pierce_ratio": 0.15,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "horse_archer": {
+      "armor_class": "light",
+      "hp": 75,
+      "damage": 11,
+      "attack_interval": 1.5,
+      "range": 22,
+      "base_speed": 7.2,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "bogatyr": {
+      "armor_class": "heavy",
+      "hp": 340,
+      "damage": 38,
+      "attack_interval": 1.25,
+      "range": 1.5,
+      "base_speed": 6.0,
+      "pierce_ratio": 0.2,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_infantry": {
+      "armor_class": "light",
+      "hp": 72,
+      "damage": 8,
+      "attack_interval": 1.15,
+      "range": 1.3,
+      "base_speed": 3.4,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_archer": {
+      "armor_class": "none",
+      "hp": 50,
+      "damage": 8,
+      "attack_interval": 1.7,
+      "range": 26,
+      "base_speed": 3.6,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_spear": {
+      "armor_class": "light",
+      "hp": 84,
+      "damage": 8,
+      "attack_interval": 1.1,
+      "range": 2.2,
+      "base_speed": 3.4,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 2.5
+    },
+    "enemy_cav": {
+      "armor_class": "light",
+      "hp": 115,
+      "damage": 15,
+      "attack_interval": 1.25,
+      "range": 1.6,
+      "base_speed": 8.6,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.5,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_champion": {
+      "armor_class": "heavy",
+      "hp": 260,
+      "damage": 30,
+      "attack_interval": 1.3,
+      "range": 1.4,
+      "base_speed": 6.0,
+      "pierce_ratio": 0.25,
+      "charge_bonus": 1.2,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_general": {
+      "armor_class": "medium",
+      "hp": 420,
+      "damage": 26,
+      "attack_interval": 1.2,
+      "range": 1.5,
+      "base_speed": 5.5,
+      "pierce_ratio": 0.15,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_catapult": {
+      "armor_class": "none",
+      "hp": 90,
+      "damage": 45,
+      "attack_interval": 4.0,
+      "range": 30,
+      "base_speed": 2.0,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    },
+    "enemy_trebuchet": {
+      "armor_class": "none",
+      "hp": 110,
+      "damage": 70,
+      "attack_interval": 6.0,
+      "range": 40,
+      "base_speed": 1.6,
+      "pierce_ratio": 0.0,
+      "charge_bonus": 1.0,
+      "vs_cavalry_mult": 1.0
+    }
+  }
+}

@@ -1,0 +1,85 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/initial_deployment_menu.gd" id="1_script"]
+
+[node name="DeploymentMenu" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="Screen"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.01, 0.02, 0.035, 0.24)
+
+[node name="Panel" type="PanelContainer" parent="Screen"]
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -224.0
+offset_right = -16.0
+offset_bottom = 224.0
+
+[node name="Margin" type="MarginContainer" parent="Screen/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="Layout" type="VBoxContainer" parent="Screen/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Screen/Panel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "РАССТАНОВКА ВОЙСК"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Screen/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+text = "Игра на паузе. Выберите отряд и щёлкните один раз по свободному месту внутри стен: все бойцы встанут квадратом."
+autowrap_mode = 3
+
+[node name="SwordsmanButton" type="Button" parent="Screen/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Мечники со щитами"
+
+[node name="ArcherButton" type="Button" parent="Screen/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Лучники"
+
+[node name="SelectedLabel" type="Label" parent="Screen/Panel/Margin/Layout"]
+layout_mode = 2
+text = "Выберите отряд для размещения"
+autowrap_mode = 3
+
+[node name="DeployedLabel" type="Label" parent="Screen/Panel/Margin/Layout"]
+layout_mode = 2
+text = "В замке: мечники 0 · лучники 0\nВ резерве: мечники 100 · лучники 100"
+
+[node name="StatusLabel" type="Label" parent="Screen/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="StartButton" type="Button" parent="Screen/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "РАССТАВИТЬ ОТРЯДЫ · 200"

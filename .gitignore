@@ -1,0 +1,17 @@
+# Local-only source packs, backups, and reports
+/backup_textures_*/
+/Sound_Kit/
+/текстуры/
+/_extracted_graphics/
+/_tools/_pixel_kit_extract/
+/_tools/legacy_scripts_backup_*/
+/_tools/scripts_*/
+/_tools/*.zip
+/_tools/png_probe.js
+/Отчоты/
+/_tools/отчёт_*.md
+
+# Do not publish office reports or planning documents
+*.doc
+*.docx
+*.pdf

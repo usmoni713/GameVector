@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="RouteCityLabel" type="Label"]
+custom_minimum_size = Vector2(140, 22)
+mouse_filter = 2
+horizontal_alignment = 1
