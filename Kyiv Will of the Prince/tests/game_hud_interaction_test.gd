@@ -10,13 +10,29 @@ func _ready() -> void:
 	var hud: GameHUD = game.hud
 	var resource_row := hud.get_node(
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
-	if resource_row == null or hud.unit_bar.get_parent() != hud.get_node("HUDRoot"):
-		_fail("Resources must stack vertically and the squad bar must be a HUD-level control")
+	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
+		_fail("Resources must stack vertically and the squad buttons must be boxed")
 		return
-	var command_bottom := hud.command_bar.get_global_rect().end.y
-	var unit_bar_top := hud.unit_bar.get_global_rect().position.y
-	if unit_bar_top < command_bottom:
-		_fail("The squad buttons must appear below the command buttons")
+	var command_bottom := hud.command_panel.get_global_rect().end.y
+	var squad_top := hud.squad_panel.get_global_rect().position.y
+	if squad_top < command_bottom:
+		_fail("The boxed squad buttons must appear below the command buttons")
+		return
+	var wave_size := hud.wave_status_panel.size
+	if not is_equal_approx(hud.phase_panel.size.x, wave_size.x) \
+			or not is_equal_approx(hud.phase_panel.size.y, wave_size.y) \
+			or hud.phase_panel.position.y < hud.wave_status_panel.position.y + wave_size.y:
+		_fail("The castle status panel must match and sit below the wave counter")
+		return
+	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
+		_fail("The command buttons must be visibly larger")
+		return
+
+	game.elapsed_time = 3661.0
+	game.update_ui()
+	if hud.game_time_label.text != "ВРЕМЯ ИГРЫ: 01:01:01" \
+			or hud.castle_health_label.text != "ЗАМОК: 1000 / 1000":
+		_fail("The status panel must show elapsed time and castle health")
 		return
 
 	hud.update_wave_display(3, 14, true)

@@ -1,0 +1,58 @@
+# ТЕКСТУРА: UI ИКОНКИ ИНТЕРФЕЙСА
+# Кадров: 66
+
+## ОПИСАНИЕ СТИЛИ
+**Эстетика:** Иконки интерфейса
+**Палитра:** Золотистые оттенки
+- Золотой: #FFD700
+- Медь: #B87333
+- Серебро: #C0C0C0
+
+**Размер иконки:** 32×32 пикселя
+**Формат:** PNG с прозрачностью
+**Направления:** N/A (статичные иконки)
+
+## СОВЕРШЕНСТВО
+### ✅ ЕСТЬ В ИГРЕ
+- `icons_atlas.png` — 66 кадров
+- `cross` — крест
+- `orthodox_cross` — православный крест
+- `latin_cross` — латинский крест
+- `crescent` — исламский полумесяц
+- `menorah` — иудейская менора
+
+### ❌ НЕ ТРОБУЕТСЯ
+- Знамени для不同 фракций и орденов
+- Иконки религиозных фокусов
+- Символы пяти религиозных ветвей
+
+## ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+### 1. ДОБАВИТЬ ИКОНКИ
+- `icons/religion/christian_cross` — христианский крест
+- `icons/religion/islam_crescent` — исламский полумесяц
+- `icons/religion/judaism_menorah` — иудейская менора
+- `icons/religion/buddhist` — буддийский символ
+- `icons/religion/hindu` — индуистский символ
+
+### 2. НОВЫЕ ИКОНКИ
+- `icons/focus/economic` — экономика
+- `icons/focus/military` — военные
+- `icons/focus/diplomatic` — дипломатические
+
+### 3. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art icon set, 32x32 pixels, vintage game UI icons, religious icons, cross, crescent, menorah, vintage color palette, CRT filter, retro gaming aesthetic, specific icons: christian cross, islamic crescent, menorah, 32x32 pixels, vintage game UI, vintage aesthetic
+```
+
+### 4. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Добать entries в `icons_atlas.json`
+- Интегрировать в `pixel_art_theme.gd::frame_texture()`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Создать 5 новых религиозных иконок
+2. Добать 3 иконки для фокусов
+3. Создать 3 иконки для экономики/военных/дипломатических
+4. Интегрировать в `pixel_art_theme.gd::frame_texture()`
+
+---

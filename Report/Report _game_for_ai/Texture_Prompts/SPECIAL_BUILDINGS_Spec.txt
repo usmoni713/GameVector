@@ -1,0 +1,50 @@
+# ТЕКСТУРА: СТРОИТЕЛЬСТВО СПЕЦИАЛЬНЫЕ
+
+Дата проверки: 28.11.2026
+
+## 1. Статус текстур
+- **Файл**: Отсутствует в `assets_improved/pixel_kit/`
+- **Кадров**: 0 (нужно создать с нуля)
+
+## ЧТО ДОБАВИТЬ
+
+### 1. Чаpec Иконок
+- `icon/church` — иконка церкви
+- `icon/temple` — иконка храма
+- `icon/mosque` — иконка мечети
+- `icon/synagogue` — иконка синагоги
+
+### 2. Чаpec Для Событий
+- `events/christening` — сцена крещения
+- `events/massing` — масса
+- `events/baptism` — крещение
+
+### 3. Чаpec Для UI
+- `ui/christmas` —Christmas иконки
+- `ui/easter` — Easter иконки
+- `ui/summer` —Summer иконки
+
+## ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+### 1. ДОБАВИТЬ ИКОНКИ
+- Добать 3 иконки для каждой категории
+- Использовать стиль пиксель-арт 16-bit
+
+### 2. ЧТО ИЗМЕНИТЬ В ТЕКСТУРАХ
+- Добать religieux symbols (religious symbols)
+- Добать иконки for each faction
+
+### 3. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art religious icons set, 32x32 pixels, vintage game UI, religious symbols, cross, crescent, menorah, vintage color palette, CRT filter, retro gaming aesthetic, specific icons: church, temple, mosque, 32x32 pixels
+```
+
+### 4. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Создать иконки в `icons/` папке
+- Интегрировать в `pixel_art_theme.gd::frame_texture()`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Создать 3 иконки для религии
+2. Создать 3 иконки для событий
+3. Создать 3 иконки для UI
+4. Интегрировать в игру

@@ -927,7 +927,7 @@ func update_ui() -> void:
 	elif current_phase == &"build":
 		phase_text = "Подготовка к следующей волне"
 	elif current_phase == &"siege":
-		phase_text = "Осада | Замок: %d%%" % int(castle_hp / castle_max_hp * 100.0)
+		phase_text = "ОСАДА"
 	elif current_phase == &"defeat":
 		phase_text = "Замок взят"
 	elif current_phase == &"victory":
@@ -943,6 +943,7 @@ func update_ui() -> void:
 		hud.update_resource_display()
 		hud.update_unit_counts()
 		hud.update_course_display()
+		hud.update_game_status(castle_hp, castle_max_hp, elapsed_time)
 		hud.update_wave_display(
 				wave + 1 if current_phase == &"build" else maxi(1, wave),
 				ceili(build_time), current_phase == &"build")

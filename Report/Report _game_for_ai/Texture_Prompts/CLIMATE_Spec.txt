@@ -1,0 +1,53 @@
+# ТЕКСТУРА: КЛИМАТИЧЕСКИЕ ТЕКСТУРЫ
+
+Дата проверки: 28.11.2026
+
+## 1. Зимовье текстуры
+- **Терринорм**: `terrain/snow/0-5` — снеговые покрытия
+- **Береговая текстура**: `terrain/sand_on_grass` с зимним вариатом
+- **Ледяные поверхности**: `terrain/ice/0-3`
+
+### ✅ ЕСТЬ В ИГРЕ
+- `terrain/snow/0-3` — снеговые покрытия
+- `terrain/ice/0-3` — ледяные поверхности
+- `decal/rain/0-3` — дождевые капли по клетке
+
+### ❌ НЕ ТРОБУЕТСЯ
+- `ice/snowflake` — снежинки
+- `ice/slippery` — скользкая поверхность
+- `decal/puddle` — лужи
+- `terrain/water_log` — текстура лужи
+
+### ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+#### 1. ДОБАВИТЬ ЗИМОВИЕ ТЕКСТУРЫ
+- `ice/snowflake` — снежинки
+  - Кадры: `snowflake/0-5` (6 вариаций)
+- `ice/slippery` — скользкая поверхность
+  - Кадры: `slippery/0-3` (3 вариации)
+- `decal/puddle` — лужи
+  - Кадры: `puddle/0-3` (3 вариации)
+
+#### 2. ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+- Добать зимние текстурные накладки
+- Регулировать количество снега в зависимости от биома
+- Настроить скорость таяния снега
+
+#### 2. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art winter terrain, snow coverage, snow drifts, ice textures, frost patterns, vintage game map, 32x32 pixels, vintage game aesthetic, CRT filter, retro gaming aesthetic, snow coverage variation, cold color palette, blue and white tones, 32x32 pixels
+```
+
+### 3. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Добать `terrain/snowflake` entries
+- Добать `terrain/slippery` entries
+- Интегрировать в `terrain_generator.gd::generate_winter`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Добать `ice/snowflake` (6 вариаций)
+2. Добать `ice/slippery` (3 вариации)
+3. Добать `decal/puddle` (3 вариации)
+4. Интегрировать зимние текстурные накладки в `terrain_generator`
+5. Настроить параметры таяния снега
+
+---

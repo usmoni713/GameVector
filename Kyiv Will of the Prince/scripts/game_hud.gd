@@ -29,6 +29,12 @@ var weapons_value_label: Label
 var routes_button: Button
 var course_status_panel: PanelContainer
 var course_status_label: Label
+var phase_panel: PanelContainer
+var command_panel: PanelContainer
+var squad_panel: PanelContainer
+var castle_health_label: Label
+var castle_health_bar: ProgressBar
+var game_time_label: Label
 var right_action_dock: VBoxContainer
 var help_button: Button
 var units_button: Button
@@ -99,7 +105,7 @@ func _apply_editor_preview() -> void:
 		var icon := get_node("HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/%s/Icon" % entry[0]) as TextureRect
 		if icon.texture == null:
 			icon.texture = PixelThemeScript.frame_texture(&"icons", entry[1])
-	var phase_icon := get_node("HUDRoot/MainMargin/MainLayout/PhasePanel/PhaseRow/PhaseIcon") as TextureRect
+	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
 	if phase_icon.texture == null:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	var unit_icons := {
@@ -110,7 +116,7 @@ func _apply_editor_preview() -> void:
 		"HorseArcherButton": "light_cavalry", "BogatyrButton": "heavy_cavalry"
 	}
 	for button_name in unit_icons:
-		var button := get_node("HUDRoot/UnitBar/" + button_name) as Button
+		var button := get_node("HUDRoot/SquadPanel/UnitBar/" + button_name) as Button
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(
 					&"icons", "portrait/%s" % unit_icons[button_name])
@@ -121,7 +127,7 @@ func _apply_editor_preview() -> void:
 		["DismountCommand", "scatter"], ["GateCommand", "defend"]
 	]
 	for entry in command_frames:
-		var button := get_node("HUDRoot/CommandBar/%s/Button" % entry[0]) as TextureButton
+		var button := get_node("HUDRoot/CommandPanel/CommandBar/%s/Button" % entry[0]) as TextureButton
 		var frame_prefix := "cmd/%s/rect/brown/" % entry[1]
 		if button.texture_normal == null:
 			button.texture_normal = PixelThemeScript.frame_texture(
@@ -177,14 +183,28 @@ func _build() -> void:
 	course_status_label = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel/CourseStatusLabel") as Label
 	course_status_panel.theme = pixel_theme
 	course_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	phase_label = get_node("HUDRoot/MainMargin/MainLayout/PhasePanel/PhaseRow/PhaseLabel") as Label
+	phase_label = get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseLabel") as Label
 	phase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var phase_icon := get_node("HUDRoot/MainMargin/MainLayout/PhasePanel/PhaseRow/PhaseIcon") as TextureRect
+	phase_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	phase_panel = get_node("HUDRoot/PhasePanel") as PanelContainer
+	phase_panel.theme = pixel_theme
+	phase_panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
 	if phase_icon.texture == null:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	castle_health_label = get_node("HUDRoot/PhasePanel/PhaseLayout/CastleHealthLabel") as Label
+	castle_health_bar = get_node("HUDRoot/PhasePanel/PhaseLayout/CastleHealthBar") as ProgressBar
+	game_time_label = get_node("HUDRoot/PhasePanel/PhaseLayout/GameTimeLabel") as Label
+	var health_background := StyleBoxFlat.new()
+	health_background.bg_color = Color(0.18, 0.13, 0.11, 1.0)
+	var health_fill := StyleBoxFlat.new()
+	health_fill.bg_color = Color(0.76, 0.12, 0.08, 1.0)
+	castle_health_bar.add_theme_stylebox_override("background", health_background)
+	castle_health_bar.add_theme_stylebox_override("fill", health_fill)
 	status_label = get_node("HUDRoot/MainMargin/MainLayout/StatusLabel") as Label
 
-	_build_unit_bar(get_node("HUDRoot/UnitBar") as Container)
+	_build_unit_bar(get_node("HUDRoot/SquadPanel/UnitBar") as Container)
 	_build_command_bar()
 	_build_action_dock()
 	_build_routes_button()
@@ -272,6 +292,21 @@ func update_wave_display(display_wave: int, seconds_to_wave: int,
 		wave_timer_label.text = "ДО НАЧАЛА: %d СЕК" % maxi(0, seconds_to_wave)
 
 
+func update_game_status(castle_health: float, castle_max_health: float,
+		elapsed_seconds: float) -> void:
+	var maximum := maxf(1.0, castle_max_health)
+	var current := clampf(castle_health, 0.0, maximum)
+	castle_health_label.text = "ЗАМОК: %d / %d" % [roundi(current), roundi(maximum)]
+	castle_health_bar.max_value = maximum
+	castle_health_bar.value = current
+
+	var total_seconds := maxi(0, floori(elapsed_seconds))
+	var hours := floori(float(total_seconds) / 3600.0)
+	var minutes := floori(float(total_seconds % 3600) / 60.0)
+	var seconds := total_seconds % 60
+	game_time_label.text = "ВРЕМЯ ИГРЫ: %02d:%02d:%02d" % [hours, minutes, seconds]
+
+
 func show_wave_start_notification(wave: int) -> void:
 	wave_start_alert_label.text = "НАЧАЛАСЬ ВОЛНА %d!" % wave
 	wave_start_alert.visible = true
@@ -329,6 +364,10 @@ const DEFENDER_KINDS := [
 func _build_unit_bar(parent: Container) -> void:
 	unit_bar = parent as HBoxContainer
 	unit_bar.add_theme_constant_override("separation", 6)
+	squad_panel = get_node("HUDRoot/SquadPanel") as PanelContainer
+	squad_panel.theme = pixel_theme
+	squad_panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/inset"))
 	var button_nodes := {
 		&"shield": "ShieldButton",
 		&"archer": "ArcherButton",
@@ -402,13 +441,13 @@ var command_bar: HBoxContainer
 
 
 func _build_command_bar() -> void:
-	command_bar = get_node("HUDRoot/CommandBar") as HBoxContainer
+	command_panel = get_node("HUDRoot/CommandPanel") as PanelContainer
+	command_panel.theme = pixel_theme
+	command_panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	command_bar = get_node("HUDRoot/CommandPanel/CommandBar") as HBoxContainer
 	command_bar.theme = pixel_theme
 	command_bar.add_theme_constant_override("separation", 6)
-	command_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	command_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	command_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	command_bar.position.y -= 68.0
 	var commands := [
 		["Позиция — удерживать строй", "Позиция", "defend",
 				func(): game.unit_commands.command_hold_position()],
@@ -933,13 +972,22 @@ func _layout_overlays() -> void:
 	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
-	if unit_bar != null:
-		unit_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		var unit_bar_size := unit_bar.get_combined_minimum_size()
-		unit_bar.size = unit_bar_size
-		unit_bar.position = Vector2(
-				maxf(8.0, (viewport_size.x - unit_bar_size.x) * 0.5),
-				maxf(8.0, viewport_size.y - unit_bar_size.y - 10.0))
+	if squad_panel != null:
+		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var squad_size := squad_panel.get_combined_minimum_size()
+		squad_panel.size = squad_size
+		squad_panel.position = Vector2(
+				maxf(8.0, (viewport_size.x - squad_size.x) * 0.5),
+				maxf(8.0, viewport_size.y - squad_size.y - 10.0))
+	if command_panel != null:
+		command_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var command_size := command_panel.get_combined_minimum_size()
+		command_panel.size = command_size
+		var command_bottom := squad_panel.position.y - 10.0 if squad_panel != null \
+				else viewport_size.y - 78.0
+		command_panel.position = Vector2(
+				maxf(8.0, (viewport_size.x - command_size.x) * 0.5),
+				maxf(8.0, command_bottom - command_size.y))
 	if right_action_dock != null:
 		right_action_dock.custom_minimum_size.x = minf(184.0,
 				maxf(152.0, viewport_size.x - 24.0))
