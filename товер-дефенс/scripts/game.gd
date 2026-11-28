@@ -19,6 +19,7 @@ const MAP_SIZES := [
 ]
 const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
+const UI_REFRESH_INTERVAL := 0.2
 
 var world_map: WorldMap
 var save_manager: SaveManager
@@ -81,6 +82,7 @@ var campaign_mode := false
 var starving := false
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
+var ui_refresh_timer := 0.0
 var unit_spatial_hash: Dictionary = {}
 var camera: Camera2D
 var ui: CanvasLayer
@@ -484,6 +486,7 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	unit.position = world_map.nearest_passable_world(position, gate_open)
 	if faction == &"defender":
 		unit.order_mode = &"hold"
+		unit.morale_mult = 0.85 if starving else 1.0
 	unit.add_to_group("battle_units")
 	add_child(unit)
 	unit_spatial_timer = 0.0
@@ -701,7 +704,10 @@ func _process(delta: float) -> void:
 		_tick_starvation(delta)
 		apply_castle_damage(delta)
 		check_siege_end()
-	update_ui()
+	ui_refresh_timer -= delta
+	if ui_refresh_timer <= 0.0:
+		ui_refresh_timer = UI_REFRESH_INTERVAL
+		update_ui()
 
 
 func _update_course_auras() -> void:
@@ -734,11 +740,16 @@ func _tick_starvation(delta: float) -> void:
 		drain *= course_manager.get_modifier("hunger_mult")
 	resources["food"] = maxf(0.0, float(resources["food"]) - drain * delta)
 	var was_starving := starving
-	starving = float(resources["food"]) <= 0.0
+	_set_starving(float(resources["food"]) <= 0.0)
 	if starving and not was_starving:
 		status_label.text = "ГОЛОД! Гарнизон ослаблен"
 		hud.add_warning("💀 Продовольствие кончилось — гарнизон дерётся на 15% слабее!")
-	# Голод бьёт по боевому духу защитников.
+
+
+func _set_starving(value: bool) -> void:
+	if starving == value:
+		return
+	starving = value
 	var morale := 0.85 if starving else 1.0
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender":
@@ -809,7 +820,7 @@ func check_siege_end() -> void:
 	for index in militia_count:
 		spawn_unit(&"shield", &"defender", castle_center()
 				+ Vector2(rng.randf_range(-48.0, 48.0), rng.randf_range(-32.0, 32.0)))
-	starving = false
+	_set_starving(false)
 	status_label.text = "Волна отражена. Началось время подготовки."
 	update_ui()
 	if council != null:
@@ -926,7 +937,7 @@ func restart_current_game() -> void:
 	wave = 0
 	score = 0
 	build_time = 45.0
-	starving = false
+	_set_starving(false)
 	current_phase = &"build"
 	if director != null:
 		director.wave_cleared()

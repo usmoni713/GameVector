@@ -192,7 +192,7 @@ func _handle_left_click(position: Vector2) -> void:
 		_select_all_of_kind(clicked_unit.unit_kind)
 	else:
 		_clear_selection()
-		clicked_unit.selected = true
+		clicked_unit.set_selected(true)
 		selected_units.append(clicked_unit)
 	last_left_click_kind = clicked_unit.unit_kind
 	last_left_click_time = now
@@ -214,7 +214,7 @@ func unit_name(kind: StringName) -> String:
 func _clear_selection() -> void:
 	for unit in selected_units:
 		if is_instance_valid(unit):
-			unit.selected = false
+			unit.set_selected(false)
 	selected_units.clear()
 
 
@@ -222,7 +222,7 @@ func _select_all_of_kind(kind: StringName) -> void:
 	_clear_selection()
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender" and unit.unit_kind == kind:
-			unit.selected = true
+			unit.set_selected(true)
 			selected_units.append(unit)
 	game.status_label.text = "Выбраны все юниты типа: %d" % selected_units.size()
 
@@ -232,7 +232,7 @@ func _complete_box_selection(end_position: Vector2) -> void:
 	_clear_selection()
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender" and rect.has_point(unit.global_position):
-			unit.selected = true
+			unit.set_selected(true)
 			selected_units.append(unit)
 	game.status_label.text = "Выбрано рамкой: %d" % selected_units.size()
 
@@ -305,7 +305,7 @@ func set_formation(formation: StringName) -> void:
 	selected_formation = formation
 	for unit in selected_units:
 		if is_instance_valid(unit):
-			unit.shields_raised = formation == &"shields"
+			unit.set_shields_raised(formation == &"shields")
 	game.status_label.text = "Строй: " + str(formation)
 
 

@@ -12,6 +12,7 @@ signal announced(text: String)
 enum State { GATHERING, ADVANCE, ASSAULT, RETREAT, BROKEN }
 
 const FORMATION_SPACING := 24.0
+const TACTIC_UPDATE_INTERVAL := 0.15
 const TIGHT_SPACING := 13.0
 const PHALANX_SPACING := 18.0
 const DETACHMENT_GAP := 48.0
@@ -45,6 +46,8 @@ var probe_timer := 0.0
 var probe_count := 0
 var raid_enabled := false
 var raid_dispatched := false
+var tactic_update_timer := 0.0
+var tactic_elapsed := 0.0
 
 
 func setup(p_game: Node2D, p_director: Node, p_name: String, p_tactic_id: String,
@@ -61,6 +64,7 @@ func setup(p_game: Node2D, p_director: Node, p_name: String, p_tactic_id: String
 	gather_deadline = Time.get_ticks_msec() * 0.001 + float(tactic.get("gather_timeout", 45.0))
 	hold_deadline = gather_deadline + float(tactic.get("hold_timeout", 95.0))
 	probe_timer = float(tactic.get("probe_interval", 22.0))
+	tactic_update_timer = randf_range(0.0, TACTIC_UPDATE_INTERVAL)
 	# Вероятность, что генерал вообще займётся перерезанием подвоза.
 	# Рейды начинаются не раньше волны из ТЗ (ai_generals.json → raid/start_wave = 3).
 	var wave_num := int(game.get("wave")) if game != null else 999
@@ -396,9 +400,16 @@ func _assign_rally_slot(unit: BattleUnit) -> void:
 
 ## ---------- Стадии боя ----------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if state == State.BROKEN:
 		return
+	tactic_elapsed += delta
+	tactic_update_timer -= delta
+	if tactic_update_timer > 0.0:
+		return
+	tactic_update_timer = TACTIC_UPDATE_INTERVAL
+	var elapsed := tactic_elapsed
+	tactic_elapsed = 0.0
 	army = army.filter(func(unit): return is_instance_valid(unit))
 	raiders = raiders.filter(func(unit): return is_instance_valid(unit))
 	match state:
@@ -407,7 +418,7 @@ func _process(_delta: float) -> void:
 		State.ADVANCE:
 			_tick_advance()
 		State.ASSAULT:
-			_tick_assault()
+			_tick_assault(elapsed)
 		State.RETREAT:
 			_tick_retreat()
 	if is_instance_valid(banner) and not is_instance_valid(banner.target):
@@ -580,7 +591,7 @@ func _formation_russian(formation: String) -> String:
 	return "линия (acies)"
 
 
-func _tick_assault() -> void:
+func _tick_assault(delta: float) -> void:
 	_check_raid_fold_in()
 	var strength := float(army_strength()) / float(maxi(1, initial_strength))
 	var retreat_at := float(tactic.get("retreat_at", 0.32))
@@ -591,7 +602,7 @@ func _tick_assault() -> void:
 		return
 
 	if tactic_id == "probes":
-		probe_timer -= get_process_delta_time()
+		probe_timer -= delta
 		if probe_timer <= 0.0:
 			probe_timer = float(tactic.get("probe_interval", 22.0))
 			probe_count += 1
