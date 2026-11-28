@@ -1,0 +1,70 @@
+# ТЕКСТУРА: ЮНИТЫ И ВОЙНА
+# Кадров: 648 (9 юнитов × 2 команды × 4 направления × 9 кадров)
+# LOD: units_lod_atlas.png — 288 упрощенных юнита
+
+## ОПИСАНИЕ СТИЛИ
+**Эстетика:** Элитные юниты с детализацией
+**Палитра:** Военных тона
+- Варяг: #B5C3C7 (серебрястной доспех)
+- Конный лучник: #D2B48C (конь в золоте)
+- Добрыня: #2F4F4F (тяжелый доспех)
+- Греческий стрелец: #4682B4 (голубой доспех)
+
+**Размер спрайта:** 64×64 пикселя (для юнита)
+**Формат:** PNG с прозрачностью
+**Направления:** 4 направления (север, юг, запад, восток)
+**Кадры на спрайте:** idle (0-3), walk (0-3), attack (0-2), hurt, dead
+
+## СОВЕРШЕНСТВО
+### ✅ ЕСТЬ В ИГРЕ
+- 9 типов юнитов × 2 команды × 4 направления × 9 кадров
+- idle0-3: движение
+- walk0-3: преход
+- attack0-2: атак
+- dead: смерть
+- units_lod: 288 упрощенных юнита для дистанции
+
+### ❌ НЕ ТРОБУЕТСЯ
+- `civilians_atlas` — 1152 кадра мировых жителей
+- enemy_* юниты — юниты врагов
+- Дополнительные анимации: hurt, work, special abilities
+- Different расы: валлийские,саксонские юниты
+
+## ЧТО ИЗМЕНИТЬ ДЛЯ НЕЙРОСЕТИ
+
+### 1. ДОБАВИТЬ ЮНИТОВ
+- `varyag_gritnia` — варяг-дружинник
+  - Кадры: idle0-3, walk0-3, attack0-2, hurt, dead (по 4 кадра каждый)
+- Статы: HP: 100, Урон: 20, Броня: medium, Скорость: 4.0
+
+- `konni_luchnik` — конный лучник
+  - Кадры: idle0-3, walk0-3, attack0-2, hurt, dead
+  - Статы: HP: 80, Урон: 15, Дальность: 30, Скорость: 7.0
+
+- `dobrynya_nikitić` — Добрыня Никитич (герой)
+  - Кадры: idle0-3, walk0-3, attack0-2, hurt, dead
+  - Статы: HP: 200, Урон: 30, Броня: heavy, Моральный бонус: +20%
+
+### 2. НОВЫЕ АНИМАЦИИ
+- `hurt` анимация — получание урона (4 кадра)
+- `work` анимация — работа (4 кадра)
+- `special abilities` — специальные способности юнитов
+
+### 3. ПРОМПТ ДЛЯ НЕЙРОСЕТИ
+```
+/prompt medieval pixel art units set, 64x64 pixels, vintage game sprites, detailed units with armor, medieval warfare, 4 directions, idle walk attack hurt death animations, vintage color palette, CRT filter, retro gaming aesthetic, specific units: warriors, archers, cavalry, heroes, vintage game sprites
+```
+
+### 4. СПЕЦИФИКАЦИЯ ДЛЯ ТЕКСТУРНОГО МАППЕРА
+- Добать `civilians_atlas.json` с 1152 кадрами
+- Добать `enemy_atlas.json` с юнитами врагов
+- Интегрировать в `unit.gd::load_sprites()`
+
+### 5. РЕКОМЕНДАЦИИ ПО ПРОШИЛЕ
+1. Создать `civilians_atlas` с 1152 кадром
+2. Добать `enemy_atlas` с юнитами врагов
+3. Интегрировать анимации `hurt` и `work`
+4. Создать `varyag_gritnia`, `konni_luchnik`, `dobrynya_nikitić` юнитов
+5. Добать 4 анимации на юнит (hurt, work, special abilities)
+
+---
