@@ -16,12 +16,13 @@ func _ready() -> void:
 	if hud.status_label.visible or hud.message_inbox_button.get_parent() != hud.right_action_dock:
 		_fail("The resource caption must be hidden and the message inbox must be on the right")
 		return
-	var action_dock_bottom := hud.right_action_panel.get_global_rect().end.y
-	var speed_panel_top := hud.speed_panel.get_global_rect().position.y
-	if action_dock_bottom >= speed_panel_top \
+	var action_dock_rect := hud.right_action_panel.get_global_rect()
+	var speed_panel_rect := hud.speed_panel.get_global_rect()
+	if speed_panel_rect.end.y >= action_dock_rect.position.y \
+			or action_dock_rect.end.y < get_viewport().get_visible_rect().end.y - 20.0 \
 			or hud.right_action_panel.get_global_rect().end.x \
 					!= hud.speed_panel.get_global_rect().end.x:
-		_fail("The right-side action buttons must sit above the speed panel")
+		_fail("The right-side action buttons must align to the bottom below speed controls")
 		return
 	var resource_panel := hud.get_node(
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer

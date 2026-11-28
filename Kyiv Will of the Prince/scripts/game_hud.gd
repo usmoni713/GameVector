@@ -1301,12 +1301,24 @@ func _layout_overlays() -> void:
 		right_action_dock.custom_minimum_size.x = minf(184.0,
 				maxf(152.0, viewport_size.x - 24.0))
 		right_action_panel.size = right_action_panel.get_combined_minimum_size()
-		var speed_rect := speed_panel.get_global_rect() if speed_panel != null \
-				else Rect2(Vector2(viewport_size.x - 330.0,
-						viewport_size.y - 184.0), Vector2(318.0, 172.0))
 		right_action_panel.position = Vector2(
-				speed_rect.end.x - right_action_panel.size.x,
-				maxf(12.0, speed_rect.position.y - right_action_panel.size.y - 10.0))
+				maxf(12.0, viewport_size.x - right_action_panel.size.x - 12.0),
+				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
+	if speed_panel != null:
+		var speed_size := Vector2(
+				minf(318.0, maxf(260.0, viewport_size.x - 24.0)), 172.0)
+		var speed_right := viewport_size.x - 12.0
+		var speed_bottom := right_action_panel.position.y - 10.0 \
+				if right_action_panel != null else viewport_size.y - 12.0
+		var speed_top := maxf(12.0, speed_bottom - speed_size.y)
+		speed_panel.anchor_left = 0.0
+		speed_panel.anchor_top = 0.0
+		speed_panel.anchor_right = 0.0
+		speed_panel.anchor_bottom = 0.0
+		speed_panel.offset_left = speed_right - speed_size.x
+		speed_panel.offset_top = speed_top
+		speed_panel.offset_right = speed_right
+		speed_panel.offset_bottom = speed_top + speed_size.y
 	if message_inbox_button != null:
 		message_inbox_button.custom_minimum_size = Vector2(184.0, 40.0)
 	if saved_messages_panel != null:
@@ -1336,10 +1348,10 @@ func _layout_overlays() -> void:
 					(child.get_child(0) as Label).custom_minimum_size.x = \
 							warning_width - 44.0
 		warning_panel.size = warning_panel.get_combined_minimum_size()
-		var warning_anchor_y := right_action_panel.position.y \
-				if right_action_panel != null else speed_panel.position.y
-		var right_edge := right_action_panel.get_global_rect().end.x \
-				if right_action_panel != null else viewport_size.x - 12.0
+		var warning_anchor_y := speed_panel.position.y \
+				if speed_panel != null else viewport_size.y - 184.0
+		var right_edge := speed_panel.get_global_rect().end.x \
+				if speed_panel != null else viewport_size.x - 12.0
 		warning_panel.position = Vector2(
 				right_edge - warning_width,
 				maxf(12.0, warning_anchor_y - warning_panel.size.y - 8.0))
