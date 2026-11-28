@@ -40,6 +40,7 @@ var squad_panel: PanelContainer
 var castle_health_label: Label
 var castle_health_bar: ProgressBar
 var game_time_label: Label
+var right_action_panel: PanelContainer
 var right_action_dock: VBoxContainer
 var help_button: Button
 var units_button: Button
@@ -160,7 +161,7 @@ func _apply_editor_preview() -> void:
 	for button_path in icon_buttons:
 		var button: Button
 		if button_path in ["RoutesButton", "HelpButton", "UnitsButton", "CouncilButton"]:
-			button = get_node("HUDRoot/RightActionDock/" + button_path) as Button
+			button = get_node("HUDRoot/RightActionPanel/RightActionDock/" + button_path) as Button
 		elif button_path.begins_with("Save") or button_path.begins_with("Load"):
 			button = get_node("HUDRoot/SaveBar/" + button_path) as Button
 		if button.icon == null:
@@ -190,6 +191,7 @@ func _build() -> void:
 	course_status_panel = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel") as PanelContainer
 	course_status_label = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel/CourseStatusLabel") as Label
 	course_status_panel.theme = pixel_theme
+	_apply_hud_panel_style(course_status_panel)
 	course_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phase_label = get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseLabel") as Label
 	phase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -198,8 +200,7 @@ func _build() -> void:
 	phase_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	phase_panel = get_node("HUDRoot/PhasePanel") as PanelContainer
 	phase_panel.theme = pixel_theme
-	phase_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	_apply_hud_panel_style(phase_panel)
 	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
 	if phase_icon.texture == null:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
@@ -237,6 +238,7 @@ func _build() -> void:
 func _build_resource_panel(parent: Container) -> void:
 	var panel := parent as PanelContainer
 	panel.theme = pixel_theme
+	_apply_hud_panel_style(panel)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	panel.custom_minimum_size.x = 150.0
 	gold_value_label = _configure_resource_stat(panel, "GoldStat", "icon/gold", "Золото")
@@ -273,6 +275,7 @@ func _build_wave_display() -> void:
 	var hud_root := get_node("HUDRoot") as Control
 	wave_status_panel = get_node("HUDRoot/WaveStatusPanel") as PanelContainer
 	wave_status_panel.theme = pixel_theme
+	_apply_hud_panel_style(wave_status_panel)
 	wave_number_label = get_node(
 			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveNumberLabel") as Label
 	wave_timer_label = get_node(
@@ -379,8 +382,7 @@ func _build_unit_bar(parent: Container) -> void:
 	unit_bar.add_theme_constant_override("separation", 6)
 	squad_panel = get_node("HUDRoot/SquadPanel") as PanelContainer
 	squad_panel.theme = pixel_theme
-	squad_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/normal"))
+	_apply_hud_panel_style(squad_panel)
 	var button_nodes := {
 		&"shield": "ShieldButton",
 		&"archer": "ArcherButton",
@@ -404,12 +406,14 @@ func _build_unit_bar(parent: Container) -> void:
 		unit_buttons[kind] = button
 	var counts_hint := unit_bar.get_node("CountsHint") as Label
 	counts_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	council_button = get_node("HUDRoot/RightActionDock/CouncilButton") as Button
+	council_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/CouncilButton") as Button
 	if council_button.icon == null:
 		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
 	council_button.pressed.connect(func(): game.toggle_council())
 	council_button.visible = false
+	council_button.visibility_changed.connect(_layout_overlays)
 
 
 func _portrait_for_kind(kind: StringName) -> String:
@@ -456,8 +460,7 @@ var command_bar: HBoxContainer
 func _build_command_bar() -> void:
 	command_panel = get_node("HUDRoot/CommandPanel") as PanelContainer
 	command_panel.theme = pixel_theme
-	command_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/normal"))
+	_apply_hud_panel_style(command_panel)
 	command_bar = get_node("HUDRoot/CommandPanel/CommandBar") as HBoxContainer
 	command_bar.theme = pixel_theme
 	command_bar.add_theme_constant_override("separation", 6)
@@ -507,7 +510,8 @@ func _build_command_bar() -> void:
 
 
 func _build_routes_button() -> void:
-	routes_button = get_node("HUDRoot/RightActionDock/RoutesButton") as Button
+	routes_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/RoutesButton") as Button
 	routes_button.theme = pixel_theme
 	if routes_button.icon == null:
 		routes_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/map")
@@ -519,8 +523,13 @@ func _build_routes_button() -> void:
 
 
 func _build_action_dock() -> void:
-	right_action_dock = get_node("HUDRoot/RightActionDock") as VBoxContainer
-	help_button = get_node("HUDRoot/RightActionDock/HelpButton") as Button
+	right_action_panel = get_node("HUDRoot/RightActionPanel") as PanelContainer
+	right_action_panel.theme = pixel_theme
+	_apply_hud_panel_style(right_action_panel)
+	right_action_dock = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock") as VBoxContainer
+	help_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/HelpButton") as Button
 	help_button.theme = pixel_theme
 	if help_button.icon == null:
 		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
@@ -530,7 +539,8 @@ func _build_action_dock() -> void:
 	help_button.tooltip_text = "Открыть справку по игре (F1)"
 	help_button.pressed.connect(toggle_help)
 
-	units_button = get_node("HUDRoot/RightActionDock/UnitsButton") as Button
+	units_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/UnitsButton") as Button
 	units_button.theme = pixel_theme
 	if units_button.icon == null:
 		units_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/population")
@@ -610,6 +620,16 @@ func _notification_style(background: Color, border: Color) -> StyleBoxFlat:
 	style.set_corner_radius_all(3)
 	style.set_content_margin_all(5.0)
 	return style
+
+
+func _apply_hud_panel_style(panel: PanelContainer) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.07, 0.095, 0.98)
+	style.border_color = Color(0.86, 0.68, 0.32, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(7.0)
+	panel.add_theme_stylebox_override("panel", style)
 
 
 func add_warning(text: String) -> void:
@@ -763,7 +783,8 @@ func _update_message_inbox() -> void:
 
 func _build_message_center() -> void:
 	var hud_root := get_node("HUDRoot") as Control
-	message_inbox_button = get_node("HUDRoot/RightActionDock/MessageInboxButton") as Button
+	message_inbox_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/MessageInboxButton") as Button
 	message_inbox_button.theme = pixel_theme
 	message_inbox_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
@@ -775,8 +796,7 @@ func _build_message_center() -> void:
 	message_center_panel.z_index = 30
 	message_center_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	message_center_panel.theme = pixel_theme
-	message_center_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"pause_trade", "pause/panel"))
+	_apply_hud_panel_style(message_center_panel)
 	hud_root.add_child(message_center_panel)
 
 	var margin := MarginContainer.new()
@@ -821,8 +841,7 @@ func _build_message_center() -> void:
 	var detail_panel := PanelContainer.new()
 	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	detail_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	_apply_hud_panel_style(detail_panel)
 	content.add_child(detail_panel)
 	var detail_layout := VBoxContainer.new()
 	detail_layout.add_theme_constant_override("separation", 6)
@@ -856,8 +875,7 @@ func _build_saved_messages_panel(hud_root: Control) -> void:
 	saved_messages_panel.z_index = 28
 	saved_messages_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	saved_messages_panel.theme = pixel_theme
-	saved_messages_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	_apply_hud_panel_style(saved_messages_panel)
 	hud_root.add_child(saved_messages_panel)
 
 	var margin := MarginContainer.new()
@@ -1019,8 +1037,7 @@ func _build_unit_roster() -> void:
 	unit_roster_panel.z_index = 30
 	unit_roster_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	unit_roster_panel.theme = pixel_theme
-	unit_roster_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"pause_trade", "pause/panel"))
+	_apply_hud_panel_style(unit_roster_panel)
 	hud_root.add_child(unit_roster_panel)
 
 	var margin := MarginContainer.new()
@@ -1122,8 +1139,7 @@ func _close_unit_roster() -> void:
 func _build_speed_controls() -> void:
 	speed_panel = get_node("HUDRoot/SpeedPanel") as PanelContainer
 	speed_panel.theme = pixel_theme
-	speed_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+	_apply_hud_panel_style(speed_panel)
 	for entry in [
 		["Speed1Button", 1.0],
 		["Speed2Button", 2.0],
@@ -1137,9 +1153,22 @@ func _build_speed_controls() -> void:
 	pause_button = get_node(
 			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
 	pause_button.theme = pixel_theme
+	pause_button.text = ""
+	pause_button.icon = _create_pause_icon()
+	pause_button.custom_minimum_size = Vector2(42.0, 34.0)
 	pause_button.pressed.connect(_toggle_game_pause)
 	update_pause_button()
 	update_speed_buttons()
+
+
+func _create_pause_icon() -> Texture2D:
+	var image := Image.create(12, 18, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	for y in range(2, 16):
+		for x in range(3, 9):
+			if x < 5 or x >= 7:
+				image.set_pixel(x, y, Color.BLACK)
+	return ImageTexture.create_from_image(image)
 
 
 func _set_game_speed(speed: float) -> void:
@@ -1193,6 +1222,7 @@ func _restore_pause_after_modal() -> void:
 func _build_debug_panel() -> void:
 	debug_panel = get_node("HUDRoot/DebugPanel") as PanelContainer
 	debug_panel.theme = pixel_theme
+	_apply_hud_panel_style(debug_panel)
 	debug_panel.custom_minimum_size = Vector2(340, 10)
 	debug_label = get_node("HUDRoot/DebugPanel/Layout/DebugLabel") as Label
 
@@ -1210,6 +1240,7 @@ func update_debug(text: String) -> void:
 func _build_help_panel() -> void:
 	help_panel = get_node("HUDRoot/HelpPanel") as PanelContainer
 	help_panel.theme = pixel_theme
+	_apply_hud_panel_style(help_panel)
 	help_scroll = get_node("HUDRoot/HelpPanel/Layout/HelpScroll") as ScrollContainer
 	help_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -1222,26 +1253,34 @@ func _layout_overlays() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
 	var main_layout := get_node("HUDRoot/MainMargin/MainLayout") as VBoxContainer
-	var center_panel_width := minf(270.0, maxf(220.0, viewport_size.x - 24.0))
+	var center_panel_width := minf(250.0, maxf(220.0, viewport_size.x - 24.0))
 	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	main_margin.position = Vector2(12.0, 12.0)
 	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
 	if wave_status_panel != null:
-		wave_status_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		wave_status_panel.custom_minimum_size = Vector2(center_panel_width, 84.0)
-		wave_status_panel.size = wave_status_panel.custom_minimum_size
-		wave_status_panel.position = Vector2(
-				(viewport_size.x - center_panel_width) * 0.5, 12.0)
+		var wave_left := (viewport_size.x - center_panel_width) * 0.5
+		wave_status_panel.anchor_left = 0.0
+		wave_status_panel.anchor_top = 0.0
+		wave_status_panel.anchor_right = 0.0
+		wave_status_panel.anchor_bottom = 0.0
+		wave_status_panel.offset_left = wave_left
+		wave_status_panel.offset_top = 12.0
+		wave_status_panel.offset_right = wave_left + center_panel_width
+		wave_status_panel.offset_bottom = 88.0
 	if phase_panel != null:
-		phase_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		phase_panel.custom_minimum_size = Vector2(center_panel_width, 64.0)
-		phase_panel.size = phase_panel.custom_minimum_size
+		var phase_left := (viewport_size.x - center_panel_width) * 0.5
 		var phase_top := wave_status_panel.position.y + wave_status_panel.size.y + 6.0 \
 				if wave_status_panel != null else 102.0
-		phase_panel.position = Vector2(
-				(viewport_size.x - center_panel_width) * 0.5, phase_top)
+		phase_panel.anchor_left = 0.0
+		phase_panel.anchor_top = 0.0
+		phase_panel.anchor_right = 0.0
+		phase_panel.anchor_bottom = 0.0
+		phase_panel.offset_left = phase_left
+		phase_panel.offset_top = phase_top
+		phase_panel.offset_right = phase_left + center_panel_width
+		phase_panel.offset_bottom = phase_top + 68.0
 	if squad_panel != null:
 		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var squad_size := squad_panel.get_combined_minimum_size()
@@ -1258,9 +1297,16 @@ func _layout_overlays() -> void:
 		command_panel.position = Vector2(
 				maxf(8.0, (viewport_size.x - command_size.x) * 0.5),
 				maxf(8.0, command_bottom - command_size.y))
-	if right_action_dock != null:
+	if right_action_panel != null and right_action_dock != null:
 		right_action_dock.custom_minimum_size.x = minf(184.0,
 				maxf(152.0, viewport_size.x - 24.0))
+		right_action_panel.size = right_action_panel.get_combined_minimum_size()
+		var speed_rect := speed_panel.get_global_rect() if speed_panel != null \
+				else Rect2(Vector2(viewport_size.x - 330.0,
+						viewport_size.y - 184.0), Vector2(318.0, 172.0))
+		right_action_panel.position = Vector2(
+				speed_rect.end.x - right_action_panel.size.x,
+				maxf(12.0, speed_rect.position.y - right_action_panel.size.y - 10.0))
 	if message_inbox_button != null:
 		message_inbox_button.custom_minimum_size = Vector2(184.0, 40.0)
 	if saved_messages_panel != null:
@@ -1290,16 +1336,20 @@ func _layout_overlays() -> void:
 					(child.get_child(0) as Label).custom_minimum_size.x = \
 							warning_width - 44.0
 		warning_panel.size = warning_panel.get_combined_minimum_size()
-		var speed_rect := speed_panel.get_global_rect() if speed_panel != null \
-				else Rect2(Vector2(viewport_size.x - warning_width - 12.0,
-						viewport_size.y - 340.0), Vector2(warning_width, 300.0))
-		warning_panel.position = Vector2(speed_rect.position.x,
-				maxf(12.0, speed_rect.position.y - warning_panel.size.y - 8.0))
+		var warning_anchor_y := right_action_panel.position.y \
+				if right_action_panel != null else speed_panel.position.y
+		var right_edge := right_action_panel.get_global_rect().end.x \
+				if right_action_panel != null else viewport_size.x - 12.0
+		warning_panel.position = Vector2(
+				right_edge - warning_width,
+				maxf(12.0, warning_anchor_y - warning_panel.size.y - 8.0))
 	if expanded_notification_panel != null:
 		var popup_size := expanded_notification_panel.get_combined_minimum_size()
 		expanded_notification_panel.size = popup_size
+		var popup_right := right_action_panel.get_global_rect().position.x - 8.0 \
+				if right_action_panel != null else viewport_size.x - 12.0
 		expanded_notification_panel.position = Vector2(
-				maxf(12.0, viewport_size.x - popup_size.x - 12.0),
+				maxf(12.0, popup_right - popup_size.x),
 				maxf(12.0, (viewport_size.y - popup_size.y) * 0.5))
 	if pause_panel != null:
 		var pause_size := Vector2(
@@ -1365,8 +1415,7 @@ func _build_save_panel() -> void:
 func _build_pause_panel() -> void:
 	pause_panel = get_node("HUDRoot/PausePanel") as PanelContainer
 	pause_panel.theme = pixel_theme
-	pause_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"pause_trade", "pause/panel"))
+	_apply_hud_panel_style(pause_panel)
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.custom_minimum_size = Vector2(380, 320)
 	var layout := get_node("HUDRoot/PausePanel/Layout") as VBoxContainer

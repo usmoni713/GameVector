@@ -153,10 +153,10 @@ mouse_filter = 2
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -135.0
+offset_left = -125.0
 offset_top = 102.0
-offset_right = 135.0
-offset_bottom = 166.0
+offset_right = 125.0
+offset_bottom = 160.0
 grow_horizontal = 2
 
 [node name="PhaseLayout" type="VBoxContainer" parent="HUDRoot/PhasePanel"]
@@ -402,38 +402,35 @@ text = "Ворота"
 horizontal_alignment = 1
 mouse_filter = 2
 
-[node name="RightActionDock" type="VBoxContainer" parent="HUDRoot"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -196.0
-offset_top = 12.0
-offset_right = -12.0
-grow_horizontal = 0
+[node name="RightActionPanel" type="PanelContainer" parent="HUDRoot"]
+mouse_filter = 2
+
+[node name="RightActionDock" type="VBoxContainer" parent="HUDRoot/RightActionPanel"]
+layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="UnitsButton" type="Button" parent="HUDRoot/RightActionDock"]
+[node name="UnitsButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
 text = "ЮНИТЫ НА КАРТЕ"
 
-[node name="HelpButton" type="Button" parent="HUDRoot/RightActionDock"]
+[node name="HelpButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
 text = "СОВЕТЫ И УПРАВЛЕНИЕ"
 
-[node name="CouncilButton" type="Button" parent="HUDRoot/RightActionDock"]
+[node name="CouncilButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
 text = "ВОЕННЫЙ СОВЕТ"
 visible = false
 
-[node name="MessageInboxButton" type="Button" parent="HUDRoot/RightActionDock"]
+[node name="MessageInboxButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
 text = "СООБЩЕНИЯ"
 
-[node name="RoutesButton" type="Button" parent="HUDRoot/RightActionDock"]
+[node name="RoutesButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 48)
 layout_mode = 2
 text = "КАРТА ПОСТАВОК"
@@ -489,7 +486,7 @@ tooltip_text = "Ускорить игру втрое"
 custom_minimum_size = Vector2(58, 34)
 layout_mode = 2
 toggle_mode = true
-text = "ПАУЗА"
+text = ""
 tooltip_text = "Поставить игру на паузу или продолжить"
 
 [node name="CastleHealthLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
@@ -511,10 +508,10 @@ horizontal_alignment = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -135.0
+offset_left = -125.0
 offset_top = 12.0
-offset_right = 135.0
-offset_bottom = 96.0
+offset_right = 125.0
+offset_bottom = 88.0
 grow_horizontal = 2
 
 [node name="WaveStatusLayout" type="VBoxContainer" parent="HUDRoot/WaveStatusPanel"]
@@ -523,13 +520,13 @@ theme_override_constants/separation = 2
 
 [node name="WaveNumberLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 17
 text = "ВОЛНА 1"
 horizontal_alignment = 1
 
 [node name="WaveTimerLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "ДО НАЧАЛА: 45 СЕК"
 horizontal_alignment = 1
 

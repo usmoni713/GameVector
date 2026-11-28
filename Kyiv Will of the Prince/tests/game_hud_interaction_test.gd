@@ -16,6 +16,37 @@ func _ready() -> void:
 	if hud.status_label.visible or hud.message_inbox_button.get_parent() != hud.right_action_dock:
 		_fail("The resource caption must be hidden and the message inbox must be on the right")
 		return
+	var action_dock_bottom := hud.right_action_panel.get_global_rect().end.y
+	var speed_panel_top := hud.speed_panel.get_global_rect().position.y
+	if action_dock_bottom >= speed_panel_top \
+			or hud.right_action_panel.get_global_rect().end.x \
+					!= hud.speed_panel.get_global_rect().end.x:
+		_fail("The right-side action buttons must sit above the speed panel")
+		return
+	var resource_panel := hud.get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
+	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	for panel in [
+		hud.phase_panel, hud.command_panel, hud.squad_panel, hud.speed_panel,
+		hud.right_action_panel, resource_panel, hud.saved_messages_panel
+	]:
+		var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+		if wave_style == null or panel_style == null \
+				or panel_style.bg_color != wave_style.bg_color \
+				or panel_style.border_color != wave_style.border_color \
+				or panel_style.border_width_left != 2:
+			_fail("HUD panels must share a dark background with a gold outline")
+			return
+	var pause_icon := hud.pause_button.icon as ImageTexture
+	if hud.pause_button.text != "" or hud.pause_button.icon == null \
+			or hud.pause_button.icon.get_width() != 12 \
+			or hud.pause_button.icon.get_height() != 18 \
+			or pause_icon == null \
+			or pause_icon.get_image().get_pixel(3, 5) != Color.BLACK \
+			or pause_icon.get_image().get_pixel(7, 5) != Color.BLACK \
+			or pause_icon.get_image().get_pixel(5, 5).a != 0.0:
+		_fail("The pause control must use the compact pause-bars icon")
+		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y
 	var squad_top := hud.squad_panel.get_global_rect().position.y
 	if squad_top < command_bottom:
