@@ -8,8 +8,6 @@ const EXPECTED_ACTION_KEYS: Dictionary = {
 	&"game_next_wave": KEY_F4,
 	&"game_clear_enemies": KEY_F5,
 	&"game_add_resources": KEY_F6,
-	&"game_damage_castle": KEY_F7,
-	&"game_repair_castle": KEY_F8,
 	&"game_timescale": KEY_F9,
 	&"game_spawn_wagon": KEY_F10,
 	&"game_fullscreen": KEY_F11,

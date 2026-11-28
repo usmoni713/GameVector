@@ -22,6 +22,8 @@ centered = false
 z_index = -5
 texture_filter = 1
 
+[node name="SiegeLadders" type="Node2D" parent="."]
+
 [node name="SiegeEquipment" type="Node2D" parent="."]
 
 [node name="Ram" type="Sprite2D" parent="SiegeEquipment"]

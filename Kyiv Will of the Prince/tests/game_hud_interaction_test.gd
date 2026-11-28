@@ -65,19 +65,17 @@ func _ready() -> void:
 			or phase_rect.position.y < wave_rect.end.y:
 		_fail("Wave and phase panels must match the resource box width below it")
 		return
-	var speed_row := hud.speed_panel.get_node("SpeedLayout/SpeedRow") as HBoxContainer
-	var speed_row_bottom: float = speed_row.get_global_rect().end.y
 	var speed_panel_minimum := hud.speed_panel.get_combined_minimum_size()
-	if hud.castle_health_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
-			or hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
-			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom \
+	if hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or not is_equal_approx(hud.speed_panel.size.y, speed_panel_minimum.y) \
 			or hud.speed_panel.size.y >= 172.0 \
 			or hud.saved_messages_panel.get_parent() != hud.get_node("HUDRoot") \
 			or hud.saved_messages_panel.visible \
 			or hud.speed_panel.find_child("SavedMessagesList", true, false) != null \
+			or hud.speed_panel.find_child("CastleHealthLabel", true, false) != null \
+			or hud.speed_panel.find_child("CastleHealthBar", true, false) != null \
 			or hud.speed_panel.get_global_rect().end.y > get_viewport().get_visible_rect().end.y:
-		_fail("Health and time must fit below speed controls, with messages in a separate tab")
+		_fail("Elapsed time must fit below speed controls, with no castle health or inline messages")
 		return
 	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
 		_fail("The command buttons must be visibly larger")
@@ -85,9 +83,8 @@ func _ready() -> void:
 
 	game.elapsed_time = 3661.0
 	game.update_ui()
-	if hud.game_time_label.text != "ВРЕМЯ ИГРЫ: 01:01:01" \
-			or hud.castle_health_label.text != "ЗАМОК: 1000 / 1000":
-		_fail("The status panel must show elapsed time and castle health")
+	if hud.game_time_label.text != "ВРЕМЯ ИГРЫ: 01:01:01":
+		_fail("The status panel must show elapsed game time")
 		return
 
 	hud.update_wave_display(3, 14, true)

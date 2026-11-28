@@ -58,14 +58,6 @@ game_add_resources={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":4194337,"physical_keycode":4194337)]
 }
-game_damage_castle={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194338,"physical_keycode":4194338)]
-}
-game_repair_castle={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194339,"physical_keycode":4194339)]
-}
 game_timescale={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":4194340,"physical_keycode":4194340)]

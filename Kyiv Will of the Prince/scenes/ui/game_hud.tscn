@@ -489,16 +489,6 @@ toggle_mode = true
 text = ""
 tooltip_text = "Поставить игру на паузу или продолжить"
 
-[node name="CastleHealthLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
-layout_mode = 2
-text = "ЗАМОК: 1000 / 1000"
-horizontal_alignment = 1
-
-[node name="CastleHealthBar" type="ProgressBar" parent="HUDRoot/SpeedPanel/SpeedLayout"]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-show_percentage = false
-
 [node name="GameTimeLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
 layout_mode = 2
 text = "ВРЕМЯ ИГРЫ: 00:00:00"

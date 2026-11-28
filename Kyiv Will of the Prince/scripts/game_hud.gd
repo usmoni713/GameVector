@@ -37,8 +37,6 @@ var course_status_label: Label
 var phase_panel: PanelContainer
 var command_panel: PanelContainer
 var squad_panel: PanelContainer
-var castle_health_label: Label
-var castle_health_bar: ProgressBar
 var game_time_label: Label
 var right_action_panel: PanelContainer
 var right_action_dock: VBoxContainer
@@ -204,18 +202,8 @@ func _build() -> void:
 	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
 	if phase_icon.texture == null:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
-	castle_health_label = get_node(
-			"HUDRoot/SpeedPanel/SpeedLayout/CastleHealthLabel") as Label
-	castle_health_bar = get_node(
-			"HUDRoot/SpeedPanel/SpeedLayout/CastleHealthBar") as ProgressBar
 	game_time_label = get_node(
 			"HUDRoot/SpeedPanel/SpeedLayout/GameTimeLabel") as Label
-	var health_background := StyleBoxFlat.new()
-	health_background.bg_color = Color(0.18, 0.13, 0.11, 1.0)
-	var health_fill := StyleBoxFlat.new()
-	health_fill.bg_color = Color(0.76, 0.12, 0.08, 1.0)
-	castle_health_bar.add_theme_stylebox_override("background", health_background)
-	castle_health_bar.add_theme_stylebox_override("fill", health_fill)
 	status_label = get_node("HUDRoot/MainMargin/MainLayout/StatusLabel") as Label
 
 	_build_unit_bar(get_node("HUDRoot/SquadPanel/UnitBar") as Container)
@@ -308,14 +296,7 @@ func update_wave_display(display_wave: int, seconds_to_wave: int,
 		wave_timer_label.text = "ДО ВОЛНЫ: %dс" % maxi(0, seconds_to_wave)
 
 
-func update_game_status(castle_health: float, castle_max_health: float,
-		elapsed_seconds: float) -> void:
-	var maximum := maxf(1.0, castle_max_health)
-	var current := clampf(castle_health, 0.0, maximum)
-	castle_health_label.text = "ЗАМОК: %d / %d" % [roundi(current), roundi(maximum)]
-	castle_health_bar.max_value = maximum
-	castle_health_bar.value = current
-
+func update_game_status(elapsed_seconds: float) -> void:
 	var total_seconds := maxi(0, floori(elapsed_seconds))
 	var hours := floori(float(total_seconds) / 3600.0)
 	var minutes := floori(float(total_seconds % 3600) / 60.0)
