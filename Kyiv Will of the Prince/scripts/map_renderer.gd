@@ -61,7 +61,8 @@ func setup(p_width: int, p_height: int) -> void:
 	queue_redraw()
 
 
-func add_siege_ladder(cell: Vector2i) -> void:
+func add_siege_ladder(cell: Vector2i,
+		approach_cell: Vector2i = Vector2i.ZERO) -> void:
 	if world_map == null or siege_ladders.has(cell):
 		return
 	if world_map.get_tile(cell.x, cell.y) not in [WorldMap.Tile.WALL, WorldMap.Tile.GATE]:
@@ -70,6 +71,9 @@ func add_siege_ladder(cell: Vector2i) -> void:
 	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
 	ladder.texture = LADDER_TEXTURE
 	ladder.position = world_map.to_world(cell)
+	var approach_direction := approach_cell - cell
+	if abs(approach_direction.x) > abs(approach_direction.y):
+		ladder.rotation = PI * 0.5
 	ladder.z_index = 1
 	ladder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	siege_ladder_layer.add_child(ladder)

@@ -94,6 +94,8 @@ var on_wall := false:
 var climbing_wall := false
 var wall_climb_remaining := 0.0
 var wall_climb_cell := Vector2i.ZERO
+var wall_entry_point := Vector2.ZERO
+var wall_approach_point := Vector2.ZERO
 var garrison_point := Vector2.ZERO
 ## ---------- Путь по сетке (обход стен/воды) ----------
 var path_waypoints: PackedVector2Array = PackedVector2Array()
@@ -112,6 +114,9 @@ var target_scan_timer := 0.0
 ## ---------- Процедурная анимация (спрайты однослойные) ----------
 var anim_last_pos := Vector2.ZERO
 var walk_phase := 0.0
+var facing_sample_position := Vector2.ZERO
+var facing_sample_timer := 0.0
+var facing_sample_initialized := false
 var attack_anim := 0.0
 var attack_dir := Vector2.ZERO
 var hit_flash := 0.0
@@ -971,13 +976,21 @@ func _tick_visuals(delta: float) -> void:
 	var moved := global_position - anim_last_pos
 	var walking := moved.length() > 0.4
 	anim_last_pos = global_position
+	if not facing_sample_initialized:
+		facing_sample_position = global_position
+		facing_sample_initialized = true
+	facing_sample_timer += delta
 	if walking:
 		walk_phase += delta * 11.0
-		# Разворот в сторону движения (4 направления атласа v2).
-		if absf(moved.x) >= absf(moved.y):
-			v2_facing = &"e" if moved.x > 0.0 else &"w"
-		else:
-			v2_facing = &"s" if moved.y > 0.0 else &"n"
+	if facing_sample_timer >= 0.12:
+		var facing_delta := global_position - facing_sample_position
+		if facing_delta.length_squared() >= 2.25:
+			if absf(facing_delta.x) >= absf(facing_delta.y):
+				v2_facing = &"e" if facing_delta.x > 0.0 else &"w"
+			else:
+				v2_facing = &"s" if facing_delta.y > 0.0 else &"n"
+		facing_sample_position = global_position
+		facing_sample_timer = fposmod(facing_sample_timer, 0.12)
 	if v2_active:
 		_update_v2_frame(walking)
 	var bob := (sin(walk_phase) * 1.6) if walking and not v2_active else 0.0
@@ -1037,14 +1050,18 @@ func _tick_garrison(delta: float) -> void:
 		order_mode = &"hold"
 		return
 	if not on_wall:
-		var climb := nearest_climb_point(global_position)
-		if climb == Vector2.ZERO:
+		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
+			var route := nearest_climb_route(global_position)
+			if route.is_empty():
+				order_mode = &"hold"
+				return
+			wall_entry_point = route["climb"]
+			wall_approach_point = route["approach"]
+		if global_position.distance_to(wall_approach_point) > 12.0:
+			_step_toward(wall_approach_point, delta)
+			return
+		if not _climb_onto_wall(wall_entry_point):
 			order_mode = &"hold"
-			return
-		if global_position.distance_to(climb) > 24.0:
-			_step_toward(climb, delta)
-			return
-		if not _climb_onto_wall(climb):
 			return
 		if climbing_wall:
 			return
@@ -1071,6 +1088,36 @@ func nearest_climb_point(from_point: Vector2) -> Vector2:
 	return best
 
 
+func nearest_climb_route(from_point: Vector2) -> Dictionary:
+	if game_ref == null or game_ref.get("world_map") == null:
+		return {}
+	var wm: WorldMap = game_ref.world_map
+	var inside_castle := wm.castle_contains_cell(wm.to_grid(from_point))
+	var best_climb := Vector2.ZERO
+	var best_approach := Vector2.ZERO
+	var best_distance := INF
+	for climb in wm.climb_points_world():
+		var climb_cell := wm.to_grid(climb)
+		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
+		if tile != WorldMap.Tile.WALL and tile != WorldMap.Tile.GATE:
+			continue
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var approach_cell: Vector2i = climb_cell + offset
+			if wm.castle_contains_cell(approach_cell) != inside_castle:
+				continue
+			var approach := wm.to_world(approach_cell)
+			if not _tile_passable(approach):
+				continue
+			var distance := from_point.distance_squared_to(approach)
+			if distance < best_distance:
+				best_distance = distance
+				best_climb = climb
+				best_approach = approach
+	if best_climb == Vector2.ZERO:
+		return {}
+	return {"climb": best_climb, "approach": best_approach}
+
+
 ## Прямой путь перекрыт, а обхода по сетке нет — цель за сплошным кольцом стен.
 func _should_scale_wall(target: BattleUnit) -> bool:
 	if game_ref == null or faction != &"enemy":
@@ -1093,12 +1140,15 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	var tile: int = wm.get_tile(cell.x, cell.y)
 	if tile != WorldMap.Tile.WALL and tile != WorldMap.Tile.GATE:
 		return false
+	var approach_cell := wm.to_grid(global_position)
 	climbing_wall = true
 	wall_climb_remaining = delay
 	wall_climb_cell = cell
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
 	global_position = wm.to_world(cell)
 	if faction == &"enemy" and game_ref.has_method("deploy_siege_ladder"):
-		game_ref.deploy_siege_ladder(cell)
+		game_ref.deploy_siege_ladder(cell, approach_cell)
 	visible = false
 	_drop_path()
 	return true
@@ -1122,17 +1172,20 @@ func _tick_wall_climb(delta: float) -> void:
 
 func _tick_scale_wall(delta: float, target: BattleUnit) -> void:
 	if not on_wall:
-		var climb := nearest_climb_point(global_position)
-		if climb == Vector2.ZERO:
-			_step_toward(target.global_position, delta)
-			return
-		if global_position.distance_to(climb) > 24.0:
-			_step_toward(climb, delta)
+		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
+			var route := nearest_climb_route(global_position)
+			if route.is_empty():
+				_step_toward(target.global_position, delta)
+				return
+			wall_entry_point = route["climb"]
+			wall_approach_point = route["approach"]
+		if global_position.distance_to(wall_approach_point) > 12.0:
+			_step_toward(wall_approach_point, delta)
 			return
 		var climb_multiplier := 1.0
 		if game_ref.has_method("enemy_ladder_climb_multiplier"):
 			climb_multiplier = float(game_ref.enemy_ladder_climb_multiplier())
-		if not _climb_onto_wall(climb,
+		if not _climb_onto_wall(wall_entry_point,
 				ENEMY_WALL_CLIMB_DELAY * climb_multiplier):
 			_step_toward(target.global_position, delta)
 			return

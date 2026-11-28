@@ -8,6 +8,11 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	var hud: GameHUD = game.hud
+	if hud.command_panel.visible or hud.squad_panel.visible \
+			or hud.right_action_panel.visible or hud.speed_panel.visible:
+		_fail("Only troop-placement controls should be visible during initial deployment")
+		return
+	hud.set_initial_deployment_mode(false)
 	var resource_row := hud.get_node(
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
 	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
@@ -97,8 +102,12 @@ func _ready() -> void:
 		_fail("The wave countdown must hide once the wave starts")
 		return
 	hud.show_wave_start_notification(3)
+	var alert_style := hud.wave_start_alert.get_theme_stylebox("panel") as StyleBoxFlat
 	if not hud.wave_start_alert.visible \
-			or hud.wave_start_alert_label.text != "НАЧАЛАСЬ ВОЛНА 3!":
+			or hud.wave_start_alert_label.text != "НАЧАЛАСЬ ВОЛНА 3!" \
+			or hud.wave_alert_timer.time_left < 4.9 \
+			or not hud.wave_alert_tween.is_running() \
+			or alert_style == null or alert_style.bg_color.r <= alert_style.bg_color.g * 2.0:
 		_fail("Starting a wave must show its blinking red alert")
 		return
 	hud._hide_wave_start_notification()

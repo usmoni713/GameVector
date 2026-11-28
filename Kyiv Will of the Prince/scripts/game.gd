@@ -197,9 +197,10 @@ func castle_center() -> Vector2:
 	return world_map.to_world(world_map.castle_position)
 
 
-func deploy_siege_ladder(cell: Vector2i) -> void:
+func deploy_siege_ladder(cell: Vector2i,
+		approach_cell: Vector2i = Vector2i.ZERO) -> void:
 	if map_renderer != null:
-		map_renderer.add_siege_ladder(cell)
+		map_renderer.add_siege_ladder(cell, approach_cell)
 
 
 func enemy_ladder_climb_multiplier() -> float:

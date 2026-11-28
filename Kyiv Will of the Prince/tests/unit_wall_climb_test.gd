@@ -7,8 +7,9 @@ class FakeGame:
 	var map_renderer: MapRenderer
 	var gate_open := false
 
-	func deploy_siege_ladder(cell: Vector2i) -> void:
-		map_renderer.add_siege_ladder(cell)
+	func deploy_siege_ladder(cell: Vector2i,
+			approach_cell: Vector2i = Vector2i.ZERO) -> void:
+		map_renderer.add_siege_ladder(cell, approach_cell)
 
 	func enemy_ladder_climb_multiplier() -> float:
 		return 1.0
@@ -73,11 +74,16 @@ func _run() -> void:
 		return
 	game.gate_open = false
 
-	if not unit._climb_onto_wall(map.to_world(wall_cell)) \
-			or not unit.climbing_wall or unit.visible \
+	var route := unit.nearest_climb_route(unit.global_position)
+	if route.is_empty() or not unit._tile_passable(route["approach"]):
+		push_error("Enemy ladder approach must be on a traversable cell outside the castle")
+		_finish_test(1, game, unit, target)
+		return
+	unit._tick_scale_wall(0.01, target)
+	if not unit.climbing_wall or unit.visible \
 			or unit.global_position != map.to_world(wall_cell) \
-			or not is_equal_approx(unit.wall_climb_remaining, 5.0):
-		push_error("Unit must enter the tower, disappear, and wait there for five seconds")
+			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.ENEMY_WALL_CLIMB_DELAY):
+		push_error("Enemy must reach the accessible ladder approach and begin climbing")
 		_finish_test(1, game, unit, target)
 		return
 	var ladder := map_renderer.siege_ladders.get(wall_cell) as Sprite2D
@@ -113,6 +119,31 @@ func _run() -> void:
 		return
 
 	unit.target = target
+	var sprite := Sprite2D.new()
+	unit.add_child(sprite)
+	unit.unit_sprite = sprite
+	unit.anim_last_pos = unit.global_position
+	unit.facing_sample_position = unit.global_position
+	unit.facing_sample_initialized = true
+	unit.facing_sample_timer = 0.0
+	unit.v2_facing = &"s"
+	for _index in range(3):
+		var still_position := unit.global_position
+		unit.global_position = still_position + Vector2(1.0, 0.0)
+		unit._tick_visuals(0.04)
+		unit.global_position = still_position
+		unit._tick_visuals(0.04)
+	if unit.v2_facing != &"s":
+		push_error("Tiny blocked movement must not make units spin between facings")
+		_finish_test(1, game, unit, target)
+		return
+	for _index in range(3):
+		unit.global_position += Vector2(0.6, 0.0)
+		unit._tick_visuals(0.04)
+	if unit.v2_facing != &"e":
+		push_error("Facing must still follow sustained movement")
+		_finish_test(1, game, unit, target)
+		return
 	target.free()
 	target = null
 	if unit._acquire_target(true) != null:

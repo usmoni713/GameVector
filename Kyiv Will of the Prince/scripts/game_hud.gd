@@ -7,6 +7,7 @@ extends CanvasLayer
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const WarningLineScene = preload("res://scenes/ui/hud_warning_line.tscn")
 const EXPANDED_NOTIFICATION_DURATION := 5.0
+const WAVE_START_NOTIFICATION_DURATION := 5.0
 
 var game
 var status_label: Label
@@ -70,6 +71,7 @@ var _modal_pause_snapshot_valid := false
 var _modal_previous_tree_paused := false
 var _modal_previous_game_paused := false
 var _modal_previous_pause_panel_visible := false
+var _deployment_visibility_snapshot: Dictionary = {}
 
 const UNIT_KIND_LABELS := {
 	"shield": "Пехота со щитом",
@@ -180,6 +182,42 @@ func setup(game_node: Node, _commands) -> void:
 	_build()
 
 
+func set_initial_deployment_mode(enabled: bool) -> void:
+	if enabled:
+		if _deployment_visibility_snapshot.is_empty():
+			_deployment_visibility_snapshot = {
+				"command_panel": command_panel.visible,
+				"squad_panel": squad_panel.visible,
+				"right_action_panel": right_action_panel.visible,
+				"save_bar": save_bar.visible,
+				"speed_panel": speed_panel.visible,
+			}
+		command_panel.hide()
+		squad_panel.hide()
+		right_action_panel.hide()
+		save_bar.hide()
+		speed_panel.hide()
+		for panel in [
+			pause_panel, warning_panel, expanded_notification_panel,
+			message_center_panel, saved_messages_panel, unit_roster_panel,
+			help_panel, debug_panel
+		]:
+			if panel != null:
+				panel.hide()
+		_hide_wave_start_notification()
+	else:
+		if _deployment_visibility_snapshot.is_empty():
+			return
+		command_panel.visible = bool(_deployment_visibility_snapshot["command_panel"])
+		squad_panel.visible = bool(_deployment_visibility_snapshot["squad_panel"])
+		right_action_panel.visible = bool(
+				_deployment_visibility_snapshot["right_action_panel"])
+		save_bar.visible = bool(_deployment_visibility_snapshot["save_bar"])
+		speed_panel.visible = bool(_deployment_visibility_snapshot["speed_panel"])
+		_deployment_visibility_snapshot.clear()
+	_layout_overlays()
+
+
 func _build() -> void:
 	var hud_root := get_node("HUDRoot") as Control
 	hud_root.theme = pixel_theme
@@ -274,11 +312,13 @@ func _build_wave_display() -> void:
 			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert/WaveStartAlertLabel") as Label
 
 	var alert_style := StyleBoxFlat.new()
-	alert_style.bg_color = Color(0.48, 0.025, 0.02, 0.96)
-	alert_style.border_color = Color(1.0, 0.2, 0.15, 1.0)
-	alert_style.set_border_width_all(2)
+	alert_style.bg_color = Color(0.76, 0.025, 0.015, 1.0)
+	alert_style.border_color = Color(1.0, 0.42, 0.12, 1.0)
+	alert_style.set_border_width_all(3)
 	alert_style.set_content_margin_all(5.0)
 	wave_start_alert.add_theme_stylebox_override("panel", alert_style)
+	wave_start_alert.z_index = 20
+	wave_start_alert_label.add_theme_color_override("font_color", Color.WHITE)
 
 	wave_alert_timer = Timer.new()
 	wave_alert_timer.one_shot = true
@@ -312,10 +352,10 @@ func show_wave_start_notification(wave: int) -> void:
 		wave_alert_tween.kill()
 	wave_alert_tween = create_tween()
 	wave_alert_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	wave_alert_tween.set_loops(8)
-	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 0.25, 0.2)
-	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 1.0, 0.2)
-	wave_alert_timer.start(3.2)
+	wave_alert_tween.set_loops(10)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 0.2, 0.25)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 1.0, 0.25)
+	wave_alert_timer.start(WAVE_START_NOTIFICATION_DURATION)
 
 
 func _hide_wave_start_notification() -> void:
