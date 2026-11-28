@@ -779,6 +779,8 @@ func _count_faction(faction: StringName) -> int:
 
 
 func check_siege_end() -> void:
+	if director != null and director.has_pending_wave_spawns():
+		return
 	if _count_faction(&"enemy") > 0:
 		return
 	if director != null:

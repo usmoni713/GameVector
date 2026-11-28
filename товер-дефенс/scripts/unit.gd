@@ -267,6 +267,9 @@ const V2_INFANTRY_SCALE := 1.25
 const V2_MOUNTED_SCALE := 1.0
 const V2_INFANTRY_NAMES := ["militia", "swordsman", "spearman", "archer", "crossbowman"]
 static var _v2_frames: Dictionary = {}
+static var _v2_atlas_checked := false
+static var _v2_atlas_available := false
+static var _unit_balance_cache: Dictionary = {}
 
 
 ## Имя типа в атласе v2 для юнита (пусто — кадра нет).
@@ -292,7 +295,11 @@ func _v2_texture_name() -> String:
 
 
 static func _v2_atlas_exists() -> bool:
-	return ResourceLoader.exists(V2_ATLAS_PATH) and FileAccess.file_exists(V2_ATLAS_JSON_PATH)
+	if not _v2_atlas_checked:
+		_v2_atlas_checked = true
+		_v2_atlas_available = ResourceLoader.exists(V2_ATLAS_PATH) \
+				and FileAccess.file_exists(V2_ATLAS_JSON_PATH)
+	return _v2_atlas_available
 
 
 ## Прямоугольник кадра «тип/направление/анимация» из JSON-атласа (кэш один на класс).
@@ -321,16 +328,21 @@ func _v2_rect(anim: String) -> Rect2:
 
 
 func load_balance() -> Dictionary:
+	if not _unit_balance_cache.is_empty():
+		return _unit_balance_cache
 	var file := FileAccess.open("res://data/unit_balance.json", FileAccess.READ)
 	if file == null:
 		push_error("Missing unit balance file")
-		return {"units": {}, "armor_classes": {}}
+		_unit_balance_cache = {"units": {}, "armor_classes": {}}
+		return _unit_balance_cache
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if typeof(parsed) == TYPE_DICTIONARY:
-		return parsed
+		_unit_balance_cache = parsed
+		return _unit_balance_cache
 	push_error("Invalid unit balance JSON")
-	return {"units": {}, "armor_classes": {}}
+	_unit_balance_cache = {"units": {}, "armor_classes": {}}
+	return _unit_balance_cache
 
 
 func _process(delta: float) -> void:
@@ -454,7 +466,10 @@ func find_target() -> BattleUnit:
 
 
 func _acquire_target(force_rescan: bool = false) -> BattleUnit:
-	if target != null and not _is_valid_target(target):
+	if not is_instance_valid(target):
+		target = null
+		force_rescan = true
+	elif not _is_valid_target(target):
 		target = null
 		force_rescan = true
 	if not force_rescan and target_scan_timer > 0.0:
@@ -463,7 +478,7 @@ func _acquire_target(force_rescan: bool = false) -> BattleUnit:
 	var candidate := find_target()
 	if candidate == null:
 		return target
-	if _is_valid_target(target):
+	if is_instance_valid(target) and _is_valid_target(target):
 		var current_score := _target_score(target, _castle_position_for_targeting())
 		var candidate_score := _target_score(candidate, _castle_position_for_targeting())
 		if candidate != target and candidate_score >= current_score * 0.84:

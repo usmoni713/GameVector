@@ -16,6 +16,7 @@ const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
 const MINIMUM_ENEMY_ARMY := 200
+const ENEMY_SPAWNS_PER_FRAME := 16
 ## Множитель дальнего боя в цене (стрелок живёт дольше, чем успевает нанести).
 const RANGED_PRICE_MULT := 2.2
 
@@ -30,6 +31,8 @@ var carryover_points := 0
 var used_tactics: Array = []
 var used_names: Array = []
 var _unit_costs: Dictionary = {}
+var wave_spawn_queue: Array[Dictionary] = []
+var wave_spawn_index := 0
 
 
 func setup(p_game: Node2D) -> void:
@@ -156,6 +159,8 @@ func wave_budget(wave: int) -> int:
 func launch_wave(wave: int) -> void:
 	current_wave = wave
 	wave_active = true
+	wave_spawn_queue.clear()
+	wave_spawn_index = 0
 	var idx := clampi(game.difficulty_level, 0, 3)
 	var per_wave_generals: Array = _cfg("generals_per_wave", [1, 1, 1, 2, 2, 2, 2, 2, 3, 3])
 	var general_count := 1
@@ -186,6 +191,7 @@ func launch_wave(wave: int) -> void:
 	generals.clear()
 	for i in general_count:
 		var general := GeneralScene.instantiate() as AIGeneral
+		general.set_process(false)
 		var side: int = sides[i]
 		var tactic_id := _pick_tactic()
 		var general_name := _next_general_name()
@@ -234,18 +240,46 @@ func launch_wave(wave: int) -> void:
 				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
 				var spawn_position := rally_slot \
 						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
-				var unit: BattleUnit = game.spawn_unit(detachment["kind"], &"enemy", spawn_position)
-				if unit != null:
-					unit.max_hp *= veteran_mult
-					unit.hp = unit.max_hp
-					general.recruit(unit)
-					unit.ai_rally_point = rally_slot
-					unit.army_formation = str(detachment["formation"])
+				wave_spawn_queue.append({
+					"general": general,
+					"kind": detachment["kind"],
+					"position": spawn_position,
+					"rally_slot": rally_slot,
+					"formation": detachment["formation"],
+					"veteran_mult": veteran_mult,
+				})
 
-	for general in generals:
-		general.initial_strength = maxi(1, general.army_strength())
+	_spawn_wave_batch()
 
 	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
+
+
+func has_pending_wave_spawns() -> bool:
+	return wave_spawn_index < wave_spawn_queue.size()
+
+
+func _spawn_wave_batch() -> void:
+	var spawned := 0
+	while has_pending_wave_spawns() and spawned < ENEMY_SPAWNS_PER_FRAME:
+		var spawn: Dictionary = wave_spawn_queue[wave_spawn_index]
+		wave_spawn_index += 1
+		spawned += 1
+		var general: AIGeneral = spawn["general"]
+		var unit: BattleUnit = game.spawn_unit(spawn["kind"], &"enemy", spawn["position"])
+		if unit == null:
+			continue
+		unit.max_hp *= float(spawn["veteran_mult"])
+		unit.hp = unit.max_hp
+		general.recruit(unit)
+		unit.ai_rally_point = spawn["rally_slot"]
+		unit.army_formation = str(spawn["formation"])
+	if not has_pending_wave_spawns():
+		wave_spawn_queue.clear()
+		wave_spawn_index = 0
+		for general in generals:
+			if is_instance_valid(general):
+				general.initial_strength = maxi(1, general.army_strength())
+				general.set_process(true)
 
 
 func _pick_tactic() -> String:
@@ -431,6 +465,10 @@ func sap_point(side: int) -> Vector2:
 func _process(delta: float) -> void:
 	if not wave_active or game.current_phase != &"siege":
 		return
+	if has_pending_wave_spawns():
+		_spawn_wave_batch()
+		if has_pending_wave_spawns():
+			return
 	wagon_timer -= delta
 	if wagon_timer <= 0.0:
 		_spawn_wagon()
@@ -488,6 +526,8 @@ func on_general_broke(general: AIGeneral) -> void:
 
 func wave_cleared() -> void:
 	wave_active = false
+	wave_spawn_queue.clear()
+	wave_spawn_index = 0
 	for wagon in wagons:
 		if is_instance_valid(wagon):
 			wagon.queue_free()

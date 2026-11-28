@@ -73,13 +73,22 @@ func _run() -> void:
 		_finish_test(1, game, unit, target)
 		return
 
+	unit.target = target
+	target.free()
+	target = null
+	if unit._acquire_target(true) != null:
+		push_error("Unit must safely reacquire when its current target has been freed")
+		_finish_test(1, game, unit, target)
+		return
+
 	print("Unit wall climb delay test passed")
 	_finish_test(0, game, unit, target)
 
 
 func _finish_test(exit_code: int, game: Node, unit: BattleUnit,
 		target: BattleUnit) -> void:
-	target.free()
+	if is_instance_valid(target):
+		target.free()
 	unit.free()
 	game.free()
 	get_tree().quit(exit_code)

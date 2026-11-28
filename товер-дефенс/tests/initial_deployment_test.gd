@@ -1,6 +1,7 @@
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
+const MAX_EXPECTED_WAVE_SPAWNS_PER_FRAME := 16
 
 
 func _ready() -> void:
@@ -94,7 +95,46 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("Finishing deployment must resume the game and reveal the map")
 		get_tree().quit(1)
 		return
-	game.director.launch_wave(8)
+	await get_tree().process_frame
+	if not get_tree().paused or not game.course_manager.is_event_open():
+		push_error("Queued campaign events should open after deployment")
+		get_tree().quit(1)
+		return
+	var event_id: String = game.course_manager.active_event_id
+	var event_data: Dictionary = game.course_manager.events[event_id]
+	var event_options: Array = event_data.get("options", [])
+	if event_options.is_empty():
+		push_error("The opening campaign event must provide a choice")
+		get_tree().quit(1)
+		return
+	game.course_manager.events_held = true
+	game.course_manager._resolve_event_choice(event_id, str(event_options[0].get("id", "")))
+	if get_tree().paused or game.course_manager.is_event_open():
+		push_error("Resolving the opening campaign event must resume the game")
+		get_tree().quit(1)
+		return
+	game.wave = 7
+	game.start_siege()
+	if not game.director.has_pending_wave_spawns() \
+			or game._count_faction(&"enemy") >= 200:
+		push_error("Enemy wave creation must be spread across frames")
+		get_tree().quit(1)
+		return
+	var spawn_wait_frames := 0
+	var previous_enemy_count: int = game._count_faction(&"enemy")
+	while game.director.has_pending_wave_spawns() and spawn_wait_frames < 60:
+		await get_tree().process_frame
+		spawn_wait_frames += 1
+		var current_enemy_count: int = game._count_faction(&"enemy")
+		if current_enemy_count - previous_enemy_count > MAX_EXPECTED_WAVE_SPAWNS_PER_FRAME:
+			push_error("Enemy wave spawning must stay within the per-frame batch limit")
+			get_tree().quit(1)
+			return
+		previous_enemy_count = current_enemy_count
+	if game.director.has_pending_wave_spawns():
+		push_error("Enemy wave spawning did not finish in time")
+		get_tree().quit(1)
+		return
 	if game._count_faction(&"enemy") < 200 or game.director.generals.size() != 2:
 		push_error("Enemy waves must field at least 200 units across their commanders")
 		get_tree().quit(1)
@@ -105,8 +145,8 @@ func _verify_initial_deployment(game: Node) -> void:
 			get_tree().quit(1)
 			return
 	await get_tree().process_frame
-	if not get_tree().paused or not game.course_manager.is_event_open():
-		push_error("Queued campaign events should open after deployment")
+	if get_tree().paused or game.course_manager.is_event_open():
+		push_error("Resolving the campaign event should leave gameplay unpaused")
 		get_tree().quit(1)
 		return
 	game.map_renderer.setup(game.world_map.columns, game.world_map.rows)
