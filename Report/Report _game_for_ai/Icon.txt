@@ -28,3 +28,7 @@ Report: Improving Game Icon for Tower Defense
 
 ---
 Prepared for graphic designers and UI artists to create a professional game icon.
+
+## Audio status
+
+The audio bank includes UI hover, click, and other interface keys. Generic button sounds are connected, but several specific UI keys are not called directly; the icon brief does not imply a need for more sound assets. See `ОТЧЁТ_АУДИО_ЗВУКИ_И_ПРОБЕЛЫ.md`.

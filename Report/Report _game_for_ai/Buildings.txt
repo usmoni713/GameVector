@@ -26,3 +26,7 @@ Report: Upgrading Building Textures (Walls, Gates, Houses) for Tower Defense
 
 ---
 Prepared for neuro‑designers focusing on architectural assets.
+
+## Audio status
+
+The project already contains structure-damage sounds such as `gate_destroyed`, `wall_crumble`, and `tower_collapse`. The `structure_events` manifest mapping is not currently called by gameplay scripts, so verify and wire the existing sounds before requesting new recordings. See `ОТЧЁТ_АУДИО_ЗВУКИ_И_ПРОБЕЛЫ.md`.

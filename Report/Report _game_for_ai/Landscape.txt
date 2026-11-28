@@ -26,3 +26,7 @@ Report: Enhancing Landscape Textures for Tower Defense
 
 ---
 Prepared for neuro‑artists specializing in environment design.
+
+## Audio status
+
+Forest, river, market, night, and steppe ambience assets already exist. Current selection mainly uses day ambience or steppe wind rather than switching by landscape context, so wire existing ambience before commissioning more environmental loops. See `ОТЧЁТ_АУДИО_ЗВУКИ_И_ПРОБЕЛЫ.md`.

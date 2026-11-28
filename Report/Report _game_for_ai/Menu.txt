@@ -27,3 +27,7 @@ Report: Improving Menu, Button, and Interface Textures for Tower Defense
 
 ---
 Prepared for UI/UX artists enhancing the game's interface.
+
+## Audio status
+
+Menu music and generic button open/close sounds are present and connected. Some dedicated pause, resume, and confirmation keys exist in the manifest but have no direct gameplay call sites; review wiring before adding more menu recordings. See `ОТЧЁТ_АУДИО_ЗВУКИ_И_ПРОБЕЛЫ.md`.

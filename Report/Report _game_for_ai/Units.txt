@@ -26,3 +26,7 @@ Report: Improving Unit Textures for Tower Defense
 
 ---
 Prepared for neuro‑artists to enhance unit graphics.
+
+## Audio status
+
+Combat sounds are present; footstep and hoofstep entries also exist, but the unit animation-frame audio hooks are not called by gameplay scripts. Wire and test those existing entries before requesting further unit sound recordings. See `ОТЧЁТ_АУДИО_ЗВУКИ_И_ПРОБЕЛЫ.md`.
