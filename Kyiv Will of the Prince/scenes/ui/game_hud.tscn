@@ -234,11 +234,6 @@ text = "0"
 layout_mode = 2
 mouse_filter = 2
 
-[node name="CouncilButton" type="Button" parent="HUDRoot/MainMargin/MainLayout/UnitBar"]
-layout_mode = 2
-text = "⚑ Совет (C)"
-visible = false
-
 [node name="CommandBar" type="HBoxContainer" parent="HUDRoot"]
 anchors_preset = 8
 anchor_left = 0.5
@@ -396,16 +391,92 @@ text = "Ворота"
 horizontal_alignment = 1
 mouse_filter = 2
 
-[node name="RoutesButton" type="Button" parent="HUDRoot"]
+[node name="RightActionDock" type="VBoxContainer" parent="HUDRoot"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -64.0
+offset_left = -196.0
 offset_top = 12.0
 offset_right = -12.0
-offset_bottom = 64.0
 grow_horizontal = 0
-text = "M"
+theme_override_constants/separation = 6
+
+[node name="UnitsButton" type="Button" parent="HUDRoot/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "ЮНИТЫ НА КАРТЕ"
+
+[node name="HelpButton" type="Button" parent="HUDRoot/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "СОВЕТЫ И УПРАВЛЕНИЕ"
+
+[node name="CouncilButton" type="Button" parent="HUDRoot/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "ВОЕННЫЙ СОВЕТ"
+visible = false
+
+[node name="RoutesButton" type="Button" parent="HUDRoot/RightActionDock"]
+custom_minimum_size = Vector2(184, 48)
+layout_mode = 2
+text = "КАРТА ПОСТАВОК"
+
+[node name="MessageInboxButton" type="Button" parent="HUDRoot"]
+visible = false
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_top = -27.0
+offset_right = 68.0
+offset_bottom = 27.0
+grow_vertical = 2
+text = "✉"
+tooltip_text = "Центр сообщений"
+
+[node name="SpeedPanel" type="PanelContainer" parent="HUDRoot"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -58.0
+offset_right = -12.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="SpeedRow" type="HBoxContainer" parent="HUDRoot/SpeedPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SpeedLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedRow"]
+layout_mode = 2
+text = "СКОРОСТЬ"
+vertical_alignment = 1
+
+[node name="Speed1Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+custom_minimum_size = Vector2(42, 34)
+layout_mode = 2
+toggle_mode = true
+text = "1×"
+tooltip_text = "Обычная скорость игры"
+
+[node name="Speed2Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+custom_minimum_size = Vector2(42, 34)
+layout_mode = 2
+toggle_mode = true
+text = "2×"
+tooltip_text = "Ускорить игру вдвое"
+
+[node name="Speed3Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+custom_minimum_size = Vector2(42, 34)
+layout_mode = 2
+toggle_mode = true
+text = "3×"
+tooltip_text = "Ускорить игру втрое"
 
 [node name="WarningPanel" type="PanelContainer" parent="HUDRoot"]
 visible = false
@@ -529,6 +600,16 @@ autowrap_mode = 3
 [node name="HelpLine14" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
 text = "F10 обоз, F12 заново"
+autowrap_mode = 3
+
+[node name="HelpLine15" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Справа: карта поставок, состав юнитов, советы и управление."
+autowrap_mode = 3
+
+[node name="HelpLine16" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
+layout_mode = 2
+text = "Снизу справа: скорость 1×, 2× или 3×. Слева — центр сообщений."
 autowrap_mode = 3
 
 [node name="SaveBar" type="HBoxContainer" parent="HUDRoot"]

@@ -401,6 +401,8 @@ func dev_heal_castle() -> void:
 func dev_timescale() -> void:
 	var scale := 3.0 if Engine.time_scale < 2.0 else 1.0
 	Engine.time_scale = scale
+	if hud != null:
+		hud.update_speed_buttons()
 	status_label.text = "DEV: скорость времени ×%d" % int(scale)
 
 
@@ -982,6 +984,8 @@ func restart_current_game() -> void:
 	paused = false
 	pause_panel.visible = false
 	Engine.time_scale = 1.0
+	if hud != null:
+		hud.update_speed_buttons()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
 	map_renderer.setup(world_map.columns, world_map.rows)
