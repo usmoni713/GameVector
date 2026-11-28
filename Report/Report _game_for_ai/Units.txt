@@ -1,0 +1,28 @@
+Report: Improving Unit Textures for Tower Defense
+
+1. Current Texture Overview
+   - Simple sprite with basic silhouette, earthy tones.
+
+2. Aspects to Improve
+   - Detailed weaponry and armor rivets.
+   - Fabric noise and weathering effects.
+   - Normal map for bump/height.
+   - Separate animation frames for idle, run, attack, death.
+
+3. Additions
+   - Magic aura effects.
+   - Level‑up icons and XP bars.
+   - Faction‑specific colors/ornaments.
+
+4. Prompt for Midjourney / Stable Diffusion
+   ```
+   Create a high‑resolution 2D top‑down sprite for a medieval archer unit in a tower defense game.
+   The archer should wear detailed chainmail, a wooden bow with realistic strings, and a quiver full of arrows.
+   Add subtle fabric noise, a soft directional light from the upper‑left, and a slight drop shadow.
+   Style: clean vector‑art with gentle gradients, suitable for a Unity/Godot project.
+   --ar 1:1 --v 6.0
+   ```
+   *Result: high‑detail archer sprite ready for further polishing.*
+
+---
+Prepared for neuro‑artists to enhance unit graphics.
