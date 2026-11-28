@@ -13,6 +13,9 @@ func _ready() -> void:
 	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
 		_fail("Resources must stack vertically and the squad buttons must be boxed")
 		return
+	if hud.status_label.visible or hud.message_inbox_button.get_parent() != hud.right_action_dock:
+		_fail("The resource caption must be hidden and the message inbox must be on the right")
+		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y
 	var squad_top := hud.squad_panel.get_global_rect().position.y
 	if squad_top < command_bottom:
@@ -24,12 +27,16 @@ func _ready() -> void:
 			or hud.phase_panel.position.y < hud.wave_status_panel.position.y + wave_size.y:
 		_fail("The castle status panel must match and sit below the wave counter")
 		return
-	var speed_row_bottom := hud.speed_panel.get_node(
-			"SpeedLayout/SpeedRow").get_global_rect().end.y
+	var speed_row := hud.speed_panel.get_node("SpeedLayout/SpeedRow") as HBoxContainer
+	var speed_row_bottom: float = speed_row.get_global_rect().end.y
+	var saved_messages_top := hud.saved_messages_panel.get_global_rect().position.y
+	var game_time_bottom := hud.game_time_label.get_global_rect().end.y
 	if hud.castle_health_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
-			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom:
-		_fail("Castle health and elapsed time must appear below the speed buttons")
+			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom \
+			or saved_messages_top < game_time_bottom \
+			or hud.speed_panel.get_global_rect().end.y > get_viewport().get_visible_rect().end.y:
+		_fail("Health, time, and saved messages must fit below the speed buttons")
 		return
 	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
 		_fail("The command buttons must be visibly larger")
@@ -70,11 +77,12 @@ func _ready() -> void:
 		_fail("The speed controls must update the game time scale")
 		return
 	var was_paused := get_tree().paused
-	hud._toggle_game_pause()
-	if get_tree().paused == was_paused or not hud.pause_button.button_pressed:
+	hud.pause_button.pressed.emit()
+	if get_tree().paused == was_paused \
+			or hud.pause_button.button_pressed != get_tree().paused:
 		_fail("The speed controls must be able to pause the game")
 		return
-	hud._toggle_game_pause()
+	hud.pause_button.pressed.emit()
 	if get_tree().paused != was_paused or hud.pause_button.button_pressed != was_paused:
 		_fail("The speed pause button must resume and reflect the game state")
 		return
@@ -82,21 +90,57 @@ func _ready() -> void:
 	var message_text := "Проверка центра сообщений"
 	hud.add_warning(message_text)
 	var message_id := int(hud.message_history.back()["id"])
-	hud._archive_message(message_id)
+	var toast: Button = hud._warning_labels.back()
+	var toast_label := toast.get_child(0) as Label
+	var warning_bottom := hud.warning_panel.get_global_rect().end.y
+	var speed_panel_top := hud.speed_panel.get_global_rect().position.y
+	if toast.custom_minimum_size.y > 36.0 \
+			or toast_label.text.length() > 43 \
+			or warning_bottom > speed_panel_top:
+		_fail("Notifications must be compact and appear above the speed controls")
+		return
 	if not hud.message_inbox_button.visible:
-		_fail("Archived messages must leave an inbox icon")
+		_fail("The right-side inbox button must remain available")
 		return
 	var was_tree_paused: bool = get_tree().paused
 	var was_game_paused: bool = game.paused
-	hud.open_message_center(message_id)
-	if not get_tree().paused or not bool(game.paused) \
-			or hud.message_detail_body.text != message_text:
-		_fail("Opening a message must show its full text and pause the game")
+	toast.pressed.emit()
+	var clicked_message: Dictionary = hud.message_history.back()
+	if get_tree().paused != was_tree_paused or bool(game.paused) != was_game_paused \
+			or hud.expanded_notification_body.text != message_text \
+			or not hud.expanded_notification_panel.visible \
+			or hud._warning_labels.has(toast) \
+			or not bool(clicked_message.get("archived", false)) \
+			or not bool(clicked_message.get("read", false)):
+		_fail("Clicking a notification must show its full text briefly without pausing")
+		return
+	if not is_equal_approx(hud.expanded_notification_timer.wait_time, 5.0) \
+			or hud.expanded_notification_timer.is_stopped():
+		_fail("Expanded notifications must stay visible for five seconds")
+		return
+	hud.expanded_notification_timer.start(0.01)
+	await get_tree().create_timer(0.03, true, false, true).timeout
+	if hud.expanded_notification_panel.visible:
+		_fail("Expanded notifications must close automatically")
+		return
+	if _saved_message_count(hud) != 1:
+		_fail("A clicked notification must remain in the saved-message inbox")
+		return
+
+	hud.message_inbox_button.pressed.emit()
+	if not hud.message_center_panel.visible:
+		_fail("The right-side inbox button must open all saved messages")
 		return
 	hud._close_message_center()
-	if get_tree().paused != was_tree_paused or bool(game.paused) != was_game_paused:
-		_fail("Closing the message center must restore the previous pause state")
+	hud.add_warning("Новое сообщение")
+	var second_toast: Button = hud._warning_labels.back()
+	second_toast.pressed.emit()
+	if hud._warning_labels.has(second_toast) \
+			or not hud.expanded_notification_panel.visible \
+			or _saved_message_count(hud) != 2:
+		_fail("Expanded notifications must leave the feed and remain in the inbox")
 		return
+	hud._hide_expanded_notification()
 
 	hud.open_unit_roster()
 	if not hud.unit_roster_panel.visible or not get_tree().paused \
@@ -121,3 +165,11 @@ func _fail(message: String) -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	get_tree().quit(1)
+
+
+func _saved_message_count(hud: GameHUD) -> int:
+	var count := 0
+	for child in hud.saved_messages_list.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			count += 1
+	return count

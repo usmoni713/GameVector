@@ -179,6 +179,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="StatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout"]
+visible = false
 layout_mode = 2
 text = "Подготовка к осаде. Управление: мышь — выделить/приказ, Esc — пауза, F1 — справка."
 
@@ -427,23 +428,15 @@ layout_mode = 2
 text = "ВОЕННЫЙ СОВЕТ"
 visible = false
 
+[node name="MessageInboxButton" type="Button" parent="HUDRoot/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "СООБЩЕНИЯ"
+
 [node name="RoutesButton" type="Button" parent="HUDRoot/RightActionDock"]
 custom_minimum_size = Vector2(184, 48)
 layout_mode = 2
 text = "КАРТА ПОСТАВОК"
-
-[node name="MessageInboxButton" type="Button" parent="HUDRoot"]
-visible = false
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 12.0
-offset_top = -27.0
-offset_right = 68.0
-offset_bottom = 27.0
-grow_vertical = 2
-text = "✉"
-tooltip_text = "Центр сообщений"
 
 [node name="SpeedPanel" type="PanelContainer" parent="HUDRoot"]
 anchors_preset = 3
@@ -452,9 +445,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -330.0
-offset_top = -220.0
+offset_top = -340.0
 offset_right = -12.0
-offset_bottom = -66.0
+offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 
@@ -502,6 +495,7 @@ tooltip_text = "Поставить игру на паузу или продол�
 [node name="CastleHealthLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
 layout_mode = 2
 text = "ЗАМОК: 1000 / 1000"
+horizontal_alignment = 1
 
 [node name="CastleHealthBar" type="ProgressBar" parent="HUDRoot/SpeedPanel/SpeedLayout"]
 custom_minimum_size = Vector2(0, 12)
@@ -511,6 +505,31 @@ show_percentage = false
 [node name="GameTimeLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
 layout_mode = 2
 text = "ВРЕМЯ ИГРЫ: 00:00:00"
+horizontal_alignment = 1
+
+[node name="SavedMessagesPanel" type="PanelContainer" parent="HUDRoot/SpeedPanel/SpeedLayout"]
+custom_minimum_size = Vector2(0, 156)
+layout_mode = 2
+
+[node name="SavedMessagesLayout" type="VBoxContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SavedMessagesTitle" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout"]
+layout_mode = 2
+text = "СОХРАНЁННЫЕ СООБЩЕНИЯ"
+horizontal_alignment = 1
+
+[node name="SavedMessagesScroll" type="ScrollContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SavedMessagesList" type="VBoxContainer" parent="HUDRoot/SpeedPanel/SpeedLayout/SavedMessagesPanel/SavedMessagesLayout/SavedMessagesScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
 
 [node name="WaveStatusPanel" type="PanelContainer" parent="HUDRoot"]
 anchors_preset = 5
