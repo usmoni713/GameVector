@@ -5,11 +5,17 @@ const TEST_REQUEST_COUNT := 12
 
 
 func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	await process_frame
 	var game_script: GDScript = load("res://scripts/game.gd")
 	var game = game_script.new()
-	var units: Array[BattleUnit] = []
+	var unit_script: GDScript = load("res://scripts/unit.gd")
+	var units: Array = []
 	for _index in TEST_REQUEST_COUNT:
-		var unit := BattleUnit.new()
+		var unit: Variant = unit_script.new()
 		unit.path_request_pending = true
 		units.append(unit)
 		game.queue_unit_path_request(unit)
@@ -17,28 +23,35 @@ func _initialize() -> void:
 
 	if game.unit_path_requests.size() != TEST_REQUEST_COUNT:
 		push_error("Path requests must be deduplicated per unit")
-		game.free()
+		_cleanup(game, units)
 		quit(1)
 		return
 
 	game._process_unit_path_requests()
 	var resolved := 0
 	for unit in units:
-		if not unit.path_request_pending:
+		if not bool(unit.get("path_request_pending")):
 			resolved += 1
 	if resolved != PATH_REQUEST_LIMIT:
 		push_error("Only the configured number of path requests may resolve per frame")
-		game.free()
+		_cleanup(game, units)
 		quit(1)
 		return
 
 	game._process_unit_path_requests()
 	for unit in units:
-		if unit.path_request_pending:
+		if bool(unit.get("path_request_pending")):
 			push_error("Queued path requests must eventually be processed")
-			game.free()
+			_cleanup(game, units)
 			quit(1)
 			return
 	print("Unit path request budget tests passed")
-	game.free()
+	_cleanup(game, units)
 	quit(0)
+
+
+func _cleanup(game: Node, units: Array) -> void:
+	for unit in units:
+		if is_instance_valid(unit):
+			unit.free()
+	game.free()

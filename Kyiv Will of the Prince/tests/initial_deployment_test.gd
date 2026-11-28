@@ -141,11 +141,13 @@ func _verify_initial_deployment(game: Node) -> void:
 		return
 	var total_general_army := 0
 	for general in game.director.generals:
-		if general.army.size() != 49:
-			push_error("Enemy troops must be distributed across the commanders")
+		var general_army_count := _count_general_troops(game, general)
+		if general_army_count != 49:
+			push_error("Enemy troops must be distributed across the commanders: %s has %d soldiers, expected 49" % [
+					general.display_name, general_army_count])
 			get_tree().quit(1)
 			return
-		total_general_army += general.army.size()
+		total_general_army += general_army_count
 	if total_general_army != 98:
 		push_error("Enemy armies must exclude the two commanders from the 100-unit limit")
 		get_tree().quit(1)
@@ -188,3 +190,11 @@ func _has_square_formation(game: Node, kind: StringName) -> bool:
 		bounds = bounds.expand(position)
 	return bounds.size.x >= 130.0 and bounds.size.x <= 160.0 \
 			and bounds.size.y >= 120.0 and bounds.size.y <= 160.0
+
+
+func _count_general_troops(game: Node, general: Node) -> int:
+	var count := 0
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and unit.army_general == general and not unit.is_general_banner:
+			count += 1
+	return count
