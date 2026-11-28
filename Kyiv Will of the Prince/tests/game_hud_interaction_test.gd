@@ -67,9 +67,12 @@ func _ready() -> void:
 		return
 	var speed_row := hud.speed_panel.get_node("SpeedLayout/SpeedRow") as HBoxContainer
 	var speed_row_bottom: float = speed_row.get_global_rect().end.y
+	var speed_panel_minimum := hud.speed_panel.get_combined_minimum_size()
 	if hud.castle_health_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
 			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom \
+			or not is_equal_approx(hud.speed_panel.size.y, speed_panel_minimum.y) \
+			or hud.speed_panel.size.y >= 172.0 \
 			or hud.saved_messages_panel.get_parent() != hud.get_node("HUDRoot") \
 			or hud.saved_messages_panel.visible \
 			or hud.speed_panel.find_child("SavedMessagesList", true, false) != null \
