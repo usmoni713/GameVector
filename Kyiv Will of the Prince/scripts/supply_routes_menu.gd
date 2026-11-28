@@ -16,6 +16,12 @@ const REINFORCEMENT_INTERVAL_MIN := 260.0
 const REINFORCEMENT_INTERVAL_MAX := 390.0
 const CASTLE_POSITION := Vector2(0.5, 0.5)
 const ROUTE_COUNT := 8
+const CITY_TYPE_LABELS := {
+	"military": "ВОЕННЫЙ ГОРОД",
+	"trade": "ТОРГОВЫЙ ГОРОД",
+	"farming": "ФЕРМЕРСКИЙ ГОРОД",
+	"production": "ПРОИЗВОДСТВЕННЫЙ ГОРОД"
+}
 const LEGACY_ROUTE_IDS := [
 	"northvale", "grayhaven", "oakford", "stonewatch",
 	"westmere", "rivergate", "sunfield"
@@ -245,13 +251,15 @@ func _process(delta: float) -> void:
 	if game == null or get_tree().paused or bool(game.get("paused")):
 		return
 	var changed := false
-	var active_routes: Array[Dictionary] = []
+	var military_routes: Array[Dictionary] = []
 	for route in routes:
 		if not bool(route["revealed"]):
 			continue
 		if bool(route["active"]):
-			active_routes.append(route)
-			if not bool(route["supply_in_transit"]):
+			var city_type := str(route.get("city_type", "farming"))
+			if city_type == "military":
+				military_routes.append(route)
+			elif not bool(route["supply_in_transit"]):
 				route["supply_timer"] = maxf(0.0, float(route["supply_timer"]) - delta)
 				if float(route["supply_timer"]) <= 0.0:
 					_start_supply_convoy(route)
@@ -268,11 +276,11 @@ func _process(delta: float) -> void:
 					>= float(route["reinforcement_duration"]):
 				_deliver_reinforcements(route)
 				changed = true
-	if not active_routes.is_empty():
+	if not military_routes.is_empty():
 		reinforcement_timer = maxf(0.0, reinforcement_timer - delta)
 		if reinforcement_timer <= 0.0:
-			var source: Dictionary = active_routes[
-					rng.randi_range(0, active_routes.size() - 1)]
+			var source: Dictionary = military_routes[
+					rng.randi_range(0, military_routes.size() - 1)]
 			_start_reinforcement_convoy(source)
 			reinforcement_timer = rng.randf_range(
 					REINFORCEMENT_INTERVAL_MIN, REINFORCEMENT_INTERVAL_MAX)
@@ -580,9 +588,9 @@ func _start_supply_convoy(route: Dictionary) -> void:
 	route["supply_elapsed"] = 0.0
 	route["supply_duration"] = rng.randf_range(24.0, 38.0)
 	route["supply_timer"] = rng.randf_range(SUPPLY_INTERVAL_MIN, SUPPLY_INTERVAL_MAX)
-	status_label.text = "Обоз с припасами вышел из %s." % route["name"]
+	status_label.text = "Поставка из %s отправлена." % route["name"]
 	if game.hud != null:
-		game.hud.add_warning("Обоз из %s направляется к замку." % route["name"])
+		game.hud.add_warning("Из %s отправлена поставка." % route["name"])
 
 
 func _start_reinforcement_convoy(route: Dictionary) -> void:
@@ -597,20 +605,38 @@ func _start_reinforcement_convoy(route: Dictionary) -> void:
 func _deliver_supplies(route: Dictionary) -> void:
 	route["supply_in_transit"] = false
 	route["supply_elapsed"] = 0.0
-	var food_amount := int(route["food"])
-	game.resources["food"] = float(game.resources["food"]) + float(food_amount)
-	var bonus_text := ""
-	if rng.randf() < 0.2:
-		var bonus_types: Array[String] = ["arrows", "armor", "weapons"]
-		var bonus_type := bonus_types[rng.randi_range(0, bonus_types.size() - 1)]
-		game.supply_stocks[bonus_type] = int(game.supply_stocks[bonus_type]) + 1
-		bonus_text = " и 1 ед. военных припасов"
+	var delivery_parts: Array[String] = []
+	match str(route.get("city_type", "farming")):
+		"trade":
+			var trade_food := rng.randi_range(12, 25)
+			var gold_amount := rng.randi_range(70, 110)
+			game.resources["food"] = float(game.resources["food"]) + trade_food
+			game.resources["gold"] = int(game.resources["gold"]) + gold_amount
+			delivery_parts.append("еда +%d" % trade_food)
+			delivery_parts.append("золото +%d" % gold_amount)
+		"farming":
+			var farm_food := rng.randi_range(100, 180)
+			game.resources["food"] = float(game.resources["food"]) + farm_food
+			delivery_parts.append("еда +%d" % farm_food)
+		"production":
+			for supply in [
+				{"type": "arrows", "amount": rng.randi_range(4, 8)},
+				{"type": "armor", "amount": rng.randi_range(2, 5)},
+				{"type": "weapons", "amount": rng.randi_range(2, 4)}
+			]:
+				var supply_type := str(supply["type"])
+				var amount := int(supply["amount"])
+				game.supply_stocks[supply_type] = \
+						int(game.supply_stocks.get(supply_type, 0)) + amount
+				delivery_parts.append("%s +%d" % [supply_type, amount])
+		"military":
+			return
+	var delivery_text := ", ".join(delivery_parts)
 	if game.hud != null:
-		game.hud.add_warning("Припасы из %s: +%d еды%s" % [
-			route["name"], food_amount, bonus_text])
+		game.hud.add_warning("Поставка из %s: %s" % [
+			route["name"], delivery_text])
 	game.update_ui()
-	status_label.text = "Поставка из %s прибыла: +%d еды%s." % [
-		route["name"], food_amount, bonus_text]
+	status_label.text = "Поставка из %s прибыла." % route["name"]
 
 
 func _deliver_reinforcements(route: Dictionary) -> void:
@@ -644,39 +670,8 @@ func _selected_route() -> Dictionary:
 func _refresh_tracking_display() -> void:
 	if convoy_status_label == null:
 		return
-	var lines: Array[String] = []
-	var active_count := 0
-	var reinforcement_in_transit := false
-	for route in routes:
-		if not bool(route["revealed"]):
-			continue
-		var route_active := bool(route["active"])
-		var supply_in_transit := bool(route["supply_in_transit"])
-		var war_in_transit := bool(route["reinforcement_in_transit"])
-		if route_active:
-			active_count += 1
-		if not route_active and not supply_in_transit and not war_in_transit:
-			continue
-		if supply_in_transit:
-			lines.append("Обоз: %dс" % [
-				_seconds_remaining(route, "supply_elapsed", "supply_duration")])
-		elif route_active and lines.size() < 2:
-			lines.append("Поставка: %dс" % ceili(float(route["supply_timer"])))
-		if war_in_transit:
-			reinforcement_in_transit = true
-			lines.append("Подкрепление: %dс" % _seconds_remaining(
-					route, "reinforcement_elapsed", "reinforcement_duration"))
-		if lines.size() >= 2:
-			break
-	if active_count > 0 and not reinforcement_in_transit and lines.size() < 2:
-		lines.append("Помощь: ~%dс" % ceili(reinforcement_timer))
-	convoy_status_label.text = "\n".join(lines) if not lines.is_empty() \
-			else "Нет обозов"
-
-
-func _seconds_remaining(route: Dictionary, elapsed_key: String,
-		duration_key: String) -> int:
-	return maxi(0, ceili(float(route[duration_key]) - float(route[elapsed_key])))
+	convoy_status_label.text = \
+			"Состав поставок и время прибытия не показываются заранее."
 
 
 func _refresh_ui() -> void:
@@ -712,15 +707,10 @@ func _refresh_ui() -> void:
 		action_button.disabled = trade_route_points < ROUTE_POINT_COST
 	elif not selected.is_empty():
 		selected_title.text = str(selected["name"])
-		selected_details.text = "%d дн. пути · до %d еды за обоз" % [
-			int(selected["days"]), int(selected["food"])]
+		selected_details.text = "%s\n%d дн. пути" % [
+			_city_type_label(selected), int(selected["days"])]
 		if bool(selected["active"]):
-			var supply_state := "Следующий обоз через %dс" \
-					% ceili(float(selected["supply_timer"]))
-			if bool(selected["supply_in_transit"]):
-				supply_state = "Обоз у замка через %dс" % _seconds_remaining(
-						selected, "supply_elapsed", "supply_duration")
-			selected_details.text += "\n%s" % supply_state
+			selected_details.text += "\nМаршрут активен"
 			action_button.text = "ПРИОСТАНОВИТЬ ПУТЬ"
 			action_button.disabled = false
 		else:
@@ -734,6 +724,11 @@ func _refresh_ui() -> void:
 		action_button.text = "ПОДТВЕРДИТЬ"
 		action_button.disabled = true
 	_refresh_tracking_display()
+
+
+func _city_type_label(route: Dictionary) -> String:
+	var city_type := str(route.get("city_type", "farming"))
+	return str(CITY_TYPE_LABELS.get(city_type, CITY_TYPE_LABELS["farming"]))
 
 
 func _refresh_route_list() -> void:
@@ -751,8 +746,8 @@ func _refresh_route_list() -> void:
 		var row := RouteListItemScene.instantiate() as Button
 		row.button_pressed = route_id == selected_route_id
 		row.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
-		row.text = "%s\n%d дн. пути   +%d еды" % [
-			route["name"], int(route["days"]), int(route["food"])]
+		row.text = "%s\n%s · %d дн. пути" % [
+			route["name"], _city_type_label(route), int(route["days"])]
 		row.add_theme_font_size_override("font_size", 13)
 		row.pressed.connect(select_route.bind(route_id))
 		route_list.add_child(row)

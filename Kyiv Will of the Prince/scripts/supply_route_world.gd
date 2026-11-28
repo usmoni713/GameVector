@@ -12,6 +12,7 @@ const NAME_ENDINGS := [
 	"вейл", "град", "хейвен", "вотч", "мир", "гейт", "филд", "форд",
 	"бург", "хольм", "берег", "стан"
 ]
+const CITY_TYPES := ["military", "trade", "farming", "production"]
 
 
 static func generate(seed_value: int, city_count: int) -> Dictionary:
@@ -52,6 +53,17 @@ static func generate(seed_value: int, city_count: int) -> Dictionary:
 
 	var routes: Array[Dictionary] = []
 	var used_names: Dictionary = {}
+	var city_types: Array[String] = []
+	for city_index in range(city_count):
+		city_types.append(CITY_TYPES[city_index % CITY_TYPES.size()])
+	var type_random := RandomNumberGenerator.new()
+	type_random.seed = seed_value + 104729
+	for index in range(city_types.size() - 1, 0, -1):
+		var swap_index := type_random.randi_range(0, index)
+		var city_type := city_types[index]
+		city_types[index] = city_types[swap_index]
+		city_types[swap_index] = city_type
+
 	for city_index in range(city_count):
 		var angle := -PI * 0.5 + TAU * float(city_index) / float(city_count) \
 				+ random.randf_range(-0.16, 0.16)
@@ -69,6 +81,7 @@ static func generate(seed_value: int, city_count: int) -> Dictionary:
 		routes.append({
 			"id": "city_%02d" % city_index,
 			"name": city_name,
+			"city_type": city_types[city_index],
 			"position": position,
 			"path": path,
 			"days": maxi(3, roundi(distance * 28.0) + random.randi_range(5, 9)),
