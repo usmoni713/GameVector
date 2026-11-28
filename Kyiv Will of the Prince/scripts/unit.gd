@@ -104,6 +104,7 @@ var path_waypoints: PackedVector2Array = PackedVector2Array()
 var path_index := 0
 var path_goal := Vector2.ZERO
 var path_cooldown := 0.0
+var path_request_pending := false
 var path_failed := false
 var path_failed_gate_open := true
 var path_failed_revision := -1
@@ -715,10 +716,14 @@ func _launch_ranged_projectile(victim: BattleUnit, amount: float) -> bool:
 	if projectile_parent == null:
 		push_warning("Cannot fire ranged projectile without a scene parent")
 		return false
-	var projectile := RangedProjectileScene.instantiate() as ArrowProjectile
+	var projectile: ArrowProjectile
+	if projectile_parent.has_method("acquire_ranged_projectile"):
+		projectile = projectile_parent.call("acquire_ranged_projectile") as ArrowProjectile
+	else:
+		projectile = RangedProjectileScene.instantiate() as ArrowProjectile
+		projectile_parent.add_child(projectile)
 	var projectile_kind := "projectile/bolt" if unit_kind == &"crossbow" \
 			else "projectile/arrow"
-	projectile_parent.add_child(projectile)
 	projectile.global_position = global_position + Vector2(0.0, -6.0)
 	projectile.launch(victim, amount, pierce_ratio, global_position, projectile_kind)
 	Sfx.projectile(projectile_kind, "fire", global_position)
@@ -906,12 +911,23 @@ func _request_path(point: Vector2) -> void:
 	path_goal = point
 	path_waypoints = PackedVector2Array()
 	path_index = 0
+	path_failed = false
+	path_request_pending = true
+	if game_ref != null and game_ref.has_method("queue_unit_path_request"):
+		game_ref.call("queue_unit_path_request", self)
+		return
+	resolve_path_request()
+
+
+func resolve_path_request() -> void:
+	path_request_pending = false
 	if game_ref == null or game_ref.get("world_map") == null:
+		path_failed = true
 		return
 	var wm: WorldMap = game_ref.world_map
 	path_failed_gate_open = bool(game_ref.get("gate_open"))
 	path_failed_revision = wm.navigation_revision
-	var found := wm.find_path_world(global_position, point, path_failed_gate_open)
+	var found := wm.find_path_world(global_position, path_goal, path_failed_gate_open)
 	if not found.is_empty():
 		path_waypoints = found
 		path_index = 0
@@ -923,6 +939,7 @@ func _request_path(point: Vector2) -> void:
 func _drop_path() -> void:
 	path_waypoints = PackedVector2Array()
 	path_index = 0
+	path_request_pending = false
 	path_failed = false
 
 func _tile_passable(point: Vector2) -> bool:

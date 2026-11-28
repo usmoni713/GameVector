@@ -52,6 +52,10 @@ func _run() -> void:
 		push_error("Arrow must reach its target and apply ranged damage")
 		get_tree().quit(1)
 		return
+	if not _projectile_pool_reuses_instances():
+		push_error("Completed projectiles must be reset and reused from the game pool")
+		get_tree().quit(1)
+		return
 	print("Ranged projectile and firing-range test passed")
 	get_tree().quit(0)
 
@@ -62,3 +66,22 @@ func _projectile_count(parent: Node) -> int:
 		if child.is_in_group("ranged_projectiles"):
 			count += 1
 	return count
+
+
+func _projectile_pool_reuses_instances() -> bool:
+	var game_script: GDScript = load("res://scripts/game.gd")
+	var game = game_script.new()
+	var target := Node2D.new()
+	game.add_child(target)
+	target.add_to_group("battle_units")
+
+	var projectile: ArrowProjectile = game.acquire_ranged_projectile()
+	projectile.launch(target, 10.0, 0.0, Vector2.ZERO, "projectile/arrow")
+	projectile.flight_progress = 0.75
+	game.recycle_ranged_projectile(projectile)
+	var reused: ArrowProjectile = game.acquire_ranged_projectile()
+	var passed := reused == projectile and not reused.active \
+			and not reused.visible and not reused.is_processing() \
+			and is_zero_approx(reused.flight_progress)
+	game.free()
+	return passed

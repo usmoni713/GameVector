@@ -10,6 +10,7 @@ const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
+const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const DevMenuGalleryScript = preload("res://scripts/dev_menu_gallery.gd")
 const STARTING_FOOD := 1200.0
 const MAP_SIZES := [
@@ -19,6 +20,7 @@ const MAP_SIZES := [
 ]
 const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
+const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 8
 const UI_REFRESH_INTERVAL := 0.2
 
 var world_map: WorldMap
@@ -84,6 +86,10 @@ var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
 var ui_refresh_timer := 0.0
 var unit_spatial_hash: Dictionary = {}
+var unit_path_requests: Array[int] = []
+var unit_path_request_head := 0
+var queued_unit_path_units: Dictionary = {}
+var ranged_projectile_pool: Array[ArrowProjectile] = []
 var camera: Camera2D
 var ui: CanvasLayer
 var status_label: Label
@@ -493,6 +499,58 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	return unit
 
 
+func queue_unit_path_request(unit: BattleUnit) -> void:
+	if not is_instance_valid(unit) or not unit.path_request_pending:
+		return
+	var unit_id := unit.get_instance_id()
+	if queued_unit_path_units.has(unit_id):
+		return
+	queued_unit_path_units[unit_id] = unit
+	unit_path_requests.append(unit_id)
+
+
+func _process_unit_path_requests() -> void:
+	var handled := 0
+	while unit_path_request_head < unit_path_requests.size() \
+			and handled < MAX_UNIT_PATH_REQUESTS_PER_FRAME:
+		var unit_id := unit_path_requests[unit_path_request_head]
+		unit_path_request_head += 1
+		handled += 1
+		var unit := queued_unit_path_units.get(unit_id) as BattleUnit
+		queued_unit_path_units.erase(unit_id)
+		if not is_instance_valid(unit):
+			continue
+		if not unit.path_request_pending:
+			continue
+		unit.resolve_path_request()
+	if unit_path_request_head >= unit_path_requests.size():
+		unit_path_requests.clear()
+		unit_path_request_head = 0
+		queued_unit_path_units.clear()
+	elif unit_path_request_head >= 64:
+		var pending: Array[int] = []
+		for index in range(unit_path_request_head, unit_path_requests.size()):
+			pending.append(unit_path_requests[index])
+		unit_path_requests = pending
+		unit_path_request_head = 0
+
+
+func acquire_ranged_projectile() -> ArrowProjectile:
+	while not ranged_projectile_pool.is_empty():
+		var projectile: ArrowProjectile = ranged_projectile_pool.pop_back()
+		if is_instance_valid(projectile):
+			return projectile
+	var projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
+	add_child(projectile)
+	return projectile
+
+
+func recycle_ranged_projectile(projectile: ArrowProjectile) -> void:
+	if not is_instance_valid(projectile) or not projectile.deactivate():
+		return
+	ranged_projectile_pool.append(projectile)
+
+
 ## ---------- Ворота и стены ----------
 
 func toggle_gate() -> void:
@@ -687,6 +745,7 @@ func _count_kind(kind: StringName) -> int:
 
 
 func _process(delta: float) -> void:
+	_process_unit_path_requests()
 	elapsed_time += delta
 	unit_spatial_timer -= delta
 	if unit_spatial_timer <= 0.0:

@@ -13,6 +13,7 @@ var projectile_kind := "projectile/arrow"
 var flight_progress := 0.0
 var flight_duration := 0.1
 var flight_elapsed := 0.0
+var active := false
 
 
 func launch(p_target: Node2D, p_damage: float, p_pierce_ratio: float,
@@ -22,6 +23,12 @@ func launch(p_target: Node2D, p_damage: float, p_pierce_ratio: float,
 	pierce_ratio = p_pierce_ratio
 	source_position = p_source_position
 	projectile_kind = p_projectile_kind
+	flight_progress = 0.0
+	flight_elapsed = 0.0
+	active = true
+	show()
+	set_process(true)
+	queue_redraw()
 	var speed := BOLT_SPEED if projectile_kind == "projectile/bolt" else ARROW_SPEED
 	flight_duration = maxf(global_position.distance_to(
 			target.global_position + TARGET_OFFSET) / speed, 0.05)
@@ -30,9 +37,11 @@ func launch(p_target: Node2D, p_damage: float, p_pierce_ratio: float,
 
 
 func _process(delta: float) -> void:
+	if not active:
+		return
 	if not is_instance_valid(target) or target.is_queued_for_deletion() \
 			or not target.is_in_group("battle_units"):
-		queue_free()
+		_recycle()
 		return
 	var destination := target.global_position + TARGET_OFFSET
 	var offset := destination - global_position
@@ -41,7 +50,7 @@ func _process(delta: float) -> void:
 	if distance <= speed * delta:
 		global_position = destination
 		_impact()
-		queue_free()
+		_recycle()
 		return
 	var direction := offset / distance
 	global_position += direction * speed * delta
@@ -49,6 +58,32 @@ func _process(delta: float) -> void:
 	flight_elapsed += delta
 	flight_progress = clampf(flight_elapsed / flight_duration, 0.0, 1.0)
 	queue_redraw()
+
+
+func deactivate() -> bool:
+	if not active:
+		return false
+	active = false
+	target = null
+	damage_amount = 0.0
+	source_position = Vector2.ZERO
+	pierce_ratio = 0.0
+	flight_progress = 0.0
+	flight_elapsed = 0.0
+	rotation = 0.0
+	hide()
+	set_process(false)
+	remove_from_group("ranged_projectiles")
+	return true
+
+
+func _recycle() -> void:
+	var projectile_parent := get_parent()
+	if projectile_parent != null \
+			and projectile_parent.has_method("recycle_ranged_projectile"):
+		projectile_parent.call("recycle_ranged_projectile", self)
+	else:
+		queue_free()
 
 
 func _impact() -> void:
