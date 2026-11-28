@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="HUDWarningLine" type="Label"]
+size_flags_horizontal = 3
+modulate = Color(1, 0.9, 0.6, 1)
+autowrap_mode = 3

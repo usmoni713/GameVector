@@ -1,0 +1,135 @@
+[gd_resource type="Theme" load_steps=18 format=3]
+
+[ext_resource type="Texture2D" path="res://assets_improved/pixel_kit/game_buttons/game_buttons.png" id="1_buttons"]
+[ext_resource type="Texture2D" path="res://assets_improved/pixel_kit/pause_trade/pause_trade.png" id="2_pause"]
+[ext_resource type="Texture2D" path="res://assets_improved/pixel_kit/ui.png" id="3_ui"]
+
+[sub_resource type="AtlasTexture" id="ButtonNormalAtlas"]
+atlas = ExtResource("1_buttons")
+region = Rect2(560, 256, 24, 20)
+
+[sub_resource type="StyleBoxTexture" id="ButtonNormalStyle"]
+texture = SubResource("ButtonNormalAtlas")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="AtlasTexture" id="ButtonHoverAtlas"]
+atlas = ExtResource("1_buttons")
+region = Rect2(585, 256, 24, 20)
+
+[sub_resource type="StyleBoxTexture" id="ButtonHoverStyle"]
+texture = SubResource("ButtonHoverAtlas")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="AtlasTexture" id="ButtonPressedAtlas"]
+atlas = ExtResource("1_buttons")
+region = Rect2(610, 256, 24, 20)
+
+[sub_resource type="StyleBoxTexture" id="ButtonPressedStyle"]
+texture = SubResource("ButtonPressedAtlas")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="AtlasTexture" id="ButtonDisabledAtlas"]
+atlas = ExtResource("1_buttons")
+region = Rect2(635, 256, 24, 20)
+
+[sub_resource type="StyleBoxTexture" id="ButtonDisabledStyle"]
+texture = SubResource("ButtonDisabledAtlas")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="AtlasTexture" id="PausePanelAtlas"]
+atlas = ExtResource("2_pause")
+region = Rect2(825, 1, 32, 32)
+
+[sub_resource type="StyleBoxTexture" id="PausePanelStyle"]
+texture = SubResource("PausePanelAtlas")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="AtlasTexture" id="DarkPanelAtlas"]
+atlas = ExtResource("3_ui")
+region = Rect2(392, 1, 24, 24)
+
+[sub_resource type="StyleBoxTexture" id="DarkPanelStyle"]
+texture = SubResource("DarkPanelAtlas")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+
+[sub_resource type="AtlasTexture" id="TooltipPanelAtlas"]
+atlas = ExtResource("3_ui")
+region = Rect2(493, 75, 16, 16)
+
+[sub_resource type="StyleBoxTexture" id="TooltipPanelStyle"]
+texture = SubResource("TooltipPanelAtlas")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+
+[resource]
+Button/styles/normal = SubResource("ButtonNormalStyle")
+Button/styles/hover = SubResource("ButtonHoverStyle")
+Button/styles/pressed = SubResource("ButtonPressedStyle")
+Button/styles/disabled = SubResource("ButtonDisabledStyle")
+Button/styles/focus = SubResource("ButtonHoverStyle")
+Button/colors/font_color = Color(0.95, 0.83, 0.57, 1)
+Button/colors/font_hover_color = Color(1, 0.93, 0.72, 1)
+Button/colors/font_pressed_color = Color(0.98, 0.86, 0.62, 1)
+Button/colors/font_disabled_color = Color(0.55, 0.5, 0.43, 1)
+OptionButton/styles/normal = SubResource("ButtonNormalStyle")
+OptionButton/styles/hover = SubResource("ButtonHoverStyle")
+OptionButton/styles/pressed = SubResource("ButtonPressedStyle")
+OptionButton/styles/disabled = SubResource("ButtonDisabledStyle")
+OptionButton/styles/focus = SubResource("ButtonHoverStyle")
+OptionButton/colors/font_color = Color(0.95, 0.83, 0.57, 1)
+OptionButton/colors/font_hover_color = Color(1, 0.93, 0.72, 1)
+OptionButton/colors/font_pressed_color = Color(0.98, 0.86, 0.62, 1)
+OptionButton/colors/font_disabled_color = Color(0.55, 0.5, 0.43, 1)
+PanelContainer/styles/panel = SubResource("PausePanelStyle")
+PopupMenu/styles/panel = SubResource("DarkPanelStyle")
+TooltipPanel/styles/panel = SubResource("TooltipPanelStyle")
+Label/colors/font_color = Color(0.95, 0.86, 0.67, 1)
+CheckButton/colors/font_color = Color(0.95, 0.86, 0.67, 1)

@@ -1,0 +1,130 @@
+{
+  "_описание": "Генерал получает на волну ЧЁТНЫЙ бюджет: budget = even((base + per_wave * волна) * сложность) + перенос невстроенных очков + очки выживших. Цены юнитов считаются из характеристик формулой (ополченец = 1). У каждого генерала своя историческая тактика; тактики и имена не повторяются в партии.",
+  "general_names": [
+    "Гарпакс", "Мстислав Тёмный", "Крив Шаткий", "Веларь Железный",
+    "Бройл", "Кассиан Рыжий", "Торгиль Немой", "Арифарн",
+    "Свенн Ворон", "Джучи-бахадур", "Роджер де Флёр", "Хильдерик"
+  ],
+  "budget": {
+    "base": 14,
+    "per_wave": 7
+  },
+  "difficulty_mult": [0.75, 1.0, 1.35, 1.75],
+  "price_formula": {
+    "описание": "цена = round(sqrt(DPS * EHP) * range_mult * bonus_mult / sqrt(DPS_ополченца * EHP_ополченца)); DPS = урон/интервал; EHP = hp/(1-блок_в_ближнем); range_mult = 2.2 если дальний бой; bonus_mult = (1+0.25*(charge-1))*(1+0.3*(vs_cav-1)); скорость передвижения НЕ учитывается",
+    "round": "ceil до целого, минимум 1"
+  },
+  "tactics": {
+    "escalade": {
+      "название": "Эскалада",
+      "описание": "Прямой штурм стен по лестницам: масса дешёвой пехоты, быстрый сбор, клин (cuneus) в точку прорыва",
+      "weights": {"infantry": 7, "archer": 2, "spear": 2, "cav": 1, "champion": 1},
+      "gather_threshold": 0.70, "gather_timeout": 26.0, "retreat_at": 0.22,
+      "raid_chance": 0.20, "aggro_range": 85.0, "assault_when_engaged": true,
+      "prefers_formation": "cuneus"
+    },
+    "wall_fire": {
+      "название": "Обстрел стен",
+      "описание": "Лучники подавляют гарнизон со стрелковых дистанций, пехота идёт черепахой (testudo) под прикрытием",
+      "weights": {"infantry": 3, "archer": 7, "spear": 2, "cav": 1, "champion": 1},
+      "gather_threshold": 0.85, "gather_timeout": 42.0, "retreat_at": 0.30,
+      "raid_chance": 0.35, "aggro_range": 120.0, "assault_when_engaged": false,
+      "prefers_formation": "testudo"
+    },
+    "siege_engines": {
+      "название": "Осадные машины",
+      "описание": "Развёртывание требушетов/катапульт: метательные машины бомбардируют замок с дистанции, конница прикрывает",
+      "weights": {"infantry": 3, "archer": 2, "spear": 2, "cav": 3, "champion": 0, "catapult": 1, "trebuchet": 1},
+      "gather_threshold": 0.90, "gather_timeout": 50.0, "retreat_at": 0.35,
+      "raid_chance": 0.30, "aggro_range": 110.0, "assault_when_engaged": false,
+      "prefers_formation": "acies"
+    },
+    "blockade": {
+      "название": "Блокада и истощение",
+      "описание": "Окружение замка: перехват обозов и уничтожение ферм, ожидание голода; в атаку — лишь когда гарнизон ослаблен",
+      "weights": {"infantry": 4, "archer": 3, "spear": 2, "cav": 5, "champion": 0},
+      "gather_threshold": 0.80, "gather_timeout": 40.0, "retreat_at": 0.28,
+      "raid_chance": 1.0, "aggro_range": 95.0, "assault_when_engaged": false,
+      "prefers_formation": "orbis",
+      "hold_until_starvation": true,
+      "hold_timeout": 95.0,
+      "all_cav_raid": true
+    },
+    "sapping": {
+      "название": "Подкоп (сапа)",
+      "описание": "Сапёры рыли туннель под стену и поджигают подпорки: обрушение кладки. Остальное войско прикрывает щитами",
+      "weights": {"infantry": 6, "archer": 2, "spear": 3, "cav": 1, "champion": 0},
+      "gather_threshold": 0.85, "gather_timeout": 45.0, "retreat_at": 0.30,
+      "raid_chance": 0.30, "aggro_range": 100.0, "assault_when_engaged": false,
+      "prefers_formation": "testudo",
+      "sap_squad": 4,
+      "dig_time": 14.0,
+      "sap_damage": 220.0
+    },
+    "feint": {
+      "название": "Ложное отступление",
+      "описание": "Показанная атака отходит, заманивая гарнизон из замка; когда преследователи далеко — повторный удар",
+      "weights": {"infantry": 5, "archer": 3, "spear": 2, "cav": 4, "champion": 0},
+      "gather_threshold": 0.80, "gather_timeout": 38.0, "retreat_at": 0.60,
+      "raid_chance": 0.40, "aggro_range": 100.0, "assault_when_engaged": true,
+      "prefers_formation": "acies",
+      "feign_at": 0.60,
+      "bait_distance": 420.0
+    },
+    "probes": {
+      "название": "Вылазки и осадные укрепления",
+      "описание": "Лагерь кольцом (orbis) на подступах; малые отряды щиплют гарнизон вылазками, изматывая до главного удара",
+      "weights": {"infantry": 5, "archer": 4, "spear": 3, "cav": 2, "champion": 0},
+      "gather_threshold": 0.90, "gather_timeout": 45.0, "retreat_at": 0.30,
+      "raid_chance": 0.30, "aggro_range": 110.0, "assault_when_engaged": false,
+      "prefers_formation": "orbis",
+      "probe_interval": 22.0,
+      "probe_size": 4,
+      "probe_assault_after": 3
+    }
+  },
+  "tactic_weights_by_difficulty": {
+    "1": ["escalade", "wall_fire"],
+    "2": ["escalade", "wall_fire", "siege_engines", "probes"],
+    "3": ["escalade", "wall_fire", "siege_engines", "blockade", "sapping", "probes"],
+    "4": ["escalade", "wall_fire", "siege_engines", "blockade", "sapping", "feint", "probes"]
+  },
+  "generals_per_wave": [1, 1, 1, 2, 2, 2, 2, 2, 3, 3],
+  "veteran": {
+    "start_wave": 5,
+    "hp_per_wave": 0.06,
+    "max_mult": 1.5
+  },
+  "general_hp_bonus": 0.6,
+  "carryover": {
+    "survivor_points_ratio": 0.3
+  },
+  "formations": {
+    "phalanx": {"название": "Фаланга — плотные ряды", "speed_mult": 0.9, "ranged_block": 0.15, "charge_mult": 0.85},
+    "acies":   {"название": "Acies — линия/прямоугольник", "speed_mult": 1.0, "ranged_block": 0.0, "charge_mult": 1.0},
+    "cuneus":  {"название": "Cuneus — клин", "speed_mult": 1.15, "ranged_block": 0.0, "charge_mult": 1.35},
+    "testudo": {"название": "Testudo — черепаха", "speed_mult": 0.6, "ranged_block": 0.5, "charge_mult": 1.0},
+    "orbis":   {"название": "Orbis — круг", "speed_mult": 0.9, "ranged_block": 0.2, "charge_mult": 1.0},
+    "cornu":   {"название": "Cornu — крылья", "speed_mult": 1.1, "ranged_block": 0.0, "charge_mult": 1.2},
+    "column":  {"название": "Колонна", "speed_mult": 1.2, "ranged_block": 0.0, "charge_mult": 1.0}
+  },
+  "supply": {
+    "wagon_interval": 26.0,
+    "wagon_interval_jitter": 6.0,
+    "wagon_hp": 140.0,
+    "wagon_food": 35.0,
+    "wagon_speed": 60.0,
+    "first_wagon_delay": 14.0
+  },
+  "raid": {
+    "start_wave": 3,
+    "squad_size_max": 4,
+    "aggression_radius": 520.0,
+    "target_kinds": ["wheat", "pasture", "hunting"]
+  },
+  "starvation": {
+    "damage_mult": 0.85,
+    "block_regen": true,
+    "food_per_second_per_pop": 0.12
+  }
+}

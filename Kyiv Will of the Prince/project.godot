@@ -1,0 +1,146 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Princes' Rooster Rumble"
+run/main_scene="res://scenes/menu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
+Sfx="*res://scripts/audio_bank.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=2
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input]
+
+game_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194305,"physical_keycode":4194305)]
+}
+game_help={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194332,"physical_keycode":4194332)]
+}
+game_save={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194333,"physical_keycode":4194333)]
+}
+game_debug={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194334,"physical_keycode":4194334)]
+}
+game_next_wave={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194335,"physical_keycode":4194335)]
+}
+game_clear_enemies={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194336,"physical_keycode":4194336)]
+}
+game_add_resources={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194337,"physical_keycode":4194337)]
+}
+game_damage_castle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194338,"physical_keycode":4194338)]
+}
+game_repair_castle={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194339,"physical_keycode":4194339)]
+}
+game_timescale={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194340,"physical_keycode":4194340)]
+}
+game_spawn_wagon={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194341,"physical_keycode":4194341)]
+}
+game_fullscreen={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194342,"physical_keycode":4194342)]
+}
+game_restart={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194343,"physical_keycode":4194343)]
+}
+game_council={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":67,"physical_keycode":67)]
+}
+game_supply_routes={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":77,"physical_keycode":77)]
+}
+game_toggle_gate={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":71,"physical_keycode":71)]
+}
+camera_move_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":87,"physical_keycode":87)]
+}
+camera_move_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":83,"physical_keycode":83)]
+}
+camera_move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":65,"physical_keycode":65)]
+}
+camera_move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":68,"physical_keycode":68)]
+}
+dev_gallery_all={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":85,"physical_keycode":85)]
+}
+dev_gallery_single={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":73,"physical_keycode":73)]
+}
+dev_print_positions={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":80,"physical_keycode":80)]
+}
+
+[dotnet]
+
+project/assembly_name="Товер дефенс"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
+
+[mcp_toolkit]
+
+server/version="latest"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
