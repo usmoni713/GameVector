@@ -24,6 +24,13 @@ func _ready() -> void:
 			or hud.phase_panel.position.y < hud.wave_status_panel.position.y + wave_size.y:
 		_fail("The castle status panel must match and sit below the wave counter")
 		return
+	var speed_row_bottom := hud.speed_panel.get_node(
+			"SpeedLayout/SpeedRow").get_global_rect().end.y
+	if hud.castle_health_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
+			or hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
+			or hud.castle_health_label.get_global_rect().position.y < speed_row_bottom:
+		_fail("Castle health and elapsed time must appear below the speed buttons")
+		return
 	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
 		_fail("The command buttons must be visibly larger")
 		return
@@ -61,6 +68,15 @@ func _ready() -> void:
 	if not is_equal_approx(Engine.time_scale, 2.0) \
 			or not hud.speed_buttons[1].button_pressed:
 		_fail("The speed controls must update the game time scale")
+		return
+	var was_paused := get_tree().paused
+	hud._toggle_game_pause()
+	if get_tree().paused == was_paused or not hud.pause_button.button_pressed:
+		_fail("The speed controls must be able to pause the game")
+		return
+	hud._toggle_game_pause()
+	if get_tree().paused != was_paused or hud.pause_button.button_pressed != was_paused:
+		_fail("The speed pause button must resume and reflect the game state")
 		return
 
 	var message_text := "Проверка центра сообщений"

@@ -178,21 +178,6 @@ stretch_mode = 5
 layout_mode = 2
 mouse_filter = 2
 
-[node name="CastleHealthLabel" type="Label" parent="HUDRoot/PhasePanel/PhaseLayout"]
-layout_mode = 2
-text = "ЗАМОК: 1000 / 1000"
-horizontal_alignment = 1
-
-[node name="CastleHealthBar" type="ProgressBar" parent="HUDRoot/PhasePanel/PhaseLayout"]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-show_percentage = false
-
-[node name="GameTimeLabel" type="Label" parent="HUDRoot/PhasePanel/PhaseLayout"]
-layout_mode = 2
-text = "ВРЕМЯ ИГРЫ: 00:00:00"
-horizontal_alignment = 1
-
 [node name="StatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout"]
 layout_mode = 2
 text = "Подготовка к осаде. Управление: мышь — выделить/приказ, Esc — пауза, F1 — справка."
@@ -466,42 +451,66 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -260.0
-offset_top = -112.0
+offset_left = -330.0
+offset_top = -220.0
 offset_right = -12.0
 offset_bottom = -66.0
 grow_horizontal = 0
 grow_vertical = 0
 
-[node name="SpeedRow" type="HBoxContainer" parent="HUDRoot/SpeedPanel"]
+[node name="SpeedLayout" type="VBoxContainer" parent="HUDRoot/SpeedPanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SpeedRow" type="HBoxContainer" parent="HUDRoot/SpeedPanel/SpeedLayout"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="SpeedLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedRow"]
+[node name="SpeedLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 layout_mode = 2
 text = "СКОРОСТЬ"
 vertical_alignment = 1
 
-[node name="Speed1Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+[node name="Speed1Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 custom_minimum_size = Vector2(42, 34)
 layout_mode = 2
 toggle_mode = true
 text = "1×"
 tooltip_text = "Обычная скорость игры"
 
-[node name="Speed2Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+[node name="Speed2Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 custom_minimum_size = Vector2(42, 34)
 layout_mode = 2
 toggle_mode = true
 text = "2×"
 tooltip_text = "Ускорить игру вдвое"
 
-[node name="Speed3Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedRow"]
+[node name="Speed3Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 custom_minimum_size = Vector2(42, 34)
 layout_mode = 2
 toggle_mode = true
 text = "3×"
 tooltip_text = "Ускорить игру втрое"
+
+[node name="PauseButton" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
+custom_minimum_size = Vector2(58, 34)
+layout_mode = 2
+toggle_mode = true
+text = "ПАУЗА"
+tooltip_text = "Поставить игру на паузу или продолжить"
+
+[node name="CastleHealthLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
+layout_mode = 2
+text = "ЗАМОК: 1000 / 1000"
+
+[node name="CastleHealthBar" type="ProgressBar" parent="HUDRoot/SpeedPanel/SpeedLayout"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+show_percentage = false
+
+[node name="GameTimeLabel" type="Label" parent="HUDRoot/SpeedPanel/SpeedLayout"]
+layout_mode = 2
+text = "ВРЕМЯ ИГРЫ: 00:00:00"
 
 [node name="WaveStatusPanel" type="PanelContainer" parent="HUDRoot"]
 anchors_preset = 5

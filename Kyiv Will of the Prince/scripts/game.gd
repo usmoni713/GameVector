@@ -983,6 +983,8 @@ func toggle_pause() -> void:
 	save_bar.visible = false
 	get_tree().paused = paused
 	status_label.text = "Игра на паузе" if paused else "Игра продолжена"
+	if hud != null:
+		hud.update_pause_button()
 
 
 func restart_current_game() -> void:
@@ -992,6 +994,7 @@ func restart_current_game() -> void:
 	Engine.time_scale = 1.0
 	if hud != null:
 		hud.update_speed_buttons()
+		hud.update_pause_button()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
 	map_renderer.setup(world_map.columns, world_map.rows)

@@ -39,6 +39,7 @@ var right_action_dock: VBoxContainer
 var help_button: Button
 var units_button: Button
 var speed_panel: PanelContainer
+var pause_button: Button
 var speed_buttons: Array[Button] = []
 var wave_status_panel: PanelContainer
 var wave_number_label: Label
@@ -193,9 +194,12 @@ func _build() -> void:
 	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
 	if phase_icon.texture == null:
 		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
-	castle_health_label = get_node("HUDRoot/PhasePanel/PhaseLayout/CastleHealthLabel") as Label
-	castle_health_bar = get_node("HUDRoot/PhasePanel/PhaseLayout/CastleHealthBar") as ProgressBar
-	game_time_label = get_node("HUDRoot/PhasePanel/PhaseLayout/GameTimeLabel") as Label
+	castle_health_label = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/CastleHealthLabel") as Label
+	castle_health_bar = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/CastleHealthBar") as ProgressBar
+	game_time_label = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/GameTimeLabel") as Label
 	var health_background := StyleBoxFlat.new()
 	health_background.bg_color = Color(0.18, 0.13, 0.11, 1.0)
 	var health_fill := StyleBoxFlat.new()
@@ -367,7 +371,7 @@ func _build_unit_bar(parent: Container) -> void:
 	squad_panel = get_node("HUDRoot/SquadPanel") as PanelContainer
 	squad_panel.theme = pixel_theme
 	squad_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+			PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/normal"))
 	var button_nodes := {
 		&"shield": "ShieldButton",
 		&"archer": "ArcherButton",
@@ -444,7 +448,7 @@ func _build_command_bar() -> void:
 	command_panel = get_node("HUDRoot/CommandPanel") as PanelContainer
 	command_panel.theme = pixel_theme
 	command_panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/inset"))
+			PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/normal"))
 	command_bar = get_node("HUDRoot/CommandPanel/CommandBar") as HBoxContainer
 	command_bar.theme = pixel_theme
 	command_bar.add_theme_constant_override("separation", 6)
@@ -895,10 +899,16 @@ func _build_speed_controls() -> void:
 		["Speed2Button", 2.0],
 		["Speed3Button", 3.0]
 	]:
-		var button := get_node("HUDRoot/SpeedPanel/SpeedRow/" + str(entry[0])) as Button
+		var button := get_node(
+				"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/" + str(entry[0])) as Button
 		button.theme = pixel_theme
 		button.pressed.connect(_set_game_speed.bind(float(entry[1])))
 		speed_buttons.append(button)
+	pause_button = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
+	pause_button.theme = pixel_theme
+	pause_button.pressed.connect(_toggle_game_pause)
+	update_pause_button()
 	update_speed_buttons()
 
 
@@ -913,6 +923,19 @@ func update_speed_buttons() -> void:
 				Engine.time_scale, float(index + 1))
 
 
+func _toggle_game_pause() -> void:
+	var tree_is_paused := get_tree().paused
+	if bool(game.get("paused")) != tree_is_paused:
+		game.set("paused", tree_is_paused)
+	game.toggle_pause()
+	update_pause_button()
+
+
+func update_pause_button() -> void:
+	if pause_button != null:
+		pause_button.button_pressed = get_tree().paused
+
+
 func _pause_for_modal() -> void:
 	if not _modal_pause_snapshot_valid:
 		_modal_previous_tree_paused = get_tree().paused
@@ -922,6 +945,7 @@ func _pause_for_modal() -> void:
 	game.set("paused", true)
 	get_tree().paused = true
 	pause_panel.visible = false
+	update_pause_button()
 
 
 func _restore_pause_after_modal() -> void:
@@ -933,6 +957,7 @@ func _restore_pause_after_modal() -> void:
 	get_tree().paused = _modal_previous_tree_paused
 	pause_panel.visible = _modal_previous_pause_panel_visible
 	_modal_pause_snapshot_valid = false
+	update_pause_button()
 
 
 func _build_debug_panel() -> void:
