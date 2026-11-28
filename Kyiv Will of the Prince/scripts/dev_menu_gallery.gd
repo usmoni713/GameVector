@@ -74,21 +74,18 @@ func _make_label(color: Color) -> Label:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_U:
-				_cycle_all_mode()
-				get_viewport().set_input_as_handled()
-			KEY_I:
-				_cycle_solo_mode()
-				get_viewport().set_input_as_handled()
-			KEY_P:
-				if active:
-					_print_positions()
-					get_viewport().set_input_as_handled()
-			KEY_ESCAPE:
-				if active:
-					_deactivate()
-					get_viewport().set_input_as_handled()
+		if event.is_action_pressed("dev_gallery_all"):
+			_cycle_all_mode()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("dev_gallery_single"):
+			_cycle_solo_mode()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("dev_print_positions") and active:
+			_print_positions()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("game_cancel") and active:
+			_deactivate()
+			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and active:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:

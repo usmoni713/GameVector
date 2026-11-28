@@ -315,53 +315,52 @@ func _unhandled_input(event: InputEvent) -> void:
 			unit_commands.handle_input(event)
 	elif event is InputEventMouseMotion:
 		unit_commands.handle_input(event)
-	elif event is InputEventKey and event.pressed:
-		match event.keycode:
-			KEY_ESCAPE:
-				if supply_routes_menu != null and supply_routes_menu.visible:
-					supply_routes_menu.close()
-				elif council != null and council.visible:
-					council.close()
-				else:
-					toggle_pause()
-			KEY_F1:
-				hud.toggle_help()
-			KEY_F2:
-				save_slot(1)
-			KEY_F3:
-				toggle_debug()
-			KEY_F4:
-				dev_next_wave()
-			KEY_F5:
-				dev_clear_enemies()
-			KEY_F6:
-				dev_resources()
-			KEY_F7:
-				dev_damage_castle()
-			KEY_F8:
-				dev_heal_castle()
-			KEY_F9:
-				dev_timescale()
-			KEY_F10:
-				dev_spawn_wagon()
-			KEY_F11:
-				toggle_fullscreen()
-			KEY_F12:
-				restart_current_game()
-			KEY_C:
-				toggle_council()
-			KEY_M:
-				toggle_supply_routes()
-			KEY_G:
-				toggle_gate()
-			_:
-				var direction := Vector2.ZERO
-				if event.keycode == KEY_W: direction.y -= 1
-				elif event.keycode == KEY_S: direction.y += 1
-				elif event.keycode == KEY_A: direction.x -= 1
-				elif event.keycode == KEY_D: direction.x += 1
-				if direction != Vector2.ZERO:
-					camera.position += direction * 55.0
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.is_action_pressed("game_cancel"):
+			if supply_routes_menu != null and supply_routes_menu.visible:
+				supply_routes_menu.close()
+			elif council != null and council.visible:
+				council.close()
+			else:
+				toggle_pause()
+		elif event.is_action_pressed("game_help"):
+			hud.toggle_help()
+		elif event.is_action_pressed("game_save"):
+			save_slot(1)
+		elif event.is_action_pressed("game_debug"):
+			toggle_debug()
+		elif event.is_action_pressed("game_next_wave"):
+			dev_next_wave()
+		elif event.is_action_pressed("game_clear_enemies"):
+			dev_clear_enemies()
+		elif event.is_action_pressed("game_add_resources"):
+			dev_resources()
+		elif event.is_action_pressed("game_damage_castle"):
+			dev_damage_castle()
+		elif event.is_action_pressed("game_repair_castle"):
+			dev_heal_castle()
+		elif event.is_action_pressed("game_timescale"):
+			dev_timescale()
+		elif event.is_action_pressed("game_spawn_wagon"):
+			dev_spawn_wagon()
+		elif event.is_action_pressed("game_fullscreen"):
+			toggle_fullscreen()
+		elif event.is_action_pressed("game_restart"):
+			restart_current_game()
+		elif event.is_action_pressed("game_council"):
+			toggle_council()
+		elif event.is_action_pressed("game_supply_routes"):
+			toggle_supply_routes()
+		elif event.is_action_pressed("game_toggle_gate"):
+			toggle_gate()
+		else:
+			var direction := Vector2.ZERO
+			if event.is_action_pressed("camera_move_up"): direction.y -= 1
+			elif event.is_action_pressed("camera_move_down"): direction.y += 1
+			elif event.is_action_pressed("camera_move_left"): direction.x -= 1
+			elif event.is_action_pressed("camera_move_right"): direction.x += 1
+			if direction != Vector2.ZERO:
+				camera.position += direction * 55.0
 
 
 ## ---------- DEV-режим (проверка нововведений без ожидания) ----------

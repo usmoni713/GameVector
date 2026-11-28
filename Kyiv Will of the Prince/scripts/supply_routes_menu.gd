@@ -236,7 +236,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_ESCAPE:
+	if event.is_action_pressed("game_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
 
