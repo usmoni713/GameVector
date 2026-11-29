@@ -114,6 +114,8 @@ var target_scan_timer := 0.0
 ## ---------- Процедурная анимация (спрайты однослойные) ----------
 var anim_last_pos := Vector2.ZERO
 var walk_phase := 0.0
+var footstep_distance := 0.0
+var footstep_count := 0
 var facing_sample_position := Vector2.ZERO
 var facing_sample_timer := 0.0
 var facing_sample_initialized := false
@@ -986,6 +988,14 @@ func _tick_visuals(delta: float) -> void:
 	var moved := global_position - anim_last_pos
 	var walking := moved.length() > 0.4
 	anim_last_pos = global_position
+	if moved.length() > 0.1:
+		footstep_distance += moved.length()
+		if footstep_distance >= 18.0:
+			footstep_distance = fposmod(footstep_distance, 18.0)
+			var footstep_frame := 0 if footstep_count % 2 == 0 else 4
+			footstep_count += 1
+			Sfx.unit_frame(str(balance_key), "walk", footstep_frame, global_position,
+					_footstep_surface())
 	if not facing_sample_initialized:
 		facing_sample_position = global_position
 		facing_sample_initialized = true
@@ -1033,6 +1043,20 @@ func _update_v2_frame(walking: bool) -> void:
 	var rect := _v2_rect(anim)
 	if unit_sprite.region_rect != rect:
 		unit_sprite.region_rect = rect  # спрайт перерисуется сам, без redraw родителя
+
+
+func _footstep_surface() -> String:
+	if game_ref == null or game_ref.get("world_map") == null:
+		return "grass"
+	var wm: WorldMap = game_ref.world_map
+	var cell := wm.to_grid(global_position)
+	var tile: int = wm.get_tile(cell.x, cell.y)
+	if tile in [WorldMap.Tile.WALL, WorldMap.Tile.GATE, WorldMap.Tile.KEEP,
+			WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+		return "stone"
+	if tile == WorldMap.Tile.BRIDGE:
+		return "wood"
+	return "grass"
 
 
 ## ---------- Новые приказы игрока ----------

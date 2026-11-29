@@ -508,6 +508,7 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 		return
 	Sfx.course_engine("event_choice")
 	var outcome := "effect"
+	var sound_outcome := ""
 	if selected_option.has("chance"):
 		var chance := float(selected_option["chance"])
 		for focus_id in selected_option.get("chance_if_completed", {}):
@@ -516,11 +517,14 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 		if game.rng.randf() <= clampf(chance, 0.0, 1.0):
 			_apply_effects(selected_option.get("success_effects", []))
 			outcome = "удача"
+			sound_outcome = "success"
 		else:
 			_apply_effects(selected_option.get("failure_effects", []))
 			outcome = "неудача"
+			sound_outcome = "failure"
 	else:
 		_apply_effects(selected_option.get("effects", []))
+	Sfx.event_resolved(event_id, option_id, sound_outcome)
 	if event_id == "berestovo":
 		flags["final_year"] = true
 	resolved_events.append(event_id)

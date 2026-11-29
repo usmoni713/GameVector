@@ -77,6 +77,7 @@ var configured_save_slot := 1
 var tutorial_enabled := true
 var fast_resources_enabled := false
 var campaign_mode := false
+var map_ambience: Array[String] = []
 var starving := false
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
@@ -109,6 +110,7 @@ func _ready() -> void:
 	apply_pending_setup()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
+	map_ambience = _get_map_ambience()
 	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
@@ -137,7 +139,7 @@ func _ready() -> void:
 	current_phase = &"build"
 	queue_redraw()
 	add_to_group("game_world")
-	Sfx.music_for("build")
+	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
 
@@ -197,10 +199,35 @@ func castle_center() -> Vector2:
 	return world_map.to_world(world_map.castle_position)
 
 
+func _get_map_ambience() -> Array[String]:
+	var result: Array[String] = []
+	if not world_map.river_cells.is_empty():
+		result.append("amb_river")
+	var forest_cells := 0
+	for y in range(world_map.rows):
+		for x in range(world_map.columns):
+			if world_map.get_tile(x, y) == WorldMap.Tile.FOREST:
+				forest_cells += 1
+				if forest_cells >= 16:
+					result.append("amb_forest")
+					break
+		if forest_cells >= 16:
+			break
+	for building: Dictionary in world_map.buildings:
+		if str(building.get("kind", "")) == "market":
+			result.append("amb_market")
+			break
+	return result
+
+
 func deploy_siege_ladder(cell: Vector2i,
 		approach_cell: Vector2i = Vector2i.ZERO) -> void:
-	if map_renderer != null:
-		map_renderer.add_siege_ladder(cell, approach_cell)
+	if map_renderer == null:
+		return
+	var ladder_exists := map_renderer.siege_ladders.has(cell)
+	map_renderer.add_siege_ladder(cell, approach_cell)
+	if not ladder_exists and map_renderer.siege_ladders.has(cell):
+		Sfx.siege_engine("ladder", "attach", world_map.to_world(cell))
 
 
 func enemy_ladder_climb_multiplier() -> float:
@@ -389,7 +416,7 @@ func start_siege() -> void:
 	var steppe_wave := campaign_mode and course_manager != null \
 			and course_manager.current_year >= 995 \
 			and course_manager.current_year <= 1008
-	Sfx.music_for("siege", "", steppe_wave, wave)
+	Sfx.music_for("siege", "", steppe_wave, wave, map_ambience)
 	Sfx.wave_start("pecheneg" if steppe_wave else "rus",
 			wave >= victory_wave_target)
 	status_label.text = "Волна %d началась!" % wave
@@ -812,7 +839,7 @@ func check_siege_end() -> void:
 	if wave >= victory_wave_target:
 		current_phase = &"victory"
 		Sfx.wave_end("victory_campaign")
-		Sfx.music_for("epilogue")
+		Sfx.music_for("epilogue", "", false, wave, map_ambience)
 		status_label.text = "Победа: замок выдержал все %d волн" % victory_wave_target
 		update_ui()
 		if course_manager != null:
@@ -820,7 +847,7 @@ func check_siege_end() -> void:
 		return
 	current_phase = &"build"
 	Sfx.wave_end("repelled")
-	Sfx.music_for("build")
+	Sfx.music_for("build", "", false, 1, map_ambience)
 	var course_modifiers: Dictionary = {}
 	if course_manager != null and course_manager.enabled:
 		course_modifiers = course_manager.get_modifiers()
@@ -855,7 +882,7 @@ func defeat() -> void:
 		return
 	current_phase = &"defeat"
 	Sfx.wave_end("defeat")
-	Sfx.music_for("epilogue")
+	Sfx.music_for("epilogue", "", false, wave, map_ambience)
 	if council != null and council.visible:
 		council.close()
 	if director != null:
