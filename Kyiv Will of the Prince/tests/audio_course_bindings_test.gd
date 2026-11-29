@@ -1,11 +1,15 @@
-extends SceneTree
+extends Node
 
 
-func _initialize() -> void:
+func _ready() -> void:
+	call_deferred("_run_test")
+
+
+func _run_test() -> void:
 	var manifest := _read_json("res://audio/sound_manifest.json")
 	var course := _read_json("res://data/political_course.json")
 	if manifest.is_empty() or course.is_empty():
-		quit(1)
+		get_tree().quit(1)
 		return
 
 	var sounds: Dictionary = manifest.get("sounds", {})
@@ -43,7 +47,7 @@ func _initialize() -> void:
 					str(event_id), str(option_id)])
 				return
 
-	var sfx := root.get_node_or_null("Sfx")
+	var sfx := get_tree().root.get_node_or_null("Sfx")
 	if sfx == null:
 		_fail("Sfx autoload is unavailable")
 		return
@@ -57,6 +61,14 @@ func _initialize() -> void:
 	if not last_sound_times.has("kissel_fail") or last_sound_times.has("kissel_success"):
 		_fail("A chance event did not play only the sound for its actual outcome")
 		return
+	sfx.call("music_for", "build", "", false, 1,
+			["amb_forest", "amb_river", "amb_market"])
+	var ambience: Dictionary = sfx.get("_amb")
+	for ambience_name in ["amb_day", "amb_forest", "amb_river", "amb_market"]:
+		if not ambience.has(ambience_name):
+			_fail("Map ambience was not started: %s" % ambience_name)
+			return
+
 	var unit := (load("res://scripts/unit.gd") as GDScript).new() as BattleUnit
 	var sprite := Sprite2D.new()
 	unit.add_child(sprite)
@@ -70,8 +82,8 @@ func _initialize() -> void:
 		return
 	unit.free()
 
-	print("Political course audio bindings passed")
-	quit(0)
+	print("Political course audio bindings and runtime hooks passed")
+	get_tree().quit(0)
 
 
 func _read_json(path: String) -> Dictionary:
@@ -100,4 +112,4 @@ func _validate_sounds(sound_list: Variant, sounds: Dictionary, context: String) 
 
 func _fail(message: String) -> void:
 	push_error(message)
-	quit(1)
+	get_tree().quit(1)
