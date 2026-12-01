@@ -306,6 +306,21 @@ func _apply_menu_theme() -> void:
 	theme.set_color("font_color", "CheckButton", Color(1.0, 0.95, 0.84))
 	theme.set_color("font_hover_color", "CheckButton", Color(1.0, 0.98, 0.9))
 	theme.set_color("font_pressed_color", "CheckButton", Color(1.0, 0.84, 0.53))
+	var main_menu_button_colors := {
+		"NewGameButton": "brown",
+		"LoadGameButton": "white",
+		"ExitButton": "black"
+	}
+	for button_name in main_menu_button_colors:
+		var button := get_node(MAIN_MENU_BUTTON_PATH + button_name) as Button
+		var button_color: String = main_menu_button_colors[button_name]
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			button.add_theme_stylebox_override(state,
+					PixelThemeScript.panel_style(&"game_buttons",
+							"blank/rect/%s/%s" % [button_color, state]))
+		button.add_theme_stylebox_override("focus",
+				PixelThemeScript.panel_style(&"game_buttons",
+						"blank/rect/%s/hover" % button_color))
 
 
 func _layout_dialogs() -> void:
