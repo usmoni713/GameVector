@@ -359,7 +359,7 @@ horizontal_alignment = 1
 
 [node name="SlotCardsBox" type="PanelContainer" parent="SlotsPanel/Margin/Layout"]
 visible = false
-custom_minimum_size = Vector2(0, 174)
+custom_minimum_size = Vector2(0, 194)
 layout_mode = 2
 theme_override_styles/panel = SubResource("SlotCardsPanelStyle")
 

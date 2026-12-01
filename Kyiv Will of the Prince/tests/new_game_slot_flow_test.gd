@@ -24,12 +24,14 @@ func _run() -> void:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"New-game slot picker must show three shields")
 		return
-	var slot_card := cards.get_child(0) as Button
+	var slot_card := cards.get_node("SlotCard1/Slot1") as Button
+	var delete_button := cards.get_node("SlotCard1/DeleteSlot1") as Button
 	var back_button := menu.get_node(
 			"SlotsPanel/Margin/Layout/BackButton") as Button
 	if not (menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox")
 			.get_theme_stylebox("panel") is StyleBoxTexture) \
 			or not (slot_card.get_theme_stylebox("normal") is StyleBoxTexture) \
+			or not (delete_button.get_theme_stylebox("normal") is StyleBoxTexture) \
 			or not (back_button.get_theme_stylebox("normal") is StyleBoxTexture) \
 			or back_button.get_node_or_null("BitmapText") == null:
 		_finish_test(save_manager, test_slot, menu, null, 1,
@@ -43,12 +45,14 @@ func _run() -> void:
 		return
 
 	var free_card: Button
-	for card in cards.get_children():
-		var card_slot := int(str(card.name).trim_prefix("Slot"))
-		var occupied := save_manager.has_save(card_slot)
-		if card.disabled != occupied:
+	for slot in range(1, 4):
+		var card_container := cards.get_node("SlotCard%d" % slot) as VBoxContainer
+		var card := card_container.get_node("Slot%d" % slot) as Button
+		var card_delete_button := card_container.get_node("DeleteSlot%d" % slot) as Button
+		var occupied := save_manager.has_save(slot)
+		if card.disabled != occupied or card_delete_button.disabled == occupied:
 			_finish_test(save_manager, test_slot, menu, null, 1,
-					"Only occupied shields should be disabled for new games")
+					"Occupied shields must have an active delete button")
 			return
 		if not occupied:
 			free_card = card
@@ -103,10 +107,16 @@ func _run() -> void:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"Canceling loading must return to the main menu")
 		return
-	menu.call("delete_slot", test_slot)
+	menu.call("request_delete_slot", test_slot)
+	var delete_confirmation := menu.get_node("DeleteSlotConfirmation") as ConfirmationDialog
+	if not delete_confirmation.visible:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Deleting a save must ask for confirmation")
+		return
+	menu.call("_confirm_delete_slot")
 	if save_manager.has_save(test_slot):
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"Deleting a save from the slot menu must free that slot")
+				"Confirming deletion must free the selected slot")
 		return
 	menu.call("start_new_game")
 	menu.call("_on_new_game_slot_pressed", test_slot)

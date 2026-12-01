@@ -13,9 +13,12 @@ var new_game_slots_panel: PanelContainer
 var load_slots_scroll: ScrollContainer
 var save_manager: SaveManager
 var slot_card_buttons: Array[Button] = []
+var slot_card_delete_buttons: Array[Button] = []
 var slot_card_shields: Array[TextureRect] = []
 var slot_card_plus_labels: Array[Label] = []
 var slot_card_status_labels: Array[Label] = []
+var delete_confirmation: ConfirmationDialog
+var pending_delete_slot := 0
 var setup_panel: PanelContainer
 var main_panel: PanelContainer
 var modal_shade: ColorRect
@@ -115,11 +118,21 @@ func _ready() -> void:
 		_layout_dialogs()
 		return
 
+	delete_confirmation = ConfirmationDialog.new()
+	delete_confirmation.name = "DeleteSlotConfirmation"
+	delete_confirmation.title = "Удаление сохранения"
+	delete_confirmation.ok_button_text = "Удалить"
+	delete_confirmation.cancel_button_text = "Отмена"
+	delete_confirmation.theme = theme
+	PixelThemeScript.apply_button_skin(delete_confirmation.get_ok_button(), "red")
+	PixelThemeScript.apply_button_skin(delete_confirmation.get_cancel_button(), "wood")
+	delete_confirmation.confirmed.connect(_confirm_delete_slot)
+	add_child(delete_confirmation)
 	Sfx.music_for("menu")
 	for slot in range(1, 4):
 		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
 		slot_row.get_node("LoadButton").pressed.connect(load_slot.bind(slot))
-		slot_row.get_node("DeleteButton").pressed.connect(delete_slot.bind(slot))
+		slot_row.get_node("DeleteButton").pressed.connect(request_delete_slot.bind(slot))
 	get_node("SlotsPanel/Margin/Layout/BackButton").pressed.connect(_close_dialogs)
 	get_node("SetupPanel/Margin/Layout/ActionsBox/Actions/StartButton").pressed.connect(
 			confirm_new_game)
@@ -498,10 +511,17 @@ func _create_slot_cards() -> void:
 	var cards := get_node("SlotsPanel/Margin/Layout/SlotCardsBox/SlotCards") as HBoxContainer
 	var card_skins := ["green", "wood", "red"]
 	for slot in range(1, 4):
+		var card_container := VBoxContainer.new()
+		card_container.name = "SlotCard%d" % slot
+		card_container.custom_minimum_size = Vector2(112.0, 180.0)
+		card_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card_container.add_theme_constant_override("separation", 4)
+
 		var card := Button.new()
 		card.name = "Slot%d" % slot
 		card.custom_minimum_size = Vector2(112.0, 144.0)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		card.focus_mode = Control.FOCUS_ALL
 		_apply_colored_button_skin(card, card_skins[slot - 1])
 
@@ -537,8 +557,21 @@ func _create_slot_cards() -> void:
 		content.add_child(shield)
 		content.add_child(status)
 		card.add_child(content)
-		cards.add_child(card)
+		card_container.add_child(card)
+
+		var delete_button := Button.new()
+		delete_button.name = "DeleteSlot%d" % slot
+		delete_button.text = "Удалить"
+		delete_button.custom_minimum_size = Vector2(0.0, 32.0)
+		delete_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		delete_button.focus_mode = Control.FOCUS_ALL
+		_apply_colored_button_skin(delete_button, "red")
+		if not Engine.is_editor_hint():
+			delete_button.pressed.connect(request_delete_slot.bind(slot))
+		card_container.add_child(delete_button)
+		cards.add_child(card_container)
 		slot_card_buttons.append(card)
+		slot_card_delete_buttons.append(delete_button)
 		slot_card_shields.append(shield)
 		slot_card_plus_labels.append(plus_label)
 		slot_card_status_labels.append(status)
@@ -551,9 +584,9 @@ func _refresh_slot_cards() -> void:
 		var slot := index + 1
 		var occupied := save_manager.has_save(slot)
 		slot_card_buttons[index].disabled = occupied
+		slot_card_delete_buttons[index].disabled = not occupied
 		slot_card_buttons[index].tooltip_text = (
-				"Удалите сохранение в разделе «Загрузить игру», чтобы использовать слот %d"
-						% slot
+				"Удалить сохранение из слота %d" % slot
 				if occupied else "Создать новую игру в слоте %d" % slot)
 		var shield_color := "black" if occupied else "brown"
 		var shield_state := "disabled" if occupied else "normal"
@@ -611,7 +644,7 @@ func _layout_dialogs() -> void:
 			maxf(0.0, (viewport_size.x - main_size.x) * 0.5),
 			maxf(0.0, buttons_center_y - 146.0))
 	var slot_size := Vector2(
-			minf(460.0, available_width), minf(320.0, available_height))
+			minf(460.0, available_width), minf(360.0, available_height))
 	slot_panel.custom_minimum_size = slot_size
 	slot_panel.size = slot_size
 	slot_panel.position = Vector2(
@@ -810,6 +843,23 @@ func delete_slot(slot: int) -> void:
 		push_warning("Could not delete save slot %d." % slot)
 	_refresh_slot_cards()
 	_refresh_load_slots()
+
+
+func request_delete_slot(slot: int) -> void:
+	if not save_manager.has_save(slot):
+		return
+	pending_delete_slot = slot
+	delete_confirmation.dialog_text = \
+			"Удалить сохранение из слота %d? Это действие нельзя отменить." % slot
+	delete_confirmation.popup_centered()
+
+
+func _confirm_delete_slot() -> void:
+	var slot := pending_delete_slot
+	pending_delete_slot = 0
+	delete_confirmation.hide()
+	if slot > 0:
+		delete_slot(slot)
 
 
 func quit_game() -> void:
