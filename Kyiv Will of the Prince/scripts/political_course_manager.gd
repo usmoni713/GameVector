@@ -7,7 +7,7 @@ const EventOptionScene = preload("res://scenes/ui/political_event_option.tscn")
 const DATA_PATH := "res://data/political_course.json"
 const MULTIPLICATIVE_MODIFIERS := [
 	"melee_damage_mult", "ranged_damage_mult", "damage_mult", "attack_speed_mult",
-	"wave_gold_mult", "hunger_mult",
+	"wave_gold_mult", "hunger_mult", "morale_mult",
 	"enemy_cavalry_speed_mult", "wagon_food_mult", "wagon_interval_mult",
 	"hire_cost_mult", "cavalry_cost_mult", "march_time_mult",
 	"crossbow_cost_mult", "western_general_weight", "enemy_budget_mult"
@@ -359,6 +359,16 @@ func _queue_events_for_year(year: int) -> void:
 		queue_event("envoys")
 	if year == 988 and (completed_focus.has("A3") or active_course_id == "A3"):
 		queue_event("korsun")
+	if year >= 989 and str(flags.get("faith", "")) == "christian" \
+			and completed_focus.has("VO1"):
+		if not resolved_events.has("ev_return_priests"):
+			queue_event("ev_return_priests")
+		elif bool(flags.get("greek_clergy", false)) \
+				and not resolved_events.has("ev_baptism"):
+			queue_event("ev_baptism")
+		elif bool(flags.get("mass_baptism", false)) \
+				and not resolved_events.has("ev_perun_dnieper"):
+			queue_event("ev_perun_dnieper")
 	if year == 997:
 		queue_event("jelly")
 	if year >= 1015:
@@ -391,6 +401,7 @@ func get_modifiers() -> Dictionary:
 		"damage_mult": 1.0,
 		"attack_speed_mult": 1.0,
 		"wave_gold_mult": 1.0,
+		"morale_mult": 1.0,
 		"wave_gold_add": 0.0,
 		"wave_food_add": 0.0,
 		"hunger_mult": 1.0,

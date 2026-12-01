@@ -152,7 +152,8 @@ func _render_static() -> void:
 	rng.seed = world_map.seed_value + 777
 	for y in map_height:
 		for x in map_width:
-			_blit_cell(img, terrain_img, rng, x, y)
+			_blit_cell(img, terrain_img, structures_img, rng, x, y)
+	_blit_water_edge_reeds(img, terrain_img, rng)
 	if structures_img != null:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
@@ -200,7 +201,8 @@ func _atlas_image(atlas_name: String) -> Image:
 	return image
 
 
-func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: int, y: int) -> void:
+func _blit_cell(img: Image, terrain_img: Image, structures_img: Image,
+		rng: RandomNumberGenerator, x: int, y: int) -> void:
 	var tile: int = world_map.get_tile(x, y)
 	var dst := Vector2i(x * CELL, y * CELL)
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
@@ -226,14 +228,18 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 			if tile == WorldMap.Tile.COURTYARD:
 				_blit_decal(img, terrain_img, rng, dst)
 		WorldMap.Tile.BRIDGE:
-			# Мост: дощатый настил (края воды дорисует _draw()).
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
-			_blit_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
+			var bridge_key := _bridge_key_for_cell(x, y)
+			if structures_img != null and frames.has(bridge_key):
+				var bridge_frame: Rect2 = frames[bridge_key]
+				var bridge_offset := Vector2i(
+						roundi((CELL - bridge_frame.size.x) * 0.5),
+						roundi((CELL - bridge_frame.size.y) * 0.5))
+				_safe_blit(img, structures_img, bridge_frame, dst + bridge_offset)
+			else:
+				_blit_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
 		WorldMap.Tile.FIELD:
-			# Поле: сухая трава с бороздами-полосами (mud через клетку).
-			_blit_key(img, terrain_img, "ground/dry_grass/%d" % ground_variant, dst)
-			if (x + y) % 2 == 0:
-				_blit_key(img, terrain_img, "decal/mud/%d" % ((x + y) % 3), dst)
+			_blit_key(img, terrain_img, "ground/field/%d" % ground_variant, dst)
 		WorldMap.Tile.BUILDING:
 			# Основание под готовым спрайтом здания.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
@@ -247,6 +253,52 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 		_:
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
 			_blit_decal(img, terrain_img, rng, dst)
+
+
+func _bridge_key_for_cell(x: int, y: int) -> String:
+	var horizontal_road := world_map.get_tile(x - 1, y) in [WorldMap.Tile.ROAD,
+			WorldMap.Tile.GATE] or world_map.get_tile(x + 1, y) in [
+			WorldMap.Tile.ROAD, WorldMap.Tile.GATE]
+	if horizontal_road:
+		return "bridge/0"
+	var vertical_road := world_map.get_tile(x, y - 1) in [WorldMap.Tile.ROAD,
+			WorldMap.Tile.GATE] or world_map.get_tile(x, y + 1) in [
+			WorldMap.Tile.ROAD, WorldMap.Tile.GATE]
+	if vertical_road:
+		return "bridge/1"
+	var vertical_water := int(world_map.get_tile(x, y - 1) == WorldMap.Tile.WATER) \
+			+ int(world_map.get_tile(x, y + 1) == WorldMap.Tile.WATER)
+	var horizontal_water := int(world_map.get_tile(x - 1, y) == WorldMap.Tile.WATER) \
+			+ int(world_map.get_tile(x + 1, y) == WorldMap.Tile.WATER)
+	return "bridge/0" if vertical_water >= horizontal_water else "bridge/1"
+
+
+func _blit_water_edge_reeds(img: Image, terrain_img: Image,
+		rng: RandomNumberGenerator) -> void:
+	if not frames.has("reed/0"):
+		return
+	var blocked_tiles: Array[int] = [
+		WorldMap.Tile.ROAD, WorldMap.Tile.GATE, WorldMap.Tile.BRIDGE,
+		WorldMap.Tile.BUILDING, WorldMap.Tile.WALL, WorldMap.Tile.PALISADE,
+	]
+	for y in map_height:
+		for x in map_width:
+			var tile: int = world_map.get_tile(x, y)
+			if tile == WorldMap.Tile.WATER or tile in blocked_tiles \
+					or world_map.castle_contains_cell(Vector2i(x, y)):
+				continue
+			var touches_water := world_map.get_tile(x - 1, y) == WorldMap.Tile.WATER \
+					or world_map.get_tile(x + 1, y) == WorldMap.Tile.WATER \
+					or world_map.get_tile(x, y - 1) == WorldMap.Tile.WATER \
+					or world_map.get_tile(x, y + 1) == WorldMap.Tile.WATER
+			if not touches_water or rng.randf() >= 0.22:
+				continue
+			var key := "reed/%d" % rng.randi_range(0, 1)
+			var reed_frame: Rect2 = frames[key]
+			var dst := Vector2i(
+					x * CELL + roundi((CELL - reed_frame.size.x) * 0.5),
+					(y + 1) * CELL - int(reed_frame.size.y))
+			_safe_blit(img, terrain_img, reed_frame, dst)
 
 
 func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst: Vector2i) -> void:

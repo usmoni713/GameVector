@@ -479,7 +479,7 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	unit.position = world_map.nearest_passable_world(position, gate_open)
 	if faction == &"defender":
 		unit.order_mode = &"hold"
-		unit.morale_mult = 0.85 if starving else 1.0
+		unit.morale_mult = _current_morale_multiplier()
 	unit.add_to_group("battle_units")
 	add_child(unit)
 	unit_spatial_timer = 0.0
@@ -703,6 +703,7 @@ func apply_supply_buffs() -> void:
 			unit.cooldown_mult = maxf(0.6, 1.0 - 0.08 * spirit_l) \
 					/ maxf(0.5, float(course_modifiers.get("attack_speed_mult", 1.0)))
 			unit.aura_damage_mult = 1.0
+			unit.morale_mult = _current_morale_multiplier()
 
 
 ## Точки на стенах, равномерно раскиданные по периметру (для гарнизона).
@@ -792,10 +793,16 @@ func _set_starving(value: bool) -> void:
 	if starving == value:
 		return
 	starving = value
-	var morale := 0.85 if starving else 1.0
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender":
-			unit.morale_mult = morale
+			unit.morale_mult = _current_morale_multiplier()
+
+
+func _current_morale_multiplier() -> float:
+	var morale := 0.85 if starving else 1.0
+	if course_manager != null and course_manager.enabled:
+		morale *= course_manager.get_modifier("morale_mult")
+	return morale
 
 
 func _count_faction(faction: StringName) -> int:

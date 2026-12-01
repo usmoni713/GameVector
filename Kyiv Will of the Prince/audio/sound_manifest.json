@@ -3804,20 +3804,21 @@
    "ransom": {
     "open": ["event_open"]
    },
+   "ev_return_priests": {
+    "open": ["event_open", "bell_small"]
+   },
+   "ev_baptism": {
+    "open": ["event_open", "gong_year"]
+   },
+   "ev_perun_dnieper": {
+    "open": ["event_open"]
+   },
    "envoys": {
     "open": ["event_open", "gong_year"]
    },
    "korsun": {
     "open": ["event_open"]
    },
-   "ev_baptism": [
-    "baptism_water",
-    "bell_church_big"
-   ],
-   "ev_perun_dnieper": [
-    "idol_fall",
-    "thunder"
-   ],
    "ev_kozhemyaka": [
     "duel_start",
     "swords_clash_duel"
@@ -3852,6 +3853,18 @@
    ]
   },
   "event_outcomes": {
+   "ev_return_priests": {
+    "welcome": ["bell_church_big"],
+    "delay": ["event_close"]
+   },
+   "ev_baptism": {
+    "baptize": ["baptism_water", "bell_church_big"],
+    "postpone": ["event_close"]
+   },
+   "ev_perun_dnieper": {
+    "destroy": ["idol_fall", "thunder"],
+    "preserve": ["event_close"]
+   },
    "ransom": {
     "pay": ["coin_jingle", "varangian_arrive"],
     "send": ["event_close"]

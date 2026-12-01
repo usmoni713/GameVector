@@ -56,6 +56,10 @@ func _run() -> void:
 		push_error("Completed projectiles must be reset and reused from the game pool")
 		get_tree().quit(1)
 		return
+	var siege_test_passed: bool = await _siege_projectiles_are_visible(unit_scene, game)
+	if not siege_test_passed:
+		get_tree().quit(1)
+		return
 	print("Ranged projectile and firing-range test passed")
 	get_tree().quit(0)
 
@@ -85,3 +89,47 @@ func _projectile_pool_reuses_instances() -> bool:
 			and is_zero_approx(reused.flight_progress)
 	game.free()
 	return passed
+
+
+func _siege_projectiles_are_visible(unit_scene: PackedScene, game: FakeGame) -> bool:
+	for siege_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
+		var shooter := unit_scene.instantiate() as BattleUnit
+		var target := unit_scene.instantiate() as BattleUnit
+		shooter.configure(&"enemy", siege_kind)
+		target.configure(&"defender", &"swordsman")
+		shooter.game_ref = game
+		target.game_ref = game
+		shooter.order_mode = &"stop"
+		target.order_mode = &"stop"
+		shooter.position = Vector2(300.0, 100.0)
+		target.position = Vector2(400.0, 100.0)
+		shooter.add_to_group("battle_units")
+		target.add_to_group("battle_units")
+		game.add_child(shooter)
+		game.add_child(target)
+
+		shooter._attack_target(target)
+		var expected_kind := "projectile/boulder" \
+				if siege_kind == &"enemy_trebuchet" else "projectile/stone"
+		var projectile: ArrowProjectile
+		for child in game.get_children():
+			if child is ArrowProjectile and child.is_in_group("ranged_projectiles"):
+				if child.projectile_kind == expected_kind:
+					projectile = child
+					break
+		if projectile == null or target.hp != target.max_hp \
+				or projectile.damage_kind != &"siege":
+			push_error("Siege shots must launch visible projectiles and defer damage")
+			return false
+		if projectile._siege_projectile_frame(expected_kind).size == Vector2.ZERO:
+			push_error("Missing visual atlas frame for siege projectile %s" % expected_kind)
+			return false
+		await get_tree().create_timer(projectile.flight_duration + 0.1).timeout
+		if target.hp >= target.max_hp:
+			push_error("Siege projectile did not apply damage on impact")
+			return false
+		shooter.remove_from_group("battle_units")
+		target.remove_from_group("battle_units")
+		shooter.queue_free()
+		target.queue_free()
+	return true

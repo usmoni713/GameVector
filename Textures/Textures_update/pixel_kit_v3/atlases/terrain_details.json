@@ -1,0 +1,556 @@
+{
+ "meta": {
+  "image": "terrain_details.png",
+  "size": {
+   "w": 1024,
+   "h": 18
+  },
+  "scale": 1,
+  "normal_map": "terrain_details_n.png"
+ },
+ "frames": {
+  "decal/mud/0": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/mud/1": {
+   "frame": {
+    "x": 17,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/mud/2": {
+   "frame": {
+    "x": 34,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/mud/3": {
+   "frame": {
+    "x": 51,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/puddle/0/0": {
+   "frame": {
+    "x": 68,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_0",
+   "frame_index": 0,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/0/1": {
+   "frame": {
+    "x": 85,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_0",
+   "frame_index": 1,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/0/2": {
+   "frame": {
+    "x": 102,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_0",
+   "frame_index": 2,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/0/3": {
+   "frame": {
+    "x": 119,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_0",
+   "frame_index": 3,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/1/0": {
+   "frame": {
+    "x": 136,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_1",
+   "frame_index": 0,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/1/1": {
+   "frame": {
+    "x": 153,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_1",
+   "frame_index": 1,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/1/2": {
+   "frame": {
+    "x": 170,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_1",
+   "frame_index": 2,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/1/3": {
+   "frame": {
+    "x": 187,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_1",
+   "frame_index": 3,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/2/0": {
+   "frame": {
+    "x": 204,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_2",
+   "frame_index": 0,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/2/1": {
+   "frame": {
+    "x": 221,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_2",
+   "frame_index": 1,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/2/2": {
+   "frame": {
+    "x": 238,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_2",
+   "frame_index": 2,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/2/3": {
+   "frame": {
+    "x": 255,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_2",
+   "frame_index": 3,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/3/0": {
+   "frame": {
+    "x": 272,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_3",
+   "frame_index": 0,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/3/1": {
+   "frame": {
+    "x": 289,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_3",
+   "frame_index": 1,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/3/2": {
+   "frame": {
+    "x": 306,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_3",
+   "frame_index": 2,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/puddle/3/3": {
+   "frame": {
+    "x": 323,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "anim": "puddle_3",
+   "frame_index": 3,
+   "note": "ripple animation ~4 fps"
+  },
+  "decal/crack/0": {
+   "frame": {
+    "x": 340,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/crack/1": {
+   "frame": {
+    "x": 357,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/crack/2": {
+   "frame": {
+    "x": 374,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/crack/3": {
+   "frame": {
+    "x": 391,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/wet_spot/0": {
+   "frame": {
+    "x": 408,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/wet_spot/1": {
+   "frame": {
+    "x": 425,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/wet_spot/2": {
+   "frame": {
+    "x": 442,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/footprints/0": {
+   "frame": {
+    "x": 459,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/ruts/0": {
+   "frame": {
+    "x": 476,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/footprints/1": {
+   "frame": {
+    "x": 493,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "decal/ruts/1": {
+   "frame": {
+    "x": 510,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "snow_layer/0": {
+   "frame": {
+    "x": 527,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless snow cover overlay (draw over ground tiles)"
+  },
+  "snow_layer/1": {
+   "frame": {
+    "x": 544,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless snow cover overlay (draw over ground tiles)"
+  },
+  "snow_layer/2": {
+   "frame": {
+    "x": 561,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless snow cover overlay (draw over ground tiles)"
+  },
+  "snow_layer/3": {
+   "frame": {
+    "x": 578,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless snow cover overlay (draw over ground tiles)"
+  },
+  "ground/grass_wet/0": {
+   "frame": {
+    "x": 595,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_wet/1": {
+   "frame": {
+    "x": 612,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_wet/2": {
+   "frame": {
+    "x": 629,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_wet/3": {
+   "frame": {
+    "x": 646,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_wet/0": {
+   "frame": {
+    "x": 663,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_wet/1": {
+   "frame": {
+    "x": 680,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_wet/2": {
+   "frame": {
+    "x": 697,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_wet/3": {
+   "frame": {
+    "x": 714,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_mud/0": {
+   "frame": {
+    "x": 731,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_mud/1": {
+   "frame": {
+    "x": 748,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_mud/2": {
+   "frame": {
+    "x": 765,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_mud/3": {
+   "frame": {
+    "x": 782,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_cracked/0": {
+   "frame": {
+    "x": 799,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_cracked/1": {
+   "frame": {
+    "x": 816,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_cracked/2": {
+   "frame": {
+    "x": 833,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/dirt_cracked/3": {
+   "frame": {
+    "x": 850,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/sand_wet/0": {
+   "frame": {
+    "x": 867,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/sand_wet/1": {
+   "frame": {
+    "x": 884,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/sand_wet/2": {
+   "frame": {
+    "x": 901,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_trampled/0": {
+   "frame": {
+    "x": 918,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_trampled/1": {
+   "frame": {
+    "x": 935,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_trampled/2": {
+   "frame": {
+    "x": 952,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  },
+  "ground/grass_trampled/3": {
+   "frame": {
+    "x": 969,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true
+  }
+ }
+}

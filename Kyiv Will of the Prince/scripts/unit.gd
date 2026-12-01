@@ -718,8 +718,14 @@ func _attack_target(victim: BattleUnit) -> void:
 		&"archer", &"crossbow", &"horse_archer", &"enemy_archer"] else &"melee"
 	if unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
 		damage_kind = &"siege"  # камни/брёвна: игнорируют броню (rules ТЗ)
-	if damage_kind == &"ranged":
-		if not _launch_ranged_projectile(victim, outgoing):
+	if damage_kind == &"ranged" or damage_kind == &"siege":
+		var projectile_kind := "projectile/arrow"
+		if unit_kind == &"crossbow":
+			projectile_kind = "projectile/bolt"
+		elif damage_kind == &"siege":
+			projectile_kind = "projectile/boulder" \
+					if unit_kind == &"enemy_trebuchet" else "projectile/stone"
+		if not _launch_ranged_projectile(victim, outgoing, projectile_kind, damage_kind):
 			return
 	else:
 		victim.take_damage(outgoing, global_position, damage_kind, pierce_ratio)
@@ -730,7 +736,9 @@ func _attack_target(victim: BattleUnit) -> void:
 	attack_dir = (victim.global_position - global_position).normalized()
 
 
-func _launch_ranged_projectile(victim: BattleUnit, amount: float) -> bool:
+func _launch_ranged_projectile(victim: BattleUnit, amount: float,
+		projectile_kind: String = "projectile/arrow",
+		projectile_damage_kind: StringName = &"ranged") -> bool:
 	var projectile_parent: Node = game_ref if is_instance_valid(game_ref) else get_parent()
 	if projectile_parent == null:
 		push_warning("Cannot fire ranged projectile without a scene parent")
@@ -741,20 +749,15 @@ func _launch_ranged_projectile(victim: BattleUnit, amount: float) -> bool:
 	else:
 		projectile = RangedProjectileScene.instantiate() as ArrowProjectile
 		projectile_parent.add_child(projectile)
-	var projectile_kind := "projectile/bolt" if unit_kind == &"crossbow" \
-			else "projectile/arrow"
 	projectile.global_position = global_position + Vector2(0.0, -6.0)
-	projectile.launch(victim, amount, pierce_ratio, global_position, projectile_kind)
+	projectile.launch(victim, amount, pierce_ratio, global_position,
+			projectile_kind, projectile_damage_kind)
 	Sfx.projectile(projectile_kind, "fire", global_position)
 	return true
 
 
 func _play_attack_sound(victim: BattleUnit, damage_kind: StringName) -> void:
-	if damage_kind == &"siege":
-		var projectile_kind := "boulder" if unit_kind == &"enemy_trebuchet" else "stone"
-		Sfx.projectile(projectile_kind, "fire", global_position)
-		Sfx.projectile(projectile_kind, "hit", victim.global_position)
-	elif unit_kind in [&"pikeman", &"enemy_spear"]:
+	if unit_kind in [&"pikeman", &"enemy_spear"]:
 		Sfx.play("spear_thrust", global_position)
 		Sfx.play("spear_hit", victim.global_position)
 	elif unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav",

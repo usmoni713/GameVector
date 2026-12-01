@@ -24,6 +24,26 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
+	for frame_key in ["ground/field/0", "reed/0", "bridge/0", "bridge/1"]:
+		if not renderer.frames.has(frame_key):
+			push_error("Map renderer did not load expected atlas frame: %s" % frame_key)
+			get_tree().quit(1)
+			return
+	world_map.tiles[1][1] = WorldMap.Tile.BRIDGE
+	world_map.tiles[1][0] = WorldMap.Tile.ROAD
+	world_map.tiles[1][2] = WorldMap.Tile.ROAD
+	if renderer._bridge_key_for_cell(1, 1) != "bridge/0":
+		push_error("Horizontal road bridge must use the horizontal bridge frame")
+		get_tree().quit(1)
+		return
+	world_map.tiles[1][0] = WorldMap.Tile.WATER
+	world_map.tiles[1][2] = WorldMap.Tile.WATER
+	world_map.tiles[0][1] = WorldMap.Tile.ROAD
+	world_map.tiles[2][1] = WorldMap.Tile.ROAD
+	if renderer._bridge_key_for_cell(1, 1) != "bridge/1":
+		push_error("Vertical road bridge must use the vertical bridge frame")
+		get_tree().quit(1)
+		return
 	var director: Variant = game.get("director")
 	if director == null:
 		push_error("Main scene did not create the AI director")
