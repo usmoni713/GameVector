@@ -560,7 +560,7 @@ func _build_action_dock() -> void:
 		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
 	help_button.custom_minimum_size = Vector2(184.0, 40.0)
 	help_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_button.text = "СОВЕТЫ И УПРАВЛЕНИЕ"
+	help_button.text = "ПОДСКАЗКИ"
 	help_button.tooltip_text = "Открыть справку по игре (F1)"
 	help_button.pressed.connect(toggle_help)
 

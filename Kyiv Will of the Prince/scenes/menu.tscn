@@ -557,7 +557,7 @@ theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/hover_pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
-text = "Обучение и подсказки"
+text = "Обучение"
 
 [node name="FastResources" type="CheckButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
 layout_mode = 2

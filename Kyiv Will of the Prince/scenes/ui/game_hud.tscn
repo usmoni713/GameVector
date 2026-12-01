@@ -417,7 +417,7 @@ text = "ЮНИТЫ НА КАРТЕ"
 [node name="HelpButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
-text = "СОВЕТЫ И УПРАВЛЕНИЕ"
+text = "ПОДСКАЗКИ"
 
 [node name="CouncilButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
@@ -657,7 +657,7 @@ autowrap_mode = 3
 
 [node name="HelpLine15" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Справа: карта поставок, состав юнитов, советы и управление."
+text = "Справа: карта поставок, состав юнитов и подсказки."
 autowrap_mode = 3
 
 [node name="HelpLine16" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
