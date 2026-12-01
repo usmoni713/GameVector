@@ -90,8 +90,12 @@ func _run_test() -> void:
 		push_error("The fountain area must render as flagstone")
 		get_tree().quit(1)
 		return
-	if not _castle_outer_plaza_renders_as_trampled(renderer, world_map):
-		push_error("The rest of the castle plaza must render as trampled ground")
+	if not _castle_outer_plaza_renders_as_grass(renderer, world_map):
+		push_error("The non-paved castle plaza must render as clean grass")
+		get_tree().quit(1)
+		return
+	if not _castle_plaza_roads_render_as_trails(renderer, world_map):
+		push_error("Castle roads crossing the plaza must render as visible trails")
 		get_tree().quit(1)
 		return
 	if not _castle_fountain_is_centered(renderer, world_map):
@@ -351,13 +355,52 @@ func _course_status_panel_uses_resource_panel(game: Node) -> bool:
 			and course_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT
 
 
-func _castle_outer_plaza_renders_as_trampled(renderer: MapRenderer,
+func _castle_outer_plaza_renders_as_grass(renderer: MapRenderer,
 		world_map: WorldMap) -> bool:
 	if world_map.cities.is_empty():
 		return false
-	var target: Vector2i = world_map.cities[0]["cell"] + Vector2i(4, 0)
-	if not world_map.castle_plaza_cells.has(target) \
-			or world_map.castle_plaza_paved_cells.has(target):
+	var target := Vector2i(-1, -1)
+	for cell: Vector2i in world_map.castle_plaza_cells:
+		if not world_map.castle_plaza_paved_cells.has(cell) \
+				and world_map.get_tile(cell.x, cell.y) == WorldMap.Tile.COURTYARD:
+			target = cell
+			break
+	if target.x < 0:
+		return false
+	var terrain_img := renderer._atlas_image("terrain")
+	var details_img := renderer._atlas_image("terrain_details")
+	var structures_img := renderer._atlas_image("structures")
+	var render_rng := RandomNumberGenerator.new()
+	render_rng.seed = 246
+	var expected_rng := RandomNumberGenerator.new()
+	expected_rng.seed = 246
+	var grass_variant := expected_rng.randi_range(0, 3)
+	var frame: Rect2 = renderer.frames["ground/grass/%d" % grass_variant]
+	var expected := terrain_img.get_region(Rect2i(int(frame.position.x),
+			int(frame.position.y), int(frame.size.x), int(frame.size.y)))
+	if expected.get_width() != 16 or expected.get_height() != 16:
+		expected.resize(16, 16, Image.INTERPOLATE_NEAREST)
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 135
+	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
+			false, Image.FORMAT_RGBA8)
+	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
+			render_rng, detail_rng, target.x, target.y)
+	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
+			16, 16))
+	return rendered_cell.get_data() == expected.get_data()
+
+
+func _castle_plaza_roads_render_as_trails(renderer: MapRenderer,
+		world_map: WorldMap) -> bool:
+	var target := Vector2i(-1, -1)
+	for cell: Vector2i in world_map.castle_plaza_cells:
+		if not world_map.castle_plaza_paved_cells.has(cell) \
+				and world_map.get_tile(cell.x, cell.y) in [
+					WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
+			target = cell
+			break
+	if target.x < 0:
 		return false
 	var terrain_img := renderer._atlas_image("terrain")
 	var details_img := renderer._atlas_image("terrain_details")
@@ -373,15 +416,15 @@ func _castle_outer_plaza_renders_as_trampled(renderer: MapRenderer,
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	for variant in 4:
-		var frame: Rect2 = renderer.frames["ground/grass_trampled/%d" % variant]
-		var expected := details_img.get_region(Rect2i(
+		var frame: Rect2 = renderer.frames["ground/grass/%d" % variant]
+		var grass := terrain_img.get_region(Rect2i(
 				int(frame.position.x), int(frame.position.y),
 				int(frame.size.x), int(frame.size.y)))
-		if expected.get_width() != 16 or expected.get_height() != 16:
-			expected.resize(16, 16, Image.INTERPOLATE_NEAREST)
-		if rendered_cell.get_data() == expected.get_data():
-			return true
-	return false
+		if grass.get_width() != 16 or grass.get_height() != 16:
+			grass.resize(16, 16, Image.INTERPOLATE_NEAREST)
+		if rendered_cell.get_data() == grass.get_data():
+			return false
+	return true
 
 
 func _castle_fountain_is_centered(renderer: MapRenderer,

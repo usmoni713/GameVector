@@ -251,12 +251,16 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 		if world_map.castle_plaza_paved_cells.has(cell):
 			var plaza_variant := rng.randi_range(0, 2)
 			_blit_cell_key(img, terrain_img, "ground/flagstone/%d" % plaza_variant, dst)
-		else:
+		elif tile in [WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
 			var trampled_variant := rng.randi_range(0, 3)
 			var trampled_key := "ground/grass_trampled/%d" % trampled_variant
 			if not frames.has(trampled_key):
 				trampled_key = "ground/grass/%d" % trampled_variant
 			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
+			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
+		else:
+			var grass_variant := rng.randi_range(0, 3)
+			_blit_cell_key(img, terrain_img, "ground/grass/%d" % grass_variant, dst)
 		return
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
