@@ -1,15 +1,11 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Texture2D" path="res://assets_improved/pixel_kit_v3/menu_layers/16_castle.png" id="1_castle"]
-
-[sub_resource type="AtlasTexture" id="CastleTexture"]
-atlas = ExtResource("1_castle")
-region = Rect2(213, 119, 198, 193)
 
 [node name="MenuCastle" type="Node2D"]
 
 [node name="CastleSprite" type="Sprite2D" parent="."]
-position = Vector2(296, 137)
-scale = Vector2(0.82, 0.82)
-texture = SubResource("CastleTexture")
+centered = false
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("1_castle")
 texture_filter = 1

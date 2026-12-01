@@ -30,6 +30,33 @@ var scene_loading := false
 var scene_load_finishing := false
 const DAY_CYCLE_SECONDS := 180.0
 const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
+const MENU_LAYER_SIZE := Vector2(640.0, 360.0)
+const MENU_LAYER_SCALE := MENU_SCENE_SIZE.x / MENU_LAYER_SIZE.x
+const MENU_LAYER_ROOT := "res://assets_improved/pixel_kit_v3/menu_layers"
+const MENU_SKY := preload("res://assets_improved/pixel_kit_v3/menu_layers/01_sky.png")
+const MENU_STARS := preload("res://assets_improved/pixel_kit_v3/menu_layers/02_stars.png")
+const MENU_TWINKLE := preload("res://assets_improved/pixel_kit_v3/menu_layers/03_twinkle.png")
+const MENU_MOON := preload("res://assets_improved/pixel_kit_v3/menu_layers/04_moon.png")
+const MENU_CLOUD_3 := preload("res://assets_improved/pixel_kit_v3/menu_layers/06_cloud_3.png")
+const MENU_CLOUD_4 := preload("res://assets_improved/pixel_kit_v3/menu_layers/07_cloud_4.png")
+const MENU_CLOUD_5 := preload("res://assets_improved/pixel_kit_v3/menu_layers/08_cloud_5.png")
+const MENU_MOUNTAINS_FAR := preload("res://assets_improved/pixel_kit_v3/menu_layers/09_mountains_far.png")
+const MENU_HORIZON_GLOW := preload("res://assets_improved/pixel_kit_v3/menu_layers/10_horizon_glow_ADD.png")
+const MENU_HILLS_FAR := preload("res://assets_improved/pixel_kit_v3/menu_layers/11_hills_far.png")
+const MENU_FOG_FAR := preload("res://assets_improved/pixel_kit_v3/menu_layers/12_fog_far.png")
+const MENU_BIRDS := preload("res://assets_improved/pixel_kit_v3/menu_layers/13_birds.png")
+const MENU_HILLS_MID := preload("res://assets_improved/pixel_kit_v3/menu_layers/14_hills_mid.png")
+const MENU_FOG_MID := preload("res://assets_improved/pixel_kit_v3/menu_layers/15_fog_mid.png")
+const MENU_MOON_REGION := Rect2(240.0, 18.0, 105.0, 105.0)
+const MENU_FOREGROUND_LAYER_FILES := [
+		"17_castle_glow_ADD.png", "18_castle_flags.png", "19_hills_near.png",
+		"20_fog_near.png", "21_pine_0.png", "22_pine_1.png", "23_pine_2.png",
+		"24_pine_3.png", "25_pine_4.png", "26_pine_5.png", "27_torch.png",
+		"28_torch_glow_ADD.png", "29_embers.png", "30_ground.png",
+		"31_fireflies.png", "32_fg_ground.png", "33_fg_branch_left.png",
+		"34_fg_branch_right.png", "35_ui_shade_left.png", "36_ui_shade_right.png",
+		"37_vignette.png", "38_grain.png"
+]
 static var pending_config: Dictionary = {}
 
 
@@ -41,6 +68,7 @@ func _ready() -> void:
 	_apply_menu_theme()
 	clip_contents = true
 	castle_layer = get_node("CastleLayer")
+	_create_menu_foreground_layers()
 	main_panel = get_node("MainPanel")
 	modal_shade = get_node("ModalShade")
 	day_clock_label = get_node("MainPanel/Margin/Layout/DayClockLabel")
@@ -133,39 +161,35 @@ func _draw_menu_backdrop() -> void:
 	var landscape_tint := _landscape_tint(phase)
 	var night_strength := clampf(-sin(phase * TAU) * 1.5, 0.0, 1.0)
 	var star_alpha := night_strength * 0.72
+	var daylight := maxf(0.0, sin(phase * TAU))
+	var twilight := clampf(1.0 - absf(sin(phase * TAU)) * 3.0, 0.0, 1.0)
+	var sky_modulate := sky_tint.lerp(Color.WHITE, 0.65)
 
-	_draw_tiled_menu_frame("sky_tile", 0.0, MENU_SCENE_SIZE.y,
-			sky_tint, scale_x, scale_y, viewport_size.x)
-	_draw_menu_frame("stars", Vector2.ZERO, Color(1.0, 1.0, 1.0, star_alpha),
-			scale_x, scale_y)
-	_draw_menu_twinkles(phase, scale_x, scale_y, star_alpha)
+	_draw_full_menu_layer(MENU_SKY, viewport_size, sky_modulate)
+	_draw_full_menu_layer(MENU_STARS, viewport_size,
+			Color(1.0, 1.0, 1.0, star_alpha))
+	var twinkle_alpha := star_alpha * (0.45 + 0.55 * absf(sin(sky_elapsed * 2.4)))
+	_draw_full_menu_layer(MENU_TWINKLE, viewport_size,
+			Color(1.0, 0.94, 0.72, twinkle_alpha))
 	_draw_moon(phase, scale_x, scale_y, star_alpha)
-	_draw_menu_cloud("cloud/0", Vector2(100.0, 40.0), 2.1,
-			sky_elapsed, scale_x, scale_y, landscape_tint)
-	_draw_menu_cloud("cloud/1", Vector2(20.0, 100.0), 1.2,
-			sky_elapsed, scale_x, scale_y, landscape_tint)
-	_draw_menu_cloud("cloud/2", Vector2(180.0, 58.0), 1.7,
-			sky_elapsed, scale_x, scale_y, landscape_tint)
-	_draw_tiled_menu_frame("hills/far", 118.0, 90.0,
-			landscape_tint, scale_x, scale_y, viewport_size.x)
-	_draw_tiled_menu_frame("hills/mid", 136.0, 80.0,
-			landscape_tint, scale_x, scale_y, viewport_size.x)
-	_draw_menu_frame("pine/1", Vector2(150.0, 131.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_menu_frame("pine/0", Vector2(170.0, 141.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_menu_frame("pine/3", Vector2(190.0, 134.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_menu_frame("pine/1", Vector2(330.0, 137.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_menu_frame("pine/2", Vector2(350.0, 143.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_menu_frame("pine/0", Vector2(365.0, 145.5), landscape_tint,
-			scale_x, scale_y, 1.25)
-	_draw_tiled_menu_frame("hills/near", 154.0, 60.0,
-			landscape_tint, scale_x, scale_y, viewport_size.x)
-	_draw_tiled_menu_frame("ground", 176.0, 40.0,
-			landscape_tint, scale_x, scale_y, viewport_size.x)
+	_draw_scrolling_menu_layer(MENU_CLOUD_3, viewport_size, sky_elapsed, 2.1,
+			Color(1.0, 1.0, 1.0, 0.9), scale_x)
+	_draw_scrolling_menu_layer(MENU_CLOUD_4, viewport_size, sky_elapsed, 1.2,
+			Color(1.0, 1.0, 1.0, 0.82), scale_x)
+	_draw_scrolling_menu_layer(MENU_CLOUD_5, viewport_size, sky_elapsed, 1.7,
+			Color(1.0, 1.0, 1.0, 0.86), scale_x)
+	_draw_full_menu_layer(MENU_MOUNTAINS_FAR, viewport_size, landscape_tint)
+	_draw_full_menu_layer(MENU_HORIZON_GLOW, viewport_size,
+			Color(1.0, 0.75, 0.58, twilight * 0.56))
+	_draw_full_menu_layer(MENU_HILLS_FAR, viewport_size, landscape_tint)
+	_draw_full_menu_layer(MENU_FOG_FAR, viewport_size,
+			Color(1.0, 1.0, 1.0, 0.7))
+	_draw_scrolling_menu_layer(MENU_BIRDS, viewport_size, sky_elapsed, 4.0,
+			Color(landscape_tint.r, landscape_tint.g, landscape_tint.b,
+					0.2 + daylight * 0.8), scale_x)
+	_draw_full_menu_layer(MENU_HILLS_MID, viewport_size, landscape_tint)
+	_draw_full_menu_layer(MENU_FOG_MID, viewport_size,
+			Color(1.0, 1.0, 1.0, 0.68))
 
 
 func _landscape_tint(phase: float) -> Color:
@@ -188,62 +212,50 @@ func _fit_castle_layer() -> void:
 func _update_castle_tint() -> void:
 	if castle_layer != null:
 		castle_layer.modulate = _landscape_tint(sky_elapsed / DAY_CYCLE_SECONDS)
+		var castle_glow := castle_layer.get_node_or_null(
+				"17_castle_glow_ADD") as Sprite2D
+		if castle_glow != null:
+			castle_glow.modulate.a = 0.72 + 0.18 * sin(sky_elapsed * 2.2)
+		var torch_glow := castle_layer.get_node_or_null(
+				"28_torch_glow_ADD") as Sprite2D
+		if torch_glow != null:
+			torch_glow.modulate.a = 0.68 + 0.24 * absf(sin(sky_elapsed * 7.0))
 
 
-func _draw_tiled_menu_frame(frame_name: String, scene_y: float, scene_height: float,
-		modulate: Color, scale_x: float, scale_y: float, viewport_width: float) -> void:
-	var texture := PixelThemeScript.frame_texture(&"menu_parts", frame_name)
-	if texture == null:
+func _create_menu_foreground_layers() -> void:
+	if castle_layer.get_node_or_null("17_castle_glow_ADD") != null:
 		return
-	var tile_width := texture.get_width() * scale_x
-	if tile_width <= 0.0:
-		return
-	var tile_count := ceili(viewport_width / tile_width)
-	for tile_index in tile_count:
-		var rect := Rect2(float(tile_index) * tile_width, scene_y * scale_y,
-				tile_width, scene_height * scale_y)
-		draw_texture_rect(texture, rect, false, modulate)
+	for file_name in MENU_FOREGROUND_LAYER_FILES:
+		var texture_path: String = MENU_LAYER_ROOT + "/" + str(file_name)
+		var texture := load(texture_path) as Texture2D
+		if texture == null:
+			push_error("Could not load menu background layer: " + texture_path)
+			continue
+		var sprite := Sprite2D.new()
+		sprite.name = file_name.get_basename()
+		sprite.centered = false
+		sprite.scale = Vector2.ONE * MENU_LAYER_SCALE
+		sprite.texture = texture
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if file_name.ends_with("_ADD.png"):
+			var material := CanvasItemMaterial.new()
+			material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			sprite.material = material
+		castle_layer.add_child(sprite)
 
 
-func _draw_menu_frame(frame_name: String, scene_position: Vector2,
-		modulate: Color, scale_x: float, scale_y: float,
-		size_multiplier: float = 1.0,
-		atlas_name: StringName = &"menu_parts") -> void:
-	var texture := PixelThemeScript.frame_texture(atlas_name, frame_name)
-	if texture == null:
-		return
-	var frame_size := texture.get_size() * size_multiplier
-	var rect := Rect2(scene_position.x * scale_x, scene_position.y * scale_y,
-			frame_size.x * scale_x, frame_size.y * scale_y)
-	draw_texture_rect(texture, rect, false, modulate)
+func _draw_full_menu_layer(texture: Texture2D, viewport_size: Vector2,
+		modulate: Color) -> void:
+	draw_texture_rect(texture, Rect2(Vector2.ZERO, viewport_size), false, modulate)
 
 
-func _draw_menu_cloud(frame_name: String, origin: Vector2, drift: float,
-		elapsed: float, scale_x: float, scale_y: float, modulate: Color) -> void:
-	var texture := PixelThemeScript.frame_texture(&"menu_parts", frame_name)
-	if texture == null:
-		return
-	var scene_x := fposmod(origin.x + elapsed * drift, MENU_SCENE_SIZE.x)
-	scene_x -= texture.get_width()
+func _draw_scrolling_menu_layer(texture: Texture2D, viewport_size: Vector2,
+		elapsed: float, speed: float, modulate: Color, scale_x: float) -> void:
+	var offset := fposmod(elapsed * speed, MENU_SCENE_SIZE.x)
 	for copy_index in 2:
-		_draw_menu_frame(frame_name,
-				Vector2(scene_x + float(copy_index) * MENU_SCENE_SIZE.x, origin.y),
-				modulate, scale_x, scale_y)
-
-
-func _draw_menu_twinkles(phase: float, scale_x: float, scale_y: float,
-		star_alpha: float) -> void:
-	var positions: Array[Vector2] = [
-		Vector2(54.0, 29.0), Vector2(106.0, 72.0), Vector2(208.0, 32.0),
-		Vector2(275.0, 66.0), Vector2(345.0, 42.0)
-	]
-	for index in positions.size():
-		var frame := int(sky_elapsed * 3.0 + float(index)) % 4
-		var twinkle_alpha := star_alpha * (0.45 + 0.55 * absf(sin(
-				(phase * 4.0 + float(index) * 0.37) * PI)))
-		_draw_menu_frame("twinkle/%d" % frame, positions[index],
-				Color(1.0, 0.94, 0.72, twinkle_alpha),
-				scale_x, scale_y, 1.7)
+		var left := (float(copy_index) * MENU_SCENE_SIZE.x - offset) * scale_x
+		draw_texture_rect(texture,
+				Rect2(left, 0.0, viewport_size.x, viewport_size.y), false, modulate)
 
 
 func _draw_moon(phase: float, scale_x: float, scale_y: float,
@@ -254,8 +266,12 @@ func _draw_moon(phase: float, scale_x: float, scale_y: float,
 	var moon_position := Vector2(26.0 + night_progress * 318.0,
 			46.0 - sin(night_progress * PI) * 31.0)
 	var moon_alpha := clampf(star_alpha * 1.7, 0.0, 1.0)
-	_draw_menu_frame("moon", moon_position, Color(1.0, 1.0, 0.91, moon_alpha),
-			scale_x, scale_y, 0.42)
+	var moon_size := MENU_MOON_REGION.size * MENU_LAYER_SCALE * 0.42
+	var moon_rect := Rect2(
+			moon_position.x * scale_x, moon_position.y * scale_y,
+			moon_size.x * scale_x, moon_size.y * scale_y)
+	draw_texture_rect_region(MENU_MOON, moon_rect, MENU_MOON_REGION,
+			Color(1.0, 1.0, 0.91, moon_alpha))
 
 
 func _update_day_clock() -> void:
