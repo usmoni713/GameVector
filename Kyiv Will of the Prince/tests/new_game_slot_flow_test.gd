@@ -46,10 +46,15 @@ func _run() -> void:
 	for button_path in button_paths:
 		var button := menu.get_node(button_path) as Button
 		var bitmap_label := button.get_node_or_null("BitmapText")
+		if button.get_theme_font_size("font_size") < 20:
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"Menu buttons must use the increased font size")
+			return
 		if bitmap_label != null:
-			if bitmap_label.get("font_style") != "sm_light/":
+			if bitmap_label.get("font_style") != "sm_light/" \
+					or float(bitmap_label.get("glyph_scale")) < 1.15:
 				_finish_test(save_manager, test_slot, menu, null, 1,
-						"Bitmap button labels must use the white font style")
+						"Bitmap button labels must be white and slightly larger")
 				return
 		else:
 			for color_name in ["font_color", "font_hover_color", "font_pressed_color",
@@ -106,9 +111,10 @@ func _run() -> void:
 			"SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") \
 			as OptionButton
 	var difficulty_bitmap := difficulty.get_node("BitmapText")
-	if difficulty_bitmap.get("font_style") != "sm_light/":
+	if difficulty_bitmap.get("font_style") != "sm_light/" \
+			or float(difficulty_bitmap.get("glyph_scale")) < 1.15:
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"Option button labels must use the white font style")
+				"Option button labels must be white and slightly larger")
 		return
 	difficulty.item_selected.emit(3)
 	if difficulty_bitmap.get("label_text") != difficulty.get_item_text(3):

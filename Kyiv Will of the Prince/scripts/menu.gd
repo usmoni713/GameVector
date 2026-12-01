@@ -174,13 +174,13 @@ func _apply_setup_bitmap_text() -> void:
 	var check_buttons := [tutorial_check, fast_resources_check, campaign_check]
 	for check_button in check_buttons:
 		_add_bitmap_text_overlay(check_button, check_button.text, "sm_light/",
-				HORIZONTAL_ALIGNMENT_LEFT, 12.0)
+				HORIZONTAL_ALIGNMENT_LEFT, 12.0, 1.15)
 	for option_button in [difficulty_button, size_button, waves_check]:
 		var selected: int = option_button.selected
 		var text: String = option_button.get_item_text(selected) \
 				if selected >= 0 else ""
 		var bitmap_label := _add_bitmap_text_overlay(option_button, text, "sm_light/",
-				HORIZONTAL_ALIGNMENT_LEFT, 8.0)
+				HORIZONTAL_ALIGNMENT_LEFT, 8.0, 1.15)
 		option_button.item_selected.connect(
 				_sync_option_bitmap_text.bind(option_button, bitmap_label))
 	var loading_layout := "LoadingOverlay/Center/LoadingPanel/Margin/Layout/"
@@ -198,13 +198,14 @@ func _apply_setup_bitmap_text() -> void:
 
 
 func _add_bitmap_text_overlay(control: Control, text: String, style: String,
-		alignment: int, padding: float = 0.0) -> Control:
+		alignment: int, padding: float = 0.0, glyph_scale: float = 1.0) -> Control:
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color",
 			"font_disabled_color", "font_outline_color"]:
 		control.add_theme_color_override(color_name, Color.TRANSPARENT)
 	var bitmap_label := MenuButtonBitmapLabelScript.new()
 	bitmap_label.name = "BitmapText"
-	bitmap_label.configure(text, menu_title_glyphs, style, alignment, padding)
+	bitmap_label.configure(text, menu_title_glyphs, style, alignment, padding,
+			glyph_scale)
 	control.add_child(bitmap_label)
 	return bitmap_label
 
@@ -223,7 +224,7 @@ func _sync_option_bitmap_text(index: int, option_button: OptionButton,
 	if index < 0 or index >= option_button.item_count:
 		return
 	bitmap_label.call("configure", option_button.get_item_text(index), menu_title_glyphs,
-			"sm_light/", HORIZONTAL_ALIGNMENT_LEFT, 8.0)
+			"sm_light/", HORIZONTAL_ALIGNMENT_LEFT, 8.0, 1.15)
 
 
 func _process(delta: float) -> void:
@@ -505,7 +506,7 @@ func _apply_colored_button_skin(button: Control, skin: String) -> void:
 
 func _apply_bitmap_button_font(button: Button) -> void:
 	_add_bitmap_text_overlay(button, button.text, "sm_light/",
-			HORIZONTAL_ALIGNMENT_CENTER)
+			HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.15)
 
 
 func _create_slot_cards() -> void:
@@ -670,7 +671,7 @@ func add_menu_button(parent: Container, text: String, callback: Callable,
 	button.text = text
 	button.custom_minimum_size = Vector2(0, 56 if primary else 50)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 18 if primary else 16)
+	button.add_theme_font_size_override("font_size", 20 if primary else 18)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if primary:
 		button.add_theme_color_override("font_color", Color.WHITE)

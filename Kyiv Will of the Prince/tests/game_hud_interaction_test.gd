@@ -56,7 +56,7 @@ func _ready() -> void:
 			or hud.units_button.get_theme_color("font_outline_color") \
 					!= Color(0.78, 0.55, 0.2, 1.0) \
 			or hud.units_button.get_theme_constant("outline_size") < 2 \
-			or hud.units_button.get_theme_font_size("font_size") < 18:
+			or hud.units_button.get_theme_font_size("font_size") < 20:
 		_fail("HUD button labels must be larger white text with a gold outline")
 		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y

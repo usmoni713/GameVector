@@ -8,6 +8,7 @@ var font_glyphs: Dictionary = {}
 var font_style := FONT_STYLE
 var horizontal_alignment := HORIZONTAL_ALIGNMENT_CENTER
 var horizontal_padding := 0.0
+var glyph_scale := 1.0
 
 
 func _ready() -> void:
@@ -18,12 +19,13 @@ func _ready() -> void:
 
 func configure(text: String, glyphs: Dictionary, style: String = FONT_STYLE,
 		alignment: int = HORIZONTAL_ALIGNMENT_CENTER,
-		padding: float = 0.0) -> void:
+		padding: float = 0.0, scale: float = 1.0) -> void:
 	label_text = text
 	font_glyphs = glyphs
 	font_style = style
 	horizontal_alignment = alignment
 	horizontal_padding = padding
+	glyph_scale = scale
 	queue_redraw()
 
 
@@ -43,9 +45,9 @@ func _draw() -> void:
 		var ascent := float(glyph.get("ascent", 0.0))
 		var descent := maxf(0.0, float(frame.get("h", 0.0)) - ascent)
 		glyphs.append(glyph)
-		text_width += float(glyph.get("advance", 0.0))
-		line_ascent = maxf(line_ascent, ascent)
-		line_descent = maxf(line_descent, descent)
+		text_width += float(glyph.get("advance", 0.0)) * glyph_scale
+		line_ascent = maxf(line_ascent, ascent * glyph_scale)
+		line_descent = maxf(line_descent, descent * glyph_scale)
 
 	var baseline := (size.y - line_ascent - line_descent) * 0.5 + line_ascent
 	var cursor := horizontal_padding
@@ -58,7 +60,8 @@ func _draw() -> void:
 		var source := Rect2(float(frame.get("x", 0)), float(frame.get("y", 0)),
 				float(frame.get("w", 0)), float(frame.get("h", 0)))
 		if source.size.x > 1.0 and source.size.y > 1.0:
-			var top := baseline - float(glyph.get("ascent", 0.0)) - 1.0
-			var destination := Rect2(cursor - 1.0, top, source.size.x, source.size.y)
+			var top := baseline - float(glyph.get("ascent", 0.0)) * glyph_scale - 1.0
+			var destination := Rect2(cursor - 1.0, top,
+					source.size.x * glyph_scale, source.size.y * glyph_scale)
 			draw_texture_rect_region(FONT_TEXTURE, destination, source)
-		cursor += float(glyph.get("advance", 0.0))
+		cursor += float(glyph.get("advance", 0.0)) * glyph_scale
