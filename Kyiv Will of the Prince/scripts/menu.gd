@@ -51,8 +51,7 @@ const MENU_MOON_REGION := Rect2(240.0, 18.0, 105.0, 105.0)
 const MENU_FOREGROUND_LAYER_FILES := [
 		"17_castle_glow_ADD.png", "18_castle_flags.png", "19_hills_near.png",
 		"20_fog_near.png", "21_pine_0.png", "22_pine_1.png", "23_pine_2.png",
-		"24_pine_3.png", "25_pine_4.png", "26_pine_5.png", "27_torch.png",
-		"28_torch_glow_ADD.png", "29_embers.png", "30_ground.png",
+			"24_pine_3.png", "25_pine_4.png", "26_pine_5.png", "30_ground.png",
 		"31_fireflies.png", "32_fg_ground.png", "33_fg_branch_left.png",
 		"34_fg_branch_right.png", "35_ui_shade_left.png", "36_ui_shade_right.png",
 		"37_vignette.png", "38_grain.png"
@@ -216,10 +215,6 @@ func _update_castle_tint() -> void:
 				"17_castle_glow_ADD") as Sprite2D
 		if castle_glow != null:
 			castle_glow.modulate.a = 0.72 + 0.18 * sin(sky_elapsed * 2.2)
-		var torch_glow := castle_layer.get_node_or_null(
-				"28_torch_glow_ADD") as Sprite2D
-		if torch_glow != null:
-			torch_glow.modulate.a = 0.68 + 0.24 * absf(sin(sky_elapsed * 7.0))
 
 
 func _create_menu_foreground_layers() -> void:
