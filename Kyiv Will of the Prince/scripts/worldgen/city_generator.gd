@@ -51,9 +51,12 @@ func _site_clear(map: WorldMap, center: Vector2i, half: int, kind: String) -> bo
 	var size := half
 	if kind == "town":
 		size = half + 1
+	var castle_clearance := map.castle_wall_buffer_cells()
 	for y in range(center.y - size, center.y + size + 1):
 		for x in range(center.x - size, center.x + size + 1):
 			if x < 1 or y < 1 or x >= map.columns - 1 or y >= map.rows - 1:
+				return false
+			if castle_clearance.has(Vector2i(x, y)):
 				return false
 			var tile: int = map.get_tile(x, y)
 			if tile in [WorldMap.Tile.WATER, WorldMap.Tile.WALL, WorldMap.Tile.GATE,

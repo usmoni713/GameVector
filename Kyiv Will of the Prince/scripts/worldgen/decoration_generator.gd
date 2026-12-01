@@ -13,12 +13,15 @@ func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
 		for x in map.columns:
 			var cell := Vector2i(x, y)
 			var tile: int = map.tiles[y][x]
+			if castle_wall_buffer.has(cell):
+				if tile == WorldMap.Tile.ROAD:
+					_decorate_road(map, random, cell)
+				continue
 			match tile:
 				WorldMap.Tile.FOREST:
-					if not castle_wall_buffer.has(cell):
-						_decorate_forest(map, random, cell)
+					_decorate_forest(map, random, cell)
 				WorldMap.Tile.GRASS, WorldMap.Tile.DRY_GRASS, WorldMap.Tile.DIRT:
-					_decorate_plain(map, random, cell, not castle_wall_buffer.has(cell))
+					_decorate_plain(map, random, cell, true)
 				WorldMap.Tile.SAND:
 					if random.randf() < 0.05:
 						map.props.append({"kind": "rock", "cell": cell,

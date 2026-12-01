@@ -3,8 +3,9 @@ extends RefCounted
 ## Подсистема 3: процедурная крепость игрока и её внутренние кварталы.
 
 const KIND_ROUND := "round_stone"
-const CASTLE_WALL_CLEARANCE := 1
-const GATE_TOWER_BUILDING_CLEARANCE := 3
+const CASTLE_WALL_CLEARANCE := 4
+const GATE_TOWER_BUILDING_CLEARANCE := 6
+const CASTLE_BUILDING_SPACING := 1
 const GATEHOUSE_DEPTH := 7
 const CHAPEL_SPRITE := "civic/chapel/slate"
 const CHAPEL_SIZE := Vector2i(4, 4)
@@ -94,7 +95,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		return
 	_add_atlas_building(map, chapel_cell, "chapel", CHAPEL_SPRITE, CHAPEL_SIZE,
 			CHAPEL_DOOR_X, CHAPEL_FOOTPRINT)
-	occupied.append(Rect2i(chapel_cell, CHAPEL_SIZE).grow(CASTLE_WALL_CLEARANCE))
+	occupied.append(Rect2i(chapel_cell, CHAPEL_SIZE).grow(CASTLE_BUILDING_SPACING))
 
 	var warehouse_footprint := _rect_cells(WAREHOUSE_SIZE)
 	for warehouse_sprite_value in WAREHOUSE_SPRITES:
@@ -107,7 +108,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			return
 		_add_atlas_building(map, warehouse_cell, "warehouse", warehouse_sprite,
 				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint)
-		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(CASTLE_WALL_CLEARANCE))
+		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(CASTLE_BUILDING_SPACING))
 
 	_generate_residential_district(map, random, occupied, wall_clearance)
 	_connect_house_doors_to_roads(map, random)
@@ -485,7 +486,7 @@ func _find_building_cell(map: WorldMap, random: RandomNumberGenerator, size: Vec
 					break
 			if not clear:
 				continue
-			var reserved := Rect2i(cell, size).grow(CASTLE_WALL_CLEARANCE)
+			var reserved := Rect2i(cell, size).grow(CASTLE_BUILDING_SPACING)
 			for occupied_rect in occupied:
 				if reserved.intersects(occupied_rect):
 					clear = false

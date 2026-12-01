@@ -1,6 +1,8 @@
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
+const CASTLE_WALL_BUILDING_CLEARANCE := 4
+const GATE_TOWER_BUILDING_CLEARANCE := 6
 
 
 func _ready() -> void:
@@ -20,6 +22,18 @@ func _run_test() -> void:
 		return
 	if world_map.castle_wall_size().x < 49:
 		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
+		get_tree().quit(1)
+		return
+	if not _castle_clearance_has_no_nature_or_water(world_map):
+		push_error("Water, trees, bushes, and rocks must stay outside the castle wall buffer")
+		get_tree().quit(1)
+		return
+	if not _castle_buildings_respect_wall_clearance(world_map):
+		push_error("Castle buildings must keep clear of the walls and gatehouse towers")
+		get_tree().quit(1)
+		return
+	if not _city_sites_respect_castle_clearance(world_map):
+		push_error("Generated settlement sites must stay outside the castle wall buffer")
 		get_tree().quit(1)
 		return
 
@@ -155,7 +169,7 @@ func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:
 		if world_map.get_tile(door_cell.x, door_cell.y) != WorldMap.Tile.ROAD \
 				or not _castle_road_reaches_gate(world_map, door_cell):
 			return false
-	return house_count > 0
+	return house_count >= 32
 
 
 func _castle_road_reaches_gate(world_map: WorldMap, start: Vector2i) -> bool:
@@ -174,6 +188,69 @@ func _castle_road_reaches_gate(world_map: WorldMap, start: Vector2i) -> bool:
 				continue
 			visited[next_cell] = true
 			queue.append(next_cell)
+	return false
+
+
+func _castle_clearance_has_no_nature_or_water(world_map: WorldMap) -> bool:
+	var clearance := world_map.castle_wall_buffer_cells()
+	for cell: Vector2i in clearance:
+		if cell.x < 0 or cell.y < 0 or cell.x >= world_map.columns \
+				or cell.y >= world_map.rows:
+			continue
+		if world_map.get_tile(cell.x, cell.y) in [WorldMap.Tile.WATER,
+				WorldMap.Tile.FOREST]:
+			return false
+	for prop in world_map.props:
+		var kind := str(prop.get("kind", ""))
+		if kind.begins_with("tree/") or kind in ["bush", "rock"]:
+			if clearance.has(prop.get("cell", Vector2i(-1, -1))):
+				return false
+	return true
+
+
+func _castle_buildings_respect_wall_clearance(world_map: WorldMap) -> bool:
+	var walls: Array[Vector2i] = []
+	for y in world_map.rows:
+		for x in world_map.columns:
+			if world_map.get_tile(x, y) == WorldMap.Tile.WALL:
+				walls.append(Vector2i(x, y))
+	var towers := world_map.towers
+	var gatehouse_towers: Array[Vector2i] = []
+	for index in range(world_map.castle_wall_vertices().size(), towers.size()):
+		gatehouse_towers.append(towers[index]["cell"])
+	for building in world_map.buildings:
+		var building_cell: Vector2i = building["cell"]
+		for dy in int(building.get("h", 1)):
+			for dx in int(building.get("w", 1)):
+				var cell := building_cell + Vector2i(dx, dy)
+				if _within_square_clearance(cell, walls, CASTLE_WALL_BUILDING_CLEARANCE) \
+						or _within_square_clearance(cell, gatehouse_towers,
+								GATE_TOWER_BUILDING_CLEARANCE):
+					return false
+		var door_cell: Vector2i = building["door_cell"]
+		if _within_square_clearance(door_cell, walls, CASTLE_WALL_BUILDING_CLEARANCE) \
+				or _within_square_clearance(door_cell, gatehouse_towers,
+						GATE_TOWER_BUILDING_CLEARANCE):
+			return false
+	return true
+
+
+func _within_square_clearance(cell: Vector2i, centers: Array[Vector2i],
+		radius: int) -> bool:
+	for center in centers:
+		if absi(cell.x - center.x) <= radius and absi(cell.y - center.y) <= radius:
+			return true
+	return false
+
+
+func _city_sites_respect_castle_clearance(world_map: WorldMap) -> bool:
+	var city_generator_script: Script = load("res://scripts/worldgen/city_generator.gd")
+	var city_generator: RefCounted = city_generator_script.new()
+	for cell: Vector2i in world_map.castle_wall_buffer_cells():
+		if cell.x < 1 or cell.y < 1 or cell.x >= world_map.columns - 1 \
+				or cell.y >= world_map.rows - 1 or world_map.castle_contains_cell(cell):
+			continue
+		return not city_generator._site_clear(world_map, cell, 0, "village")
 	return false
 
 

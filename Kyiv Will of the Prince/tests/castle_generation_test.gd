@@ -1,7 +1,8 @@
 extends Node
 
 const GATEHOUSE_DEPTH := 7
-const GATE_TOWER_BUILDING_CLEARANCE := 3
+const CASTLE_WALL_BUILDING_CLEARANCE := 4
+const GATE_TOWER_BUILDING_CLEARANCE := 6
 
 
 func _ready() -> void:
@@ -261,6 +262,11 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var warehouse_count := 0
 	var warehouse_sprites: Dictionary = {}
 	var houses_per_row: Dictionary = {}
+	var all_castle_walls: Array[Vector2i] = []
+	for y in map.rows:
+		for x in map.columns:
+			if map.get_tile(x, y) == WorldMap.Tile.WALL:
+				all_castle_walls.append(Vector2i(x, y))
 	for building in map.buildings:
 		if building.get("district", "") != "castle":
 			push_error("No buildings may be generated outside the castle")
@@ -275,9 +281,21 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 				if _near_gate_tower(footprint_cell, gate_tower_cells):
 					push_error("A castle building spawned too close to a gatehouse tower")
 					return false
+				for wall_cell in all_castle_walls:
+					if absi(footprint_cell.x - wall_cell.x) <= CASTLE_WALL_BUILDING_CLEARANCE \
+							and absi(footprint_cell.y - wall_cell.y) \
+									<= CASTLE_WALL_BUILDING_CLEARANCE:
+						push_error("A castle building spawned too close to a wall")
+						return false
 		if _near_gate_tower(building["door_cell"], gate_tower_cells):
 			push_error("A castle building entrance spawned too close to a gatehouse tower")
 			return false
+		for wall_cell in all_castle_walls:
+			var door_cell: Vector2i = building["door_cell"]
+			if absi(door_cell.x - wall_cell.x) <= CASTLE_WALL_BUILDING_CLEARANCE \
+					and absi(door_cell.y - wall_cell.y) <= CASTLE_WALL_BUILDING_CLEARANCE:
+				push_error("A castle building entrance spawned too close to a wall")
+				return false
 		if building.get("district", "") == "castle" \
 				and bool(building.get("residence", false)):
 			residents += 1
@@ -318,14 +336,6 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			if not _road_reaches_gate(map, door_cell):
 				push_error("Castle house entrance is disconnected from the gate roads")
 				return false
-			for wall_cell in wall_cells:
-				for dy in int(building["h"]):
-					for dx in int(building["w"]):
-						var footprint_cell: Vector2i = building["cell"] + Vector2i(dx, dy)
-						if absi(footprint_cell.x - wall_cell.x) <= 1 \
-								and absi(footprint_cell.y - wall_cell.y) <= 1:
-							push_error("Castle house is too close to the defensive wall")
-							return false
 		else:
 			special_buildings += 1
 			var special_sprite_key := str(building.get("sprite_key", ""))
