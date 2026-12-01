@@ -9,7 +9,7 @@ const TILE_SIZE := 32.0
 const KIT_ROOT := "res://assets_improved/pixel_kit_v3/atlases"
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CELL := 16
-const WALL_RENDER_SCALE := 1.5
+const WALL_RENDER_SCALE := 0.5
 const TOWER_RENDER_SCALE := 1.75
 const TOWER_WALL_OUTSET_PIXELS := 3
 const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
@@ -577,8 +577,8 @@ func _blit_scaled_key(img: Image, src: Image, key: String,
 			int(frame.size.x), int(frame.size.y)))
 	var scaled_size := Vector2i(roundi(frame.size.x * scale), roundi(frame.size.y * scale))
 	source.resize(scaled_size.x, scaled_size.y, Image.INTERPOLATE_NEAREST)
-	var offset := Vector2i(roundi((frame.size.x - scaled_size.x) * 0.5),
-			roundi((frame.size.y - scaled_size.y) * 0.5))
+	var offset := Vector2i(roundi((CELL - scaled_size.x) * 0.5),
+			roundi((CELL - scaled_size.y) * 0.5))
 	img.blend_rect(source, Rect2i(Vector2i.ZERO, scaled_size), dst + offset)
 
 

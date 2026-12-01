@@ -46,6 +46,10 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
+	if not _wall_texture_fits_one_cell(renderer):
+		push_error("Stone wall textures must fit their map cell without overlapping neighbors")
+		get_tree().quit(1)
+		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
 			"ground/grass_trampled/0", "decal/mud/0", "reeds/0",
 			"ground/woodfloor/0"]:
@@ -322,3 +326,19 @@ func _castle_wall_ring_is_valid(world_map: WorldMap) -> bool:
 	if not remaining.is_empty():
 		return false
 	return true
+
+
+func _wall_texture_fits_one_cell(renderer: MapRenderer) -> bool:
+	var source := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
+	source.fill(Color.RED)
+	var target := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
+	target.fill(Color.TRANSPARENT)
+	var test_key := "__test/wall_cell_fit"
+	renderer.frames[test_key] = Rect2(0, 0, 32, 32)
+	renderer._blit_scaled_key(target, source, test_key, Vector2i(16, 16),
+			MapRenderer.WALL_RENDER_SCALE)
+	renderer.frames.erase(test_key)
+	return target.get_pixel(15, 16).a < 0.1 \
+			and target.get_pixel(16, 16).r > 0.9 \
+			and target.get_pixel(31, 31).r > 0.9 \
+			and target.get_pixel(32, 16).a < 0.1
