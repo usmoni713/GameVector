@@ -14,6 +14,17 @@ class FakeGame:
 	func enemy_ladder_climb_multiplier() -> float:
 		return 1.0
 
+	func get_units_near(center: Vector2, radius: float,
+			faction_filter: StringName = &"") -> Array:
+		var nearby: Array = []
+		for candidate in get_tree().get_nodes_in_group("battle_units"):
+			if candidate is BattleUnit \
+					and (faction_filter == &"" or candidate.faction == faction_filter) \
+					and candidate.global_position.distance_squared_to(center) \
+							<= radius * radius:
+				nearby.append(candidate)
+		return nearby
+
 
 func _ready() -> void:
 	call_deferred("_run")
@@ -107,23 +118,46 @@ func _run() -> void:
 		push_error("Enemy ladder approach must be on a traversable cell outside the castle")
 		_finish_test(1, game, unit, target)
 		return
-	if unit._climb_onto_wall(map.to_world(outer_tower_cell)) \
-			or unit._climb_onto_wall(map.to_world(inner_tower_cell)) \
-			or unit._climb_onto_wall(map.to_world(gate_cell)):
-		push_error("Enemies must not climb towers or gate tiles")
+	unit.position = map.to_world(outer_tower_cell + Vector2i.UP)
+	if not unit._climb_onto_wall(map.to_world(outer_tower_cell), 0.1):
+		push_error("An outer tower must be climbable without a ladder")
 		_finish_test(1, game, unit, target)
 		return
+	unit._tick_wall_climb(0.1)
+	if not unit.on_wall or unit.climbing_wall:
+		push_error("Tower climb must finish on the selected tower")
+		_finish_test(1, game, unit, target)
+		return
+	map_renderer.release_climb_cell(outer_tower_cell, unit)
+	unit.on_wall = false
+	unit.position = map.to_world(Vector2i(2, 0))
+	if unit._climb_onto_wall(map.to_world(inner_tower_cell)) \
+			or unit._climb_onto_wall(map.to_world(gate_cell)):
+		push_error("Interior towers and gate tiles must not be climb points")
+		_finish_test(1, game, unit, target)
+		return
+	unit.faction = &"defender"
+	unit.position = map.to_world(climb_cells[0] + Vector2i.UP)
+	if unit._climb_onto_wall(map.to_world(climb_cells[0])):
+		push_error("Defenders must not climb an ordinary wall without a ladder")
+		_finish_test(1, game, unit, target)
+		return
+	unit.faction = &"enemy"
+	unit.position = route["approach"]
+	unit.ai_assault_point = route["approach"]
+	unit.wall_entry_point = route["climb"]
+	unit.wall_approach_point = route["approach"]
 	var climb_cell := map.to_grid(route["climb"])
 	if unit._acquire_target(true) != null:
 		push_error("Siege test requires an enemy with no nearby defender target")
 		_finish_test(1, game, unit, target)
 		return
-	unit._process(0.01)
-	if not unit.climbing_wall or unit.visible \
-			or unit.global_position != map.to_world(climb_cell) \
+	unit._tick_scale_wall(0.01)
+	if not unit.climbing_wall or not unit.visible \
+			or unit.global_position != route["approach"] \
 			or unit.wall_climb_cell != climb_cell \
 			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.ENEMY_WALL_CLIMB_DELAY):
-		push_error("Enemy must reach the accessible ladder approach and begin climbing")
+		push_error("Enemy must start climbing from the accessible ladder approach")
 		_finish_test(1, game, unit, target)
 		return
 	var ladder := map_renderer.siege_ladders.get(climb_cell) as Sprite2D
@@ -136,12 +170,28 @@ func _run() -> void:
 		push_error("Enemy climbing must deploy the ladder texture without damaging the wall")
 		_finish_test(1, game, unit, target)
 		return
+	var queued_unit := load("res://scripts/unit.gd").new() as BattleUnit
+	queued_unit.game_ref = game
+	queued_unit.faction = &"enemy"
+	queued_unit.position = route["approach"]
+	queued_unit.add_to_group("battle_units")
+	get_tree().root.add_child(queued_unit)
+	if queued_unit._climb_onto_wall(route["climb"]):
+		push_error("Only one unit may occupy a ladder or tower entrance")
+		queued_unit.free()
+		_finish_test(1, game, unit, target)
+		return
+	queued_unit.free()
 
 	var climb_delay: float = unit.wall_climb_remaining
+	var climb_start := unit.global_position
 	unit._tick_wall_climb(climb_delay * 0.5)
-	if not unit.climbing_wall or unit.visible or unit.on_wall \
-			or unit.global_position != map.to_world(climb_cell):
-		push_error("Unit must remain hidden and off the wall during the climb delay")
+	var wall_position := map.to_world(climb_cell)
+	if not unit.climbing_wall or not unit.visible or unit.on_wall \
+			or unit.global_position == climb_start \
+			or unit.global_position.distance_to(wall_position) \
+					>= climb_start.distance_to(wall_position):
+		push_error("Unit must visibly climb toward the selected wall cell")
 		_finish_test(1, game, unit, target)
 		return
 
@@ -209,6 +259,21 @@ func _run() -> void:
 		push_error("Unit must safely reacquire when its current target has been freed")
 		_finish_test(1, game, unit, target)
 		return
+	var blocker := load("res://scripts/unit.gd").new() as BattleUnit
+	blocker.position = Vector2(112.0, 100.0)
+	blocker.add_to_group("battle_units")
+	get_tree().root.add_child(blocker)
+	unit.position = Vector2(100.0, 100.0)
+	if unit._can_move_without_crossing(Vector2(124.0, 100.0)):
+		push_error("Units must not cross through another unit")
+		_finish_test(1, game, unit, blocker)
+		return
+	unit._try_step(Vector2(24.0, 0.0))
+	if unit.global_position != Vector2(100.0, 100.0):
+		push_error("Ground movement must stop before crossing another unit")
+		_finish_test(1, game, unit, blocker)
+		return
+	blocker.free()
 
 	print("Enemy ladder deployment and wall climb test passed")
 	_finish_test(0, game, unit, target)

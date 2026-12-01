@@ -97,6 +97,7 @@ var wall_climb_remaining := 0.0
 var wall_climb_duration := 0.0
 var wall_climb_progress := 0.0
 var wall_climb_start_position := Vector2.ZERO
+var wall_climb_approach_cell := Vector2i.ZERO
 var wall_climb_cell := Vector2i.ZERO
 var wall_entry_point := Vector2.ZERO
 var wall_approach_point := Vector2.ZERO
@@ -1130,7 +1131,6 @@ func _tick_garrison(delta: float) -> void:
 			_step_toward(wall_approach_point, delta)
 			return
 		if not _climb_onto_wall(wall_entry_point):
-			order_mode = &"hold"
 			return
 		if climbing_wall:
 			return
@@ -1205,6 +1205,10 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	if map_renderer == null:
 		return false
 	var approach_cell := wm.to_grid(global_position)
+	var approach_offset := approach_cell - cell
+	if absi(approach_offset.x) + absi(approach_offset.y) != 1 \
+			or not _tile_passable(wm.to_world(approach_cell)):
+		return false
 	if not is_tower and not map_renderer.siege_ladders.has(cell):
 		if faction != &"enemy" or not game_ref.has_method("deploy_siege_ladder"):
 			return false
@@ -1219,6 +1223,7 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	wall_climb_progress = 0.0
 	wall_climb_cell = cell
 	wall_climb_start_position = global_position
+	wall_climb_approach_cell = approach_cell
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	_drop_path()
@@ -1227,15 +1232,24 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 
 func _tick_wall_climb(delta: float) -> void:
 	if game_ref == null or game_ref.get("world_map") == null:
+		if is_instance_valid(game_ref) and game_ref.get("map_renderer") != null:
+			var renderer := game_ref.get("map_renderer") as MapRenderer
+			renderer.release_climb_cell(wall_climb_cell, self)
+		global_position = wall_climb_start_position
 		climbing_wall = false
 		wall_climb_progress = 0.0
+		visual_lift = 0.0
 		visible = true
 		return
 	var wm: WorldMap = game_ref.world_map
 	var map_renderer := game_ref.get("map_renderer") as MapRenderer
-	var can_finish_climb := wm.is_tower_climb_cell(wall_climb_cell) \
-			or (wm.is_wall_climb_cell(wall_climb_cell) and map_renderer != null \
-					and map_renderer.siege_ladders.has(wall_climb_cell))
+	var approach_offset := wall_climb_approach_cell - wall_climb_cell
+	var has_valid_approach := absi(approach_offset.x) + absi(approach_offset.y) == 1
+	var can_finish_climb := has_valid_approach \
+			and (wm.is_tower_climb_cell(wall_climb_cell) \
+					or (wm.is_wall_climb_cell(wall_climb_cell) \
+							and map_renderer != null \
+							and map_renderer.siege_ladders.has(wall_climb_cell)))
 	if not can_finish_climb:
 		if map_renderer != null:
 			map_renderer.release_climb_cell(wall_climb_cell, self)
@@ -1309,6 +1323,7 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 		var next_position := wm.wall_point(my_t + step_amount)
 		if _can_move_without_crossing(next_position):
 			global_position = next_position
+		_release_climb_claim_if_clear()
 
 
 ## Спуск со стены в сторону цели: идём по периметру к ближайшей к цели
@@ -1325,7 +1340,22 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 		var next_position := wm.wall_point(my_t + step_amount)
 		if _can_move_without_crossing(next_position):
 			global_position = next_position
+		_release_climb_claim_if_clear()
 		return
 	# Слезаем: шаг с кольца в сторону цели.
-	on_wall = false
+	var position_before_descent := global_position
 	_try_step((goal - global_position).normalized() * 26.0)
+	if global_position != position_before_descent:
+		on_wall = false
+	_release_climb_claim_if_clear()
+
+
+func _release_climb_claim_if_clear() -> void:
+	if climbing_wall or game_ref == null or game_ref.get("world_map") == null:
+		return
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	if map_renderer == null:
+		return
+	var wm: WorldMap = game_ref.world_map
+	if global_position.distance_to(wm.to_world(wall_climb_cell)) > 16.0:
+		map_renderer.release_climb_cell(wall_climb_cell, self)

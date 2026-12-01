@@ -14,7 +14,6 @@ const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
 const TOWER_WALL_OUTSET_PIXELS := 3
-const GATE_RENDER_SCALE := 1.25
 
 var map_sprite: Sprite2D
 var gate_overlay: Sprite2D
@@ -332,8 +331,8 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 	for gate_group in gate_groups:
 		if gate_group.size() >= 2:
 			var gate: Vector2i = gate_group[0]
-			_blit_scaled_key(img, structures_img, "gate_std/wood_open",
-					Vector2i(gate.x * CELL, gate.y * CELL), GATE_RENDER_SCALE)
+			_blit_key(img, structures_img, "gate_std/wood_open",
+					Vector2i(gate.x * CELL, gate.y * CELL))
 	# Все замковые здания используют готовые спрайты атласа buildings.
 	for building in world_map.buildings:
 		_blit_building_sprite(img, buildings_img, building)
@@ -509,12 +508,9 @@ func set_gate_closed(closed: bool) -> void:
 				overlay.visible = false
 				continue
 			var gate: Vector2i = gate_cells[0]
-			var base_size := Vector2(2.0 * TILE_SIZE, TILE_SIZE)
-			var scaled_size := base_size * GATE_RENDER_SCALE
-			overlay.position = Vector2(gate.x * TILE_SIZE, gate.y * TILE_SIZE) \
-					- (scaled_size - base_size) * 0.5
-			overlay.scale = Vector2(TILE_SIZE / float(CELL) * GATE_RENDER_SCALE,
-					TILE_SIZE / float(CELL) * GATE_RENDER_SCALE)
+			overlay.position = Vector2(gate.x * TILE_SIZE, gate.y * TILE_SIZE)
+			overlay.scale = Vector2(TILE_SIZE / float(CELL),
+					TILE_SIZE / float(CELL))
 			overlay.visible = true
 	else:
 		gate_overlay.visible = false

@@ -364,8 +364,10 @@ func _build_gatehouse(map: WorldMap) -> Array[Vector2i]:
 				map.set_tile(wall_cell.x, wall_cell.y, WorldMap.Tile.WALL)
 				gatehouse_walls.append(wall_cell)
 	var inner_gate_y: int = map.inner_gate_cells[0].y
-	for x in [map.gate_cells[0].x - 2, map.gate_cells[1].x + 2]:
+	for x in range(map.gate_cells[0].x - 2, map.gate_cells[1].x + 3):
 		var connector_cell := Vector2i(x, inner_gate_y)
+		if connector_cell in map.inner_gate_cells:
+			continue
 		if map.castle_contains_cell(connector_cell) \
 				and map.get_tile(connector_cell.x, connector_cell.y) \
 						in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:

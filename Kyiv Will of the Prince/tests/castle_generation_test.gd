@@ -1,10 +1,14 @@
-extends SceneTree
+extends Node
 
 const GATEHOUSE_DEPTH := 7
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 
 
-func _initialize() -> void:
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
 	var test_maps := [
 		{"width": 108, "height": 78, "seed": 1101},
 		{"width": 144, "height": 102, "seed": 2202},
@@ -17,14 +21,14 @@ func _initialize() -> void:
 	var shapes_seen: Dictionary = {}
 	for test_map in test_maps:
 		if not _check_map(test_map, shapes_seen):
-			quit(1)
+			get_tree().quit(1)
 			return
 	if shapes_seen.size() < 3:
 		push_error("Procedural castle generator did not produce enough distinct shapes")
-		quit(1)
+		get_tree().quit(1)
 		return
 	print("Procedural castle generation tests passed")
-	quit(0)
+	get_tree().quit(0)
 
 
 func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
@@ -57,6 +61,12 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var expanded_tower_data: Dictionary = structure_frames.get("tower_exp/round", {})
 	var standard_tower_frame: Dictionary = standard_tower_data.get("frame", {})
 	var expanded_tower_frame: Dictionary = expanded_tower_data.get("frame", {})
+	var gate_data: Dictionary = structure_frames.get("gate_std/wood_open", {})
+	var gate_frame: Dictionary = gate_data.get("frame", {})
+	if int(gate_frame.get("w", 0)) != 2 * MapRenderer.CELL \
+			or int(gate_frame.get("h", 0)) != MapRenderer.CELL:
+		push_error("Gate sprite must fit its two-cell opening without stretching")
+		return false
 	if int(expanded_tower_frame.get("w", 0)) <= int(standard_tower_frame.get("w", 0)) \
 			or int(expanded_tower_frame.get("h", 0)) <= int(standard_tower_frame.get("h", 0)):
 		push_error("Expanded castle tower sprite must be larger than the standard one")
@@ -158,6 +168,14 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		if map.get_tile(cell.x, cell.y) != WorldMap.Tile.GATE \
 				or not map.castle_contains_cell(cell):
 			push_error("Castle inner gate is missing or outside the wall")
+			return false
+	for x in range(map.inner_gate_cells[0].x - 2,
+			map.inner_gate_cells[1].x + 3):
+		var frontage_cell := Vector2i(x, map.inner_gate_cells[0].y)
+		var expected_tile := WorldMap.Tile.GATE if frontage_cell in map.inner_gate_cells \
+				else WorldMap.Tile.WALL
+		if map.get_tile(frontage_cell.x, frontage_cell.y) != expected_tile:
+			push_error("Inner gate must be set into a continuous wall frontage")
 			return false
 	var gate_tower_cells := []
 	for depth in [0, GATEHOUSE_DEPTH]:
