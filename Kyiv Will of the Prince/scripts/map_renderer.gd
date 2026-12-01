@@ -23,6 +23,7 @@ var siege_ladder_layer: Node2D
 var fog_overlay: Sprite2D
 var world_map: WorldMap
 var siege_ladders: Dictionary = {}
+var climb_occupants: Dictionary = {}
 
 var frames: Dictionary = {}          # ключ кадра -> Rect2 (по всем атласам)
 var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
@@ -45,6 +46,7 @@ func setup(p_width: int, p_height: int) -> void:
 	for ladder in siege_ladder_layer.get_children():
 		ladder.free()
 	siege_ladders.clear()
+	climb_occupants.clear()
 	world_map = null
 	var parent := get_parent()
 	if parent != null:
@@ -79,6 +81,27 @@ func add_siege_ladder(cell: Vector2i,
 	ladder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	siege_ladder_layer.add_child(ladder)
 	siege_ladders[cell] = ladder
+
+
+func try_claim_climb_cell(cell: Vector2i, unit: BattleUnit) -> bool:
+	if world_map == null or unit == null:
+		return false
+	if not world_map.is_tower_climb_cell(cell) \
+			and (not world_map.is_wall_climb_cell(cell) or not siege_ladders.has(cell)):
+		return false
+	var occupant := climb_occupants.get(cell) as BattleUnit
+	if is_instance_valid(occupant) and occupant != unit and occupant.v2_dying < 0.0:
+		var still_on_entry := occupant.on_wall \
+				and occupant.global_position.distance_to(world_map.to_world(cell)) <= 16.0
+		if occupant.climbing_wall or still_on_entry:
+			return false
+	climb_occupants[cell] = unit
+	return true
+
+
+func release_climb_cell(cell: Vector2i, unit: BattleUnit) -> void:
+	if climb_occupants.get(cell) == unit:
+		climb_occupants.erase(cell)
 
 
 func _load_atlases() -> void:

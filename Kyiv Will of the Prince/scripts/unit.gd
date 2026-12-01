@@ -3,6 +3,7 @@ extends Node2D
 
 const TARGET_RESCAN_INTERVAL := 0.5
 const ALLY_SEPARATION_RADIUS := 22.0
+const MIN_UNIT_CENTER_DISTANCE := 12.0
 const SEPARATION_REFRESH_INTERVAL := 0.12
 const WALL_CLIMB_DELAY := 5.0
 const ENEMY_WALL_CLIMB_DELAY := 1.0
@@ -93,6 +94,9 @@ var on_wall := false:
 		queue_redraw()
 var climbing_wall := false
 var wall_climb_remaining := 0.0
+var wall_climb_duration := 0.0
+var wall_climb_progress := 0.0
+var wall_climb_start_position := Vector2.ZERO
 var wall_climb_cell := Vector2i.ZERO
 var wall_entry_point := Vector2.ZERO
 var wall_approach_point := Vector2.ZERO
@@ -938,12 +942,43 @@ func _tile_passable(point: Vector2) -> bool:
 ## пробуем по X и по Y отдельно.
 func _try_step(step: Vector2) -> void:
 	var next := global_position + step
-	if _tile_passable(next):
+	if _tile_passable(next) and _can_move_without_crossing(next):
 		global_position = next
-	elif _tile_passable(Vector2(next.x, global_position.y)):
+	elif _tile_passable(Vector2(next.x, global_position.y)) \
+			and _can_move_without_crossing(Vector2(next.x, global_position.y)):
 		global_position = Vector2(next.x, global_position.y)
-	elif _tile_passable(Vector2(global_position.x, next.y)):
+	elif _tile_passable(Vector2(global_position.x, next.y)) \
+			and _can_move_without_crossing(Vector2(global_position.x, next.y)):
 		global_position = Vector2(global_position.x, next.y)
+
+
+func _can_move_without_crossing(destination: Vector2) -> bool:
+	if game_ref == null or not game_ref.has_method("get_units_near"):
+		return true
+	var movement := destination - global_position
+	if movement.length_squared() < 0.001:
+		return true
+	var midpoint := (global_position + destination) * 0.5
+	var search_radius := MIN_UNIT_CENTER_DISTANCE + movement.length() * 0.5
+	var min_distance_squared := MIN_UNIT_CENTER_DISTANCE * MIN_UNIT_CENTER_DISTANCE
+	for other in game_ref.get_units_near(midpoint, search_radius):
+		if not is_instance_valid(other) or other == self or not other is BattleUnit \
+				or other.v2_dying >= 0.0:
+			continue
+		var current_distance_squared := global_position.distance_squared_to(
+				other.global_position)
+		var along_movement := clampf(
+				(other.global_position - global_position).dot(movement)
+						/ movement.length_squared(), 0.0, 1.0)
+		var closest_point := global_position + movement * along_movement
+		var closest_distance_squared := closest_point.distance_squared_to(
+				other.global_position)
+		if current_distance_squared >= min_distance_squared:
+			if closest_distance_squared < min_distance_squared:
+				return false
+		elif closest_distance_squared < current_distance_squared - 0.01:
+			return false
+	return true
 
 
 func effective_range() -> float:
@@ -1014,7 +1049,7 @@ func _tick_visuals(delta: float) -> void:
 	if v2_active:
 		_update_v2_frame(walking)
 	var bob := (sin(walk_phase) * 1.6) if walking and not v2_active else 0.0
-	var lift_target := -9.0 if on_wall else 0.0
+	var lift_target := -9.0 * (1.0 if on_wall else wall_climb_progress)
 	visual_lift = lerpf(visual_lift, lift_target, minf(1.0, delta * 9.0))
 	var lift := visual_lift
 	var lunge := Vector2.ZERO
@@ -1113,13 +1148,19 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 		return {}
 	var wm: WorldMap = game_ref.world_map
 	var inside_castle := wm.castle_contains_cell(wm.to_grid(from_point))
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
 	var best_climb := Vector2.ZERO
 	var best_approach := Vector2.ZERO
 	var best_distance := INF
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
-		if tile != WorldMap.Tile.WALL or not wm.is_wall_climb_cell(climb_cell):
+		var is_tower := wm.is_tower_climb_cell(climb_cell)
+		if tile != WorldMap.Tile.WALL \
+				or (not is_tower and not wm.is_wall_climb_cell(climb_cell)):
+			continue
+		if faction != &"enemy" and not is_tower \
+				and (map_renderer == null or not map_renderer.siege_ladders.has(climb_cell)):
 			continue
 		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var approach_cell: Vector2i = climb_cell + offset
@@ -1157,35 +1198,69 @@ func _should_scale_wall(target: BattleUnit) -> bool:
 func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	var wm: WorldMap = game_ref.world_map
 	var cell := wm.to_grid(point)
-	if not wm.is_wall_climb_cell(cell):
+	var is_tower := wm.is_tower_climb_cell(cell)
+	if not is_tower and not wm.is_wall_climb_cell(cell):
+		return false
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	if map_renderer == null:
 		return false
 	var approach_cell := wm.to_grid(global_position)
+	if not is_tower and not map_renderer.siege_ladders.has(cell):
+		if faction != &"enemy" or not game_ref.has_method("deploy_siege_ladder"):
+			return false
+		game_ref.deploy_siege_ladder(cell, approach_cell)
+		if not map_renderer.siege_ladders.has(cell):
+			return false
+	if not map_renderer.try_claim_climb_cell(cell, self):
+		return false
 	climbing_wall = true
-	wall_climb_remaining = delay
+	wall_climb_duration = maxf(delay, 0.001)
+	wall_climb_remaining = wall_climb_duration
+	wall_climb_progress = 0.0
 	wall_climb_cell = cell
+	wall_climb_start_position = global_position
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
-	global_position = wm.to_world(cell)
-	if faction == &"enemy" and game_ref.has_method("deploy_siege_ladder"):
-		game_ref.deploy_siege_ladder(cell, approach_cell)
-	visible = false
 	_drop_path()
 	return true
 
 
 func _tick_wall_climb(delta: float) -> void:
-	wall_climb_remaining = maxf(0.0, wall_climb_remaining - delta)
-	if wall_climb_remaining > 0.0:
+	if game_ref == null or game_ref.get("world_map") == null:
+		climbing_wall = false
+		wall_climb_progress = 0.0
+		visible = true
 		return
-	if game_ref != null and game_ref.get("world_map") != null:
-		var wm: WorldMap = game_ref.world_map
-		if wm.is_wall_climb_cell(wall_climb_cell):
-			global_position = wm.to_world(wall_climb_cell)
-			on_wall = true
-		else:
-			on_wall = false
-	climbing_wall = false
-	visible = true
+	var wm: WorldMap = game_ref.world_map
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	var can_finish_climb := wm.is_tower_climb_cell(wall_climb_cell) \
+			or (wm.is_wall_climb_cell(wall_climb_cell) and map_renderer != null \
+					and map_renderer.siege_ladders.has(wall_climb_cell))
+	if not can_finish_climb:
+		if map_renderer != null:
+			map_renderer.release_climb_cell(wall_climb_cell, self)
+		global_position = wall_climb_start_position
+		climbing_wall = false
+		wall_climb_progress = 0.0
+		visible = true
+		_tick_visuals(delta)
+		return
+	var next_remaining := maxf(0.0, wall_climb_remaining - delta)
+	var next_progress := 1.0 - next_remaining / wall_climb_duration
+	var climb_end := wm.to_world(wall_climb_cell)
+	var next_position := wall_climb_start_position.lerp(climb_end, next_progress)
+	if not _can_move_without_crossing(next_position):
+		_tick_visuals(delta)
+		return
+	global_position = next_position
+	wall_climb_remaining = next_remaining
+	wall_climb_progress = next_progress
+	if wall_climb_remaining <= 0.0:
+		global_position = climb_end
+		on_wall = true
+		climbing_wall = false
+		wall_climb_progress = 0.0
+	_tick_visuals(delta)
 
 
 func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
@@ -1206,8 +1281,6 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 			climb_multiplier = float(game_ref.enemy_ladder_climb_multiplier())
 		if not _climb_onto_wall(wall_entry_point,
 				ENEMY_WALL_CLIMB_DELAY * climb_multiplier):
-			if target != null:
-				_step_toward(target.global_position, delta)
 			return
 		if climbing_wall:
 			return
@@ -1233,7 +1306,9 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 	if absf(diff) > 8.0:
 		var step_amount := signf(diff) * minf(absf(diff),
 				speed * form_speed_mult * course_speed_mult * delta)
-		global_position = wm.wall_point(my_t + step_amount)
+		var next_position := wm.wall_point(my_t + step_amount)
+		if _can_move_without_crossing(next_position):
+			global_position = next_position
 
 
 ## Спуск со стены в сторону цели: идём по периметру к ближайшей к цели
@@ -1247,7 +1322,9 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 	if absf(diff) > 8.0:
 		var step_amount := signf(diff) * minf(absf(diff),
 				speed * form_speed_mult * course_speed_mult * delta)
-		global_position = wm.wall_point(my_t + step_amount)
+		var next_position := wm.wall_point(my_t + step_amount)
+		if _can_move_without_crossing(next_position):
+			global_position = next_position
 		return
 	# Слезаем: шаг с кольца в сторону цели.
 	on_wall = false

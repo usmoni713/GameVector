@@ -64,6 +64,8 @@ var _navigation_status := PackedByteArray()
 var navigation_revision := 0
 var _wall_climb_cells: Array[Vector2i] = []
 var _wall_climb_cells_cached := false
+var _tower_climb_cells: Array[Vector2i] = []
+var _tower_climb_cells_cached := false
 ## Пропсы: {kind: String, cell: Vector2i, variant: int}
 var props: Array[Dictionary] = []
 ## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
@@ -101,6 +103,8 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	_castle_contains_cache.clear()
 	_wall_climb_cells.clear()
 	_wall_climb_cells_cached = false
+	_tower_climb_cells.clear()
+	_tower_climb_cells_cached = false
 	props.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
@@ -547,6 +551,8 @@ func _invalidate_navigation() -> void:
 	_path_grids.clear()
 	_wall_climb_cells.clear()
 	_wall_climb_cells_cached = false
+	_tower_climb_cells.clear()
+	_tower_climb_cells_cached = false
 	navigation_revision += 1
 
 
@@ -745,9 +751,30 @@ func is_wall_climb_cell(cell: Vector2i) -> bool:
 	return wall_climb_cells().has(cell)
 
 
-## Точки установки лестниц на внешних участках стены.
+## Внешние башни, с которых можно выйти на внешний контур стены.
+func tower_climb_cells() -> Array[Vector2i]:
+	if _tower_climb_cells_cached:
+		return _tower_climb_cells
+	var outer_wall_cells: Dictionary = {}
+	for cell in castle_wall_cells():
+		outer_wall_cells[cell] = true
+	for tower in towers:
+		var cell: Vector2i = tower.get("cell", Vector2i(-1, -1))
+		if outer_wall_cells.has(cell) and get_tile(cell.x, cell.y) == Tile.WALL:
+			_tower_climb_cells.append(cell)
+	_tower_climb_cells_cached = true
+	return _tower_climb_cells
+
+
+func is_tower_climb_cell(cell: Vector2i) -> bool:
+	return tower_climb_cells().has(cell)
+
+
+## Башни доступны сами по себе; прочие клетки стены требуют осадной лестницы.
 func climb_points_world() -> Array[Vector2]:
 	var points: Array[Vector2] = []
+	for cell in tower_climb_cells():
+		points.append(to_world(cell))
 	for cell in wall_climb_cells():
 		points.append(to_world(cell))
 	return points
