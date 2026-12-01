@@ -44,6 +44,43 @@ func _run() -> void:
 			_finish_test(save_manager, test_slot, menu, null, 1,
 					"Selecting a free shield must open setup for that slot")
 			return
+	else:
+		menu.call("_show_dialog", menu.get_node("SetupPanel"))
+	await get_tree().process_frame
+	var difficulty := menu.get_node(
+			"SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") \
+			as OptionButton
+	var difficulty_bitmap := difficulty.get_node("BitmapText")
+	difficulty.item_selected.emit(3)
+	if difficulty_bitmap.get("label_text") != difficulty.get_item_text(3):
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Option labels must update with the selected value")
+		return
+	menu.call("_begin_scene_loading")
+	if not menu.get_node("LoadingOverlay").visible \
+			or menu.get_node("MainPanel").visible \
+			or not menu.get_node(
+					"LoadingOverlay/Center/LoadingPanel/Margin/Layout/ProgressBar").visible:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Loading must show the bottom progress panel without menu buttons")
+		return
+	menu.call("_cancel_scene_loading")
+	if menu.get("scene_loading") \
+			or menu.get_node("LoadingOverlay").visible \
+			or not menu.get_node("MainPanel").visible:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Canceling loading must return to the main menu")
+		return
+	var scene_load_status := ResourceLoader.load_threaded_get_status(
+			"res://scenes/main.tscn")
+	for attempt in range(120):
+		if scene_load_status != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			break
+		await get_tree().process_frame
+		scene_load_status = ResourceLoader.load_threaded_get_status(
+				"res://scenes/main.tscn")
+	if scene_load_status == ResourceLoader.THREAD_LOAD_LOADED:
+		ResourceLoader.load_threaded_get("res://scenes/main.tscn")
 	menu.queue_free()
 	await get_tree().process_frame
 

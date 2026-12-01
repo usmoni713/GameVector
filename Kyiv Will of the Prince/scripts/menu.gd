@@ -30,6 +30,7 @@ var loading_progress: ProgressBar
 var loading_status_label: Label
 var loading_error_label: Label
 var loading_back_button: Button
+var loading_percent_label: Control
 var castle_layer: Node2D
 var menu_title_glyphs: Dictionary = {}
 var sky_elapsed := 130.0
@@ -145,7 +146,6 @@ func _populate_setup_options() -> void:
 
 func _apply_setup_bitmap_text() -> void:
 	var layout_path := "SetupPanel/Margin/Layout/"
-	var options_path := layout_path + "OptionsScroll/Options/"
 	var static_labels := {
 		"Title": "lg_gold/",
 		"Subtitle": "sm_gold/",
@@ -163,12 +163,25 @@ func _apply_setup_bitmap_text() -> void:
 		_add_bitmap_text_overlay(check_button, check_button.text, "sm_gold/",
 				HORIZONTAL_ALIGNMENT_LEFT, 12.0)
 	for option_button in [difficulty_button, size_button, waves_check]:
-		var selected := option_button.selected
-		var text := option_button.get_item_text(selected) if selected >= 0 else ""
+		var selected: int = option_button.selected
+		var text: String = option_button.get_item_text(selected) \
+				if selected >= 0 else ""
 		var bitmap_label := _add_bitmap_text_overlay(option_button, text, "sm_gold/",
 				HORIZONTAL_ALIGNMENT_LEFT, 8.0)
 		option_button.item_selected.connect(
 				_sync_option_bitmap_text.bind(option_button, bitmap_label))
+	var loading_layout := "LoadingOverlay/Center/LoadingPanel/Margin/Layout/"
+	var loading_title := get_node(loading_layout + "TitleLabel") as Label
+	var loading_status := get_node(loading_layout + "StatusLabel") as Label
+	var loading_error := get_node(loading_layout + "ErrorLabel") as Label
+	_add_bitmap_text_overlay(loading_title, loading_title.text, "lg_gold/",
+			HORIZONTAL_ALIGNMENT_CENTER)
+	_add_bitmap_text_overlay(loading_status, loading_status.text, "sm_light/",
+			HORIZONTAL_ALIGNMENT_CENTER)
+	_add_bitmap_text_overlay(loading_error, loading_error.text, "sm_gold/",
+			HORIZONTAL_ALIGNMENT_CENTER)
+	loading_percent_label = _add_bitmap_text_overlay(loading_progress, "0%", "sm_gold/",
+			HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _add_bitmap_text_overlay(control: Control, text: String, style: String,
@@ -177,9 +190,19 @@ func _add_bitmap_text_overlay(control: Control, text: String, style: String,
 			"font_disabled_color", "font_outline_color"]:
 		control.add_theme_color_override(color_name, Color.TRANSPARENT)
 	var bitmap_label := MenuButtonBitmapLabelScript.new()
+	bitmap_label.name = "BitmapText"
 	bitmap_label.configure(text, menu_title_glyphs, style, alignment, padding)
 	control.add_child(bitmap_label)
 	return bitmap_label
+
+
+func _set_bitmap_text_overlay(control: Control, text: String, style: String,
+		alignment: int, padding: float = 0.0) -> void:
+	var bitmap_label := control.get_node_or_null("BitmapText") as Control
+	if bitmap_label == null:
+		_add_bitmap_text_overlay(control, text, style, alignment, padding)
+		return
+	bitmap_label.call("configure", text, menu_title_glyphs, style, alignment, padding)
 
 
 func _sync_option_bitmap_text(index: int, option_button: OptionButton,
@@ -428,6 +451,10 @@ func _apply_menu_theme() -> void:
 				"SetupPanel/Margin/Layout/ActionsBox/Actions/" + button_name) as Button
 		_apply_colored_button_skin(button, str(setup_button_skins[button_name]))
 		_apply_bitmap_button_font(button)
+	var loading_back_button := get_node(
+			"LoadingOverlay/Center/LoadingPanel/Margin/Layout/BackButton") as Button
+	_apply_colored_button_skin(loading_back_button, "wood")
+	_apply_bitmap_button_font(loading_back_button)
 	var setup_control_skins := {
 		"DifficultyRow/Difficulty": "green",
 		"MapSizeRow/MapSize": "wood",
@@ -459,12 +486,8 @@ func _apply_colored_button_skin(button: Control, skin: String) -> void:
 
 
 func _apply_bitmap_button_font(button: Button) -> void:
-	for color_name in ["font_color", "font_hover_color", "font_pressed_color",
-			"font_disabled_color"]:
-		button.add_theme_color_override(color_name, Color.TRANSPARENT)
-	var bitmap_label := MenuButtonBitmapLabelScript.new()
-	bitmap_label.configure(button.text, menu_title_glyphs)
-	button.add_child(bitmap_label)
+	_add_bitmap_text_overlay(button, button.text, "sm_gold/",
+			HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _create_slot_cards() -> void:
@@ -598,6 +621,10 @@ func _layout_dialogs() -> void:
 	setup_panel.size = setup_size
 	setup_panel.position = Vector2(
 			side_margin, maxf(12.0, (viewport_size.y - setup_panel.size.y) * 0.5))
+	var loading_panel := get_node(
+			"LoadingOverlay/Center/LoadingPanel") as PanelContainer
+	loading_panel.custom_minimum_size = Vector2(minf(620.0, available_width), 154.0)
+	loading_panel.size = loading_panel.custom_minimum_size
 
 
 func add_menu_button(parent: Container, text: String, callback: Callable,
@@ -661,8 +688,17 @@ func confirm_new_game() -> void:
 func _begin_scene_loading() -> void:
 	scene_loading = true
 	scene_load_finishing = false
+	main_panel.visible = false
+	slot_panel.visible = false
+	setup_panel.visible = false
+	modal_shade.visible = false
+	get_node("LoadingOverlay/Shade").visible = false
 	loading_progress.value = 0.0
+	loading_progress.visible = true
+	_update_loading_percent_text()
 	loading_status_label.text = "Загружаем ресурсы и готовим поле боя..."
+	_set_bitmap_text_overlay(loading_status_label, loading_status_label.text,
+			"sm_light/", HORIZONTAL_ALIGNMENT_CENTER)
 	loading_status_label.visible = true
 	loading_error_label.visible = false
 	loading_back_button.visible = false
@@ -679,8 +715,10 @@ func _poll_scene_loading() -> void:
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		if not progress.is_empty():
 			loading_progress.value = clampf(float(progress[0]) * 100.0, 0.0, 100.0)
+			_update_loading_percent_text()
 	elif status == ResourceLoader.THREAD_LOAD_LOADED:
 		loading_progress.value = 100.0
+		_update_loading_percent_text()
 		if not scene_load_finishing:
 			scene_load_finishing = true
 			call_deferred("_finish_scene_loading")
@@ -721,12 +759,24 @@ func _show_scene_loading_error(message: String) -> void:
 	pending_config.clear()
 	loading_status_label.visible = false
 	loading_error_label.text = message
+	_set_bitmap_text_overlay(loading_error_label, message, "sm_gold/",
+			HORIZONTAL_ALIGNMENT_CENTER)
 	loading_error_label.visible = true
+	loading_progress.visible = false
 	loading_back_button.visible = true
 	push_error(message)
 
 
+func _update_loading_percent_text() -> void:
+	if loading_percent_label == null:
+		return
+	loading_percent_label.call("configure", "%d%%" % roundi(loading_progress.value),
+			menu_title_glyphs, "sm_gold/", HORIZONTAL_ALIGNMENT_CENTER)
+
+
 func _cancel_scene_loading() -> void:
+	scene_loading = false
+	scene_load_finishing = false
 	pending_slot_load = 0
 	pending_config.clear()
 	loading_overlay.visible = false
