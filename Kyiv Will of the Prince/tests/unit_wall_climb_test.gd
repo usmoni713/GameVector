@@ -192,6 +192,13 @@ func _run() -> void:
 		queued_unit.free()
 		_finish_test(1, game, unit, target)
 		return
+	var alternate_route := queued_unit.nearest_climb_route(route["approach"])
+	if alternate_route.is_empty() \
+			or map.to_grid(alternate_route["climb"]) == climb_cell:
+		push_error("Waiting units should choose another available wall entrance")
+		queued_unit.free()
+		_finish_test(1, game, unit, target)
+		return
 	queued_unit.free()
 
 	var climb_delay: float = unit.wall_climb_remaining
@@ -272,9 +279,16 @@ func _run() -> void:
 		return
 	var blocker := load("res://scripts/unit.gd").new() as BattleUnit
 	blocker.position = Vector2(112.0, 100.0)
+	blocker.faction = unit.faction
 	blocker.add_to_group("battle_units")
 	get_tree().root.add_child(blocker)
 	unit.position = Vector2(100.0, 100.0)
+	blocker.position = Vector2(124.0, 100.0)
+	if unit._calculate_separation().length_squared() < 0.001:
+		push_error("Nearby allies must receive a spacing direction")
+		_finish_test(1, game, unit, blocker)
+		return
+	blocker.position = Vector2(112.0, 100.0)
 	if unit._can_move_without_crossing(Vector2(124.0, 100.0)):
 		push_error("Units must not cross through another unit")
 		_finish_test(1, game, unit, blocker)
@@ -285,6 +299,20 @@ func _run() -> void:
 		_finish_test(1, game, unit, blocker)
 		return
 	blocker.free()
+
+	var river_map := WorldMap.new()
+	river_map.columns = 3
+	river_map.rows = 1
+	river_map.tiles = [[WorldMap.Tile.GRASS, WorldMap.Tile.WATER, WorldMap.Tile.GRASS]]
+	game.world_map = river_map
+	unit.position = river_map.to_world(Vector2i.ZERO)
+	var position_before_river_step := unit.global_position
+	unit._try_step(Vector2(32.0, 0.0))
+	if unit.global_position.distance_to(position_before_river_step) <= 0.0 \
+			or unit.global_position.distance_to(position_before_river_step) >= 32.0:
+		push_error("Enemies must cross water at a reduced movement speed")
+		_finish_test(1, game, unit, target)
+		return
 
 	print("Enemy ladder deployment and wall climb test passed")
 	_finish_test(0, game, unit, target)

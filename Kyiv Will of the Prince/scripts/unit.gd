@@ -2,9 +2,10 @@ class_name BattleUnit
 extends Node2D
 
 const TARGET_RESCAN_INTERVAL := 0.5
-const ALLY_SEPARATION_RADIUS := 22.0
+const UNIT_SEPARATION_RADIUS := 30.0
 const MIN_UNIT_CENTER_DISTANCE := 12.0
 const SEPARATION_REFRESH_INTERVAL := 0.12
+const RIVER_CROSSING_SPEED_MULT := 0.45
 const WALL_CLIMB_DELAY := 5.0
 const TOWER_CLIMB_DELAY := 2.0
 const ENEMY_WALL_CLIMB_DELAY := 1.0
@@ -112,6 +113,7 @@ var path_cooldown := 0.0
 var path_request_pending := false
 var path_failed := false
 var path_failed_gate_open := true
+var path_failed_allow_water := false
 var path_failed_revision := -1
 var separation_timer := 0.0
 var cached_separation := Vector2.ZERO
@@ -637,8 +639,10 @@ func _step_toward(point: Vector2, delta: float) -> void:
 		return
 	var wm: WorldMap = game_ref.world_map if game_ref != null else null
 	var gate_open := bool(game_ref.get("gate_open")) if game_ref != null else true
+	var allow_water := faction == &"enemy"
 	if path_failed and wm != null and path_goal.distance_to(point) <= 56.0 \
 			and path_failed_gate_open == gate_open \
+			and path_failed_allow_water == allow_water \
 			and path_failed_revision == wm.navigation_revision:
 		return
 	# Перестраиваем маршрут, когда цель сместилась или путь исчерпан.
@@ -683,12 +687,12 @@ func _separated_direction(desired: Vector2, delta: float) -> Vector2:
 
 func _calculate_separation() -> Vector2:
 	var separation := Vector2.ZERO
-	for ally in game_ref.get_units_near(global_position, ALLY_SEPARATION_RADIUS, faction):
+	for ally in game_ref.get_units_near(global_position, UNIT_SEPARATION_RADIUS):
 		if ally == self:
 			continue
 		var away: Vector2 = global_position - ally.global_position
 		var distance_squared := away.length_squared()
-		if distance_squared >= ALLY_SEPARATION_RADIUS * ALLY_SEPARATION_RADIUS:
+		if distance_squared >= UNIT_SEPARATION_RADIUS * UNIT_SEPARATION_RADIUS:
 			continue
 		if distance_squared < 0.001:
 			var id_difference: int = get_instance_id() - ally.get_instance_id()
@@ -698,7 +702,7 @@ func _calculate_separation() -> Vector2:
 			away = Vector2.RIGHT.rotated(angle)
 		else:
 			away = away.normalized()
-		separation += away * (1.0 - sqrt(distance_squared) / ALLY_SEPARATION_RADIUS)
+		separation += away * (1.0 - sqrt(distance_squared) / UNIT_SEPARATION_RADIUS)
 	return separation
 
 
@@ -917,8 +921,10 @@ func resolve_path_request() -> void:
 		return
 	var wm: WorldMap = game_ref.world_map
 	path_failed_gate_open = bool(game_ref.get("gate_open"))
+	path_failed_allow_water = faction == &"enemy"
 	path_failed_revision = wm.navigation_revision
-	var found := wm.find_path_world(global_position, path_goal, path_failed_gate_open)
+	var found := wm.find_path_world(global_position, path_goal,
+			path_failed_gate_open, path_failed_allow_water)
 	if not found.is_empty():
 		path_waypoints = found
 		path_index = 0
@@ -938,12 +944,20 @@ func _tile_passable(point: Vector2) -> bool:
 		return true
 	var wm: WorldMap = game_ref.world_map
 	return wm.is_navigation_cell_passable(wm.navigation_grid(point),
-			bool(game_ref.get("gate_open")), on_wall)
+			bool(game_ref.get("gate_open")), on_wall, faction == &"enemy")
 
 
 ## Шаг со скольжением вдоль препятствия: если прямо нельзя,
 ## пробуем по X и по Y отдельно.
-func _try_step(step: Vector2) -> void:
+func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
+	if slow_for_river and faction == &"enemy" and game_ref != null \
+			and game_ref.get("world_map") != null:
+		var wm: WorldMap = game_ref.world_map
+		var start_cell := wm.to_grid(global_position)
+		var end_cell := wm.to_grid(global_position + step)
+		if wm.get_tile(start_cell.x, start_cell.y) == WorldMap.Tile.WATER \
+				or wm.get_tile(end_cell.x, end_cell.y) == WorldMap.Tile.WATER:
+			step *= RIVER_CROSSING_SPEED_MULT
 	var next := global_position + step
 	if _tile_passable(next) and _can_move_without_crossing(next):
 		global_position = next
@@ -1154,6 +1168,9 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	var best_climb := Vector2.ZERO
 	var best_approach := Vector2.ZERO
 	var best_distance := INF
+	var best_available_climb := Vector2.ZERO
+	var best_available_approach := Vector2.ZERO
+	var best_available_distance := INF
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
@@ -1172,12 +1189,27 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 			if not _tile_passable(approach):
 				continue
 			var distance := from_point.distance_squared_to(approach)
+			if map_renderer != null \
+					and map_renderer.is_climb_cell_busy(climb_cell, self):
+				if distance < best_distance:
+					best_distance = distance
+					best_climb = climb
+					best_approach = approach
+				continue
+			if distance < best_available_distance:
+				best_available_distance = distance
+				best_available_climb = climb
+				best_available_approach = approach
 			if distance < best_distance:
 				best_distance = distance
 				best_climb = climb
 				best_approach = approach
+	if best_available_climb != Vector2.ZERO:
+		return {"climb": best_available_climb, "approach": best_available_approach}
 	if best_climb == Vector2.ZERO:
 		return {}
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
 	return {"climb": best_climb, "approach": best_approach}
 
 
@@ -1316,6 +1348,8 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 			climb_multiplier = float(game_ref.enemy_ladder_climb_multiplier())
 		if not _climb_onto_wall(wall_entry_point,
 				ENEMY_WALL_CLIMB_DELAY * climb_multiplier):
+			wall_entry_point = Vector2.ZERO
+			wall_approach_point = Vector2.ZERO
 			return
 		if climbing_wall:
 			return
@@ -1365,7 +1399,7 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 		return
 	# Слезаем: шаг с кольца в сторону цели.
 	var position_before_descent := global_position
-	_try_step((goal - global_position).normalized() * 26.0)
+	_try_step((goal - global_position).normalized() * 26.0, false)
 	if global_position != position_before_descent:
 		on_wall = false
 	_release_climb_claim_if_clear()

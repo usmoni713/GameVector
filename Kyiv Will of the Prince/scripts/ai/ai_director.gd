@@ -26,7 +26,6 @@ var generals: Array = []
 var wagons: Array = []
 var wave_active := false
 var current_wave := 0
-var wagon_timer := 0.0
 var carryover_points := 0
 var used_tactics: Array = []
 var used_names: Array = []
@@ -231,21 +230,16 @@ func launch_wave(wave: int) -> void:
 			for u in int(detachment["count"]):
 				var local_offset: Vector2 = offsets[u] + Vector2(0.0, lateral_offset)
 				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
-				var spawn_position := rally_slot \
-						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
 				wave_spawn_queue.append({
 					"general": general,
 					"kind": detachment["kind"],
-					"position": spawn_position,
+					"position": rally_slot,
 					"rally_slot": rally_slot,
 					"formation": detachment["formation"],
 					"veteran_mult": veteran_mult,
 				})
 
 	_spawn_wave_batch()
-
-	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
-
 
 func has_pending_wave_spawns() -> bool:
 	return wave_spawn_index < wave_spawn_queue.size()
@@ -450,28 +444,41 @@ func _process(delta: float) -> void:
 		_spawn_wave_batch()
 		if has_pending_wave_spawns():
 			return
-	wagon_timer -= delta
-	if wagon_timer <= 0.0:
-		_spawn_wagon()
-		var base := float(_cfg("supply/wagon_interval", 26.0))
-		var jitter := float(_cfg("supply/wagon_interval_jitter", 6.0))
-		var interval := base + randf_range(-jitter, jitter)
-		if game.course_manager != null and game.course_manager.enabled:
-			interval *= game.course_manager.get_modifier("wagon_interval_mult")
-		wagon_timer = maxf(4.0, interval)
+
+
+func _wagon_route_points() -> Dictionary:
+	if game == null or game.world_map == null or game.world_map.gate_cells.is_empty():
+		push_warning("AI director cannot find the map's southern gate for a supply wagon")
+		return {}
+	var map: WorldMap = game.world_map
+	var gate_cell: Vector2i = map.gate_cells[0]
+	var entry_cell := Vector2i(gate_cell.x, map.rows - 1)
+	var arrival_cell := gate_cell + Vector2i.DOWN
+	for y in range(arrival_cell.y, entry_cell.y + 1):
+		var tile: int = map.get_tile(entry_cell.x, y)
+		if tile not in [WorldMap.Tile.ROAD, WorldMap.Tile.BRIDGE]:
+			push_warning("AI director cannot find the fixed southern supply road")
+			return {}
+	return {
+		"entry": map.to_world(entry_cell),
+		"destination": map.to_world(arrival_cell),
+	}
 
 
 func _spawn_wagon() -> void:
+	var route := _wagon_route_points()
+	if route.is_empty():
+		return
 	var wagon := WagonScene.instantiate() as SupplyWagon
 	game.add_child(wagon)
-	wagon.global_position = _edge_point(randi_range(0, 3))
-	wagon.configure(game, castle_world() + Vector2(randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)),
+	wagon.global_position = route["entry"]
+	wagon.configure(game, route["destination"],
 			float(_cfg("supply/wagon_food", 35.0)), float(_cfg("supply/wagon_hp", 140.0)),
 			float(_cfg("supply/wagon_speed", 60.0)))
 	wagon.arrived.connect(_on_wagon_arrived)
 	wagon.destroyed.connect(_on_wagon_destroyed)
 	wagons.append(wagon)
-	warning.emit("🛒 Обоз с продовольствием идёт к замку!")
+	warning.emit("🛒 Обоз вышел на южную дорогу и направляется к воротам!")
 
 
 func _on_wagon_arrived(wagon: SupplyWagon) -> void:

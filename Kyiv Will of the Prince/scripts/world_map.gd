@@ -535,10 +535,12 @@ func navigation_status_at(cell: Vector2i) -> int:
 
 
 func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
-		allow_walls: bool = false) -> bool:
+		allow_walls: bool = false, allow_water: bool = false) -> bool:
 	match navigation_status_at(cell):
 		NavigationStatus.FREE:
 			return true
+		NavigationStatus.WATER:
+			return allow_water
 		NavigationStatus.GATE:
 			return p_gate_open or allow_walls
 		NavigationStatus.WALL:
@@ -829,9 +831,10 @@ func nearest_passable_world(point: Vector2, p_gate_open: bool = true) -> Vector2
 	return to_world(best) if best.x >= 0 else point
 
 
-func _path_grid(p_gate_open: bool) -> AStarGrid2D:
-	if _path_grids.has(p_gate_open):
-		return _path_grids[p_gate_open]
+func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
+	var cache_key := Vector2i(int(p_gate_open), int(allow_water))
+	if _path_grids.has(cache_key):
+		return _path_grids[cache_key]
 	var size := navigation_size()
 	var grid := AStarGrid2D.new()
 	grid.region = Rect2i(0, 0, size.x, size.y)
@@ -845,49 +848,53 @@ func _path_grid(p_gate_open: bool) -> AStarGrid2D:
 			var tile_x := floori(float(x) / float(NAV_CELLS_PER_TILE))
 			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
 			var tile: int = get_tile(tile_x, tile_y)
-			if not is_navigation_cell_passable(cell, p_gate_open):
+			if not is_navigation_cell_passable(cell, p_gate_open, false, allow_water):
 				grid.set_point_solid(cell, true)
 			else:
 				match tile:
+					Tile.WATER:
+						grid.set_point_weight_scale(cell, 2.5)
 					Tile.FOREST:
 						grid.set_point_weight_scale(cell, 1.35)
 					Tile.SAND:
 						grid.set_point_weight_scale(cell, 1.15)
 					Tile.FIELD:
 						grid.set_point_weight_scale(cell, 1.08)
-	_path_grids[p_gate_open] = grid
+	_path_grids[cache_key] = grid
 	return grid
 
 
 ## Оптимальный A* путь по клеткам (исключая старт, включая цель).
-func find_path(from_cell: Vector2i, to_cell: Vector2i, p_gate_open: bool = true) -> PackedVector2Array:
-	return find_path_world(to_world(from_cell), to_world(to_cell), p_gate_open)
+func find_path(from_cell: Vector2i, to_cell: Vector2i, p_gate_open: bool = true,
+		allow_water: bool = false) -> PackedVector2Array:
+	return find_path_world(to_world(from_cell), to_world(to_cell), p_gate_open,
+			allow_water)
 
 
-## A* по навигационным клеткам 16×16; вода/стены/здания заняты и непроходимы.
+## A* по навигационным клеткам 16×16; воду можно разрешить с повышенной ценой.
 func find_path_world(from_world: Vector2, to_world: Vector2,
-		p_gate_open: bool = true) -> PackedVector2Array:
+		p_gate_open: bool = true, allow_water: bool = false) -> PackedVector2Array:
 	var path := PackedVector2Array()
 	var start := navigation_grid(from_world)
-	if not is_navigation_cell_passable(start, p_gate_open):
-		start = _nearest_passable_navigation_cell(start, p_gate_open)
+	if not is_navigation_cell_passable(start, p_gate_open, false, allow_water):
+		start = _nearest_passable_navigation_cell(start, p_gate_open, allow_water)
 		if start.x < 0:
 			return path
 	var goal := navigation_grid(to_world)
-	if not is_navigation_cell_passable(goal, p_gate_open):
-		goal = _nearest_passable_navigation_cell(goal, p_gate_open)
+	if not is_navigation_cell_passable(goal, p_gate_open, false, allow_water):
+		goal = _nearest_passable_navigation_cell(goal, p_gate_open, allow_water)
 		if goal.x < 0:
 			return path
 	if goal == start:
 		return path
-	var cells := _path_grid(p_gate_open).get_id_path(start, goal)
+	var cells := _path_grid(p_gate_open, allow_water).get_id_path(start, goal)
 	for index in range(1, cells.size()):
 		path.append(navigation_world(cells[index]))
 	return path
 
 
 func _nearest_passable_navigation_cell(cell: Vector2i,
-		p_gate_open: bool) -> Vector2i:
+		p_gate_open: bool, allow_water: bool = false) -> Vector2i:
 	var size := navigation_size()
 	for radius in range(9):
 		var best := Vector2i(-1, -1)
@@ -899,7 +906,8 @@ func _nearest_passable_navigation_cell(cell: Vector2i,
 				var candidate := cell + Vector2i(dx, dy)
 				if candidate.x < 0 or candidate.y < 0 \
 						or candidate.x >= size.x or candidate.y >= size.y \
-						or not is_navigation_cell_passable(candidate, p_gate_open):
+						or not is_navigation_cell_passable(
+								candidate, p_gate_open, false, allow_water):
 					continue
 				var distance := float(dx * dx + dy * dy)
 				if distance < best_distance:

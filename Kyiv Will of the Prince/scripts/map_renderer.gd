@@ -88,14 +88,20 @@ func try_claim_climb_cell(cell: Vector2i, unit: BattleUnit) -> bool:
 	if not world_map.is_tower_climb_cell(cell) \
 			and (not world_map.is_wall_climb_cell(cell) or not siege_ladders.has(cell)):
 		return false
-	var occupant := climb_occupants.get(cell) as BattleUnit
-	if is_instance_valid(occupant) and occupant != unit and occupant.v2_dying < 0.0:
-		var still_on_entry := occupant.on_wall \
-				and occupant.global_position.distance_to(world_map.to_world(cell)) <= 16.0
-		if occupant.climbing_wall or still_on_entry:
-			return false
+	if is_climb_cell_busy(cell, unit):
+		return false
 	climb_occupants[cell] = unit
 	return true
+
+
+func is_climb_cell_busy(cell: Vector2i, unit: BattleUnit = null) -> bool:
+	var occupant := climb_occupants.get(cell) as BattleUnit
+	if world_map == null or not is_instance_valid(occupant) or occupant == unit \
+			or occupant.v2_dying >= 0.0:
+		return false
+	var still_on_entry := occupant.on_wall \
+			and occupant.global_position.distance_to(world_map.to_world(cell)) <= 16.0
+	return occupant.climbing_wall or still_on_entry
 
 
 func release_climb_cell(cell: Vector2i, unit: BattleUnit) -> void:

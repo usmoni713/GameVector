@@ -51,11 +51,38 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	var river_map = map_script.new()
+	river_map.columns = 7
+	river_map.rows = 5
+	river_map.tiles.resize(river_map.rows)
+	for y in range(river_map.rows):
+		var row: Array = []
+		row.resize(river_map.columns)
+		row.fill(0)
+		river_map.tiles[y] = row
+		river_map.set_tile(3, y, WorldMap.Tile.WATER)
+	var river_start: Vector2 = river_map.to_world(Vector2i(1, 2))
+	var river_goal: Vector2 = river_map.to_world(Vector2i(5, 2))
+	if not river_map.find_path_world(river_start, river_goal, true).is_empty():
+		push_error("Friendly ground units must not path through a river")
+		quit(1)
+		return
+	var river_path: PackedVector2Array = river_map.find_path_world(
+			river_start, river_goal, true, true)
+	var crossed_water := false
+	for waypoint in river_path:
+		crossed_water = crossed_water or river_map.navigation_status_at(
+				river_map.navigation_grid(waypoint)) == WorldMap.NavigationStatus.WATER
+	if river_path.is_empty() or not crossed_water:
+		push_error("Enemy pathfinding must cross a river when no bridge is available")
+		quit(1)
+		return
+
 	map.set_tile(6, 5, 8)
 	if map.navigation_status_at(gate_cell) != 1 \
 			or not map.find_path_world(start, goal, true).is_empty():
 		push_error("Changing a gate must refresh occupancy and A* caches")
 		quit(1)
 		return
-	print("Navigation grid tests passed")
+	print("Navigation grid and river crossing tests passed")
 	quit(0)

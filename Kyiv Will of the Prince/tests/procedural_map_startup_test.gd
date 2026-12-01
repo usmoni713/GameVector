@@ -24,6 +24,29 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
+	var director: Variant = game.get("director")
+	if director == null:
+		push_error("Main scene did not create the AI director")
+		get_tree().quit(1)
+		return
+	var existing_wagons: int = director.get_wagons().size()
+	director.wave_active = true
+	game.current_phase = &"siege"
+	director._process(60.0)
+	if director.get_wagons().size() != existing_wagons:
+		push_error("Supply wagons must not spawn automatically during a siege")
+		get_tree().quit(1)
+		return
+	var wagon_route: Dictionary = director._wagon_route_points()
+	var gate_cell: Vector2i = world_map.gate_cells[0]
+	var entry_cell: Vector2i = world_map.to_grid(wagon_route.get("entry", Vector2.ZERO))
+	var arrival_cell: Vector2i = world_map.to_grid(
+			wagon_route.get("destination", Vector2.ZERO))
+	if wagon_route.is_empty() or entry_cell != Vector2i(gate_cell.x, world_map.rows - 1) \
+			or arrival_cell != gate_cell + Vector2i.DOWN:
+		push_error("Supply wagons must use the fixed south-road route to the gate")
+		get_tree().quit(1)
+		return
 
 	print("Procedural main scene map startup passed")
 	get_tree().quit(0)
