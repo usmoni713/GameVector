@@ -456,10 +456,16 @@ func find_target() -> BattleUnit:
 	var best: BattleUnit
 	var best_score := INF
 	var scan_radius := _target_scan_radius()
-	var candidates: Array = get_tree().get_nodes_in_group("battle_units")
 	var castle_position := Vector2.ZERO
-	if game_ref != null and game_ref.has_method("get_units_near"):
+	# Используем кэшированный список бойцов opposing фракции (O(1) доступ, обновляется раз в 0.5 с в game.gd).
+	var candidates: Array = []
+	if game_ref != null and game_ref.has_method("get_cached_units"):
+		var enemy_faction := &"enemy" if faction == &"defender" else &"defender"
+		candidates = game_ref.get_cached_units(enemy_faction)
+	elif game_ref != null and game_ref.has_method("get_units_near"):
 		candidates = game_ref.get_units_near(global_position, scan_radius)
+	else:
+		candidates = get_tree().get_nodes_in_group("battle_units")
 	if faction == &"defender" and game_ref != null \
 			and game_ref.has_method("castle_center"):
 		castle_position = game_ref.castle_center()
