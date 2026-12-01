@@ -140,7 +140,7 @@ def command_button(cmd, shape, color, state):
     pal = ICON_PAL['dark' if color == 'white' else 'light']
     ic = icon(cmd, pal)
     if state == 'disabled':
-        ic = ic.recolor({}); 
+        ic = ic.recolor({});
         for yy in range(ic.h):
             for xx in range(ic.w):
                 p = ic.a[yy, xx]

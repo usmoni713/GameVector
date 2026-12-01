@@ -36,7 +36,7 @@ def map_tile(biome, seed=1):
         return c
     if biome == 'desert':
         c = ramp_texture(T, T, [P['sd1'], P['sd2'], P['sd3'], P['sd3']], seed + 11, cell=7, octaves=2, speckle=.05)
-        for y in (4, 10): 
+        for y in (4, 10):
             for x in range(T): c.px(x, y + int(math.sin(x / 16 * 6.28) * 1.5), P['sd4'])
             for x in range(T): c.px(x, y + 1 + int(math.sin(x / 16 * 6.28) * 1.5), P['gold1'] if x % 3 == 0 else P['sd1'])
         return c
