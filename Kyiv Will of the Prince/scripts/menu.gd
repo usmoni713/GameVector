@@ -459,6 +459,10 @@ func _apply_menu_theme() -> void:
 			"LoadingOverlay/Center/LoadingPanel/Margin/Layout/BackButton") as Button
 	_apply_colored_button_skin(loading_back_button, "wood")
 	_apply_bitmap_button_font(loading_back_button)
+	var slots_back_button := get_node(
+			"SlotsPanel/Margin/Layout/BackButton") as Button
+	_apply_colored_button_skin(slots_back_button, "wood")
+	_apply_bitmap_button_font(slots_back_button)
 	var setup_control_skins := {
 		"DifficultyRow/Difficulty": "green",
 		"MapSizeRow/MapSize": "wood",
@@ -546,9 +550,9 @@ func _refresh_slot_cards() -> void:
 	for index in range(slot_card_buttons.size()):
 		var slot := index + 1
 		var occupied := save_manager.has_save(slot)
-		slot_card_buttons[index].disabled = occupied
+		slot_card_buttons[index].disabled = false
 		slot_card_buttons[index].tooltip_text = (
-				"Слот занят: выберите его в разделе загрузки."
+				"Продолжить игру из слота %d" % slot
 				if occupied else "Создать новую игру в слоте %d" % slot)
 		var shield_color := "black" if occupied else "brown"
 		var shield_state := "disabled" if occupied else "normal"
@@ -577,7 +581,7 @@ func _refresh_load_slots() -> void:
 
 func _on_new_game_slot_pressed(slot: int) -> void:
 	if save_manager.has_save(slot):
-		_refresh_slot_cards()
+		load_slot(slot)
 		return
 	selected_new_game_slot = slot
 	Sfx.play("ui_open_panel")
@@ -586,7 +590,7 @@ func _on_new_game_slot_pressed(slot: int) -> void:
 
 func _back_to_slot_picker() -> void:
 	Sfx.play("ui_close_panel")
-	slot_panel_title.text = "Выберите свободный щит"
+	slot_panel_title.text = "Выберите слот игры"
 	new_game_slots_panel.visible = true
 	load_slots_scroll.visible = false
 	_refresh_slot_cards()
@@ -645,7 +649,7 @@ func add_menu_button(parent: Container, text: String, callback: Callable,
 
 func start_new_game() -> void:
 	Sfx.play("ui_open_panel")
-	slot_panel_title.text = "Выберите свободный щит"
+	slot_panel_title.text = "Выберите слот игры"
 	new_game_slots_panel.visible = true
 	load_slots_scroll.visible = false
 	_refresh_slot_cards()

@@ -5,12 +5,29 @@ const ROOT := "res://assets_improved/pixel_kit_v3/atlases"
 const PACK_ROOT := "res://assets_improved/pixel_kit_v3"
 const BASE_THEME = preload(
 		"res://assets_improved/pixel_kit_v3/pixel_art_theme.tres")
+const BUTTON_TEXT_COLOR := Color(1.0, 1.0, 1.0, 1.0)
+const BUTTON_OUTLINE_COLOR := Color(0.78, 0.55, 0.2, 1.0)
+const BUTTON_DISABLED_TEXT_COLOR := Color(0.78, 0.76, 0.72, 1.0)
+const BUTTON_MIN_FONT_SIZE := 18
+const BUTTON_OUTLINE_SIZE := 2
 static var _atlas_cache: Dictionary = {}
 static var _frame_cache: Dictionary = {}
 
 
 static func create_theme() -> Theme:
-	return BASE_THEME.duplicate(true) as Theme
+	var theme := BASE_THEME.duplicate(true) as Theme
+	for control_type in ["Button", "OptionButton", "CheckButton"]:
+		var type_name := StringName(control_type)
+		theme.set_color("font_color", type_name, BUTTON_TEXT_COLOR)
+		theme.set_color("font_hover_color", type_name, BUTTON_TEXT_COLOR)
+		theme.set_color("font_pressed_color", type_name, BUTTON_TEXT_COLOR)
+		theme.set_color("font_disabled_color", type_name, BUTTON_DISABLED_TEXT_COLOR)
+		theme.set_color("font_outline_color", type_name, BUTTON_OUTLINE_COLOR)
+		theme.set_constant("outline_size", type_name, BUTTON_OUTLINE_SIZE)
+		var font_size := maxi(BUTTON_MIN_FONT_SIZE,
+				theme.get_font_size("font_size", type_name))
+		theme.set_font_size("font_size", type_name, font_size)
+	return theme
 
 
 static func panel_style(atlas_name: StringName, frame_name: String) -> StyleBoxTexture:
@@ -26,6 +43,19 @@ static func apply_button_skin(button: Control, skin: String) -> void:
 				panel_style(&"ui", "button/%s/%s" % [skin, state]))
 	button.add_theme_stylebox_override("focus",
 			panel_style(&"ui", "button/%s/hover" % skin))
+	apply_button_text_style(button)
+
+
+static func apply_button_text_style(button: Control) -> void:
+	var current_font_size := button.get_theme_font_size("font_size")
+	button.add_theme_color_override("font_color", BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_hover_color", BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_pressed_color", BUTTON_TEXT_COLOR)
+	button.add_theme_color_override("font_disabled_color", BUTTON_DISABLED_TEXT_COLOR)
+	button.add_theme_color_override("font_outline_color", BUTTON_OUTLINE_COLOR)
+	button.add_theme_constant_override("outline_size", BUTTON_OUTLINE_SIZE)
+	button.add_theme_font_size_override(
+			"font_size", maxi(BUTTON_MIN_FONT_SIZE, current_font_size))
 
 
 static func frame_texture(atlas_name: StringName, frame_name: String) -> AtlasTexture:

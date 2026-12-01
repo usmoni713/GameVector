@@ -49,6 +49,13 @@ func _ready() -> void:
 	if not (hud.message_inbox_button.icon is AtlasTexture):
 		_fail("The message inbox must use its pixel-art scroll icon")
 		return
+	if hud.units_button.get_theme_color("font_color") != Color.WHITE \
+			or hud.units_button.get_theme_color("font_outline_color") \
+					!= Color(0.78, 0.55, 0.2, 1.0) \
+			or hud.units_button.get_theme_constant("outline_size") < 2 \
+			or hud.units_button.get_theme_font_size("font_size") < 18:
+		_fail("HUD button labels must be larger white text with a gold outline")
+		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y
 	var squad_top := hud.squad_panel.get_global_rect().position.y
 	if squad_top < command_bottom:

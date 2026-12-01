@@ -25,11 +25,15 @@ func _run() -> void:
 				"New-game slot picker must show three shields")
 		return
 	var slot_card := cards.get_child(0) as Button
+	var back_button := menu.get_node(
+			"SlotsPanel/Margin/Layout/BackButton") as Button
 	if not (menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox")
 			.get_theme_stylebox("panel") is StyleBoxTexture) \
-			or not (slot_card.get_theme_stylebox("normal") is StyleBoxTexture):
+			or not (slot_card.get_theme_stylebox("normal") is StyleBoxTexture) \
+			or not (back_button.get_theme_stylebox("normal") is StyleBoxTexture) \
+			or back_button.get_node_or_null("BitmapText") == null:
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"New-game slot cards must use the shared pixel-art menu theme")
+				"Slot cards and the back button must use the pixel-art menu theme")
 		return
 
 	menu.call("start_new_game")
@@ -40,19 +44,31 @@ func _run() -> void:
 
 	var free_card: Button
 	for card in cards.get_children():
-		if not card.disabled:
+		if card.disabled:
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"Occupied shields must remain clickable for resuming")
+			return
+	for card in cards.get_children():
+		var card_slot := int(str(card.name).trim_prefix("Slot"))
+		if not save_manager.has_save(card_slot):
 			free_card = card
 			break
+	var selected_new_slot := test_slot
 	if free_card != null:
-		var selected_slot := int(str(free_card.name).trim_prefix("Slot"))
+		selected_new_slot = int(str(free_card.name).trim_prefix("Slot"))
 		free_card.pressed.emit()
 		if not menu.get_node("SetupPanel").visible \
-				or int(menu.get("selected_new_game_slot")) != selected_slot:
+				or int(menu.get("selected_new_game_slot")) != selected_new_slot:
 			_finish_test(save_manager, test_slot, menu, null, 1,
 					"Selecting a free shield must open setup for that slot")
 			return
 	else:
-		menu.call("_show_dialog", menu.get_node("SetupPanel"))
+		menu.call("_on_new_game_slot_pressed", selected_new_slot)
+		if not menu.get_node("SetupPanel").visible \
+				or int(menu.get("selected_new_game_slot")) != selected_new_slot:
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"A temporary free shield must open setup when all slots are occupied")
+			return
 	await get_tree().process_frame
 	var difficulty := menu.get_node(
 			"SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") \
@@ -63,7 +79,16 @@ func _run() -> void:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"Option labels must update with the selected value")
 		return
-	menu.call("_begin_scene_loading")
+	if not save_manager.save_game(test_slot, {"seed": 1234}):
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Could not create a temporary save for the resume test")
+		return
+	menu.call("start_new_game")
+	menu.call("_on_new_game_slot_pressed", test_slot)
+	if int(menu.get("pending_slot_load")) != test_slot:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Selecting an occupied shield must resume its saved game")
+		return
 	if not menu.get_node("LoadingOverlay").visible \
 			or menu.get_node("MainPanel").visible \
 			or not menu.get_node(
@@ -77,6 +102,18 @@ func _run() -> void:
 			or not menu.get_node("MainPanel").visible:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"Canceling loading must return to the main menu")
+		return
+	menu.call("delete_slot", test_slot)
+	if save_manager.has_save(test_slot):
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"Deleting a save from the slot menu must free that slot")
+		return
+	menu.call("start_new_game")
+	menu.call("_on_new_game_slot_pressed", test_slot)
+	if not menu.get_node("SetupPanel").visible \
+			or int(menu.get("selected_new_game_slot")) != test_slot:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"A deleted slot must be reusable for a new game")
 		return
 	var scene_load_status := ResourceLoader.load_threaded_get_status(
 			"res://scenes/main.tscn")
