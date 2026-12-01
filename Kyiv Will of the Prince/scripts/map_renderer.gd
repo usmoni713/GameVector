@@ -10,7 +10,8 @@ const KIT_ROOT := "res://assets_improved/pixel_kit_v3/atlases"
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 0.5
-const TOWER_RENDER_SCALE := 1.25
+const TOWER_RENDER_SCALE := 0.625
+const STANDARD_TOWER_RENDER_SCALE := 0.5
 const TOWER_WALL_OUTSET_PIXELS := 3
 const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
 const FOG_EDGE_ALPHA := 0.12
@@ -245,9 +246,17 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 	var dst := Vector2i(x * CELL, y * CELL)
 	var moisture := _moisture_at(x, y)
 	var inside_castle := world_map.castle_contains_cell(Vector2i(x, y))
-	if world_map.castle_plaza_cells.has(Vector2i(x, y)):
-		var plaza_variant := rng.randi_range(0, 2)
-		_blit_cell_key(img, terrain_img, "ground/flagstone/%d" % plaza_variant, dst)
+	var cell := Vector2i(x, y)
+	if world_map.castle_plaza_cells.has(cell):
+		if world_map.castle_plaza_paved_cells.has(cell):
+			var plaza_variant := rng.randi_range(0, 2)
+			_blit_cell_key(img, terrain_img, "ground/flagstone/%d" % plaza_variant, dst)
+		else:
+			var trampled_variant := rng.randi_range(0, 3)
+			var trampled_key := "ground/grass_trampled/%d" % trampled_variant
+			if not frames.has(trampled_key):
+				trampled_key = "ground/grass/%d" % trampled_variant
+			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
 		return
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
@@ -484,9 +493,10 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 		var tower_image := structures_img.get_region(Rect2i(
 				int(tower_frame.position.x), int(tower_frame.position.y),
 				int(tower_frame.size.x), int(tower_frame.size.y)))
-		if tower_key == "tower_exp/round":
-			tower_image.resize(roundi(tower_frame.size.x * TOWER_RENDER_SCALE),
-					roundi(tower_frame.size.y * TOWER_RENDER_SCALE), Image.INTERPOLATE_NEAREST)
+		var tower_scale := TOWER_RENDER_SCALE if tower_key == "tower_exp/round" \
+				else STANDARD_TOWER_RENDER_SCALE
+		tower_image.resize(roundi(tower_frame.size.x * tower_scale),
+				roundi(tower_frame.size.y * tower_scale), Image.INTERPOLATE_NEAREST)
 		var tower_size := tower_image.get_size()
 		var tower_offset := Vector2i(
 				int((tower_size.x - CELL) / 2.0),

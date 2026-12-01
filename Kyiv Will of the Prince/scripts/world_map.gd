@@ -70,6 +70,8 @@ var _tower_climb_cells_cached := false
 var props: Array[Dictionary] = []
 ## Свободная центральная площадь внутри замка.
 var castle_plaza_cells: Dictionary = {}
+## Каменная часть площади вокруг фонтана; остальная площадь — утоптанная земля.
+var castle_plaza_paved_cells: Dictionary = {}
 ## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
 var gate_cells: Array[Vector2i] = []
 ## Внутренние ворота в конце gatehouse, также горизонтальная пара клеток.
@@ -109,6 +111,7 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	_tower_climb_cells_cached = false
 	props.clear()
 	castle_plaza_cells.clear()
+	castle_plaza_paved_cells.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
 	buildings.clear()

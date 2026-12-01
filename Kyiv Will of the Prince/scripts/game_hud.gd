@@ -231,11 +231,14 @@ func _build() -> void:
 	hud_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	resource_label = get_node("HUDRoot/MainMargin/MainLayout/ResourceSummary") as Label
 	_build_resource_panel(get_node("HUDRoot/MainMargin/MainLayout/ResourcePanel") as Container)
-	course_status_panel = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel") as PanelContainer
-	course_status_label = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel/CourseStatusLabel") as Label
+	var course_status_path := (
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/CourseStatusPanel")
+	course_status_panel = get_node(course_status_path) as PanelContainer
+	course_status_label = get_node(course_status_path + "/CourseStatusLabel") as Label
 	course_status_panel.theme = pixel_theme
 	_apply_hud_panel_style(course_status_panel)
 	course_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	course_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	phase_label = get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseLabel") as Label
 	phase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phase_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -381,7 +384,7 @@ func update_course_display() -> void:
 	if not campaign_enabled:
 		return
 	var course: PoliticalCourseManager = game.course_manager
-	course_status_label.text = "Воля: %d   ·   Дружина: %d   Земля: %d   Церковь: %d" % [
+	course_status_label.text = "Воля: %d   ·   Дружина: %d\nЗемля: %d   ·   Церковь: %d" % [
 		course.will, int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
 		int(course.axes.get("c", 0))]
 

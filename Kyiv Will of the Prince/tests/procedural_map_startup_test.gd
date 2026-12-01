@@ -20,6 +20,10 @@ func _run_test() -> void:
 		push_error("Main scene did not generate and assign its procedural map")
 		get_tree().quit(1)
 		return
+	if not _course_status_panel_uses_resource_panel(game):
+		push_error("Historical course resources must stay in the top-left resource panel")
+		get_tree().quit(1)
+		return
 	if world_map.castle_wall_size().x < 49:
 		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
 		get_tree().quit(1)
@@ -79,7 +83,11 @@ func _run_test() -> void:
 		get_tree().quit(1)
 		return
 	if not _castle_plaza_renders_as_flagstone(renderer, world_map):
-		push_error("The central castle plaza must render as flagstone")
+		push_error("The fountain area must render as flagstone")
+		get_tree().quit(1)
+		return
+	if not _castle_outer_plaza_renders_as_trampled(renderer, world_map):
+		push_error("The rest of the castle plaza must render as trampled ground")
 		get_tree().quit(1)
 		return
 	if not _castle_fountain_is_centered(renderer, world_map):
@@ -196,12 +204,21 @@ func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
 func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 	if world_map.castle_plaza_cells.size() < 100 or world_map.cities.is_empty():
 		return false
+	if world_map.castle_plaza_paved_cells.size() != 25:
+		return false
+	for paved_cell in world_map.castle_plaza_paved_cells:
+		if not world_map.castle_plaza_cells.has(paved_cell):
+			return false
 	var center: Vector2i = world_map.cities[0]["cell"]
 	var section_counts: Dictionary = {}
+	var warehouse_rects: Array[Rect2i] = []
 	for building in world_map.buildings:
 		var section := str(building.get("section", ""))
 		section_counts[section] = int(section_counts.get(section, 0)) + 1
 		var cell: Vector2i = building["cell"]
+		if section == "warehouse":
+			warehouse_rects.append(Rect2i(cell, Vector2i(
+					int(building.get("w", 1)), int(building.get("h", 1)))))
 		for dy in int(building.get("h", 1)):
 			for dx in int(building.get("w", 1)):
 				if world_map.castle_plaza_cells.has(cell + Vector2i(dx, dy)):
@@ -215,6 +232,10 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 			or int(section_counts.get("warehouse", 0)) != 3 \
 			or int(section_counts.get("special", 0)) != 1:
 		return false
+	for i in range(warehouse_rects.size()):
+		for j in range(i + 1, warehouse_rects.size()):
+			if warehouse_rects[i].grow(3).intersects(warehouse_rects[j]):
+				return false
 
 	var found_fountain := false
 	var bench_count := 0
@@ -293,6 +314,63 @@ func _castle_plaza_renders_as_flagstone(renderer: MapRenderer,
 	for variant in 3:
 		var frame: Rect2 = renderer.frames["ground/flagstone/%d" % variant]
 		var expected := terrain_img.get_region(Rect2i(
+				int(frame.position.x), int(frame.position.y),
+				int(frame.size.x), int(frame.size.y)))
+		if expected.get_width() != 16 or expected.get_height() != 16:
+			expected.resize(16, 16, Image.INTERPOLATE_NEAREST)
+		if rendered_cell.get_data() == expected.get_data():
+			return true
+	return false
+
+
+func _course_status_panel_uses_resource_panel(game: Node) -> bool:
+	var resource_row := game.get_node(
+			"UI/GameHUD/HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow")
+	var course_panel_path := (
+			"UI/GameHUD/HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/CourseStatusPanel")
+	var course_panel := game.get_node_or_null(course_panel_path) as PanelContainer
+	if course_panel == null or course_panel.get_parent() != resource_row:
+		return false
+	var hud := game.get_node("UI/GameHUD") as GameHUD
+	var course_manager := game.get_node("PoliticalCourseManager") as PoliticalCourseManager
+	var course_label := course_panel.get_node("CourseStatusLabel") as Label
+	course_manager.enabled = true
+	hud.update_course_display()
+	var shown_in_campaign := course_panel.visible \
+			and course_label.text.contains("Воля:") \
+			and course_label.text.contains("Дружина:") \
+			and course_label.text.contains("Земля:") \
+			and course_label.text.contains("Церковь:")
+	course_manager.enabled = false
+	hud.update_course_display()
+	return shown_in_campaign and not course_panel.visible \
+			and course_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT
+
+
+func _castle_outer_plaza_renders_as_trampled(renderer: MapRenderer,
+		world_map: WorldMap) -> bool:
+	if world_map.cities.is_empty():
+		return false
+	var target: Vector2i = world_map.cities[0]["cell"] + Vector2i(4, 0)
+	if not world_map.castle_plaza_cells.has(target) \
+			or world_map.castle_plaza_paved_cells.has(target):
+		return false
+	var terrain_img := renderer._atlas_image("terrain")
+	var details_img := renderer._atlas_image("terrain_details")
+	var structures_img := renderer._atlas_image("structures")
+	var render_rng := RandomNumberGenerator.new()
+	render_rng.seed = 246
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 135
+	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
+			false, Image.FORMAT_RGBA8)
+	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
+			render_rng, detail_rng, target.x, target.y)
+	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
+			16, 16))
+	for variant in 4:
+		var frame: Rect2 = renderer.frames["ground/grass_trampled/%d" % variant]
+		var expected := details_img.get_region(Rect2i(
 				int(frame.position.x), int(frame.position.y),
 				int(frame.size.x), int(frame.size.y)))
 		if expected.get_width() != 16 or expected.get_height() != 16:

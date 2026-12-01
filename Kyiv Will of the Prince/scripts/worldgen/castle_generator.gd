@@ -6,6 +6,7 @@ const KIND_ROUND := "round_stone"
 const CASTLE_WALL_CLEARANCE := 4
 const GATE_TOWER_BUILDING_CLEARANCE := 6
 const CASTLE_BUILDING_SPACING := 1
+const WAREHOUSE_BUILDING_SPACING := 3
 const GATEHOUSE_DEPTH := 7
 const PLAZA_HALF_SIZE := Vector2i(6, 5)
 const SPECIAL_SECTION_HALF_WIDTH := 5
@@ -92,6 +93,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			var plaza_cell := Vector2i(x, y)
 			if map.castle_contains_cell(plaza_cell):
 				map.castle_plaza_cells[plaza_cell] = true
+				if absi(x - center.x) <= 2 and absi(y - center.y) <= 2:
+					map.castle_plaza_paved_cells[plaza_cell] = true
 				wall_clearance[plaza_cell] = true
 	for tower_cell in _gatehouse_tower_cells(map):
 		for dy in range(-GATE_TOWER_BUILDING_CLEARANCE,
@@ -122,7 +125,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			return
 		_add_atlas_building(map, warehouse_cell, "warehouse", warehouse_sprite,
 				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint, "warehouse")
-		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(CASTLE_BUILDING_SPACING))
+		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(
+				WAREHOUSE_BUILDING_SPACING))
 
 	_generate_residential_district(map, random, occupied, wall_clearance,
 			[plaza_rect, special_zone])
