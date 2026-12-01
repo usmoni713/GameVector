@@ -62,6 +62,8 @@ var tiles: Array = []
 var _path_grids: Dictionary = {}
 var _navigation_status := PackedByteArray()
 var navigation_revision := 0
+var _wall_climb_cells: Array[Vector2i] = []
+var _wall_climb_cells_cached := false
 ## Пропсы: {kind: String, cell: Vector2i, variant: int}
 var props: Array[Dictionary] = []
 ## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
@@ -97,6 +99,8 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	castle_position = Vector2i(columns / 2, rows / 2)
 	_castle_vertices.clear()
 	_castle_contains_cache.clear()
+	_wall_climb_cells.clear()
+	_wall_climb_cells_cached = false
 	props.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
@@ -541,6 +545,8 @@ func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
 func _invalidate_navigation() -> void:
 	_navigation_status.clear()
 	_path_grids.clear()
+	_wall_climb_cells.clear()
+	_wall_climb_cells_cached = false
 	navigation_revision += 1
 
 
@@ -720,13 +726,30 @@ func nearest_tower_world(world_point: Vector2) -> Vector2:
 	return best
 
 
-## Точки подъёма на стены в мировых координатах: башни внутри кольца замка.
+## Клетки внешней стены, доступные для установки осадных лестниц.
+## Башни и ворота не являются точками подъёма.
+func wall_climb_cells() -> Array[Vector2i]:
+	if _wall_climb_cells_cached:
+		return _wall_climb_cells
+	var tower_cells: Dictionary = {}
+	for tower in towers:
+		tower_cells[tower.get("cell", Vector2i(-1, -1))] = true
+	for cell in castle_wall_cells():
+		if get_tile(cell.x, cell.y) == Tile.WALL and not tower_cells.has(cell):
+			_wall_climb_cells.append(cell)
+	_wall_climb_cells_cached = true
+	return _wall_climb_cells
+
+
+func is_wall_climb_cell(cell: Vector2i) -> bool:
+	return wall_climb_cells().has(cell)
+
+
+## Точки установки лестниц на внешних участках стены.
 func climb_points_world() -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for tower in towers:
-		var cell: Vector2i = tower["cell"]
-		if castle_contains_cell(cell):
-			points.append(to_world(cell))
+	for cell in wall_climb_cells():
+		points.append(to_world(cell))
 	return points
 
 

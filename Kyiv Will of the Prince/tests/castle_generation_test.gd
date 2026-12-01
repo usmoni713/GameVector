@@ -174,6 +174,33 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		if not found_tower or map.get_tile(tower_cell.x, tower_cell.y) != WorldMap.Tile.WALL:
 			push_error("Gatehouse flank tower is missing or not grounded on a wall")
 			return false
+	var outer_wall_lookup: Dictionary = {}
+	var tower_cells: Dictionary = {}
+	for cell in wall_cells:
+		outer_wall_lookup[cell] = true
+	for tower in map.towers:
+		tower_cells[tower["cell"]] = true
+	var climb_cells := map.wall_climb_cells()
+	if climb_cells.is_empty():
+		push_error("Castle must expose climbable wall sections")
+		return false
+	for cell in climb_cells:
+		if not outer_wall_lookup.has(cell) or tower_cells.has(cell) \
+				or map.get_tile(cell.x, cell.y) != WorldMap.Tile.WALL:
+			push_error("Ladder climb points must be ordinary outer wall tiles")
+			return false
+	var renderer := MapRenderer.new()
+	renderer.world_map = map
+	var corner_offset := renderer._tower_render_offset(vertices[0], outer_wall_lookup)
+	var outward := (Vector2(vertices[0]) - Vector2(map.castle_position)).normalized()
+	var inner_tower_cell: Vector2i = map.towers.back()["cell"]
+	if Vector2(corner_offset).dot(outward) <= 0.0 \
+			or renderer._tower_render_offset(inner_tower_cell,
+					outer_wall_lookup) != Vector2i.ZERO:
+		push_error("Only outer castle towers should overhang the wall")
+		renderer.free()
+		return false
+	renderer.free()
 	for depth in range(1, GATEHOUSE_DEPTH + 1):
 		var wall_y: int = map.gate_cells[0].y - depth
 		if map.get_tile(map.gate_cells[0].x - 1, wall_y) != WorldMap.Tile.WALL \

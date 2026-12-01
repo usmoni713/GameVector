@@ -13,6 +13,7 @@ const LADDER_TEXTURE: Texture2D = preload(
 const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
+const TOWER_WALL_OUTSET_PIXELS := 3
 const GATE_RENDER_SCALE := 1.25
 
 var map_sprite: Sprite2D
@@ -65,7 +66,7 @@ func add_siege_ladder(cell: Vector2i,
 		approach_cell: Vector2i = Vector2i.ZERO) -> void:
 	if world_map == null or siege_ladders.has(cell):
 		return
-	if world_map.get_tile(cell.x, cell.y) not in [WorldMap.Tile.WALL, WorldMap.Tile.GATE]:
+	if not world_map.is_wall_climb_cell(cell):
 		return
 	var ladder := Sprite2D.new()
 	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
@@ -276,7 +277,10 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 			var gate_tile: int = world_map.get_tile(x, y)
 			if gate_tile == WorldMap.Tile.GATE and not player_gates.has(Vector2i(x, y)):
 				_blit_key(img, structures_img, "gate_palisade/open", Vector2i(x * CELL, y * CELL))
-	# Башни по карте: круглые у замка игрока, деревянные у внешних.
+	var outer_wall_cells: Dictionary = {}
+	for cell in world_map.castle_wall_cells():
+		outer_wall_cells[cell] = true
+	# Башни чуть вынесены наружу, чтобы оставить линию движения по стене свободной.
 	for tower in world_map.towers:
 		var tower_cell: Vector2i = tower["cell"]
 		var tower_kind := str(tower.get("kind", "round_stone"))
@@ -297,8 +301,11 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 		var tower_offset := Vector2i(
 				int((tower_size.x - CELL) / 2.0),
 				int((tower_size.y - CELL) / 2.0) + 4)
+		var tower_origin := Vector2i(
+				tower_cell.x * CELL, tower_cell.y * CELL) - tower_offset
+		tower_origin += _tower_render_offset(tower_cell, outer_wall_cells)
 		img.blend_rect(tower_image, Rect2i(Vector2i.ZERO, tower_size),
-				Vector2i(tower_cell.x * CELL, tower_cell.y * CELL) - tower_offset)
+				tower_origin)
 	for gate_group in gate_groups:
 		if gate_group.size() >= 2:
 			var gate: Vector2i = gate_group[0]
@@ -307,6 +314,15 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 	# Все замковые здания используют готовые спрайты атласа buildings.
 	for building in world_map.buildings:
 		_blit_building_sprite(img, buildings_img, building)
+
+
+func _tower_render_offset(cell: Vector2i, outer_wall_cells: Dictionary) -> Vector2i:
+	if not outer_wall_cells.has(cell):
+		return Vector2i.ZERO
+	var outward := (Vector2(cell) - Vector2(world_map.castle_position)).normalized()
+	return Vector2i(
+			roundi(outward.x * TOWER_WALL_OUTSET_PIXELS),
+			roundi(outward.y * TOWER_WALL_OUTSET_PIXELS))
 
 
 func _blit_building_sprite(img: Image, buildings_img: Image,

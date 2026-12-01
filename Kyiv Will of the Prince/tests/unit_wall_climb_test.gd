@@ -21,9 +21,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	var map := WorldMap.new()
-	map.columns = 4
-	map.rows = 4
-	map.castle_position = Vector2i(2, 2)
+	map.columns = 6
+	map.rows = 6
+	map.castle_position = Vector2i(3, 3)
 	map.tiles.resize(map.rows)
 	for y in range(map.rows):
 		var row: Array = []
@@ -31,11 +31,17 @@ func _run() -> void:
 		row.fill(WorldMap.Tile.GRASS)
 		map.tiles[y] = row
 	map._castle_vertices = [
-		Vector2i(1, 1), Vector2i(3, 1), Vector2i(3, 3), Vector2i(1, 3)
+		Vector2i(1, 1), Vector2i(5, 1), Vector2i(5, 5), Vector2i(1, 5)
 	]
-	var wall_cell := Vector2i(1, 1)
-	map.towers.append({"cell": wall_cell})
-	map.set_tile(wall_cell.x, wall_cell.y, WorldMap.Tile.WALL)
+	var outer_tower_cell := Vector2i(1, 1)
+	var inner_tower_cell := Vector2i(3, 3)
+	var gate_cell := Vector2i(3, 5)
+	for cell in map.castle_wall_cells():
+		map.set_tile(cell.x, cell.y, WorldMap.Tile.WALL)
+	map.towers.append({"cell": outer_tower_cell})
+	map.towers.append({"cell": inner_tower_cell})
+	map.set_tile(inner_tower_cell.x, inner_tower_cell.y, WorldMap.Tile.WALL)
+	map.set_tile(gate_cell.x, gate_cell.y, WorldMap.Tile.GATE)
 
 	var game := FakeGame.new()
 	game.world_map = map
@@ -45,12 +51,24 @@ func _run() -> void:
 	game.add_child(map_renderer)
 	game.map_renderer = map_renderer
 	map_renderer.setup(map.columns, map.rows)
+	var outer_wall_lookup: Dictionary = {}
+	for cell in map.castle_wall_cells():
+		outer_wall_lookup[cell] = true
 	var unit := load("res://scripts/unit.gd").new() as BattleUnit
 	unit.game_ref = game
-	unit.position = map.to_world(Vector2i(1, 0))
+	unit.position = map.to_world(Vector2i(2, 0))
 	unit.ai_assault_point = unit.global_position
 	unit.add_to_group("battle_units")
 	get_tree().root.add_child(unit)
+	var outward := (Vector2(outer_tower_cell) - Vector2(map.castle_position)).normalized()
+	var tower_offset := map_renderer._tower_render_offset(
+			outer_tower_cell, outer_wall_lookup)
+	if Vector2(tower_offset).dot(outward) <= 0.0 \
+			or map_renderer._tower_render_offset(inner_tower_cell,
+					outer_wall_lookup) != Vector2i.ZERO:
+		push_error("Outer towers must overhang the wall; interior towers must stay in place")
+		_finish_test(1, game, unit, null)
+		return
 
 	unit.faction = &"enemy"
 	var target: BattleUnit = load("res://scripts/unit.gd").new() as BattleUnit
@@ -60,7 +78,7 @@ func _run() -> void:
 		push_error("Enemy must not climb a wall to reach a ground target")
 		_finish_test(1, game, unit, target)
 		return
-	target.position = map.to_world(Vector2i(2, 2))
+	target.position = map.to_world(Vector2i(3, 2))
 	if not unit._should_scale_wall(target):
 		push_error("Enemy must climb to reach a ground target inside closed walls")
 		_finish_test(1, game, unit, target)
@@ -77,26 +95,44 @@ func _run() -> void:
 		return
 	game.gate_open = false
 
+	var climb_cells := map.wall_climb_cells()
+	if climb_cells.is_empty() or climb_cells.has(outer_tower_cell) \
+			or climb_cells.has(inner_tower_cell) or climb_cells.has(gate_cell):
+		push_error("Only ordinary outside wall cells must accept siege ladders")
+		_finish_test(1, game, unit, target)
+		return
 	var route := unit.nearest_climb_route(unit.global_position)
-	if route.is_empty() or not unit._tile_passable(route["approach"]):
+	if route.is_empty() or not unit._tile_passable(route["approach"]) \
+			or not climb_cells.has(map.to_grid(route["climb"])):
 		push_error("Enemy ladder approach must be on a traversable cell outside the castle")
 		_finish_test(1, game, unit, target)
 		return
+	if unit._climb_onto_wall(map.to_world(outer_tower_cell)) \
+			or unit._climb_onto_wall(map.to_world(inner_tower_cell)) \
+			or unit._climb_onto_wall(map.to_world(gate_cell)):
+		push_error("Enemies must not climb towers or gate tiles")
+		_finish_test(1, game, unit, target)
+		return
+	var climb_cell := map.to_grid(route["climb"])
 	if unit._acquire_target(true) != null:
 		push_error("Siege test requires an enemy with no nearby defender target")
 		_finish_test(1, game, unit, target)
 		return
 	unit._process(0.01)
 	if not unit.climbing_wall or unit.visible \
-			or unit.global_position != map.to_world(wall_cell) \
+			or unit.global_position != map.to_world(climb_cell) \
+			or unit.wall_climb_cell != climb_cell \
 			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.ENEMY_WALL_CLIMB_DELAY):
 		push_error("Enemy must reach the accessible ladder approach and begin climbing")
 		_finish_test(1, game, unit, target)
 		return
-	var ladder := map_renderer.siege_ladders.get(wall_cell) as Sprite2D
+	var ladder := map_renderer.siege_ladders.get(climb_cell) as Sprite2D
 	if ladder == null or not ladder.visible \
 			or ladder.texture != preload("res://assets_improved/pixel_native/siege/ladder.png") \
-			or map.get_tile(wall_cell.x, wall_cell.y) != WorldMap.Tile.WALL:
+			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL \
+			or map_renderer.siege_ladders.has(outer_tower_cell) \
+			or map_renderer.siege_ladders.has(inner_tower_cell) \
+			or map_renderer.siege_ladders.has(gate_cell):
 		push_error("Enemy climbing must deploy the ladder texture without damaging the wall")
 		_finish_test(1, game, unit, target)
 		return
@@ -104,24 +140,40 @@ func _run() -> void:
 	var climb_delay: float = unit.wall_climb_remaining
 	unit._tick_wall_climb(climb_delay * 0.5)
 	if not unit.climbing_wall or unit.visible or unit.on_wall \
-			or unit.global_position != map.to_world(Vector2i(1, 1)):
+			or unit.global_position != map.to_world(climb_cell):
 		push_error("Unit must remain hidden and off the wall during the climb delay")
 		_finish_test(1, game, unit, target)
 		return
 
 	unit._tick_wall_climb(climb_delay * 0.5)
 	if unit.climbing_wall or not unit.visible or not unit.on_wall \
-			or map.to_grid(unit.global_position) != wall_cell \
-			or map.get_tile(wall_cell.x, wall_cell.y) != WorldMap.Tile.WALL:
+			or map.to_grid(unit.global_position) != climb_cell \
+			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL:
 		push_error("Unit must appear on the wall after the climb delay")
 		_finish_test(1, game, unit, target)
 		return
 
+	unit.speed = 120.0
+	var position_before_wall_travel := unit.global_position
+	unit._tick_scale_wall(0.01, target)
+	if not unit.on_wall or unit.global_position.distance_to(position_before_wall_travel) > 2.0:
+		push_error("A unit must walk the wall instead of jumping between tower points")
+		_finish_test(1, game, unit, target)
+		return
 	target.on_wall = false
-	unit._tick_scale_wall(0.1)
-	if unit.on_wall or map.to_grid(unit.global_position) != Vector2i(2, 2) \
-			or unit._should_scale_wall(target):
-		push_error("Climbers must descend inside and not climb the same wall again")
+	for _index in range(100):
+		unit._tick_scale_wall(0.1, target)
+		if not unit.on_wall:
+			break
+	var ended_at_tower := false
+	for tower in map.towers:
+		if tower["cell"] == map.to_grid(unit.global_position):
+			ended_at_tower = true
+			break
+	var ended_inside := map.castle_contains_cell(map.to_grid(unit.global_position))
+	var should_scale_again := unit._should_scale_wall(target)
+	if unit.on_wall or not ended_inside or ended_at_tower or should_scale_again:
+		push_error("Climbers must descend inside without entering a tower")
 		_finish_test(1, game, unit, target)
 		return
 

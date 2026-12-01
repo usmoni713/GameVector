@@ -1108,20 +1108,6 @@ func _tick_garrison(delta: float) -> void:
 
 ## ---------- Штурм стен: подъём/спуск/ходьба по периметру ----------
 
-## Ближайшая точка подъёма на стены к точке (мировые координаты).
-func nearest_climb_point(from_point: Vector2) -> Vector2:
-	if game_ref == null or game_ref.get("world_map") == null:
-		return Vector2.ZERO
-	var best := Vector2.ZERO
-	var best_distance := INF
-	for point in (game_ref.world_map as WorldMap).climb_points_world():
-		var distance := from_point.distance_to(point)
-		if distance < best_distance:
-			best_distance = distance
-			best = point
-	return best
-
-
 func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	if game_ref == null or game_ref.get("world_map") == null:
 		return {}
@@ -1133,7 +1119,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
-		if tile != WorldMap.Tile.WALL and tile != WorldMap.Tile.GATE:
+		if tile != WorldMap.Tile.WALL or not wm.is_wall_climb_cell(climb_cell):
 			continue
 		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var approach_cell: Vector2i = climb_cell + offset
@@ -1171,8 +1157,7 @@ func _should_scale_wall(target: BattleUnit) -> bool:
 func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	var wm: WorldMap = game_ref.world_map
 	var cell := wm.to_grid(point)
-	var tile: int = wm.get_tile(cell.x, cell.y)
-	if tile != WorldMap.Tile.WALL and tile != WorldMap.Tile.GATE:
+	if not wm.is_wall_climb_cell(cell):
 		return false
 	var approach_cell := wm.to_grid(global_position)
 	climbing_wall = true
@@ -1194,8 +1179,7 @@ func _tick_wall_climb(delta: float) -> void:
 		return
 	if game_ref != null and game_ref.get("world_map") != null:
 		var wm: WorldMap = game_ref.world_map
-		var tile: int = wm.get_tile(wall_climb_cell.x, wall_climb_cell.y)
-		if tile == WorldMap.Tile.WALL or tile == WorldMap.Tile.GATE:
+		if wm.is_wall_climb_cell(wall_climb_cell):
 			global_position = wm.to_world(wall_climb_cell)
 			on_wall = true
 		else:
@@ -1209,7 +1193,8 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
 			var route := nearest_climb_route(global_position)
 			if route.is_empty():
-				_step_toward(target.global_position, delta)
+				if target != null:
+					_step_toward(target.global_position, delta)
 				return
 			wall_entry_point = route["climb"]
 			wall_approach_point = route["approach"]
@@ -1221,7 +1206,8 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 			climb_multiplier = float(game_ref.enemy_ladder_climb_multiplier())
 		if not _climb_onto_wall(wall_entry_point,
 				ENEMY_WALL_CLIMB_DELAY * climb_multiplier):
-			_step_toward(target.global_position, delta)
+			if target != null:
+				_step_toward(target.global_position, delta)
 			return
 		if climbing_wall:
 			return
@@ -1254,14 +1240,10 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 ## точке и слезаем с внешней/внутренней стороны.
 func _descend_toward(delta: float, goal: Vector2) -> void:
 	var wm: WorldMap = game_ref.world_map
-	var climb := nearest_climb_point(goal)
-	if climb == Vector2.ZERO:
-		on_wall = false
-		return
 	var my_t := float(wm.wall_t(global_position))
-	var climb_t := float(wm.wall_t(climb))
+	var goal_t := float(wm.wall_t(goal))
 	var ring := float(wm.wall_perimeter_length())
-	var diff := fposmod(climb_t - my_t + ring * 0.5, ring) - ring * 0.5
+	var diff := fposmod(goal_t - my_t + ring * 0.5, ring) - ring * 0.5
 	if absf(diff) > 8.0:
 		var step_amount := signf(diff) * minf(absf(diff),
 				speed * form_speed_mult * course_speed_mult * delta)
