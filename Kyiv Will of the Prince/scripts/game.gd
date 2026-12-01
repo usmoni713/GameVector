@@ -240,6 +240,14 @@ func get_wagons() -> Array:
 
 func get_units_near(position: Vector2, radius: float,
 		faction: StringName = &"") -> Array:
+	var nearby: Array = []
+	get_units_near_into(position, radius, nearby, faction)
+	return nearby
+
+
+func get_units_near_into(position: Vector2, radius: float, results: Array,
+		faction: StringName = &"") -> void:
+	results.clear()
 	if unit_spatial_hash.is_empty():
 		_refresh_unit_spatial_hash()
 	var min_cell := Vector2i(
@@ -248,19 +256,19 @@ func get_units_near(position: Vector2, radius: float,
 	var max_cell := Vector2i(
 			floori((position.x + radius) / UNIT_SPATIAL_CELL_SIZE),
 			floori((position.y + radius) / UNIT_SPATIAL_CELL_SIZE))
-	var nearby: Array = []
 	var radius_squared := radius * radius
 	for cell_y in range(min_cell.y, max_cell.y + 1):
 		for cell_x in range(min_cell.x, max_cell.x + 1):
-			var cell_units: Array = unit_spatial_hash.get(Vector2i(cell_x, cell_y), [])
+			var cell_units: Variant = unit_spatial_hash.get(Vector2i(cell_x, cell_y))
+			if typeof(cell_units) != TYPE_ARRAY:
+				continue
 			for unit in cell_units:
 				if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
 					continue
 				if faction != &"" and unit.faction != faction:
 					continue
 				if position.distance_squared_to(unit.global_position) <= radius_squared:
-					nearby.append(unit)
-	return nearby
+					results.append(unit)
 
 
 func _refresh_unit_spatial_hash() -> void:

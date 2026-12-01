@@ -118,6 +118,7 @@ var path_failed_allow_water := false
 var path_failed_revision := -1
 var separation_timer := 0.0
 var cached_separation := Vector2.ZERO
+var nearby_units_buffer: Array = []
 ## Модификатор скорости атаки (прокачка «Боевой дух»).
 var cooldown_mult := 1.0
 var target_scan_timer := 0.0
@@ -465,10 +466,13 @@ func find_target() -> BattleUnit:
 	var best: BattleUnit
 	var best_score := INF
 	var scan_radius := _target_scan_radius()
-	var candidates: Array = get_tree().get_nodes_in_group("battle_units")
+	var candidates: Array
 	var castle_position := Vector2.ZERO
-	if game_ref != null and game_ref.has_method("get_units_near"):
-		candidates = game_ref.get_units_near(global_position, scan_radius)
+	if game_ref != null and (game_ref.has_method("get_units_near_into")
+			or game_ref.has_method("get_units_near")):
+		candidates = _get_nearby_units(global_position, scan_radius)
+	else:
+		candidates = get_tree().get_nodes_in_group("battle_units")
 	if faction == &"defender" and game_ref != null \
 			and game_ref.has_method("castle_center"):
 		castle_position = game_ref.castle_center()
@@ -481,6 +485,18 @@ func find_target() -> BattleUnit:
 				best = other
 				best_score = score
 	return best
+
+
+func _get_nearby_units(center: Vector2, radius: float) -> Array:
+	nearby_units_buffer.clear()
+	if game_ref == null:
+		return nearby_units_buffer
+	if game_ref.has_method("get_units_near_into"):
+		game_ref.call("get_units_near_into", center, radius, nearby_units_buffer)
+		return nearby_units_buffer
+	if game_ref.has_method("get_units_near"):
+		return game_ref.get_units_near(center, radius)
+	return nearby_units_buffer
 
 
 func _acquire_target(force_rescan: bool = false) -> BattleUnit:
@@ -671,7 +687,8 @@ func _step_toward(point: Vector2, delta: float) -> void:
 
 func _separated_direction(desired: Vector2, delta: float) -> Vector2:
 	var direction := desired.normalized()
-	if game_ref == null or not game_ref.has_method("get_units_near"):
+	if game_ref == null or (not game_ref.has_method("get_units_near_into")
+			and not game_ref.has_method("get_units_near")):
 		return direction
 	separation_timer -= delta
 	if separation_timer <= 0.0:
@@ -687,7 +704,7 @@ func _separated_direction(desired: Vector2, delta: float) -> Vector2:
 
 func _calculate_separation() -> Vector2:
 	var separation := Vector2.ZERO
-	for ally in game_ref.get_units_near(global_position, UNIT_SEPARATION_RADIUS):
+	for ally in _get_nearby_units(global_position, UNIT_SEPARATION_RADIUS):
 		if ally == self:
 			continue
 		var away: Vector2 = global_position - ally.global_position
@@ -973,7 +990,8 @@ func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
 
 
 func _can_move_without_crossing(destination: Vector2) -> bool:
-	if game_ref == null or not game_ref.has_method("get_units_near"):
+	if game_ref == null or (not game_ref.has_method("get_units_near_into")
+			and not game_ref.has_method("get_units_near")):
 		return true
 	var movement := destination - global_position
 	if movement.length_squared() < 0.001:
@@ -981,7 +999,7 @@ func _can_move_without_crossing(destination: Vector2) -> bool:
 	var midpoint := (global_position + destination) * 0.5
 	var search_radius := MIN_UNIT_CENTER_DISTANCE + movement.length() * 0.5
 	var min_distance_squared := MIN_UNIT_CENTER_DISTANCE * MIN_UNIT_CENTER_DISTANCE
-	for other in game_ref.get_units_near(midpoint, search_radius):
+	for other in _get_nearby_units(midpoint, search_radius):
 		if not is_instance_valid(other) or other == self or not other is BattleUnit \
 				or other.v2_dying >= 0.0:
 			continue
