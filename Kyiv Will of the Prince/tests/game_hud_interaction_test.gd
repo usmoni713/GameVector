@@ -50,6 +50,9 @@ func _ready() -> void:
 		_fail("The message inbox must use its pixel-art scroll icon")
 		return
 	if hud.units_button.get_theme_color("font_color") != Color.WHITE \
+			or hud.units_button.get_theme_color("font_hover_color") != Color.WHITE \
+			or hud.units_button.get_theme_color("font_pressed_color") != Color.WHITE \
+			or hud.units_button.get_theme_color("font_disabled_color") != Color.WHITE \
 			or hud.units_button.get_theme_color("font_outline_color") \
 					!= Color(0.78, 0.55, 0.2, 1.0) \
 			or hud.units_button.get_theme_constant("outline_size") < 2 \

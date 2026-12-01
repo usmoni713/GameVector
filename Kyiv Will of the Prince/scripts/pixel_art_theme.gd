@@ -7,7 +7,7 @@ const BASE_THEME = preload(
 		"res://assets_improved/pixel_kit_v3/pixel_art_theme.tres")
 const BUTTON_TEXT_COLOR := Color(1.0, 1.0, 1.0, 1.0)
 const BUTTON_OUTLINE_COLOR := Color(0.78, 0.55, 0.2, 1.0)
-const BUTTON_DISABLED_TEXT_COLOR := Color(0.78, 0.76, 0.72, 1.0)
+const BUTTON_DISABLED_TEXT_COLOR := Color.WHITE
 const BUTTON_MIN_FONT_SIZE := 18
 const BUTTON_OUTLINE_SIZE := 2
 static var _atlas_cache: Dictionary = {}

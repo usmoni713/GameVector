@@ -680,7 +680,7 @@ func add_warning(text: String) -> void:
 	var label := WarningLineScene.instantiate() as Label
 	label.text = _notification_summary(text)
 	label.add_theme_font_size_override("font_size", 12)
-	label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 1.0))
+	label.add_theme_color_override("font_color", Color.WHITE)
 	label.modulate = Color.WHITE
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.clip_text = true

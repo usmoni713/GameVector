@@ -173,13 +173,13 @@ func _apply_setup_bitmap_text() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT)
 	var check_buttons := [tutorial_check, fast_resources_check, campaign_check]
 	for check_button in check_buttons:
-		_add_bitmap_text_overlay(check_button, check_button.text, "sm_gold/",
+		_add_bitmap_text_overlay(check_button, check_button.text, "sm_light/",
 				HORIZONTAL_ALIGNMENT_LEFT, 12.0)
 	for option_button in [difficulty_button, size_button, waves_check]:
 		var selected: int = option_button.selected
 		var text: String = option_button.get_item_text(selected) \
 				if selected >= 0 else ""
-		var bitmap_label := _add_bitmap_text_overlay(option_button, text, "sm_gold/",
+		var bitmap_label := _add_bitmap_text_overlay(option_button, text, "sm_light/",
 				HORIZONTAL_ALIGNMENT_LEFT, 8.0)
 		option_button.item_selected.connect(
 				_sync_option_bitmap_text.bind(option_button, bitmap_label))
@@ -223,7 +223,7 @@ func _sync_option_bitmap_text(index: int, option_button: OptionButton,
 	if index < 0 or index >= option_button.item_count:
 		return
 	bitmap_label.call("configure", option_button.get_item_text(index), menu_title_glyphs,
-			"sm_gold/", HORIZONTAL_ALIGNMENT_LEFT, 8.0)
+			"sm_light/", HORIZONTAL_ALIGNMENT_LEFT, 8.0)
 
 
 func _process(delta: float) -> void:
@@ -438,17 +438,18 @@ func _apply_menu_theme() -> void:
 		theme.set_stylebox("focus", control_type,
 				PixelThemeScript.panel_style(&"game_buttons",
 						"blank/rect/brown/hover"))
-		theme.set_color("font_color", control_type, Color(1.0, 0.95, 0.84))
-		theme.set_color("font_hover_color", control_type, Color(1.0, 0.91, 0.69))
-		theme.set_color("font_pressed_color", control_type, Color(1.0, 0.86, 0.57))
-		theme.set_color("font_disabled_color", control_type, Color(0.48, 0.47, 0.43))
-	theme.set_color("font_color", "Button", Color(0.91, 0.87, 0.78))
-	theme.set_color("font_hover_color", "Button", Color(1.0, 0.91, 0.69))
-	theme.set_color("font_pressed_color", "Button", Color(1.0, 0.86, 0.57))
+		theme.set_color("font_color", control_type, Color.WHITE)
+		theme.set_color("font_hover_color", control_type, Color.WHITE)
+		theme.set_color("font_pressed_color", control_type, Color.WHITE)
+		theme.set_color("font_disabled_color", control_type, Color.WHITE)
+	theme.set_color("font_color", "Button", Color.WHITE)
+	theme.set_color("font_hover_color", "Button", Color.WHITE)
+	theme.set_color("font_pressed_color", "Button", Color.WHITE)
 	theme.set_color("font_color", "Label", Color(1.0, 0.95, 0.84))
-	theme.set_color("font_color", "CheckButton", Color(1.0, 0.95, 0.84))
-	theme.set_color("font_hover_color", "CheckButton", Color(1.0, 0.98, 0.9))
-	theme.set_color("font_pressed_color", "CheckButton", Color(1.0, 0.84, 0.53))
+	theme.set_color("font_color", "CheckButton", Color.WHITE)
+	theme.set_color("font_hover_color", "CheckButton", Color.WHITE)
+	theme.set_color("font_pressed_color", "CheckButton", Color.WHITE)
+	theme.set_color("font_disabled_color", "CheckButton", Color.WHITE)
 	var slot_cards_panel := get_node(
 		"SlotsPanel/Margin/Layout/SlotCardsBox") as PanelContainer
 	slot_cards_panel.add_theme_stylebox_override("panel",
@@ -503,7 +504,7 @@ func _apply_colored_button_skin(button: Control, skin: String) -> void:
 
 
 func _apply_bitmap_button_font(button: Button) -> void:
-	_add_bitmap_text_overlay(button, button.text, "sm_gold/",
+	_add_bitmap_text_overlay(button, button.text, "sm_light/",
 			HORIZONTAL_ALIGNMENT_CENTER)
 
 
@@ -542,7 +543,7 @@ func _create_slot_cards() -> void:
 		plus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		plus_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		plus_label.add_theme_font_size_override("font_size", 30)
-		plus_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.58))
+		plus_label.add_theme_color_override("font_color", Color.WHITE)
 		plus_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02))
 		plus_label.add_theme_constant_override("outline_size", 3)
 		plus_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -596,9 +597,7 @@ func _refresh_slot_cards() -> void:
 		slot_card_plus_labels[index].text = "ЗАНЯТ" if occupied else "+"
 		slot_card_plus_labels[index].add_theme_font_size_override(
 				"font_size", 11 if occupied else 30)
-		slot_card_plus_labels[index].add_theme_color_override(
-				"font_color", Color(0.72, 0.72, 0.68) if occupied
-						else Color(1.0, 0.9, 0.58))
+		slot_card_plus_labels[index].add_theme_color_override("font_color", Color.WHITE)
 		slot_card_status_labels[index].text = "Слот %d" % slot
 
 
@@ -674,9 +673,9 @@ func add_menu_button(parent: Container, text: String, callback: Callable,
 	button.add_theme_font_size_override("font_size", 18 if primary else 16)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	if primary:
-		button.add_theme_color_override("font_color", Color(1.0, 0.84, 0.53))
-		button.add_theme_color_override("font_hover_color", Color(1.0, 0.93, 0.7))
-		button.add_theme_color_override("font_pressed_color", Color(1.0, 0.78, 0.42))
+		button.add_theme_color_override("font_color", Color.WHITE)
+		button.add_theme_color_override("font_hover_color", Color.WHITE)
+		button.add_theme_color_override("font_pressed_color", Color.WHITE)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
