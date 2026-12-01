@@ -10,7 +10,8 @@ const KIT_ROOT := "res://assets_improved/pixel_kit_v3/atlases"
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 0.5
-const TOWER_RENDER_SCALE := 1.75
+const WALL_THICKNESS_SCALE := 1.3
+const TOWER_RENDER_SCALE := 1.25
 const TOWER_WALL_OUTSET_PIXELS := 3
 const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
 const FOG_EDGE_ALPHA := 0.12
@@ -438,8 +439,17 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 					mask += 4
 				if world_map.get_tile(x - 1, y) == WorldMap.Tile.WALL:
 					mask += 8
+				var horizontal_connection := (mask & 10) != 0
+				var vertical_connection := (mask & 5) != 0
+				var wall_scale := Vector2(WALL_RENDER_SCALE, WALL_RENDER_SCALE)
+				if horizontal_connection and not vertical_connection:
+					wall_scale.y *= WALL_THICKNESS_SCALE
+				elif vertical_connection and not horizontal_connection:
+					wall_scale.x *= WALL_THICKNESS_SCALE
+				else:
+					wall_scale *= WALL_THICKNESS_SCALE
 				_blit_scaled_key(img, structures_img, "wall_std_stone/%d" % mask,
-						Vector2i(x * CELL, y * CELL), WALL_RENDER_SCALE)
+						Vector2i(x * CELL, y * CELL), wall_scale)
 			elif tile == WorldMap.Tile.PALISADE:
 				var mask := 0
 				if world_map.get_tile(x, y - 1) == WorldMap.Tile.PALISADE:
@@ -569,13 +579,14 @@ func _blit_cell_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
 
 
 func _blit_scaled_key(img: Image, src: Image, key: String,
-		dst: Vector2i, scale: float) -> void:
+		dst: Vector2i, scale: Vector2) -> void:
 	if not frames.has(key):
 		return
 	var frame: Rect2 = frames[key]
 	var source := src.get_region(Rect2i(int(frame.position.x), int(frame.position.y),
 			int(frame.size.x), int(frame.size.y)))
-	var scaled_size := Vector2i(roundi(frame.size.x * scale), roundi(frame.size.y * scale))
+	var scaled_size := Vector2i(roundi(frame.size.x * scale.x),
+			roundi(frame.size.y * scale.y))
 	source.resize(scaled_size.x, scaled_size.y, Image.INTERPOLATE_NEAREST)
 	var offset := Vector2i(roundi((CELL - scaled_size.x) * 0.5),
 			roundi((CELL - scaled_size.y) * 0.5))

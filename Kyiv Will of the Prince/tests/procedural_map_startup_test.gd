@@ -46,8 +46,8 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
-	if not _wall_texture_fits_one_cell(renderer):
-		push_error("Stone wall textures must fit their map cell without overlapping neighbors")
+	if not _wall_texture_thickens_across_path(renderer):
+		push_error("Stone wall textures must thicken across, not along, the wall path")
 		get_tree().quit(1)
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
@@ -328,17 +328,37 @@ func _castle_wall_ring_is_valid(world_map: WorldMap) -> bool:
 	return true
 
 
-func _wall_texture_fits_one_cell(renderer: MapRenderer) -> bool:
+func _wall_texture_thickens_across_path(renderer: MapRenderer) -> bool:
 	var source := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	source.fill(Color.RED)
 	var target := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
 	target.fill(Color.TRANSPARENT)
 	var test_key := "__test/wall_cell_fit"
 	renderer.frames[test_key] = Rect2(0, 0, 32, 32)
+	var horizontal_scale := Vector2(MapRenderer.WALL_RENDER_SCALE,
+			MapRenderer.WALL_RENDER_SCALE * MapRenderer.WALL_THICKNESS_SCALE)
 	renderer._blit_scaled_key(target, source, test_key, Vector2i(16, 16),
-			MapRenderer.WALL_RENDER_SCALE)
+			horizontal_scale)
+	var horizontal_fits := target.get_pixel(15, 23).a < 0.1 \
+			and target.get_pixel(16, 23).r > 0.9 \
+			and target.get_pixel(31, 23).r > 0.9 \
+			and target.get_pixel(32, 23).a < 0.1 \
+			and target.get_pixel(20, 12).a < 0.1 \
+			and target.get_pixel(20, 13).r > 0.9 \
+			and target.get_pixel(20, 33).r > 0.9 \
+			and target.get_pixel(20, 34).a < 0.1
+	target.fill(Color.TRANSPARENT)
+	var vertical_scale := Vector2(MapRenderer.WALL_RENDER_SCALE \
+			* MapRenderer.WALL_THICKNESS_SCALE, MapRenderer.WALL_RENDER_SCALE)
+	renderer._blit_scaled_key(target, source, test_key, Vector2i(16, 16),
+			vertical_scale)
 	renderer.frames.erase(test_key)
-	return target.get_pixel(15, 16).a < 0.1 \
-			and target.get_pixel(16, 16).r > 0.9 \
-			and target.get_pixel(31, 31).r > 0.9 \
-			and target.get_pixel(32, 16).a < 0.1
+	return horizontal_fits \
+			and target.get_pixel(12, 20).a < 0.1 \
+			and target.get_pixel(13, 20).r > 0.9 \
+			and target.get_pixel(33, 20).r > 0.9 \
+			and target.get_pixel(34, 20).a < 0.1 \
+			and target.get_pixel(23, 15).a < 0.1 \
+			and target.get_pixel(23, 16).r > 0.9 \
+			and target.get_pixel(23, 31).r > 0.9 \
+			and target.get_pixel(23, 32).a < 0.1
