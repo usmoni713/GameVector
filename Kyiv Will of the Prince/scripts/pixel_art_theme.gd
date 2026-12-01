@@ -1,8 +1,10 @@
 class_name PixelArtTheme
 extends RefCounted
 
-const ROOT := "res://assets_improved/pixel_kit"
-const BASE_THEME = preload("res://assets_improved/pixel_kit/pixel_art_theme.tres")
+const ROOT := "res://assets_improved/pixel_kit_v3/atlases"
+const PACK_ROOT := "res://assets_improved/pixel_kit_v3"
+const BASE_THEME = preload(
+		"res://assets_improved/pixel_kit_v3/pixel_art_theme.tres")
 static var _atlas_cache: Dictionary = {}
 static var _frame_cache: Dictionary = {}
 
@@ -75,11 +77,11 @@ static func _get_frame_data(atlas_name: StringName, frame_name: String) -> Dicti
 
 static func _atlas_path(atlas_name: StringName) -> String:
 	match atlas_name:
-		&"ui", &"icons", &"menu_parts", &"menu_parts_hd":
+		&"ui", &"icons", &"menu_parts", &"menu_parts_hd", &"siege":
 			return "%s/%s.png" % [ROOT, atlas_name]
 		&"game_buttons":
-			return ROOT + "/game_buttons/game_buttons.png"
+			return PACK_ROOT + "/game_buttons/game_buttons.png"
 		&"pause_trade":
-			return ROOT + "/pause_trade/pause_trade.png"
+			return PACK_ROOT + "/pause_trade/pause_trade.png"
 	push_error("Unknown pixel-art atlas: " + str(atlas_name))
 	return ""

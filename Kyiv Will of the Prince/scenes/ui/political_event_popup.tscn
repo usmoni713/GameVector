@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="1_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="1_theme"]
 
 [node name="PoliticalEventPopup" type="CanvasLayer"]
 visible = false

@@ -1,8 +1,8 @@
 class_name TownResident
 extends Node2D
 
-const ATLAS_PATH := "res://assets_improved/civilians/civilians_atlas.png"
-const DATA_PATH := "res://assets_improved/civilians/civilians_atlas.json"
+const ATLAS_PATH := "res://assets_improved/pixel_kit_v3/civilians/civilians_atlas.png"
+const DATA_PATH := "res://assets_improved/pixel_kit_v3/civilians/civilians_atlas.json"
 const WALK_SPEED := 24.0
 const TARGET_RADIUS := 5.0
 

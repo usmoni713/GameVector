@@ -35,7 +35,7 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var map := WorldMap.new()
 	map.generate(test_map["width"], test_map["height"], test_map["seed"])
 	shapes_seen[map.castle_shape] = true
-	var atlas_file := FileAccess.open("res://assets_improved/pixel_kit/buildings.json",
+	var atlas_file := FileAccess.open("res://assets_improved/pixel_kit_v3/atlases/buildings.json",
 			FileAccess.READ)
 	if atlas_file == null:
 		push_error("Buildings atlas metadata is missing")
@@ -46,7 +46,7 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		push_error("Buildings atlas metadata is invalid")
 		return false
 	var atlas_frames: Dictionary = atlas_json.get("frames", {})
-	var structures_file := FileAccess.open("res://assets_improved/pixel_kit/structures.json",
+	var structures_file := FileAccess.open("res://assets_improved/pixel_kit_v3/atlases/structures.json",
 			FileAccess.READ)
 	if structures_file == null:
 		push_error("Structures atlas metadata is missing")

@@ -6,8 +6,8 @@ const BOLT_SPEED := 680.0
 const STONE_SPEED := 220.0
 const BOULDER_SPEED := 155.0
 const TARGET_OFFSET := Vector2(0.0, -6.0)
-const SIEGE_ATLAS_PATH := "res://assets_improved/pixel_kit_v2/atlases/siege.png"
-const SIEGE_ATLAS_JSON_PATH := "res://assets_improved/pixel_kit_v2/atlases/siege.json"
+const SIEGE_ATLAS_PATH := "res://assets_improved/pixel_kit_v3/atlases/siege.png"
+const SIEGE_ATLAS_JSON_PATH := "res://assets_improved/pixel_kit_v3/atlases/siege.json"
 
 var target: Node2D
 var damage_amount := 0.0

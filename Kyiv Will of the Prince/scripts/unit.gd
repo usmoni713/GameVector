@@ -10,6 +10,7 @@ const WALL_CLIMB_DELAY := 5.0
 const TOWER_CLIMB_DELAY := 2.0
 const ENEMY_WALL_CLIMB_DELAY := 1.0
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
+const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 
 var faction: StringName = &"defender"
 var unit_kind: StringName = &"shield"
@@ -222,12 +223,11 @@ func create_unit_sprite() -> void:
 	unit_sprite.scale = Vector2.ONE * sprite_scale_override
 	unit_sprite.position = sprite_offset_override
 	if unit_kind == &"enemy_catapult":
-		# Осадная машина — отдельный спрайт из папки siege
-		unit_sprite.texture = load("res://assets_improved/pixel_native/siege/catapult.png")
+		unit_sprite.texture = PixelThemeScript.frame_texture(&"siege", "catapult/0")
 		unit_sprite.scale = Vector2(0.6, 0.6) * sprite_scale_override
 		return
 	if unit_kind == &"enemy_trebuchet":
-		unit_sprite.texture = load("res://assets_improved/pixel_native/siege/trebuchet.png")
+		unit_sprite.texture = PixelThemeScript.frame_texture(&"siege", "trebuchet/0")
 		unit_sprite.scale = Vector2(0.55, 0.55) * sprite_scale_override
 		return
 	# Генерал и чемпион врага — тяжёлая конница с отличиями: генерал крупнее и
@@ -270,8 +270,8 @@ func create_unit_sprite() -> void:
 ## ---------- Атлас спрайтов v2 (пехота 32×32, конница 48×48) ----------
 
 const V2_FRAME_SIZE := 48.0
-const V2_ATLAS_PATH := "res://assets_improved/sprites_v2/units_atlas.png"
-const V2_ATLAS_JSON_PATH := "res://assets_improved/sprites_v2/units_atlas.json"
+const V2_ATLAS_PATH := "res://assets_improved/pixel_kit_v3/atlases/units_atlas.png"
+const V2_ATLAS_JSON_PATH := "res://assets_improved/pixel_kit_v3/atlases/units_atlas.json"
 ## Пехота v2: фигура ~21px против ~27px у старых спрайтов 32×32 (замер по
 ## непрозрачным пикселям) — увеличиваем, чтобы размер на поле сохранился.
 ## Конница/обозы v2 рисованы в тех же 48×48 клетках, что и старые файлы.
@@ -1068,6 +1068,8 @@ func _tick_visuals(delta: float) -> void:
 		facing_sample_timer = fposmod(facing_sample_timer, 0.12)
 	if v2_active:
 		_update_v2_frame(walking)
+	else:
+		_update_siege_sprite_frame()
 	var bob := (sin(walk_phase) * 1.6) if walking and not v2_active else 0.0
 	var lift_target := -9.0 * (1.0 if on_wall else wall_climb_progress)
 	visual_lift = lerpf(visual_lift, lift_target, minf(1.0, delta * 9.0))
@@ -1080,6 +1082,20 @@ func _tick_visuals(delta: float) -> void:
 		unit_sprite.modulate = Color(1.8, 0.5, 0.5)
 	else:
 		unit_sprite.modulate = v2_tint if v2_active else Color(1.0, 1.0, 1.0)
+
+
+func _update_siege_sprite_frame() -> void:
+	var frame_name := ""
+	match unit_kind:
+		&"enemy_catapult":
+			frame_name = "catapult"
+		&"enemy_trebuchet":
+			frame_name = "trebuchet"
+	if frame_name.is_empty():
+		return
+	var frame_index := "1" if attack_anim > 0.0 else "0"
+	unit_sprite.texture = PixelThemeScript.frame_texture(
+			&"siege", frame_name + "/" + frame_index)
 
 
 ## Выбор кадра атласа v2 по состоянию: выпад → урон → шаг → покой.

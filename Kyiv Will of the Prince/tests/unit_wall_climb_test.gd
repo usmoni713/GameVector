@@ -172,8 +172,12 @@ func _run() -> void:
 		_finish_test(1, game, unit, target)
 		return
 	var ladder := map_renderer.siege_ladders.get(climb_cell) as Sprite2D
+	var ladder_texture := ladder.texture as AtlasTexture if ladder != null else null
 	if ladder == null or not ladder.visible \
-			or ladder.texture != preload("res://assets_improved/pixel_native/siege/ladder.png") \
+			or ladder_texture == null \
+			or ladder_texture.atlas.resource_path \
+					!= "res://assets_improved/pixel_kit_v3/atlases/siege.png" \
+			or ladder_texture.region.size != Vector2(12.0, 40.0) \
 			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL \
 			or map_renderer.siege_ladders.has(outer_tower_cell) \
 			or map_renderer.siege_ladders.has(inner_tower_cell) \

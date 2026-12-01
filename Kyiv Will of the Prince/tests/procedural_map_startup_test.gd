@@ -24,7 +24,7 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
-	for frame_key in ["ground/field/0", "reed/0", "bridge/0", "bridge/1"]:
+	for frame_key in ["ground/grass/0", "reeds/0", "ground/woodfloor/0"]:
 		if not renderer.frames.has(frame_key):
 			push_error("Map renderer did not load expected atlas frame: %s" % frame_key)
 			get_tree().quit(1)

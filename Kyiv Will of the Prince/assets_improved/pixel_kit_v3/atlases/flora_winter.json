@@ -1,0 +1,2323 @@
+{
+ "meta": {
+  "image": "flora_winter.png",
+  "size": {
+   "w": 1024,
+   "h": 68
+  },
+  "scale": 1,
+  "normal_map": "flora_winter_n.png",
+  "v3": "winter set: same layout/keys as flora"
+ },
+ "frames": {
+  "tree/oak2": {
+   "frame": {
+    "x": 284,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/oak2/s0": {
+   "frame": {
+    "x": 149,
+    "y": 1,
+    "w": 26,
+    "h": 24
+   },
+   "anim": "tree_oak2_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/oak2/s1": {
+   "frame": {
+    "x": 176,
+    "y": 1,
+    "w": 26,
+    "h": 24
+   },
+   "anim": "tree_oak2_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/oak2/s2": {
+   "frame": {
+    "x": 203,
+    "y": 1,
+    "w": 26,
+    "h": 24
+   },
+   "anim": "tree_oak2_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/oak2/s3": {
+   "frame": {
+    "x": 230,
+    "y": 1,
+    "w": 26,
+    "h": 24
+   },
+   "anim": "tree_oak2_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/birch": {
+   "frame": {
+    "x": 700,
+    "y": 1,
+    "w": 22,
+    "h": 22
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/birch/s0": {
+   "frame": {
+    "x": 375,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_birch_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/birch/s1": {
+   "frame": {
+    "x": 400,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_birch_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/birch/s2": {
+   "frame": {
+    "x": 425,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_birch_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/birch/s3": {
+   "frame": {
+    "x": 450,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_birch_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/apple": {
+   "frame": {
+    "x": 723,
+    "y": 1,
+    "w": 22,
+    "h": 22
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/apple/s0": {
+   "frame": {
+    "x": 475,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_apple_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/apple/s1": {
+   "frame": {
+    "x": 500,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_apple_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/apple/s2": {
+   "frame": {
+    "x": 525,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_apple_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/apple/s3": {
+   "frame": {
+    "x": 550,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_apple_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_s": {
+   "frame": {
+    "x": 983,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/pine_s/s0": {
+   "frame": {
+    "x": 907,
+    "y": 1,
+    "w": 18,
+    "h": 16
+   },
+   "anim": "tree_pine_s_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_s/s1": {
+   "frame": {
+    "x": 926,
+    "y": 1,
+    "w": 18,
+    "h": 16
+   },
+   "anim": "tree_pine_s_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_s/s2": {
+   "frame": {
+    "x": 945,
+    "y": 1,
+    "w": 18,
+    "h": 16
+   },
+   "anim": "tree_pine_s_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_s/s3": {
+   "frame": {
+    "x": 964,
+    "y": 1,
+    "w": 18,
+    "h": 16
+   },
+   "anim": "tree_pine_s_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_l": {
+   "frame": {
+    "x": 746,
+    "y": 1,
+    "w": 22,
+    "h": 22
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/pine_l/s0": {
+   "frame": {
+    "x": 575,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_pine_l_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_l/s1": {
+   "frame": {
+    "x": 600,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_pine_l_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_l/s2": {
+   "frame": {
+    "x": 625,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_pine_l_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/pine_l/s3": {
+   "frame": {
+    "x": 650,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "anim": "tree_pine_l_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/willow": {
+   "frame": {
+    "x": 257,
+    "y": 1,
+    "w": 26,
+    "h": 24
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/willow/s0": {
+   "frame": {
+    "x": 33,
+    "y": 1,
+    "w": 28,
+    "h": 24
+   },
+   "anim": "tree_willow_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/willow/s1": {
+   "frame": {
+    "x": 62,
+    "y": 1,
+    "w": 28,
+    "h": 24
+   },
+   "anim": "tree_willow_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/willow/s2": {
+   "frame": {
+    "x": 91,
+    "y": 1,
+    "w": 28,
+    "h": 24
+   },
+   "anim": "tree_willow_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/willow/s3": {
+   "frame": {
+    "x": 120,
+    "y": 1,
+    "w": 28,
+    "h": 24
+   },
+   "anim": "tree_willow_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/dead": {
+   "frame": {
+    "x": 886,
+    "y": 1,
+    "w": 20,
+    "h": 20
+   },
+   "category": "tree",
+   "blocks": true
+  },
+  "tree/dead/s0": {
+   "frame": {
+    "x": 794,
+    "y": 1,
+    "w": 22,
+    "h": 20
+   },
+   "anim": "tree_dead_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/dead/s1": {
+   "frame": {
+    "x": 817,
+    "y": 1,
+    "w": 22,
+    "h": 20
+   },
+   "anim": "tree_dead_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/dead/s2": {
+   "frame": {
+    "x": 840,
+    "y": 1,
+    "w": 22,
+    "h": 20
+   },
+   "anim": "tree_dead_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tree/dead/s3": {
+   "frame": {
+    "x": 863,
+    "y": 1,
+    "w": 22,
+    "h": 20
+   },
+   "anim": "tree_dead_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/berry": {
+   "frame": {
+    "x": 540,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/berry/s0": {
+   "frame": {
+    "x": 84,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_berry_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/berry/s1": {
+   "frame": {
+    "x": 103,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_berry_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/berry/s2": {
+   "frame": {
+    "x": 122,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_berry_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/berry/s3": {
+   "frame": {
+    "x": 141,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_berry_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/blue": {
+   "frame": {
+    "x": 557,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/blue/s0": {
+   "frame": {
+    "x": 160,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_blue_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/blue/s1": {
+   "frame": {
+    "x": 179,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_blue_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/blue/s2": {
+   "frame": {
+    "x": 198,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_blue_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/blue/s3": {
+   "frame": {
+    "x": 217,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_blue_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/flower": {
+   "frame": {
+    "x": 574,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/flower/s0": {
+   "frame": {
+    "x": 236,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_flower_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/flower/s1": {
+   "frame": {
+    "x": 255,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_flower_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/flower/s2": {
+   "frame": {
+    "x": 274,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_flower_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/flower/s3": {
+   "frame": {
+    "x": 293,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_flower_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/heather": {
+   "frame": {
+    "x": 591,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/heather/s0": {
+   "frame": {
+    "x": 312,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_heather_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/heather/s1": {
+   "frame": {
+    "x": 331,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_heather_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/heather/s2": {
+   "frame": {
+    "x": 350,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_heather_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/heather/s3": {
+   "frame": {
+    "x": 369,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_heather_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/thorn": {
+   "frame": {
+    "x": 608,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/thorn/s0": {
+   "frame": {
+    "x": 388,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_thorn_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/thorn/s1": {
+   "frame": {
+    "x": 407,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_thorn_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/thorn/s2": {
+   "frame": {
+    "x": 426,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_thorn_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/thorn/s3": {
+   "frame": {
+    "x": 445,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_thorn_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/fern": {
+   "frame": {
+    "x": 625,
+    "y": 29,
+    "w": 16,
+    "h": 14
+   },
+   "category": "bush",
+   "slow": 1.4
+  },
+  "bush/fern/s0": {
+   "frame": {
+    "x": 464,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_fern_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/fern/s1": {
+   "frame": {
+    "x": 483,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_fern_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/fern/s2": {
+   "frame": {
+    "x": 502,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_fern_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "bush/fern/s3": {
+   "frame": {
+    "x": 521,
+    "y": 29,
+    "w": 18,
+    "h": 14
+   },
+   "anim": "bush_fern_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/0": {
+   "frame": {
+    "x": 99,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/white/0/0/s0": {
+   "frame": {
+    "x": 411,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/0/s1": {
+   "frame": {
+    "x": 422,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/0/s2": {
+   "frame": {
+    "x": 433,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/0/s3": {
+   "frame": {
+    "x": 444,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/1": {
+   "frame": {
+    "x": 108,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/white/0/1/s0": {
+   "frame": {
+    "x": 455,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/1/s1": {
+   "frame": {
+    "x": 466,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/1/s2": {
+   "frame": {
+    "x": 477,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/0/1/s3": {
+   "frame": {
+    "x": 488,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_white_0_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/0": {
+   "frame": {
+    "x": 255,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/white/1/0/s0": {
+   "frame": {
+    "x": 675,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/0/s1": {
+   "frame": {
+    "x": 690,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/0/s2": {
+   "frame": {
+    "x": 705,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/0/s3": {
+   "frame": {
+    "x": 720,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/1": {
+   "frame": {
+    "x": 268,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/white/1/1/s0": {
+   "frame": {
+    "x": 735,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/1/s1": {
+   "frame": {
+    "x": 750,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/1/s2": {
+   "frame": {
+    "x": 765,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/white/1/1/s3": {
+   "frame": {
+    "x": 780,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_white_1_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/0": {
+   "frame": {
+    "x": 117,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/yellow/0/0/s0": {
+   "frame": {
+    "x": 499,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/0/s1": {
+   "frame": {
+    "x": 510,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/0/s2": {
+   "frame": {
+    "x": 521,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/0/s3": {
+   "frame": {
+    "x": 532,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/1": {
+   "frame": {
+    "x": 126,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/yellow/0/1/s0": {
+   "frame": {
+    "x": 543,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/1/s1": {
+   "frame": {
+    "x": 554,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/1/s2": {
+   "frame": {
+    "x": 565,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/0/1/s3": {
+   "frame": {
+    "x": 576,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_yellow_0_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/0": {
+   "frame": {
+    "x": 281,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/yellow/1/0/s0": {
+   "frame": {
+    "x": 795,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/0/s1": {
+   "frame": {
+    "x": 810,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/0/s2": {
+   "frame": {
+    "x": 825,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/0/s3": {
+   "frame": {
+    "x": 840,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/1": {
+   "frame": {
+    "x": 294,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/yellow/1/1/s0": {
+   "frame": {
+    "x": 855,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/1/s1": {
+   "frame": {
+    "x": 870,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/1/s2": {
+   "frame": {
+    "x": 885,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/yellow/1/1/s3": {
+   "frame": {
+    "x": 900,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_yellow_1_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/0": {
+   "frame": {
+    "x": 135,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/red/0/0/s0": {
+   "frame": {
+    "x": 587,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/0/s1": {
+   "frame": {
+    "x": 598,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/0/s2": {
+   "frame": {
+    "x": 609,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/0/s3": {
+   "frame": {
+    "x": 620,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/1": {
+   "frame": {
+    "x": 144,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/red/0/1/s0": {
+   "frame": {
+    "x": 631,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/1/s1": {
+   "frame": {
+    "x": 642,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/1/s2": {
+   "frame": {
+    "x": 653,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/0/1/s3": {
+   "frame": {
+    "x": 664,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_red_0_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/0": {
+   "frame": {
+    "x": 307,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/red/1/0/s0": {
+   "frame": {
+    "x": 915,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/0/s1": {
+   "frame": {
+    "x": 930,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/0/s2": {
+   "frame": {
+    "x": 945,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/0/s3": {
+   "frame": {
+    "x": 960,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/1": {
+   "frame": {
+    "x": 320,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/red/1/1/s0": {
+   "frame": {
+    "x": 975,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/1/s1": {
+   "frame": {
+    "x": 990,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/1/s2": {
+   "frame": {
+    "x": 1005,
+    "y": 29,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/red/1/1/s3": {
+   "frame": {
+    "x": 1,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_red_1_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/0": {
+   "frame": {
+    "x": 153,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/blue/0/0/s0": {
+   "frame": {
+    "x": 675,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/0/s1": {
+   "frame": {
+    "x": 686,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/0/s2": {
+   "frame": {
+    "x": 697,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/0/s3": {
+   "frame": {
+    "x": 708,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/1": {
+   "frame": {
+    "x": 162,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/blue/0/1/s0": {
+   "frame": {
+    "x": 719,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/1/s1": {
+   "frame": {
+    "x": 730,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/1/s2": {
+   "frame": {
+    "x": 741,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/0/1/s3": {
+   "frame": {
+    "x": 752,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_blue_0_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/0": {
+   "frame": {
+    "x": 333,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/blue/1/0/s0": {
+   "frame": {
+    "x": 15,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/0/s1": {
+   "frame": {
+    "x": 30,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/0/s2": {
+   "frame": {
+    "x": 45,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/0/s3": {
+   "frame": {
+    "x": 60,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/1": {
+   "frame": {
+    "x": 346,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/blue/1/1/s0": {
+   "frame": {
+    "x": 75,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/1/s1": {
+   "frame": {
+    "x": 90,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/1/s2": {
+   "frame": {
+    "x": 105,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/blue/1/1/s3": {
+   "frame": {
+    "x": 120,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_blue_1_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/0": {
+   "frame": {
+    "x": 171,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/purple/0/0/s0": {
+   "frame": {
+    "x": 763,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/0/s1": {
+   "frame": {
+    "x": 774,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/0/s2": {
+   "frame": {
+    "x": 785,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/0/s3": {
+   "frame": {
+    "x": 796,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/1": {
+   "frame": {
+    "x": 180,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "flower"
+  },
+  "flower/purple/0/1/s0": {
+   "frame": {
+    "x": 807,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/1/s1": {
+   "frame": {
+    "x": 818,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/1/s2": {
+   "frame": {
+    "x": 829,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/0/1/s3": {
+   "frame": {
+    "x": 840,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "flower_purple_0_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/0": {
+   "frame": {
+    "x": 359,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/purple/1/0/s0": {
+   "frame": {
+    "x": 135,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/0/s1": {
+   "frame": {
+    "x": 150,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/0/s2": {
+   "frame": {
+    "x": 165,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/0/s3": {
+   "frame": {
+    "x": 180,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/1": {
+   "frame": {
+    "x": 372,
+    "y": 46,
+    "w": 12,
+    "h": 12
+   },
+   "category": "flower"
+  },
+  "flower/purple/1/1/s0": {
+   "frame": {
+    "x": 195,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/1/s1": {
+   "frame": {
+    "x": 210,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/1/s2": {
+   "frame": {
+    "x": 225,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "flower/purple/1/1/s3": {
+   "frame": {
+    "x": 240,
+    "y": 46,
+    "w": 14,
+    "h": 12
+   },
+   "anim": "flower_purple_1_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/0": {
+   "frame": {
+    "x": 189,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/green/0/s0": {
+   "frame": {
+    "x": 851,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/0/s1": {
+   "frame": {
+    "x": 862,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/0/s2": {
+   "frame": {
+    "x": 873,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/0/s3": {
+   "frame": {
+    "x": 884,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/1": {
+   "frame": {
+    "x": 198,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/green/1/s0": {
+   "frame": {
+    "x": 895,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/1/s1": {
+   "frame": {
+    "x": 906,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/1/s2": {
+   "frame": {
+    "x": 917,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/1/s3": {
+   "frame": {
+    "x": 928,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/2": {
+   "frame": {
+    "x": 207,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/green/2/s0": {
+   "frame": {
+    "x": 939,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_2_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/2/s1": {
+   "frame": {
+    "x": 950,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_2_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/2/s2": {
+   "frame": {
+    "x": 961,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_2_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/green/2/s3": {
+   "frame": {
+    "x": 972,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_green_2_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/0": {
+   "frame": {
+    "x": 216,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/dry/0/s0": {
+   "frame": {
+    "x": 983,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/0/s1": {
+   "frame": {
+    "x": 994,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/0/s2": {
+   "frame": {
+    "x": 1005,
+    "y": 46,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/0/s3": {
+   "frame": {
+    "x": 1,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/1": {
+   "frame": {
+    "x": 225,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/dry/1/s0": {
+   "frame": {
+    "x": 11,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/1/s1": {
+   "frame": {
+    "x": 22,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/1/s2": {
+   "frame": {
+    "x": 33,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/1/s3": {
+   "frame": {
+    "x": 44,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/2": {
+   "frame": {
+    "x": 234,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   },
+   "category": "grass"
+  },
+  "tuft/dry/2/s0": {
+   "frame": {
+    "x": 55,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_2_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/2/s1": {
+   "frame": {
+    "x": 66,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_2_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/2/s2": {
+   "frame": {
+    "x": 77,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_2_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "tuft/dry/2/s3": {
+   "frame": {
+    "x": 88,
+    "y": 59,
+    "w": 10,
+    "h": 8
+   },
+   "anim": "tuft_dry_2_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "mushroom/red": {
+   "frame": {
+    "x": 243,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   }
+  },
+  "mushroom/brown": {
+   "frame": {
+    "x": 252,
+    "y": 59,
+    "w": 8,
+    "h": 8
+   }
+  },
+  "reeds/0": {
+   "frame": {
+    "x": 66,
+    "y": 29,
+    "w": 8,
+    "h": 16
+   },
+   "category": "water_plant"
+  },
+  "reeds/0/s0": {
+   "frame": {
+    "x": 1000,
+    "y": 1,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_0_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/0/s1": {
+   "frame": {
+    "x": 1011,
+    "y": 1,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_0_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/0/s2": {
+   "frame": {
+    "x": 1,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_0_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/0/s3": {
+   "frame": {
+    "x": 11,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_0_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/1": {
+   "frame": {
+    "x": 75,
+    "y": 29,
+    "w": 8,
+    "h": 16
+   },
+   "category": "water_plant"
+  },
+  "reeds/1/s0": {
+   "frame": {
+    "x": 22,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_1_sway",
+   "frame_index": 0,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/1/s1": {
+   "frame": {
+    "x": 33,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_1_sway",
+   "frame_index": 1,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/1/s2": {
+   "frame": {
+    "x": 44,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_1_sway",
+   "frame_index": 2,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "reeds/1/s3": {
+   "frame": {
+    "x": 55,
+    "y": 29,
+    "w": 10,
+    "h": 16
+   },
+   "anim": "reeds_1_sway",
+   "frame_index": 3,
+   "note": "wind sway (play ping-pong ~4 fps)"
+  },
+  "lily/0": {
+   "frame": {
+    "x": 385,
+    "y": 46,
+    "w": 12,
+    "h": 10
+   },
+   "category": "water_overlay"
+  },
+  "lily/1": {
+   "frame": {
+    "x": 398,
+    "y": 46,
+    "w": 12,
+    "h": 10
+   },
+   "category": "water_overlay"
+  },
+  "obj/boulder": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 32,
+    "h": 28
+   },
+   "category": "interactive",
+   "blocks": true,
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "note": "blocks pathing"
+  },
+  "obj/rock_cluster": {
+   "frame": {
+    "x": 769,
+    "y": 1,
+    "w": 24,
+    "h": 20
+   },
+   "category": "interactive",
+   "blocks": true,
+   "footprint_tiles": [
+    2,
+    1
+   ]
+  },
+  "obj/mound": {
+   "frame": {
+    "x": 309,
+    "y": 1,
+    "w": 32,
+    "h": 22
+   },
+   "category": "interactive",
+   "slow": 1.6,
+   "footprint_tiles": [
+    2,
+    1
+   ],
+   "note": "earth bump: passable, slows units"
+  },
+  "obj/log": {
+   "frame": {
+    "x": 642,
+    "y": 29,
+    "w": 32,
+    "h": 12
+   },
+   "category": "interactive",
+   "slow": 1.3,
+   "footprint_tiles": [
+    2,
+    1
+   ],
+   "note": "units climb over it"
+  },
+  "obj/thicket": {
+   "frame": {
+    "x": 675,
+    "y": 1,
+    "w": 24,
+    "h": 22
+   },
+   "category": "interactive",
+   "slow": 2.0,
+   "footprint_tiles": [
+    2,
+    2
+   ],
+   "note": "dense thorns: passable but very slow"
+  },
+  "obj/mud_pit": {
+   "frame": {
+    "x": 342,
+    "y": 1,
+    "w": 32,
+    "h": 22
+   },
+   "category": "interactive",
+   "slow": 2.2,
+   "footprint_tiles": [
+    2,
+    1
+   ],
+   "note": "slows units"
+  }
+ }
+}

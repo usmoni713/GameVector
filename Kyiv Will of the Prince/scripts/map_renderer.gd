@@ -6,10 +6,8 @@ extends Node2D
 ## Старая статичная карта castle_map_wood.png полностью удалена.
 
 const TILE_SIZE := 32.0
-const KIT_ROOT := "res://assets_improved/pixel_kit"
-const SIEGE_ROOT := "res://assets_improved/pixel_native/siege"
-const LADDER_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/siege/ladder.png")
+const KIT_ROOT := "res://assets_improved/pixel_kit_v3/atlases"
+const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
@@ -71,7 +69,7 @@ func add_siege_ladder(cell: Vector2i,
 		return
 	var ladder := Sprite2D.new()
 	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
-	ladder.texture = LADDER_TEXTURE
+	ladder.texture = PixelThemeScript.frame_texture(&"siege", "ladder")
 	ladder.position = world_map.to_world(cell)
 	var approach_direction := approach_cell - cell
 	if abs(approach_direction.x) > abs(approach_direction.y):
@@ -113,7 +111,7 @@ func _load_atlases() -> void:
 	frames.clear()
 	atlas_textures.clear()
 	blob_lookup.clear()
-	for atlas_name in ["terrain", "props", "structures", "buildings"]:
+	for atlas_name in ["terrain", "props", "structures", "buildings", "flora"]:
 		var texture_path := "%s/%s.png" % [KIT_ROOT, atlas_name]
 		var json_path := "%s/%s.json" % [KIT_ROOT, atlas_name]
 		if not ResourceLoader.exists(texture_path) or not FileAccess.file_exists(json_path):
@@ -143,6 +141,7 @@ func _render_static() -> void:
 	water_cells.clear()
 	var terrain_img := _atlas_image("terrain")
 	var props_img := _atlas_image("props")
+	var flora_img := _atlas_image("flora")
 	var structures_img := _atlas_image("structures")
 	var buildings_img := _atlas_image("buildings")
 	if terrain_img == null:
@@ -153,7 +152,7 @@ func _render_static() -> void:
 	for y in map_height:
 		for x in map_width:
 			_blit_cell(img, terrain_img, structures_img, rng, x, y)
-	_blit_water_edge_reeds(img, terrain_img, rng)
+	_blit_water_edge_reeds(img, flora_img, rng)
 	if structures_img != null:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
@@ -239,7 +238,7 @@ func _blit_cell(img: Image, terrain_img: Image, structures_img: Image,
 			else:
 				_blit_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
 		WorldMap.Tile.FIELD:
-			_blit_key(img, terrain_img, "ground/field/%d" % ground_variant, dst)
+			_blit_key(img, terrain_img, "ground/dirt/%d" % ground_variant, dst)
 		WorldMap.Tile.BUILDING:
 			# Основание под готовым спрайтом здания.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
@@ -273,9 +272,9 @@ func _bridge_key_for_cell(x: int, y: int) -> String:
 	return "bridge/0" if vertical_water >= horizontal_water else "bridge/1"
 
 
-func _blit_water_edge_reeds(img: Image, terrain_img: Image,
+func _blit_water_edge_reeds(img: Image, flora_img: Image,
 		rng: RandomNumberGenerator) -> void:
-	if not frames.has("reed/0"):
+	if flora_img == null or not frames.has("reeds/0"):
 		return
 	var blocked_tiles: Array[int] = [
 		WorldMap.Tile.ROAD, WorldMap.Tile.GATE, WorldMap.Tile.BRIDGE,
@@ -293,12 +292,12 @@ func _blit_water_edge_reeds(img: Image, terrain_img: Image,
 					or world_map.get_tile(x, y + 1) == WorldMap.Tile.WATER
 			if not touches_water or rng.randf() >= 0.22:
 				continue
-			var key := "reed/%d" % rng.randi_range(0, 1)
+			var key := "reeds/%d" % rng.randi_range(0, 1)
 			var reed_frame: Rect2 = frames[key]
 			var dst := Vector2i(
 					x * CELL + roundi((CELL - reed_frame.size.x) * 0.5),
 					(y + 1) * CELL - int(reed_frame.size.y))
-			_safe_blit(img, terrain_img, reed_frame, dst)
+			_safe_blit(img, flora_img, reed_frame, dst)
 
 
 func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst: Vector2i) -> void:
@@ -582,21 +581,20 @@ func add_siege_equipment(wave: int, p_width: int, p_height: int) -> void:
 	var root := get_node("SiegeEquipment")
 	for node in root.get_children():
 		(node as Sprite2D).visible = false
-	var siege_root := SIEGE_ROOT + "/"
 	var equipment := [
-		["ram.png", Vector2(p_width * TILE_SIZE * 0.42, 70.0)],
-		["siege_tower_red.png", Vector2(p_width * TILE_SIZE * 0.58, 95.0)],
+		["ram/0", Vector2(p_width * TILE_SIZE * 0.42, 70.0)],
+		["siege_tower/red", Vector2(p_width * TILE_SIZE * 0.58, 95.0)],
 	]
 	if wave >= 2:
-		equipment.append(["catapult.png", Vector2(90.0, p_height * TILE_SIZE * 0.25)])
+		equipment.append(["catapult/0", Vector2(90.0, p_height * TILE_SIZE * 0.25)])
 	if wave >= 4:
-		equipment.append(["trebuchet.png",
+		equipment.append(["trebuchet/0",
 				Vector2(p_width * TILE_SIZE - 110.0, p_height * TILE_SIZE * 0.28)])
 	for index in equipment.size():
 		var item: Array = equipment[index]
 		var sprite := root.get_node(names[index]) as Sprite2D
 		if sprite.texture == null:
-			sprite.texture = load(siege_root + item[0])
+			sprite.texture = PixelThemeScript.frame_texture(&"siege", str(item[0]))
 		sprite.position = item[1]
 		sprite.scale = Vector2(0.9, 0.9)
 		sprite.z_index = 1

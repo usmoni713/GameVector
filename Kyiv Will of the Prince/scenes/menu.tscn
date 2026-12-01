@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="5_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="5_theme"]
 
 [sub_resource type="StyleBoxFlat" id="MainPanelStyle"]
 bg_color = Color(0, 0, 0, 0)
