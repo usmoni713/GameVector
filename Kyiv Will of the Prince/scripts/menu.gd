@@ -371,7 +371,7 @@ func _layout_dialogs() -> void:
 			minf(560.0, maxf(1.0, viewport_size.y - 32.0)))
 	main_panel.custom_minimum_size = main_size
 	main_panel.size = main_size
-	var buttons_center_y := minf(viewport_size.y * 0.68, viewport_size.y - 90.0)
+	var buttons_center_y := minf(viewport_size.y * 0.73, viewport_size.y - 90.0)
 	main_panel.position = Vector2(
 			maxf(0.0, (viewport_size.x - main_size.x) * 0.5),
 			maxf(0.0, buttons_center_y - 146.0))
