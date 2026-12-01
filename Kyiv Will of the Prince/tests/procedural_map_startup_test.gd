@@ -35,11 +35,18 @@ func _run_test() -> void:
 		push_error("Map renderer did not load the v3 terrain detail atlas")
 		get_tree().quit(1)
 		return
-	for tile in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
-		if not _castle_cell_matches_grass(renderer, world_map, int(tile)):
-			push_error("Castle interior tile %d must render as clean grass" % int(tile))
-			get_tree().quit(1)
-			return
+	if not _castle_cell_matches_grass(renderer, world_map, WorldMap.Tile.COURTYARD):
+		push_error("Castle courtyard must render as clean grass")
+		get_tree().quit(1)
+		return
+	if not _castle_house_paths_reach_gate(world_map):
+		push_error("Every castle house must have a trail connected to the gate road")
+		get_tree().quit(1)
+		return
+	if not _castle_house_door_is_visible_path(renderer, world_map):
+		push_error("Generated trails to castle houses must be visibly distinct from grass")
+		get_tree().quit(1)
+		return
 	var oversized_source := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	oversized_source.fill(Color.RED)
 	var fitted_cell := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
@@ -132,3 +139,72 @@ func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	return rendered_cell.get_data() == expected_grass.get_data()
+
+
+func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:
+	var house_count := 0
+	for building in world_map.buildings:
+		if not bool(building.get("residence", false)):
+			continue
+		house_count += 1
+		var door_cell: Vector2i = building["door_cell"]
+		if world_map.get_tile(door_cell.x, door_cell.y) != WorldMap.Tile.ROAD \
+				or not _castle_road_reaches_gate(world_map, door_cell):
+			return false
+	return house_count > 0
+
+
+func _castle_road_reaches_gate(world_map: WorldMap, start: Vector2i) -> bool:
+	var queue: Array[Vector2i] = [start]
+	var visited: Dictionary = {start: true}
+	var gates := world_map.gate_cells.duplicate()
+	gates.append_array(world_map.inner_gate_cells)
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var next_cell: Vector2i = current + offset
+			if gates.has(next_cell):
+				return true
+			if visited.has(next_cell) \
+					or world_map.get_tile(next_cell.x, next_cell.y) != WorldMap.Tile.ROAD:
+				continue
+			visited[next_cell] = true
+			queue.append(next_cell)
+	return false
+
+
+func _castle_house_door_is_visible_path(renderer: MapRenderer, world_map: WorldMap) -> bool:
+	var target := Vector2i(-1, -1)
+	for building in world_map.buildings:
+		if not bool(building.get("residence", false)):
+			continue
+		target = building["door_cell"]
+		if world_map.get_tile(target.x, target.y) == WorldMap.Tile.ROAD:
+			break
+		target = Vector2i(-1, -1)
+	if target.x < 0:
+		return false
+
+	var terrain_img := renderer._atlas_image("terrain")
+	var details_img := renderer._atlas_image("terrain_details")
+	var structures_img := renderer._atlas_image("structures")
+	var render_rng := RandomNumberGenerator.new()
+	render_rng.seed = 987
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 654
+	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
+			false, Image.FORMAT_RGBA8)
+	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
+			render_rng, detail_rng, target.x, target.y)
+	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
+			16, 16))
+	for variant in 4:
+		var frame: Rect2 = renderer.frames["ground/grass/%d" % variant]
+		var grass := terrain_img.get_region(Rect2i(
+				int(frame.position.x), int(frame.position.y),
+				int(frame.size.x), int(frame.size.y)))
+		if grass.get_width() != 16 or grass.get_height() != 16:
+			grass.resize(16, 16, Image.INTERPOLATE_NEAREST)
+		if rendered_cell.get_data() == grass.get_data():
+			return false
+	return true

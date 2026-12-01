@@ -247,15 +247,19 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
 	var wood_variant := rng.randi_range(0, 2)
-	if inside_castle and tile not in [WorldMap.Tile.WATER, WorldMap.Tile.BRIDGE]:
-		_blit_cell_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
-		return
 	var grass_key := "ground/grass/%d" % ground_variant
 	if moisture >= 0.60 and frames.has("ground/grass_wet/%d" % ground_variant):
 		grass_key = "ground/grass_wet/%d" % ground_variant
 	var trampled_key := "ground/grass_trampled/%d" % ground_variant
 	if not frames.has(trampled_key):
 		trampled_key = grass_key
+	if inside_castle and tile not in [WorldMap.Tile.WATER, WorldMap.Tile.BRIDGE]:
+		if tile in [WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
+			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
+			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
+		else:
+			_blit_cell_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+		return
 	match tile:
 		WorldMap.Tile.DRY_GRASS:
 			_blit_cell_key(img, terrain_img, "ground/dry_grass/%d" % ground_variant, dst)
