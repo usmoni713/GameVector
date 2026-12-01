@@ -3,16 +3,24 @@ extends Control
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const MenuButtonBitmapLabelScript = preload("res://scripts/menu_button_bitmap_label.gd")
+const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const MAIN_MENU_BUTTON_PATH := "MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout/"
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 
 var slot_panel: PanelContainer
+var slot_panel_title: Label
+var new_game_slots_panel: PanelContainer
+var load_slots_scroll: ScrollContainer
+var save_manager: SaveManager
+var slot_card_buttons: Array[Button] = []
+var slot_card_shields: Array[TextureRect] = []
+var slot_card_plus_labels: Array[Label] = []
+var slot_card_status_labels: Array[Label] = []
 var setup_panel: PanelContainer
 var main_panel: PanelContainer
 var modal_shade: ColorRect
 var difficulty_button: OptionButton
 var size_button: OptionButton
-var slot_button: OptionButton
 var tutorial_check: CheckButton
 var fast_resources_check: CheckButton
 var campaign_check: CheckButton
@@ -27,6 +35,7 @@ var menu_title_glyphs: Dictionary = {}
 var sky_elapsed := 130.0
 var sky_redraw_timer := 0.0
 var pending_slot_load := 0
+var selected_new_game_slot := 1
 var scene_loading := false
 var scene_load_finishing := false
 const DAY_CYCLE_SECONDS := 180.0
@@ -84,15 +93,19 @@ func _ready() -> void:
 	loading_error_label = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/ErrorLabel")
 	loading_back_button = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/BackButton")
 	slot_panel = get_node("SlotsPanel")
+	slot_panel_title = get_node("SlotsPanel/Margin/Layout/Title") as Label
+	new_game_slots_panel = get_node("SlotsPanel/Margin/Layout/SlotCardsBox") as PanelContainer
+	load_slots_scroll = get_node("SlotsPanel/Margin/Layout/Scroll") as ScrollContainer
+	save_manager = SaveManagerScript.new()
 	setup_panel = get_node("SetupPanel")
 	difficulty_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") as OptionButton
 	size_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/MapSizeRow/MapSize") as OptionButton
-	slot_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow/SaveSlot") as OptionButton
 	waves_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/WavesRow/Waves") as OptionButton
 	tutorial_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/Tutorial") as CheckButton
 	fast_resources_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/FastResources") as CheckButton
 	campaign_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/Campaign") as CheckButton
 	_populate_setup_options()
+	_create_slot_cards()
 	if Engine.is_editor_hint():
 		_fit_castle_layer()
 		_update_castle_tint()
@@ -105,8 +118,10 @@ func _ready() -> void:
 		slot_row.get_node("LoadButton").pressed.connect(load_slot.bind(slot))
 		slot_row.get_node("DeleteButton").pressed.connect(delete_slot.bind(slot))
 	get_node("SlotsPanel/Margin/Layout/BackButton").pressed.connect(_close_dialogs)
-	get_node("SetupPanel/Margin/Layout/Actions/StartButton").pressed.connect(confirm_new_game)
-	get_node("SetupPanel/Margin/Layout/Actions/BackButton").pressed.connect(_close_dialogs)
+	get_node("SetupPanel/Margin/Layout/ActionsBox/Actions/StartButton").pressed.connect(
+			confirm_new_game)
+	get_node("SetupPanel/Margin/Layout/ActionsBox/Actions/BackButton").pressed.connect(
+			_back_to_slot_picker)
 	loading_back_button.pressed.connect(_cancel_scene_loading)
 	get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton").pressed.connect(start_new_game)
 	get_node(MAIN_MENU_BUTTON_PATH + "LoadGameButton").pressed.connect(show_slots)
@@ -122,8 +137,6 @@ func _populate_setup_options() -> void:
 		difficulty_button.add_item(value)
 	for value in ["Малая", "Средняя", "Большая"]:
 		size_button.add_item(value)
-	for value in ["Слот 1", "Слот 2", "Слот 3"]:
-		slot_button.add_item(value)
 	for value in ["5", "7", "10", "Без лимита"]:
 		waves_check.add_item(value)
 
@@ -347,20 +360,138 @@ func _apply_menu_theme() -> void:
 	}
 	for button_name in main_menu_button_skins:
 		var button := get_node(MAIN_MENU_BUTTON_PATH + button_name) as Button
-		var button_skin: String = main_menu_button_skins[button_name]
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			button.add_theme_stylebox_override(state,
-					PixelThemeScript.panel_style(&"ui",
-							"button/%s/%s" % [button_skin, state]))
-		button.add_theme_stylebox_override("focus",
-				PixelThemeScript.panel_style(&"ui",
-						"button/%s/hover" % button_skin))
-		for color_name in ["font_color", "font_hover_color", "font_pressed_color",
-				"font_disabled_color"]:
-			button.add_theme_color_override(color_name, Color.TRANSPARENT)
-		var bitmap_label := MenuButtonBitmapLabelScript.new()
-		bitmap_label.configure(button.text, menu_title_glyphs)
-		button.add_child(bitmap_label)
+		_apply_colored_button_skin(button, str(main_menu_button_skins[button_name]))
+		_apply_bitmap_button_font(button)
+	var setup_button_skins := {"StartButton": "green", "BackButton": "wood"}
+	for button_name in setup_button_skins:
+		var button := get_node(
+				"SetupPanel/Margin/Layout/ActionsBox/Actions/" + button_name) as Button
+		_apply_colored_button_skin(button, str(setup_button_skins[button_name]))
+		_apply_bitmap_button_font(button)
+	for slot in range(1, 4):
+		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
+		_apply_colored_button_skin(slot_row.get_node("LoadButton") as Button, "wood")
+		_apply_colored_button_skin(slot_row.get_node("DeleteButton") as Button, "red")
+
+
+func _apply_colored_button_skin(button: Button, skin: String) -> void:
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state,
+				PixelThemeScript.panel_style(&"ui", "button/%s/%s" % [skin, state]))
+	button.add_theme_stylebox_override("focus",
+			PixelThemeScript.panel_style(&"ui", "button/%s/hover" % skin))
+
+
+func _apply_bitmap_button_font(button: Button) -> void:
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_disabled_color"]:
+		button.add_theme_color_override(color_name, Color.TRANSPARENT)
+	var bitmap_label := MenuButtonBitmapLabelScript.new()
+	bitmap_label.configure(button.text, menu_title_glyphs)
+	button.add_child(bitmap_label)
+
+
+func _create_slot_cards() -> void:
+	var cards := get_node("SlotsPanel/Margin/Layout/SlotCardsBox/SlotCards") as HBoxContainer
+	var card_skins := ["green", "wood", "red"]
+	for slot in range(1, 4):
+		var card := Button.new()
+		card.name = "Slot%d" % slot
+		card.custom_minimum_size = Vector2(112.0, 144.0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.focus_mode = Control.FOCUS_ALL
+		_apply_colored_button_skin(card, card_skins[slot - 1])
+
+		var content := VBoxContainer.new()
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.alignment = BoxContainer.ALIGNMENT_CENTER
+		content.add_theme_constant_override("separation", 2)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		var shield := TextureRect.new()
+		shield.custom_minimum_size = Vector2(74.0, 88.0)
+		shield.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		shield.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shield.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		shield.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var plus_label := Label.new()
+		plus_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		plus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		plus_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		plus_label.add_theme_font_size_override("font_size", 30)
+		plus_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.58))
+		plus_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02))
+		plus_label.add_theme_constant_override("outline_size", 3)
+		plus_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shield.add_child(plus_label)
+
+		var status := Label.new()
+		status.custom_minimum_size = Vector2(0.0, 20.0)
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		status.add_theme_font_size_override("font_size", 14)
+		status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+		content.add_child(shield)
+		content.add_child(status)
+		card.add_child(content)
+		cards.add_child(card)
+		slot_card_buttons.append(card)
+		slot_card_shields.append(shield)
+		slot_card_plus_labels.append(plus_label)
+		slot_card_status_labels.append(status)
+		if not Engine.is_editor_hint():
+			card.pressed.connect(_on_new_game_slot_pressed.bind(slot))
+
+
+func _refresh_slot_cards() -> void:
+	for index in range(slot_card_buttons.size()):
+		var slot := index + 1
+		var occupied := save_manager.has_save(slot)
+		slot_card_buttons[index].disabled = occupied
+		slot_card_buttons[index].tooltip_text = (
+				"Слот занят: выберите его в разделе загрузки."
+				if occupied else "Создать новую игру в слоте %d" % slot)
+		var shield_color := "black" if occupied else "brown"
+		var shield_state := "disabled" if occupied else "normal"
+		slot_card_shields[index].texture = PixelThemeScript.frame_texture(
+				&"game_buttons",
+				"blank/shield/%s/%s" % [shield_color, shield_state])
+		slot_card_plus_labels[index].text = "ЗАНЯТ" if occupied else "+"
+		slot_card_plus_labels[index].add_theme_font_size_override(
+				"font_size", 11 if occupied else 30)
+		slot_card_plus_labels[index].add_theme_color_override(
+				"font_color", Color(0.72, 0.72, 0.68) if occupied
+						else Color(1.0, 0.9, 0.58))
+		slot_card_status_labels[index].text = "Слот %d" % slot
+
+
+func _refresh_load_slots() -> void:
+	for slot in range(1, 4):
+		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
+		var occupied := save_manager.has_save(slot)
+		var load_button := slot_row.get_node("LoadButton") as Button
+		load_button.text = "Загрузить слот %d" % slot if occupied else "Пустой слот %d" % slot
+		load_button.disabled = not occupied
+		var delete_button := slot_row.get_node("DeleteButton") as Button
+		delete_button.disabled = not occupied
+
+
+func _on_new_game_slot_pressed(slot: int) -> void:
+	if save_manager.has_save(slot):
+		_refresh_slot_cards()
+		return
+	selected_new_game_slot = slot
+	Sfx.play("ui_open_panel")
+	_show_dialog(setup_panel)
+
+
+func _back_to_slot_picker() -> void:
+	Sfx.play("ui_close_panel")
+	slot_panel_title.text = "Выберите свободный щит"
+	new_game_slots_panel.visible = true
+	load_slots_scroll.visible = false
+	_refresh_slot_cards()
+	_show_dialog(slot_panel)
 
 
 func _layout_dialogs() -> void:
@@ -376,7 +507,7 @@ func _layout_dialogs() -> void:
 			maxf(0.0, (viewport_size.x - main_size.x) * 0.5),
 			maxf(0.0, buttons_center_y - 146.0))
 	var slot_size := Vector2(
-			minf(460.0, available_width), minf(300.0, available_height))
+			minf(460.0, available_width), minf(320.0, available_height))
 	slot_panel.custom_minimum_size = slot_size
 	slot_panel.size = slot_size
 	slot_panel.position = Vector2(
@@ -411,7 +542,11 @@ func add_menu_button(parent: Container, text: String, callback: Callable,
 
 func start_new_game() -> void:
 	Sfx.play("ui_open_panel")
-	_show_dialog(setup_panel)
+	slot_panel_title.text = "Выберите свободный щит"
+	new_game_slots_panel.visible = true
+	load_slots_scroll.visible = false
+	_refresh_slot_cards()
+	_show_dialog(slot_panel)
 
 
 func _show_dialog(dialog: PanelContainer) -> void:
@@ -430,10 +565,14 @@ func _close_dialogs() -> void:
 
 
 func confirm_new_game() -> void:
+	if save_manager.has_save(selected_new_game_slot):
+		push_warning("Cannot start a new game in occupied slot %d." % selected_new_game_slot)
+		start_new_game()
+		return
 	pending_config = {
 		"difficulty": difficulty_button.selected,
 		"map_size": size_button.selected,
-		"save_slot": slot_button.selected + 1,
+		"save_slot": selected_new_game_slot,
 		"wave_count": [5, 7, 10, 0][waves_check.selected],
 		"tutorial": tutorial_check.button_pressed,
 		"fast_resources": fast_resources_check.button_pressed,
@@ -502,6 +641,8 @@ func _finish_scene_loading() -> void:
 func _show_scene_loading_error(message: String) -> void:
 	scene_loading = false
 	scene_load_finishing = false
+	pending_slot_load = 0
+	pending_config.clear()
 	loading_status_label.visible = false
 	loading_error_label.text = message
 	loading_error_label.visible = true
@@ -511,17 +652,21 @@ func _show_scene_loading_error(message: String) -> void:
 
 func _cancel_scene_loading() -> void:
 	pending_slot_load = 0
+	pending_config.clear()
 	loading_overlay.visible = false
 	_close_dialogs()
 
 
 func show_slots() -> void:
 	Sfx.play("ui_open_panel")
+	slot_panel_title.text = "Слоты сохранения"
+	new_game_slots_panel.visible = false
+	load_slots_scroll.visible = true
+	_refresh_load_slots()
 	_show_dialog(slot_panel)
 
 
 func load_slot(slot: int) -> void:
-	var save_manager: SaveManager = load("res://scripts/save_manager.gd").new()
 	if save_manager.load_game(slot).is_empty():
 		return
 	pending_config.clear()
@@ -530,8 +675,10 @@ func load_slot(slot: int) -> void:
 
 
 func delete_slot(slot: int) -> void:
-	var save_manager: SaveManager = load("res://scripts/save_manager.gd").new()
-	save_manager.delete_game(slot)
+	if not save_manager.delete_game(slot):
+		push_warning("Could not delete save slot %d." % slot)
+	_refresh_slot_cards()
+	_refresh_load_slots()
 
 
 func quit_game() -> void:

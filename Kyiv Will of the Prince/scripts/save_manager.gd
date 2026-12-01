@@ -16,6 +16,10 @@ func save_game(slot: int, data: Dictionary) -> bool:
 	return true
 
 
+func has_save(slot: int) -> bool:
+	return FileAccess.file_exists("%s/slot_%d.json" % [SAVE_DIRECTORY, slot])
+
+
 func load_game(slot: int) -> Dictionary:
 	var path := "%s/slot_%d.json" % [SAVE_DIRECTORY, slot]
 	if not FileAccess.file_exists(path):

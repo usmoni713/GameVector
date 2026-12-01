@@ -1,0 +1,103 @@
+extends Node
+
+const MenuScene := preload("res://scenes/menu.tscn")
+const GameScene := preload("res://scenes/main.tscn")
+const MenuScript := preload("res://scripts/menu.gd")
+const SaveManagerScript := preload("res://scripts/save_manager.gd")
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var save_manager = SaveManagerScript.new()
+	var test_slot := 1000000000 + int(Time.get_ticks_usec() % 100000)
+	while save_manager.has_save(test_slot):
+		test_slot += 1
+
+	var menu := MenuScene.instantiate() as Control
+	add_child(menu)
+	await get_tree().process_frame
+	var cards := menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox/SlotCards")
+	if cards.get_child_count() != 3:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"New-game slot picker must show three shields")
+		return
+
+	menu.call("start_new_game")
+	if not menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox").visible:
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"New-game button must open the shield slot picker")
+		return
+
+	var free_card: Button
+	for card in cards.get_children():
+		if not card.disabled:
+			free_card = card
+			break
+	if free_card != null:
+		var selected_slot := int(str(free_card.name).trim_prefix("Slot"))
+		free_card.pressed.emit()
+		if not menu.get_node("SetupPanel").visible \
+				or int(menu.get("selected_new_game_slot")) != selected_slot:
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"Selecting a free shield must open setup for that slot")
+			return
+	menu.queue_free()
+	await get_tree().process_frame
+
+	MenuScript.pending_config = {
+		"difficulty": 0,
+		"map_size": 0,
+		"save_slot": test_slot,
+		"wave_count": 5,
+		"tutorial": true,
+		"fast_resources": false,
+		"campaign_mode": false
+	}
+	var game := GameScene.instantiate()
+	get_tree().root.add_child(game)
+	for attempt in range(20):
+		if save_manager.has_save(test_slot):
+			break
+		await get_tree().process_frame
+	if not save_manager.has_save(test_slot):
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"Starting a new game must create its initial save")
+		return
+	var saved_data: Dictionary = save_manager.load_game(test_slot)
+	if int(saved_data.get("map_size", -1)) != 0:
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"Initial save must retain the selected game setup")
+		return
+	if not MenuScript.pending_config.is_empty():
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"New-game setup must be consumed after starting")
+		return
+	if not save_manager.delete_game(test_slot):
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"Test save cleanup failed")
+		return
+	if save_manager.has_save(test_slot):
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"Deleted test save must no longer occupy its slot")
+		return
+
+	_finish_test(save_manager, test_slot, null, game, 0,
+			"New-game slot flow and initial save test passed")
+
+
+func _finish_test(save_manager: Object, slot: int, menu: Node, game: Node,
+		exit_code: int, message: String) -> void:
+	if save_manager.has_save(slot):
+		save_manager.delete_game(slot)
+	if is_instance_valid(menu):
+		menu.queue_free()
+	if is_instance_valid(game):
+		game.queue_free()
+	if exit_code == 0:
+		print(message)
+	else:
+		push_error(message)
+	get_tree().quit(exit_code)

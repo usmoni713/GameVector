@@ -66,6 +66,7 @@ var wave := 0
 var build_time := 45.0
 var current_phase := &"build"
 var active_save_slot := 1
+var save_new_game_on_start := false
 var paused := false
 var paused_by_menu := false
 var score := 0
@@ -142,6 +143,8 @@ func _ready() -> void:
 	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
+	if save_new_game_on_start:
+		call_deferred("_save_initial_game")
 
 
 ## DEV-галерея меню (U/I/P): показывает все меню поверх 2D-сцены для просмотра
@@ -181,6 +184,8 @@ func apply_pending_setup() -> void:
 	tutorial_enabled = bool(config["tutorial"])
 	fast_resources_enabled = bool(config["fast_resources"])
 	campaign_mode = bool(config.get("campaign_mode", false))
+	save_new_game_on_start = true
+	menu_script.pending_config.clear()
 
 
 func create_ui() -> void:
@@ -330,7 +335,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("game_help"):
 			hud.toggle_help()
 		elif event.is_action_pressed("game_save"):
-			save_slot(1)
+			save_slot(active_save_slot)
 		elif event.is_action_pressed("game_debug"):
 			toggle_debug()
 		elif event.is_action_pressed("game_next_wave"):
@@ -1027,6 +1032,11 @@ func restart_current_game() -> void:
 	deployment_menu.begin_deployment()
 	queue_redraw()
 	update_ui()
+
+
+func _save_initial_game() -> void:
+	save_new_game_on_start = false
+	save_slot(active_save_slot)
 
 
 func save_slot(slot: int) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
@@ -173,6 +173,38 @@ border_width_left = 0
 border_width_top = 0
 border_width_right = 0
 border_width_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="SlotCardsPanelStyle"]
+bg_color = Color(0.08, 0.13, 0.18, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.67, 0.42, 0.92)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="SetupActionsPanelStyle"]
+bg_color = Color(0.08, 0.13, 0.18, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.67, 0.42, 0.86)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
 border_color = Color(0.82, 0.67, 0.42, 0)
 
 [node name="Menu" type="Control"]
@@ -315,6 +347,17 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Слоты сохранения"
 horizontal_alignment = 1
+
+[node name="SlotCardsBox" type="PanelContainer" parent="SlotsPanel/Margin/Layout"]
+visible = false
+custom_minimum_size = Vector2(0, 174)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SlotCardsPanelStyle")
+
+[node name="SlotCards" type="HBoxContainer" parent="SlotsPanel/Margin/Layout/SlotCardsBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="SlotsPanel/Margin/Layout"]
 custom_minimum_size = Vector2(0, 48)
@@ -479,23 +522,6 @@ theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 
-[node name="SaveSlotRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow"]
-custom_minimum_size = Vector2(130, 0)
-layout_mode = 2
-text = "Сохранение"
-
-[node name="SaveSlot" type="OptionButton" parent="SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("MainMenuButtonNormal")
-theme_override_styles/hover = SubResource("MainMenuButtonHover")
-theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
-theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
-theme_override_styles/focus = SubResource("MainMenuButtonHover")
-
 [node name="WavesRow" type="HBoxContainer" parent="SetupPanel/Margin/Layout/OptionsScroll/Options"]
 layout_mode = 2
 
@@ -544,10 +570,14 @@ theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Поход Владимира (политический курс)"
 
-[node name="Actions" type="HBoxContainer" parent="SetupPanel/Margin/Layout"]
+[node name="ActionsBox" type="PanelContainer" parent="SetupPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SetupActionsPanelStyle")
+
+[node name="Actions" type="HBoxContainer" parent="SetupPanel/Margin/Layout/ActionsBox"]
 layout_mode = 2
 
-[node name="StartButton" type="Button" parent="SetupPanel/Margin/Layout/Actions"]
+[node name="StartButton" type="Button" parent="SetupPanel/Margin/Layout/ActionsBox/Actions"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -564,7 +594,7 @@ theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Начать игру"
 
-[node name="BackButton" type="Button" parent="SetupPanel/Margin/Layout/Actions"]
+[node name="BackButton" type="Button" parent="SetupPanel/Margin/Layout/ActionsBox/Actions"]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 3
