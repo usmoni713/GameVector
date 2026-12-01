@@ -12,13 +12,13 @@ const NAV_CELL_SIZE := 16
 const NAV_CELLS_PER_TILE := 2
 
 ## Ограничения размеров замка в клетках; фактическая форма и площадь меняются.
-const CASTLE_MIN_AREA_CELLS := 1800
-const CASTLE_MAX_AREA_CELLS := 2300
+const CASTLE_MIN_AREA_CELLS := 2300
+const CASTLE_MAX_AREA_CELLS := 2800
 ## Запретная для воды и деревьев зона вокруг замка — 8 клеток от стен.
 const CASTLE_WALL_CLEARANCE_CELLS := 8
 ## Максимальные полуразмеры контура (сохраняют совместимость со старым API).
-const CASTLE_HALF_W := 34
-const CASTLE_HALF_H := 24
+const CASTLE_HALF_W := 40
+const CASTLE_HALF_H := 28
 const CASTLE_SHAPES := ["pentagon", "square", "rectangle", "hexagon", "octagon"]
 
 enum Tile {

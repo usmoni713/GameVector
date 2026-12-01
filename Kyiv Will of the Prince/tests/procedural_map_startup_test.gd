@@ -18,6 +18,10 @@ func _run_test() -> void:
 		push_error("Main scene did not generate and assign its procedural map")
 		get_tree().quit(1)
 		return
+	if world_map.castle_wall_size().x < 49:
+		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
+		get_tree().quit(1)
+		return
 
 	var sprite := renderer.get_node("MapSprite") as Sprite2D
 	if sprite.texture == null:
