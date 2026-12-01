@@ -5,6 +5,7 @@ extends RefCounted
 const KIND_ROUND := "round_stone"
 const CASTLE_WALL_CLEARANCE := 4
 const GATE_TOWER_BUILDING_CLEARANCE := 6
+const MAX_WALL_TOWER_SPAN := 36.0
 const CASTLE_BUILDING_SPACING := 1
 const WAREHOUSE_BUILDING_SPACING := 2
 const GATEHOUSE_DEPTH := 7
@@ -143,6 +144,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 
 	for vertex in map.castle_wall_vertices():
 		map.towers.append({"cell": vertex, "kind": KIND_ROUND, "size": "large"})
+	for tower_cell in _midpoint_wall_tower_cells(map):
+		map.towers.append({"cell": tower_cell, "kind": KIND_ROUND, "size": "large"})
 	for tower_cell in _gatehouse_tower_cells(map):
 		map.towers.append({"cell": tower_cell, "kind": KIND_ROUND, "size": "large"})
 
@@ -201,6 +204,44 @@ func _gatehouse_tower_cells(map: WorldMap) -> Array[Vector2i]:
 		Vector2i(map.inner_gate_cells[0].x - 3, inner_gate_y),
 		Vector2i(map.inner_gate_cells[1].x + 3, inner_gate_y),
 	]
+
+
+func _midpoint_wall_tower_cells(map: WorldMap) -> Array[Vector2i]:
+	var tower_cells: Array[Vector2i] = []
+	var wall_cells := map.castle_wall_cells()
+	var vertices := map.castle_wall_vertices()
+	for index in vertices.size():
+		var start: Vector2i = vertices[index]
+		var finish: Vector2i = vertices[(index + 1) % vertices.size()]
+		var direction := Vector2(finish - start)
+		if direction.length() <= MAX_WALL_TOWER_SPAN \
+				or _wall_segment_contains_gate(start, finish, direction, map.gate_cells):
+			continue
+		var midpoint := Vector2(start).lerp(Vector2(finish), 0.5)
+		var nearest_cell := Vector2i(-1, -1)
+		var nearest_distance := INF
+		for cell in wall_cells:
+			if map.get_tile(cell.x, cell.y) != WorldMap.Tile.WALL:
+				continue
+			var distance := Vector2(cell).distance_squared_to(midpoint)
+			if distance < nearest_distance:
+				nearest_cell = cell
+				nearest_distance = distance
+		if nearest_cell.x >= 0:
+			tower_cells.append(nearest_cell)
+	return tower_cells
+
+
+func _wall_segment_contains_gate(start: Vector2i, finish: Vector2i,
+		direction: Vector2, gate_cells: Array[Vector2i]) -> bool:
+	var length_squared := direction.length_squared()
+	for gate_cell in gate_cells:
+		var gate_offset := Vector2(gate_cell - start)
+		var projection := clampf(gate_offset.dot(direction) / length_squared, 0.0, 1.0)
+		var closest_point := Vector2(start) + direction * projection
+		if closest_point.distance_squared_to(Vector2(gate_cell)) <= 1.0:
+			return true
+	return false
 
 
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,

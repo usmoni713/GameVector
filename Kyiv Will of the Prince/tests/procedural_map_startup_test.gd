@@ -48,6 +48,10 @@ func _run_test() -> void:
 		push_error("Castle sections must remain valid across supported map sizes and shapes")
 		get_tree().quit(1)
 		return
+	if not _castle_midpoint_towers_are_present(world_map):
+		push_error("Long castle walls must have enlarged midpoint towers")
+		get_tree().quit(1)
+		return
 	if not _castle_clearance_has_no_nature_or_water(world_map):
 		push_error("Water, trees, bushes, and rocks must stay outside the castle wall buffer")
 		get_tree().quit(1)
@@ -68,6 +72,13 @@ func _run_test() -> void:
 		return
 	if not _expanded_wall_frames_render_at_cell_scale(renderer):
 		push_error("Expanded stone wall textures must exist and align to the map cell")
+		get_tree().quit(1)
+		return
+	var expanded_tower_frame: Rect2 = renderer.frames["tower_exp/round"]
+	var wall_frame: Rect2 = renderer.frames["wall_exp_stone/15"]
+	if expanded_tower_frame.size.x * MapRenderer.TOWER_RENDER_SCALE \
+			< wall_frame.size.x * MapRenderer.WALL_RENDER_SCALE * 2.4:
+		push_error("Expanded castle towers must be proportionally larger than wall segments")
 		get_tree().quit(1)
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
@@ -464,11 +475,38 @@ func _castle_sections_survive_map_sizes() -> bool:
 			push_error("Castle sections failed for shape %s and seed %d" % [
 					test_map.castle_shape, test_case["seed"]])
 			return false
+		if not _castle_midpoint_towers_are_present(test_map):
+			push_error("Castle wall midpoint towers failed for shape %s and seed %d" % [
+					test_map.castle_shape, test_case["seed"]])
+			return false
 		if int(test_case["width"]) == 192:
 			test_map.prepare_navigation()
 			if not _navigation_data_is_prepared(test_map):
 				push_error("Largest supported map did not prepare navigation data")
 				return false
+	return true
+
+
+func _castle_midpoint_towers_are_present(world_map: WorldMap) -> bool:
+	var midpoint_cells := CastleGenerator.new()._midpoint_wall_tower_cells(world_map)
+	var vertices := world_map.castle_wall_vertices()
+	if world_map.towers.size() != vertices.size() + midpoint_cells.size() + 4:
+		return false
+	if world_map.castle_shape in ["square", "rectangle"] and midpoint_cells.is_empty():
+		return false
+	var wall_cells := world_map.castle_wall_cells()
+	for cell in midpoint_cells:
+		if not wall_cells.has(cell) \
+				or world_map.get_tile(cell.x, cell.y) != WorldMap.Tile.WALL:
+			return false
+		var found_tower := false
+		for tower in world_map.towers:
+			if tower.get("cell", Vector2i(-1, -1)) == cell \
+					and str(tower.get("size", "")) == "large":
+				found_tower = true
+				break
+		if not found_tower:
+			return false
 	return true
 
 
@@ -533,10 +571,14 @@ func _castle_buildings_respect_wall_clearance(world_map: WorldMap) -> bool:
 		for x in world_map.columns:
 			if world_map.get_tile(x, y) == WorldMap.Tile.WALL:
 				walls.append(Vector2i(x, y))
-	var towers := world_map.towers
 	var gatehouse_towers: Array[Vector2i] = []
-	for index in range(world_map.castle_wall_vertices().size(), towers.size()):
-		gatehouse_towers.append(towers[index]["cell"])
+	if world_map.gate_cells.size() == 2 and world_map.inner_gate_cells.size() == 2:
+		gatehouse_towers = [
+			world_map.gate_cells[0] + Vector2i.LEFT * 3,
+			world_map.gate_cells[1] + Vector2i.RIGHT * 3,
+			world_map.inner_gate_cells[0] + Vector2i.LEFT * 3,
+			world_map.inner_gate_cells[1] + Vector2i.RIGHT * 3,
+		]
 	for building in world_map.buildings:
 		var building_cell: Vector2i = building["cell"]
 		for dy in int(building.get("h", 1)):

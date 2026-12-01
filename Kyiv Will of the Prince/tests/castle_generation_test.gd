@@ -60,8 +60,10 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var structure_frames: Dictionary = structures_json.get("frames", {})
 	var standard_tower_data: Dictionary = structure_frames.get("tower_std/round", {})
 	var expanded_tower_data: Dictionary = structure_frames.get("tower_exp/round", {})
+	var wall_frame_data: Dictionary = structure_frames.get("wall_exp_stone/15", {})
 	var standard_tower_frame: Dictionary = standard_tower_data.get("frame", {})
 	var expanded_tower_frame: Dictionary = expanded_tower_data.get("frame", {})
+	var wall_frame: Dictionary = wall_frame_data.get("frame", {})
 	var gate_data: Dictionary = structure_frames.get("gate_std/wood_open", {})
 	var gate_frame: Dictionary = gate_data.get("frame", {})
 	if int(gate_frame.get("w", 0)) != 2 * MapRenderer.CELL \
@@ -71,6 +73,13 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	if int(expanded_tower_frame.get("w", 0)) <= int(standard_tower_frame.get("w", 0)) \
 			or int(expanded_tower_frame.get("h", 0)) <= int(standard_tower_frame.get("h", 0)):
 		push_error("Expanded castle tower sprite must be larger than the standard one")
+		return false
+	var rendered_tower_width := roundi(
+			float(expanded_tower_frame.get("w", 0)) * MapRenderer.TOWER_RENDER_SCALE)
+	var rendered_wall_width := roundi(
+			float(wall_frame.get("w", 0)) * MapRenderer.WALL_RENDER_SCALE)
+	if rendered_wall_width <= 0 or rendered_tower_width < rendered_wall_width * 2.4:
+		push_error("Expanded castle towers must be proportionally larger than wall segments")
 		return false
 	var bounds := map.castle_cell_bounds()
 	var castle_wall_buffer: Dictionary = map.castle_wall_buffer_cells()
@@ -118,8 +127,13 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			push_error("A tree spawned inside the castle's wall clearance zone")
 			return false
 	var vertices := map.castle_wall_vertices()
-	if vertices.size() < 4 or map.towers.size() != vertices.size() + 4:
-		push_error("Every castle corner and both gatehouse sides must have towers")
+	var midpoint_tower_cells := CastleGenerator.new()._midpoint_wall_tower_cells(map)
+	if vertices.size() < 4 \
+			or map.towers.size() != vertices.size() + midpoint_tower_cells.size() + 4:
+		push_error("Castle corners, long wall midpoints, and gatehouse sides must have towers")
+		return false
+	if map.castle_shape in ["square", "rectangle"] and midpoint_tower_cells.is_empty():
+		push_error("Long castle walls must receive midpoint towers")
 		return false
 	if map.cities[0].get("shape", "") != map.castle_shape:
 		push_error("Castle city metadata does not match its generated shape")
@@ -146,6 +160,17 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 				return false
 		elif map.get_tile(cell.x, cell.y) != WorldMap.Tile.WALL:
 			push_error("A castle wall segment is missing")
+			return false
+	for midpoint_cell in midpoint_tower_cells:
+		var found_tower := false
+		for tower in map.towers:
+			if tower["cell"] == midpoint_cell and str(tower.get("size", "")) == "large":
+				found_tower = true
+				break
+		if not wall_cells.has(midpoint_cell) \
+				or map.get_tile(midpoint_cell.x, midpoint_cell.y) != WorldMap.Tile.WALL \
+				or not found_tower:
+			push_error("A long castle wall is missing its midpoint tower")
 			return false
 	if not _wall_loop_is_connected(wall_cells):
 		push_error("Castle wall ring is disconnected")
