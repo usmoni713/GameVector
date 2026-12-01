@@ -155,15 +155,22 @@ func _apply_editor_preview() -> void:
 		"HelpButton": "icon/help",
 		"UnitsButton": "icon/population",
 		"CouncilButton": "icon/castle",
+		"MessageInboxButton": "icon/scroll",
+		"PauseButton": "icon/pause",
 		"SaveSlot1": "icon/save", "SaveSlot2": "icon/save", "SaveSlot3": "icon/save",
 		"LoadSlot1": "icon/load", "LoadSlot2": "icon/load", "LoadSlot3": "icon/load"
 	}
 	for button_path in icon_buttons:
 		var button: Button
-		if button_path in ["RoutesButton", "HelpButton", "UnitsButton", "CouncilButton"]:
+		if button_path in [
+			"RoutesButton", "HelpButton", "UnitsButton", "CouncilButton",
+			"MessageInboxButton"
+		]:
 			button = get_node("HUDRoot/RightActionPanel/RightActionDock/" + button_path) as Button
 		elif button_path.begins_with("Save") or button_path.begins_with("Load"):
 			button = get_node("HUDRoot/SaveBar/" + button_path) as Button
+		elif button_path == "PauseButton":
+			button = get_node("HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons", icon_buttons[button_path])
 	for entry in [
@@ -785,6 +792,10 @@ func _build_message_center() -> void:
 	message_inbox_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/MessageInboxButton") as Button
 	message_inbox_button.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(message_inbox_button, "green")
+	if message_inbox_button.icon == null:
+		message_inbox_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/scroll")
+	message_inbox_button.custom_minimum_size = Vector2(184.0, 44.0)
 	message_inbox_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
 	_build_saved_messages_panel(hud_root)
@@ -1161,21 +1172,11 @@ func _build_speed_controls() -> void:
 	pause_button.theme = pixel_theme
 	PixelThemeScript.apply_button_skin(pause_button, "red")
 	pause_button.text = ""
-	pause_button.icon = _create_pause_icon()
+	pause_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/pause")
 	pause_button.custom_minimum_size = Vector2(42.0, 34.0)
 	pause_button.pressed.connect(_toggle_game_pause)
 	update_pause_button()
 	update_speed_buttons()
-
-
-func _create_pause_icon() -> Texture2D:
-	var image := Image.create(12, 18, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0.0, 0.0, 0.0, 0.0))
-	for y in range(2, 16):
-		for x in range(3, 9):
-			if x < 5 or x >= 7:
-				image.set_pixel(x, y, Color.BLACK)
-	return ImageTexture.create_from_image(image)
 
 
 func _set_game_speed(speed: float) -> void:

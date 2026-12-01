@@ -12,7 +12,7 @@ const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
 const TOWER_WALL_OUTSET_PIXELS := 3
-const FOG_FADE_RADIUS_CELLS := 4
+const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
 const FOG_EDGE_ALPHA := 0.12
 const FOG_FULL_ALPHA := 0.96
 
@@ -172,9 +172,28 @@ func _render_fog_of_war() -> void:
 	var image := Image.create_empty(map_width, map_height, false, Image.FORMAT_RGBA8)
 	var fog_color := Color(0.015, 0.02, 0.035)
 	var clear_color := Color(0.0, 0.0, 0.0, 0.0)
+	var fog_alphas := PackedFloat32Array()
+	fog_alphas.resize(map_width * map_height)
+	fog_alphas.fill(FOG_FULL_ALPHA)
 	for y in map_height:
 		for x in map_width:
-			var alpha := _fog_alpha_for_cell(Vector2i(x, y))
+			if world_map.castle_contains_cell(Vector2i(x, y)):
+				fog_alphas[y * map_width + x] = 0.0
+	for wall_cell in world_map.castle_wall_cells():
+		for dy in range(-FOG_FADE_RADIUS_CELLS, FOG_FADE_RADIUS_CELLS + 1):
+			for dx in range(-FOG_FADE_RADIUS_CELLS, FOG_FADE_RADIUS_CELLS + 1):
+				var distance_squared := dx * dx + dy * dy
+				if distance_squared >= FOG_FADE_RADIUS_CELLS * FOG_FADE_RADIUS_CELLS:
+					continue
+				var cell := wall_cell + Vector2i(dx, dy)
+				if cell.x < 0 or cell.y < 0 or cell.x >= map_width or cell.y >= map_height:
+					continue
+				var index := cell.y * map_width + cell.x
+				fog_alphas[index] = minf(fog_alphas[index],
+						_fog_alpha_for_distance_squared(distance_squared))
+	for y in map_height:
+		for x in map_width:
+			var alpha := fog_alphas[y * map_width + x]
 			image.set_pixel(x, y, clear_color if alpha <= 0.0 else Color(
 					fog_color.r, fog_color.g, fog_color.b, alpha))
 	if fog_overlay == null:
@@ -189,21 +208,11 @@ func _render_fog_of_war() -> void:
 	fog_overlay.visible = true
 
 
-func _fog_alpha_for_cell(cell: Vector2i) -> float:
-	if world_map.castle_contains_cell(cell):
-		return 0.0
-	var nearest_distance_squared := FOG_FADE_RADIUS_CELLS * FOG_FADE_RADIUS_CELLS
-	for dy in range(-FOG_FADE_RADIUS_CELLS, FOG_FADE_RADIUS_CELLS + 1):
-		for dx in range(-FOG_FADE_RADIUS_CELLS, FOG_FADE_RADIUS_CELLS + 1):
-			var distance_squared := dx * dx + dy * dy
-			if distance_squared >= nearest_distance_squared:
-				continue
-			if world_map.castle_contains_cell(cell + Vector2i(dx, dy)):
-				nearest_distance_squared = distance_squared
-	if nearest_distance_squared >= FOG_FADE_RADIUS_CELLS * FOG_FADE_RADIUS_CELLS:
+func _fog_alpha_for_distance_squared(distance_squared: int) -> float:
+	if distance_squared >= FOG_FADE_RADIUS_CELLS * FOG_FADE_RADIUS_CELLS:
 		return FOG_FULL_ALPHA
 	var distance_ratio := clampf(
-			sqrt(float(nearest_distance_squared)) / float(FOG_FADE_RADIUS_CELLS),
+			sqrt(float(distance_squared)) / float(FOG_FADE_RADIUS_CELLS),
 			0.0, 1.0)
 	var smooth_ratio := distance_ratio * distance_ratio * (3.0 - 2.0 * distance_ratio)
 	return lerpf(FOG_EDGE_ALPHA, FOG_FULL_ALPHA, smooth_ratio)

@@ -41,15 +41,13 @@ func _ready() -> void:
 				or panel_style.texture != wave_style.texture:
 			_fail("HUD panels must share the menu's pixel-art frame")
 			return
-	var pause_icon := hud.pause_button.icon as ImageTexture
+	var pause_icon := hud.pause_button.icon as AtlasTexture
 	if hud.pause_button.text != "" or hud.pause_button.icon == null \
-			or hud.pause_button.icon.get_width() != 12 \
-			or hud.pause_button.icon.get_height() != 18 \
-			or pause_icon == null \
-			or pause_icon.get_image().get_pixel(3, 5) != Color.BLACK \
-			or pause_icon.get_image().get_pixel(7, 5) != Color.BLACK \
-			or pause_icon.get_image().get_pixel(5, 5).a != 0.0:
-		_fail("The pause control must use the compact pause-bars icon")
+			or pause_icon == null or pause_icon.region.size != Vector2(16.0, 16.0):
+		_fail("The pause control must use the pixel-art pause icon")
+		return
+	if not (hud.message_inbox_button.icon is AtlasTexture):
+		_fail("The message inbox must use its pixel-art scroll icon")
 		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y
 	var squad_top := hud.squad_panel.get_global_rect().position.y

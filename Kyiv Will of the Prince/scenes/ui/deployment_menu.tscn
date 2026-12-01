@@ -50,9 +50,9 @@ text = "РАССТАНОВКА ВОЙСК"
 horizontal_alignment = 1
 
 [node name="Instructions" type="Label" parent="Screen/Panel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 76)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
-text = "Игра на паузе. Выберите отряд и щёлкните один раз по свободному месту внутри стен: все бойцы встанут квадратом."
+text = "Игра на паузе. Выберите отряд и щёлкните по месту внутри стен: бойцы встанут квадратом.\nКамера: WASD, перетаскивание ПКМ/средней кнопкой; колесо — масштаб."
 autowrap_mode = 3
 
 [node name="SwordsmanButton" type="Button" parent="Screen/Panel/Margin/Layout"]

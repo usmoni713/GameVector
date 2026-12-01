@@ -2,10 +2,14 @@ class_name InitialDeploymentMenu
 extends CanvasLayer
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const CAMERA_PAN_SPEED := 600.0
+const CAMERA_ZOOM_STEP := 1.1
 
 var game: Node2D
 var unit_commands: UnitCommandController
 var previous_tree_paused := false
+var previous_camera_process_mode := Node.PROCESS_MODE_INHERIT
+var camera_drag_button := MOUSE_BUTTON_NONE
 var backdrop: ColorRect
 var swordsman_button: Button
 var archer_button: Button
@@ -50,6 +54,9 @@ func setup(game_node: Node2D, controller: UnitCommandController) -> void:
 
 func begin_deployment() -> void:
 	previous_tree_paused = get_tree().paused
+	previous_camera_process_mode = game.camera.process_mode
+	game.camera.process_mode = Node.PROCESS_MODE_ALWAYS
+	camera_drag_button = MOUSE_BUTTON_NONE
 	unit_commands.selected_reserve_kind = &""
 	visible = true
 	game.hud.set_initial_deployment_mode(true)
@@ -66,6 +73,8 @@ func finish_deployment() -> void:
 		return
 	unit_commands.selected_reserve_kind = &""
 	visible = false
+	camera_drag_button = MOUSE_BUTTON_NONE
+	game.camera.process_mode = previous_camera_process_mode
 	game.hud.set_initial_deployment_mode(false)
 	game.map_renderer.reveal_entire_map()
 	get_tree().paused = previous_tree_paused
@@ -104,6 +113,62 @@ func _on_backdrop_gui_input(event: InputEvent) -> void:
 	else:
 		status_label.text = game.status_label.text
 	_refresh_ui()
+
+
+func _input(event: InputEvent) -> void:
+	if not visible or game == null:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT \
+				or event.button_index == MOUSE_BUTTON_MIDDLE:
+			if event.pressed:
+				if _is_over_deployment_panel(event.position):
+					return
+				camera_drag_button = event.button_index
+			elif camera_drag_button == event.button_index:
+				camera_drag_button = MOUSE_BUTTON_NONE
+			else:
+				return
+			get_viewport().set_input_as_handled()
+		elif event.pressed and (event.button_index == MOUSE_BUTTON_WHEEL_UP \
+				or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			if _is_over_deployment_panel(event.position):
+				return
+			var zoom_factor := CAMERA_ZOOM_STEP \
+					if event.button_index == MOUSE_BUTTON_WHEEL_UP \
+					else 1.0 / CAMERA_ZOOM_STEP
+			var zoom := clampf(game.camera.zoom.x * zoom_factor, 0.25, 2.2)
+			game.camera.zoom = Vector2(zoom, zoom)
+			game.camera.force_update_scroll()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and camera_drag_button != MOUSE_BUTTON_NONE:
+		game.camera.position -= event.relative / maxf(game.camera.zoom.x, 0.001)
+		game.camera.force_update_scroll()
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	if not visible or game == null:
+		return
+	var direction := Vector2.ZERO
+	if Input.is_action_pressed("camera_move_up"):
+		direction.y -= 1.0
+	if Input.is_action_pressed("camera_move_down"):
+		direction.y += 1.0
+	if Input.is_action_pressed("camera_move_left"):
+		direction.x -= 1.0
+	if Input.is_action_pressed("camera_move_right"):
+		direction.x += 1.0
+	if direction == Vector2.ZERO:
+		return
+	game.camera.position += direction.normalized() * CAMERA_PAN_SPEED * delta \
+			/ maxf(game.camera.zoom.x, 0.001)
+	game.camera.force_update_scroll()
+
+
+func _is_over_deployment_panel(screen_position: Vector2) -> bool:
+	var panel := get_node_or_null("Screen/Panel") as Control
+	return panel != null and panel.get_global_rect().has_point(screen_position)
 
 
 func _refresh_ui(_kind: StringName = &"", _remaining: int = 0) -> void:

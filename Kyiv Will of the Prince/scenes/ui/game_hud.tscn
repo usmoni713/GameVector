@@ -662,7 +662,7 @@ autowrap_mode = 3
 
 [node name="HelpLine16" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Снизу справа: скорость 1×, 2× или 3×. Слева — центр сообщений."
+text = "Снизу справа: скорость 1×, 2× или 3×. Слева — центр сообщений.\nВо время расстановки: камера — WASD, ПКМ/средняя кнопка — панорама, колесо — масштаб."
 autowrap_mode = 3
 
 [node name="SaveBar" type="HBoxContainer" parent="HUDRoot"]

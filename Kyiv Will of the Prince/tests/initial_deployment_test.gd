@@ -20,6 +20,29 @@ func _verify_initial_deployment(game: Node) -> void:
 		get_tree().quit(1)
 		return
 	var hud: GameHUD = game.hud
+	if game.camera.process_mode != Node.PROCESS_MODE_ALWAYS:
+		push_error("Camera movement must remain active during paused deployment")
+		get_tree().quit(1)
+		return
+	var camera_position_before_drag: Vector2 = game.camera.position
+	var drag_start := InputEventMouseButton.new()
+	drag_start.button_index = MOUSE_BUTTON_MIDDLE
+	drag_start.pressed = true
+	drag_start.position = Vector2(500.0, 350.0)
+	game.deployment_menu._input(drag_start)
+	var drag_motion := InputEventMouseMotion.new()
+	drag_motion.position = Vector2(540.0, 370.0)
+	drag_motion.relative = Vector2(40.0, 20.0)
+	game.deployment_menu._input(drag_motion)
+	var drag_end := InputEventMouseButton.new()
+	drag_end.button_index = MOUSE_BUTTON_MIDDLE
+	drag_end.pressed = false
+	drag_end.position = drag_motion.position
+	game.deployment_menu._input(drag_end)
+	if game.camera.position.distance_to(camera_position_before_drag) < 1.0:
+		push_error("Dragging the map must move the camera during deployment")
+		get_tree().quit(1)
+		return
 	if hud.command_panel.visible or hud.squad_panel.visible \
 			or hud.right_action_panel.visible or hud.save_bar.visible \
 			or hud.speed_panel.visible or not game.deployment_menu.swordsman_button.visible \
@@ -125,6 +148,7 @@ func _verify_initial_deployment(game: Node) -> void:
 		return
 	game.deployment_menu.finish_deployment()
 	if get_tree().paused or game.deployment_menu.visible \
+			or game.camera.process_mode != game.deployment_menu.previous_camera_process_mode \
 			or game.map_renderer.fog_overlay.visible \
 			or not hud.command_panel.visible or not hud.squad_panel.visible \
 			or not hud.right_action_panel.visible or not hud.speed_panel.visible:
