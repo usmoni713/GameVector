@@ -24,11 +24,29 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
-	for frame_key in ["ground/grass/0", "reeds/0", "ground/woodfloor/0"]:
+	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
+			"ground/grass_trampled/0", "decal/mud/0", "reeds/0",
+			"ground/woodfloor/0"]:
 		if not renderer.frames.has(frame_key):
 			push_error("Map renderer did not load expected atlas frame: %s" % frame_key)
 			get_tree().quit(1)
 			return
+	if not renderer.atlas_textures.has("terrain_details"):
+		push_error("Map renderer did not load the v3 terrain detail atlas")
+		get_tree().quit(1)
+		return
+	var oversized_source := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
+	oversized_source.fill(Color.RED)
+	var fitted_cell := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	var oversized_test_key := "__test/oversized_cell"
+	renderer.frames[oversized_test_key] = Rect2(0, 0, 32, 32)
+	renderer._blit_cell_key(fitted_cell, oversized_source, oversized_test_key, Vector2i.ZERO)
+	renderer.frames.erase(oversized_test_key)
+	if fitted_cell.get_width() != 16 or fitted_cell.get_height() != 16 \
+			or fitted_cell.get_pixel(15, 15).r < 0.99:
+		push_error("Larger texture frames must fit within one generated map cell")
+		get_tree().quit(1)
+		return
 	world_map.tiles[1][1] = WorldMap.Tile.BRIDGE
 	world_map.tiles[1][0] = WorldMap.Tile.ROAD
 	world_map.tiles[1][2] = WorldMap.Tile.ROAD

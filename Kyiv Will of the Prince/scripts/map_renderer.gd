@@ -114,7 +114,8 @@ func _load_atlases() -> void:
 	frames.clear()
 	atlas_textures.clear()
 	blob_lookup.clear()
-	for atlas_name in ["terrain", "props", "structures", "buildings", "flora"]:
+	for atlas_name in ["terrain", "terrain_details", "props", "structures", "buildings",
+			"flora"]:
 		var texture_path := "%s/%s.png" % [KIT_ROOT, atlas_name]
 		var json_path := "%s/%s.json" % [KIT_ROOT, atlas_name]
 		if not ResourceLoader.exists(texture_path) or not FileAccess.file_exists(json_path):
@@ -143,6 +144,7 @@ func _load_atlases() -> void:
 func _render_static() -> void:
 	water_cells.clear()
 	var terrain_img := _atlas_image("terrain")
+	var terrain_details_img := _atlas_image("terrain_details")
 	var props_img := _atlas_image("props")
 	var flora_img := _atlas_image("flora")
 	var structures_img := _atlas_image("structures")
@@ -152,9 +154,12 @@ func _render_static() -> void:
 	var img := Image.create_empty(map_width * CELL, map_height * CELL, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_map.seed_value + 777
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = world_map.seed_value + 991
 	for y in map_height:
 		for x in map_width:
-			_blit_cell(img, terrain_img, structures_img, rng, x, y)
+			_blit_cell(img, terrain_img, terrain_details_img, structures_img,
+					rng, detail_rng, x, y)
 	_blit_water_edge_reeds(img, flora_img, rng)
 	if structures_img != null:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
@@ -232,34 +237,47 @@ func _atlas_image(atlas_name: String) -> Image:
 	return image
 
 
-func _blit_cell(img: Image, terrain_img: Image, structures_img: Image,
-		rng: RandomNumberGenerator, x: int, y: int) -> void:
+func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
+		structures_img: Image, rng: RandomNumberGenerator,
+		detail_rng: RandomNumberGenerator, x: int, y: int) -> void:
 	var tile: int = world_map.get_tile(x, y)
 	var dst := Vector2i(x * CELL, y * CELL)
+	var moisture := _moisture_at(x, y)
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
 	var wood_variant := rng.randi_range(0, 2)
+	var grass_key := "ground/grass/%d" % ground_variant
+	if moisture >= 0.60 and frames.has("ground/grass_wet/%d" % ground_variant):
+		grass_key = "ground/grass_wet/%d" % ground_variant
+	var trampled_key := "ground/grass_trampled/%d" % ground_variant
+	if not frames.has(trampled_key):
+		trampled_key = grass_key
 	match tile:
 		WorldMap.Tile.DRY_GRASS:
-			_blit_key(img, terrain_img, "ground/dry_grass/%d" % ground_variant, dst)
+			_blit_cell_key(img, terrain_img, "ground/dry_grass/%d" % ground_variant, dst)
 			_blit_decal(img, terrain_img, rng, dst)
 		WorldMap.Tile.FOREST:
-			_blit_key(img, terrain_img, "ground/forest_floor/%d" % ground_variant, dst)
+			_blit_cell_key(img, terrain_img, "ground/forest_floor/%d" % ground_variant, dst)
 		WorldMap.Tile.DIRT:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
 		WorldMap.Tile.SAND:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			var sand_key := grass_key
+			var wet_sand_key := "ground/sand_wet/%d" % (ground_variant % 2)
+			if moisture >= 0.55 and frames.has(wet_sand_key):
+				sand_key = wet_sand_key
+			_blit_ground_key(img, terrain_img, details_img, sand_key, dst)
 			_blit_blob(img, terrain_img, "auto/sand_on_grass", &"sand", x, y, dst)
 		WorldMap.Tile.ROAD, WorldMap.Tile.GATE:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
 			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
 		WorldMap.Tile.COURTYARD, WorldMap.Tile.KEEP:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img,
+					trampled_key if tile == WorldMap.Tile.COURTYARD else grass_key, dst)
 			if tile == WorldMap.Tile.COURTYARD:
 				_blit_decal(img, terrain_img, rng, dst)
 		WorldMap.Tile.BRIDGE:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			var bridge_key := _bridge_key_for_cell(x, y)
 			if structures_img != null and frames.has(bridge_key):
 				var bridge_frame: Rect2 = frames[bridge_key]
@@ -268,22 +286,73 @@ func _blit_cell(img: Image, terrain_img: Image, structures_img: Image,
 						roundi((CELL - bridge_frame.size.y) * 0.5))
 				_safe_blit(img, structures_img, bridge_frame, dst + bridge_offset)
 			else:
-				_blit_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
+				_blit_cell_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
 		WorldMap.Tile.FIELD:
-			_blit_key(img, terrain_img, "ground/dirt/%d" % ground_variant, dst)
+			var field_key := "ground/dirt/%d" % ground_variant
+			if moisture >= 0.72 and frames.has("ground/dirt_mud/%d" % ground_variant):
+				field_key = "ground/dirt_mud/%d" % ground_variant
+			_blit_ground_key(img, terrain_img, details_img, field_key, dst)
 		WorldMap.Tile.BUILDING:
 			# Основание под готовым спрайтом здания.
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 		WorldMap.Tile.PALISADE:
 			# Ограда города: трава-земля, сами колья — в structures-проходе.
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			_blit_decal(img, terrain_img, rng, dst)
 		WorldMap.Tile.WATER:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			water_cells.append(Vector2i(x, y))
 		_:
-			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			_blit_decal(img, terrain_img, rng, dst)
+	if details_img != null:
+		var detail_key := _surface_detail_key(tile, moisture, detail_rng)
+		if not detail_key.is_empty():
+			_blit_cell_key(img, details_img, detail_key, dst)
+
+
+func _blit_ground_key(img: Image, terrain_img: Image, details_img: Image,
+		key: String, dst: Vector2i) -> void:
+	var source := terrain_img
+	if key.begins_with("ground/grass_wet/") or key.begins_with("ground/grass_trampled/") \
+			or key.begins_with("ground/dirt_mud/") or key.begins_with("ground/sand_wet/"):
+		if details_img != null:
+			source = details_img
+	_blit_cell_key(img, source, key, dst)
+
+
+func _moisture_at(x: int, y: int) -> float:
+	if y < 0 or y >= world_map.moisture.size():
+		return 0.5
+	var row: Array = world_map.moisture[y]
+	if x < 0 or x >= row.size():
+		return 0.5
+	return float(row[x])
+
+
+func _surface_detail_key(tile: int, moisture: float,
+		rng: RandomNumberGenerator) -> String:
+	var roll := rng.randf()
+	match tile:
+		WorldMap.Tile.DRY_GRASS:
+			if roll < 0.14:
+				return "decal/crack/%d" % rng.randi_range(0, 3)
+		WorldMap.Tile.DIRT:
+			if moisture >= 0.84 and roll < 0.16:
+				return "decal/puddle/%d/0" % rng.randi_range(0, 3)
+			if moisture >= 0.72 and roll < 0.38:
+				return "decal/mud/%d" % rng.randi_range(0, 3)
+			if roll < 0.12:
+				return "decal/wet_spot/%d" % rng.randi_range(0, 1)
+		WorldMap.Tile.SAND:
+			if moisture >= 0.55 and roll < 0.10:
+				return "decal/wet_spot/%d" % rng.randi_range(0, 1)
+		WorldMap.Tile.ROAD:
+			if roll < 0.24:
+				return "decal/ruts/%d" % rng.randi_range(0, 1)
+			if roll < 0.34:
+				return "decal/footprints/%d" % rng.randi_range(0, 1)
+	return ""
 
 
 func _bridge_key_for_cell(x: int, y: int) -> String:
@@ -345,7 +414,7 @@ func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst
 	elif roll < 0.105:
 		key = "decal/mud/%d" % rng.randi_range(0, 2)
 	if not key.is_empty():
-		_blit_key(img, terrain_img, key, dst)
+		_blit_cell_key(img, terrain_img, key, dst)
 
 
 func _blit_walls_and_castle(img: Image, structures_img: Image,
@@ -483,6 +552,17 @@ func _blit_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
 	_safe_blit(img, src, frames[key], dst)
 
 
+func _blit_cell_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
+	if src == null or not frames.has(key):
+		return
+	var frame: Rect2 = frames[key]
+	var source := src.get_region(Rect2i(int(frame.position.x), int(frame.position.y),
+			int(frame.size.x), int(frame.size.y)))
+	if source.get_width() != CELL or source.get_height() != CELL:
+		source.resize(CELL, CELL, Image.INTERPOLATE_NEAREST)
+	img.blend_rect(source, Rect2i(Vector2i.ZERO, Vector2i(CELL, CELL)), dst)
+
+
 func _blit_scaled_key(img: Image, src: Image, key: String,
 		dst: Vector2i, scale: float) -> void:
 	if not frames.has(key):
@@ -501,7 +581,7 @@ func _blit_scaled_key(img: Image, src: Image, key: String,
 func _blit_blob(img: Image, terrain_img: Image, prefix: String, group: StringName,
 		x: int, y: int, dst: Vector2i) -> void:
 	var index := _blob_index(Vector2i(x, y), group)
-	_blit_key(img, terrain_img, "%s/%d" % [prefix, index], dst)
+	_blit_cell_key(img, terrain_img, "%s/%d" % [prefix, index], dst)
 
 
 func _blob_index(cell: Vector2i, group: StringName) -> int:
