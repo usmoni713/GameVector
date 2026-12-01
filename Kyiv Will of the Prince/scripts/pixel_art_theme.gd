@@ -53,6 +53,9 @@ static func _frame_style(atlas_name: StringName, frame_name: String) -> StyleBox
 		style.content_margin_top = maxf(3.0, float(slice[1]) * 0.75)
 		style.content_margin_right = maxf(4.0, float(slice[2]) * 0.75)
 		style.content_margin_bottom = maxf(3.0, float(slice[3]) * 0.75)
+	if frame.get("center", "") == "tile":
+		style.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+		style.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	return style
 
 

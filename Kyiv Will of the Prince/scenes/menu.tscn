@@ -284,16 +284,6 @@ theme_override_constants/outline_size = 2
 text = "Выход"
 alignment = 1
 
-[node name="FooterSpace" type="Control" parent="MainPanel/Margin/Layout"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="DayClockLabel" type="Label" parent="MainPanel/Margin/Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.67, 0.63, 0.55, 1)
-text = "12:00 · ДЕНЬ"
-
 [node name="ModalShade" type="ColorRect" parent="."]
 visible = false
 anchors_preset = 15

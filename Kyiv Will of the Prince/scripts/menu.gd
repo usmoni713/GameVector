@@ -16,7 +16,6 @@ var tutorial_check: CheckButton
 var fast_resources_check: CheckButton
 var campaign_check: CheckButton
 var waves_check: OptionButton
-var day_clock_label: Label
 var loading_overlay: Control
 var loading_progress: ProgressBar
 var loading_status_label: Label
@@ -70,7 +69,6 @@ func _ready() -> void:
 	_create_menu_foreground_layers()
 	main_panel = get_node("MainPanel")
 	modal_shade = get_node("ModalShade")
-	day_clock_label = get_node("MainPanel/Margin/Layout/DayClockLabel")
 	loading_overlay = get_node("LoadingOverlay")
 	loading_progress = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/ProgressBar")
 	loading_status_label = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/StatusLabel")
@@ -89,7 +87,6 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		_fit_castle_layer()
 		_update_castle_tint()
-		_update_day_clock()
 		_layout_dialogs()
 		return
 
@@ -109,7 +106,6 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_castle_layer)
 	_layout_dialogs()
 	_fit_castle_layer()
-	_update_day_clock()
 
 
 func _populate_setup_options() -> void:
@@ -130,7 +126,6 @@ func _process(delta: float) -> void:
 	if sky_redraw_timer <= 0.0:
 		sky_redraw_timer = 0.04
 		queue_redraw()
-		_update_day_clock()
 	if scene_loading:
 		_poll_scene_loading()
 
@@ -269,23 +264,6 @@ func _draw_moon(phase: float, scale_x: float, scale_y: float,
 			Color(1.0, 1.0, 0.91, moon_alpha))
 
 
-func _update_day_clock() -> void:
-	if day_clock_label == null:
-		return
-	var phase := sky_elapsed / DAY_CYCLE_SECONDS
-	var total_minutes := posmod(int(phase * 24.0 * 60.0) + 360, 1440)
-	var hour := total_minutes / 60
-	var minute := total_minutes % 60
-	var phase_name := "РАССВЕТ"
-	if phase >= 0.12 and phase < 0.4:
-		phase_name = "ДЕНЬ"
-	elif phase >= 0.4 and phase < 0.6:
-		phase_name = "ЗАКАТ"
-	elif phase >= 0.6 and phase < 0.9:
-		phase_name = "НОЧЬ"
-	day_clock_label.text = "%02d:%02d · %s" % [hour, minute, phase_name]
-
-
 func _apply_menu_theme() -> void:
 	for control_type in ["Button", "OptionButton"]:
 		for state in ["normal", "hover", "pressed", "disabled"]:
@@ -306,21 +284,21 @@ func _apply_menu_theme() -> void:
 	theme.set_color("font_color", "CheckButton", Color(1.0, 0.95, 0.84))
 	theme.set_color("font_hover_color", "CheckButton", Color(1.0, 0.98, 0.9))
 	theme.set_color("font_pressed_color", "CheckButton", Color(1.0, 0.84, 0.53))
-	var main_menu_button_colors := {
-		"NewGameButton": "brown",
-		"LoadGameButton": "white",
-		"ExitButton": "black"
+	var main_menu_button_skins := {
+		"NewGameButton": "green",
+		"LoadGameButton": "wood",
+		"ExitButton": "red"
 	}
-	for button_name in main_menu_button_colors:
+	for button_name in main_menu_button_skins:
 		var button := get_node(MAIN_MENU_BUTTON_PATH + button_name) as Button
-		var button_color: String = main_menu_button_colors[button_name]
+		var button_skin: String = main_menu_button_skins[button_name]
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			button.add_theme_stylebox_override(state,
-					PixelThemeScript.panel_style(&"game_buttons",
-							"blank/rect/%s/%s" % [button_color, state]))
+					PixelThemeScript.panel_style(&"ui",
+							"button/%s/%s" % [button_skin, state]))
 		button.add_theme_stylebox_override("focus",
-				PixelThemeScript.panel_style(&"game_buttons",
-						"blank/rect/%s/hover" % button_color))
+				PixelThemeScript.panel_style(&"ui",
+						"button/%s/hover" % button_skin))
 
 
 func _layout_dialogs() -> void:
