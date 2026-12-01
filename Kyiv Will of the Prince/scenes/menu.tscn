@@ -220,7 +220,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="MenuSpace" type="Control" parent="MainPanel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 63)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
 [node name="ButtonGroup" type="PanelContainer" parent="MainPanel/Margin/Layout"]

@@ -2,6 +2,7 @@
 extends Control
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const MenuButtonBitmapLabelScript = preload("res://scripts/menu_button_bitmap_label.gd")
 const MAIN_MENU_BUTTON_PATH := "MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout/"
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
 
@@ -354,6 +355,12 @@ func _apply_menu_theme() -> void:
 		button.add_theme_stylebox_override("focus",
 				PixelThemeScript.panel_style(&"ui",
 						"button/%s/hover" % button_skin))
+		for color_name in ["font_color", "font_hover_color", "font_pressed_color",
+				"font_disabled_color"]:
+			button.add_theme_color_override(color_name, Color.TRANSPARENT)
+		var bitmap_label := MenuButtonBitmapLabelScript.new()
+		bitmap_label.configure(button.text, menu_title_glyphs)
+		button.add_child(bitmap_label)
 
 
 func _layout_dialogs() -> void:
@@ -364,8 +371,10 @@ func _layout_dialogs() -> void:
 			minf(560.0, maxf(1.0, viewport_size.y - 32.0)))
 	main_panel.custom_minimum_size = main_size
 	main_panel.size = main_size
-	main_panel.position = Vector2(maxf(24.0, viewport_size.x * 0.06),
-			(viewport_size.y - main_size.y) * 0.5)
+	var buttons_center_y := minf(viewport_size.y * 0.68, viewport_size.y - 90.0)
+	main_panel.position = Vector2(
+			maxf(0.0, (viewport_size.x - main_size.x) * 0.5),
+			maxf(0.0, buttons_center_y - 146.0))
 	var slot_size := Vector2(
 			minf(460.0, available_width), minf(300.0, available_height))
 	slot_panel.custom_minimum_size = slot_size
