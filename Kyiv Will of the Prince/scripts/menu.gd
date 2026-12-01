@@ -368,13 +368,29 @@ func _apply_menu_theme() -> void:
 				"SetupPanel/Margin/Layout/ActionsBox/Actions/" + button_name) as Button
 		_apply_colored_button_skin(button, str(setup_button_skins[button_name]))
 		_apply_bitmap_button_font(button)
+	var setup_control_skins := {
+		"DifficultyRow/Difficulty": "green",
+		"MapSizeRow/MapSize": "wood",
+		"WavesRow/Waves": "red",
+		"Tutorial": "green",
+		"FastResources": "wood",
+		"Campaign": "red"
+	}
+	for control_path in setup_control_skins:
+		var control := get_node(
+				"SetupPanel/Margin/Layout/OptionsScroll/Options/" + control_path) as Control
+		var skin: String = setup_control_skins[control_path]
+		_apply_colored_button_skin(control, skin)
+		if control is CheckButton:
+			control.add_theme_stylebox_override("hover_pressed",
+					PixelThemeScript.panel_style(&"ui", "button/%s/pressed" % skin))
 	for slot in range(1, 4):
 		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
 		_apply_colored_button_skin(slot_row.get_node("LoadButton") as Button, "wood")
 		_apply_colored_button_skin(slot_row.get_node("DeleteButton") as Button, "red")
 
 
-func _apply_colored_button_skin(button: Button, skin: String) -> void:
+func _apply_colored_button_skin(button: Control, skin: String) -> void:
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		button.add_theme_stylebox_override(state,
 				PixelThemeScript.panel_style(&"ui", "button/%s/%s" % [skin, state]))
