@@ -106,6 +106,7 @@ func _ready() -> void:
 	fast_resources_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/FastResources") as CheckButton
 	campaign_check = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/Campaign") as CheckButton
 	_populate_setup_options()
+	_apply_setup_bitmap_text()
 	_create_slot_cards()
 	if Engine.is_editor_hint():
 		_fit_castle_layer()
@@ -140,6 +141,53 @@ func _populate_setup_options() -> void:
 		size_button.add_item(value)
 	for value in ["5", "7", "10", "Без лимита"]:
 		waves_check.add_item(value)
+
+
+func _apply_setup_bitmap_text() -> void:
+	var layout_path := "SetupPanel/Margin/Layout/"
+	var options_path := layout_path + "OptionsScroll/Options/"
+	var static_labels := {
+		"Title": "lg_gold/",
+		"Subtitle": "sm_gold/",
+		"Intro": "sm_light/",
+		"OptionsScroll/Options/DifficultyRow/Label": "sm_light/",
+		"OptionsScroll/Options/MapSizeRow/Label": "sm_light/",
+		"OptionsScroll/Options/WavesRow/Label": "sm_light/"
+	}
+	for node_path in static_labels:
+		var label := get_node(layout_path + node_path) as Label
+		_add_bitmap_text_overlay(label, label.text, str(static_labels[node_path]),
+				HORIZONTAL_ALIGNMENT_LEFT)
+	var check_buttons := [tutorial_check, fast_resources_check, campaign_check]
+	for check_button in check_buttons:
+		_add_bitmap_text_overlay(check_button, check_button.text, "sm_gold/",
+				HORIZONTAL_ALIGNMENT_LEFT, 12.0)
+	for option_button in [difficulty_button, size_button, waves_check]:
+		var selected := option_button.selected
+		var text := option_button.get_item_text(selected) if selected >= 0 else ""
+		var bitmap_label := _add_bitmap_text_overlay(option_button, text, "sm_gold/",
+				HORIZONTAL_ALIGNMENT_LEFT, 8.0)
+		option_button.item_selected.connect(
+				_sync_option_bitmap_text.bind(option_button, bitmap_label))
+
+
+func _add_bitmap_text_overlay(control: Control, text: String, style: String,
+		alignment: int, padding: float = 0.0) -> Control:
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_disabled_color", "font_outline_color"]:
+		control.add_theme_color_override(color_name, Color.TRANSPARENT)
+	var bitmap_label := MenuButtonBitmapLabelScript.new()
+	bitmap_label.configure(text, menu_title_glyphs, style, alignment, padding)
+	control.add_child(bitmap_label)
+	return bitmap_label
+
+
+func _sync_option_bitmap_text(index: int, option_button: OptionButton,
+		bitmap_label: Control) -> void:
+	if index < 0 or index >= option_button.item_count:
+		return
+	bitmap_label.call("configure", option_button.get_item_text(index), menu_title_glyphs,
+			"sm_gold/", HORIZONTAL_ALIGNMENT_LEFT, 8.0)
 
 
 func _process(delta: float) -> void:
