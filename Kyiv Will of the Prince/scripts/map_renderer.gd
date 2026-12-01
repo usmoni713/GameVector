@@ -243,9 +243,13 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 	var tile: int = world_map.get_tile(x, y)
 	var dst := Vector2i(x * CELL, y * CELL)
 	var moisture := _moisture_at(x, y)
+	var inside_castle := world_map.castle_contains_cell(Vector2i(x, y))
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
 	var wood_variant := rng.randi_range(0, 2)
+	if inside_castle and tile not in [WorldMap.Tile.WATER, WorldMap.Tile.BRIDGE]:
+		_blit_cell_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
+		return
 	var grass_key := "ground/grass/%d" % ground_variant
 	if moisture >= 0.60 and frames.has("ground/grass_wet/%d" % ground_variant):
 		grass_key = "ground/grass_wet/%d" % ground_variant
@@ -272,10 +276,7 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
 			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
 		WorldMap.Tile.COURTYARD, WorldMap.Tile.KEEP:
-			_blit_ground_key(img, terrain_img, details_img,
-					trampled_key if tile == WorldMap.Tile.COURTYARD else grass_key, dst)
-			if tile == WorldMap.Tile.COURTYARD:
-				_blit_decal(img, terrain_img, rng, dst)
+			_blit_cell_key(img, terrain_img, grass_key, dst)
 		WorldMap.Tile.BRIDGE:
 			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			var bridge_key := _bridge_key_for_cell(x, y)

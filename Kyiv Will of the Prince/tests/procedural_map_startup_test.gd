@@ -12,7 +12,7 @@ func _run_test() -> void:
 	add_child(game)
 	await get_tree().process_frame
 
-	var world_map: Variant = game.get("world_map")
+	var world_map := game.get("world_map") as WorldMap
 	var renderer := game.get_node("MapRenderer") as MapRenderer
 	if world_map == null or renderer.world_map != world_map:
 		push_error("Main scene did not generate and assign its procedural map")
@@ -35,6 +35,11 @@ func _run_test() -> void:
 		push_error("Map renderer did not load the v3 terrain detail atlas")
 		get_tree().quit(1)
 		return
+	for tile in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+		if not _castle_cell_matches_grass(renderer, world_map, int(tile)):
+			push_error("Castle interior tile %d must render as clean grass" % int(tile))
+			get_tree().quit(1)
+			return
 	var oversized_source := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	oversized_source.fill(Color.RED)
 	var fitted_cell := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
@@ -88,3 +93,42 @@ func _run_test() -> void:
 
 	print("Procedural main scene map startup passed")
 	get_tree().quit(0)
+
+
+func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
+		tile: int) -> bool:
+	var target := Vector2i(-1, -1)
+	for y in world_map.rows:
+		for x in world_map.columns:
+			var cell := Vector2i(x, y)
+			if world_map.get_tile(x, y) == tile and world_map.castle_contains_cell(cell):
+				target = cell
+				break
+		if target.x >= 0:
+			break
+	if target.x < 0:
+		return false
+
+	var terrain_img := renderer._atlas_image("terrain")
+	var details_img := renderer._atlas_image("terrain_details")
+	var structures_img := renderer._atlas_image("structures")
+	var render_rng := RandomNumberGenerator.new()
+	render_rng.seed = 321
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 654
+	var expected_rng := RandomNumberGenerator.new()
+	expected_rng.seed = 321
+	var grass_variant := expected_rng.randi_range(0, 3)
+	var frame: Rect2 = renderer.frames["ground/grass/%d" % grass_variant]
+	var expected_grass := terrain_img.get_region(Rect2i(
+			int(frame.position.x), int(frame.position.y),
+			int(frame.size.x), int(frame.size.y)))
+	if expected_grass.get_width() != 16 or expected_grass.get_height() != 16:
+		expected_grass.resize(16, 16, Image.INTERPOLATE_NEAREST)
+	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
+			false, Image.FORMAT_RGBA8)
+	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
+			render_rng, detail_rng, target.x, target.y)
+	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
+			16, 16))
+	return rendered_cell.get_data() == expected_grass.get_data()
