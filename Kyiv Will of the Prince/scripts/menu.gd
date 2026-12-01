@@ -22,6 +22,7 @@ var loading_status_label: Label
 var loading_error_label: Label
 var loading_back_button: Button
 var castle_layer: Node2D
+var menu_title_glyphs: Dictionary = {}
 var sky_elapsed := 130.0
 var sky_redraw_timer := 0.0
 var pending_slot_load := 0
@@ -32,10 +33,16 @@ const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
 const MENU_LAYER_SIZE := Vector2(640.0, 360.0)
 const MENU_LAYER_SCALE := MENU_SCENE_SIZE.x / MENU_LAYER_SIZE.x
 const MENU_LAYER_ROOT := "res://assets_improved/pixel_kit_v3/menu_layers"
+const MENU_TITLE_TEXT := "Kiev call of the King"
+const MENU_TITLE_FONT_PATH := "res://assets_improved/pixel_kit_v3/atlases/font_medieval.png"
+const MENU_TITLE_FONT_DATA_PATH := "res://assets_improved/pixel_kit_v3/atlases/font_medieval.json"
+const MENU_TITLE_FONT_STYLE := "lg_gold/"
+const MENU_TITLE_BASELINE_Y := 45.0
 const MENU_SKY := preload("res://assets_improved/pixel_kit_v3/menu_layers/01_sky.png")
 const MENU_STARS := preload("res://assets_improved/pixel_kit_v3/menu_layers/02_stars.png")
 const MENU_TWINKLE := preload("res://assets_improved/pixel_kit_v3/menu_layers/03_twinkle.png")
 const MENU_MOON := preload("res://assets_improved/pixel_kit_v3/menu_layers/04_moon.png")
+const MENU_TITLE_FONT := preload("res://assets_improved/pixel_kit_v3/atlases/font_medieval.png")
 const MENU_CLOUD_3 := preload("res://assets_improved/pixel_kit_v3/menu_layers/06_cloud_3.png")
 const MENU_CLOUD_4 := preload("res://assets_improved/pixel_kit_v3/menu_layers/07_cloud_4.png")
 const MENU_CLOUD_5 := preload("res://assets_improved/pixel_kit_v3/menu_layers/08_cloud_5.png")
@@ -62,6 +69,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_load_menu_title_font()
 	theme = PixelThemeScript.create_theme()
 	_apply_menu_theme()
 	clip_contents = true
@@ -184,6 +192,53 @@ func _draw_menu_backdrop() -> void:
 	_draw_full_menu_layer(MENU_HILLS_MID, viewport_size, landscape_tint)
 	_draw_full_menu_layer(MENU_FOG_MID, viewport_size,
 			Color(1.0, 1.0, 1.0, 0.68))
+	_draw_menu_title(viewport_size)
+
+
+func _load_menu_title_font() -> void:
+	var file := FileAccess.open(MENU_TITLE_FONT_DATA_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Could not open menu title font metadata: " + MENU_TITLE_FONT_DATA_PATH)
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("Invalid menu title font metadata: " + MENU_TITLE_FONT_DATA_PATH)
+		return
+	var frames: Variant = parsed.get("frames", {})
+	if typeof(frames) != TYPE_DICTIONARY:
+		push_error("Menu title font metadata has no glyph frames: " + MENU_TITLE_FONT_DATA_PATH)
+		return
+	menu_title_glyphs = frames
+
+
+func _draw_menu_title(viewport_size: Vector2) -> void:
+	if menu_title_glyphs.is_empty():
+		return
+	var glyphs: Array[Dictionary] = []
+	var text_width := 0.0
+	for character in MENU_TITLE_TEXT:
+		var glyph_key := MENU_TITLE_FONT_STYLE + str(character.unicode_at(0))
+		var glyph_data: Variant = menu_title_glyphs.get(glyph_key)
+		if typeof(glyph_data) != TYPE_DICTIONARY:
+			push_error("Missing menu title font glyph: " + glyph_key)
+			return
+		var glyph: Dictionary = glyph_data
+		glyphs.append(glyph)
+		text_width += float(glyph.get("advance", 0.0))
+	var scale_x := viewport_size.x / MENU_SCENE_SIZE.x
+	var scale_y := viewport_size.y / MENU_SCENE_SIZE.y
+	var cursor := (MENU_SCENE_SIZE.x - text_width) * 0.5
+	for glyph in glyphs:
+		var frame: Dictionary = glyph.get("frame", {})
+		var source := Rect2(float(frame.get("x", 0)), float(frame.get("y", 0)),
+				float(frame.get("w", 0)), float(frame.get("h", 0)))
+		if source.size.x > 1.0 and source.size.y > 1.0:
+			var top := MENU_TITLE_BASELINE_Y - float(glyph.get("ascent", 0.0)) - 1.0
+			var destination := Rect2((cursor - 1.0) * scale_x, top * scale_y,
+					source.size.x * scale_x, source.size.y * scale_y)
+			draw_texture_rect_region(MENU_TITLE_FONT, destination, source)
+		cursor += float(glyph.get("advance", 0.0))
 
 
 func _landscape_tint(phase: float) -> Color:

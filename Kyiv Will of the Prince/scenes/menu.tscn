@@ -219,14 +219,8 @@ theme_override_constants/margin_bottom = 26
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
-text = "Kiev call of the King"
-
 [node name="MenuSpace" type="Control" parent="MainPanel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 63)
 layout_mode = 2
 
 [node name="ButtonGroup" type="PanelContainer" parent="MainPanel/Margin/Layout"]
