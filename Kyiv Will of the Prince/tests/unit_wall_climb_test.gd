@@ -119,13 +119,24 @@ func _run() -> void:
 		_finish_test(1, game, unit, target)
 		return
 	unit.position = map.to_world(outer_tower_cell + Vector2i.UP)
-	if not unit._climb_onto_wall(map.to_world(outer_tower_cell), 0.1):
+	if not unit._climb_onto_wall(map.to_world(outer_tower_cell)):
 		push_error("An outer tower must be climbable without a ladder")
 		_finish_test(1, game, unit, target)
 		return
-	unit._tick_wall_climb(0.1)
-	if not unit.on_wall or unit.climbing_wall:
-		push_error("Tower climb must finish on the selected tower")
+	if unit.visible or unit.on_wall or not unit.climbing_wall \
+			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.TOWER_CLIMB_DELAY):
+		push_error("A unit must disappear immediately when it enters a tower")
+		_finish_test(1, game, unit, target)
+		return
+	unit._tick_wall_climb(BattleUnit.TOWER_CLIMB_DELAY - 0.1)
+	if unit.visible or unit.on_wall or not unit.climbing_wall:
+		push_error("A unit must stay hidden inside the tower during the climb")
+		_finish_test(1, game, unit, target)
+		return
+	unit._tick_wall_climb(0.2)
+	if not unit.visible or not unit.on_wall or unit.climbing_wall \
+			or map.to_grid(unit.global_position) != outer_tower_cell:
+		push_error("A unit must emerge from the tower onto its wall cell")
 		_finish_test(1, game, unit, target)
 		return
 	map_renderer.release_climb_cell(outer_tower_cell, unit)

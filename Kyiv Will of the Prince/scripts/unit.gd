@@ -6,6 +6,7 @@ const ALLY_SEPARATION_RADIUS := 22.0
 const MIN_UNIT_CENTER_DISTANCE := 12.0
 const SEPARATION_REFRESH_INTERVAL := 0.12
 const WALL_CLIMB_DELAY := 5.0
+const TOWER_CLIMB_DELAY := 2.0
 const ENEMY_WALL_CLIMB_DELAY := 1.0
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 
@@ -99,6 +100,7 @@ var wall_climb_progress := 0.0
 var wall_climb_start_position := Vector2.ZERO
 var wall_climb_approach_cell := Vector2i.ZERO
 var wall_climb_cell := Vector2i.ZERO
+var wall_climb_via_tower := false
 var wall_entry_point := Vector2.ZERO
 var wall_approach_point := Vector2.ZERO
 var garrison_point := Vector2.ZERO
@@ -1218,14 +1220,17 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	if not map_renderer.try_claim_climb_cell(cell, self):
 		return false
 	climbing_wall = true
-	wall_climb_duration = maxf(delay, 0.001)
+	wall_climb_duration = TOWER_CLIMB_DELAY if is_tower else maxf(delay, 0.001)
 	wall_climb_remaining = wall_climb_duration
 	wall_climb_progress = 0.0
 	wall_climb_cell = cell
+	wall_climb_via_tower = is_tower
 	wall_climb_start_position = global_position
 	wall_climb_approach_cell = approach_cell
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
+	if is_tower:
+		visible = false
 	_drop_path()
 	return true
 
@@ -1238,6 +1243,7 @@ func _tick_wall_climb(delta: float) -> void:
 		global_position = wall_climb_start_position
 		climbing_wall = false
 		wall_climb_progress = 0.0
+		wall_climb_via_tower = false
 		visual_lift = 0.0
 		visible = true
 		return
@@ -1256,6 +1262,21 @@ func _tick_wall_climb(delta: float) -> void:
 		global_position = wall_climb_start_position
 		climbing_wall = false
 		wall_climb_progress = 0.0
+		wall_climb_via_tower = false
+		visible = true
+		_tick_visuals(delta)
+		return
+	if wall_climb_via_tower:
+		wall_climb_remaining = maxf(0.0, wall_climb_remaining - delta)
+		if wall_climb_remaining > 0.0:
+			return
+		var tower_top := wm.to_world(wall_climb_cell)
+		if not _can_move_without_crossing(tower_top):
+			return
+		global_position = tower_top
+		on_wall = true
+		climbing_wall = false
+		wall_climb_via_tower = false
 		visible = true
 		_tick_visuals(delta)
 		return
