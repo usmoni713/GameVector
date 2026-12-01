@@ -632,7 +632,15 @@ func castle_contains_cell(cell: Vector2i) -> bool:
 
 func castle_wall_cells() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
+	var included: Dictionary = {}
 	var vertices := castle_wall_vertices()
+	var signed_area := 0.0
+	for index in vertices.size():
+		var start: Vector2i = vertices[index]
+		var finish: Vector2i = vertices[(index + 1) % vertices.size()]
+		signed_area += float(start.x) * float(finish.y) \
+				- float(finish.x) * float(start.y)
+	var interior_side := 1.0 if signed_area >= 0.0 else -1.0
 	for index in vertices.size():
 		var start: Vector2i = vertices[index]
 		var finish: Vector2i = vertices[(index + 1) % vertices.size()]
@@ -647,12 +655,54 @@ func castle_wall_cells() -> Array[Vector2i]:
 					and absi(cell.y - previous.y) == 1:
 				var inner_a := Vector2i(cell.x, previous.y)
 				var inner_b := Vector2i(previous.x, cell.y)
-				var extra := inner_a if castle_contains_cell(inner_a) else inner_b
-				if not cells.has(extra):
+				var inner_a_inside := castle_contains_cell(inner_a)
+				var inner_b_inside := castle_contains_cell(inner_b)
+				var inner_a_side := float(delta.x * (inner_a.y - previous.y) \
+						- delta.y * (inner_a.x - previous.x)) * interior_side
+				var inner_b_side := float(delta.x * (inner_b.y - previous.y) \
+						- delta.y * (inner_b.x - previous.x)) * interior_side
+				var extra := inner_a
+				if inner_b_inside and not inner_a_inside:
+					extra = inner_b
+				elif inner_a_inside == inner_b_inside and inner_b_side > inner_a_side:
+					extra = inner_b
+				if not included.has(extra):
+					included[extra] = true
 					cells.append(extra)
-			if not cells.has(cell):
+			if not included.has(cell):
+				included[cell] = true
 				cells.append(cell)
 			previous = cell
+	var corner_repairs: Array[Vector2i] = []
+	for cell in cells:
+		var neighbors := 0
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			if included.has(cell + offset):
+				neighbors += 1
+		if neighbors >= 2:
+			continue
+		var best_connections := 0
+		var candidates: Array[Vector2i] = []
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var candidate: Vector2i = cell + offset
+			if included.has(candidate):
+				continue
+			var connections := 0
+			for neighbor_offset in [
+					Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+				if candidate + neighbor_offset != cell \
+						and included.has(candidate + neighbor_offset):
+					connections += 1
+			if connections > best_connections:
+				best_connections = connections
+				candidates = [candidate]
+			elif connections > 0 and connections == best_connections:
+				candidates.append(candidate)
+		corner_repairs.append_array(candidates)
+	for cell in corner_repairs:
+		if not included.has(cell):
+			included[cell] = true
+			cells.append(cell)
 	return cells
 
 

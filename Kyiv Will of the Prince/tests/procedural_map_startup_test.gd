@@ -24,6 +24,10 @@ func _run_test() -> void:
 		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
 		get_tree().quit(1)
 		return
+	if not _castle_wall_ring_is_valid(world_map):
+		push_error("Generated castle wall ring must not contain gaps or dangling segments")
+		get_tree().quit(1)
+		return
 	if not _castle_clearance_has_no_nature_or_water(world_map):
 		push_error("Water, trees, bushes, and rocks must stay outside the castle wall buffer")
 		get_tree().quit(1)
@@ -288,4 +292,33 @@ func _castle_house_door_is_visible_path(renderer: MapRenderer, world_map: WorldM
 			grass.resize(16, 16, Image.INTERPOLATE_NEAREST)
 		if rendered_cell.get_data() == grass.get_data():
 			return false
+	return true
+
+
+func _castle_wall_ring_is_valid(world_map: WorldMap) -> bool:
+	var wall_cells := world_map.castle_wall_cells()
+	if wall_cells.is_empty():
+		return false
+	var wall_lookup: Dictionary = {}
+	for cell in wall_cells:
+		wall_lookup[cell] = true
+	for cell in wall_cells:
+		var neighbors := 0
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			if wall_lookup.has(cell + offset):
+				neighbors += 1
+		if neighbors < 2:
+			return false
+	var remaining: Dictionary = wall_lookup.duplicate()
+	var queue: Array[Vector2i] = [wall_cells[0]]
+	remaining.erase(wall_cells[0])
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var neighbor: Vector2i = current + offset
+			if remaining.has(neighbor):
+				remaining.erase(neighbor)
+				queue.append(neighbor)
+	if not remaining.is_empty():
+		return false
 	return true

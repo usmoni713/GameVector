@@ -459,3 +459,5 @@ func _wall_loop_is_connected(wall_cells: Array[Vector2i]) -> bool:
 				remaining.erase(neighbor)
 				queue.append(neighbor)
 	return remaining.is_empty()
+
+
