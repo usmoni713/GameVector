@@ -42,6 +42,7 @@ const DAY_CYCLE_SECONDS := 180.0
 const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
 const MENU_LAYER_SIZE := Vector2(640.0, 360.0)
 const MENU_LAYER_SCALE := MENU_SCENE_SIZE.x / MENU_LAYER_SIZE.x
+const MENU_CASTLE_ZOOM := 1.2
 const MENU_LAYER_ROOT := "res://assets_improved/pixel_kit_v3/menu_layers"
 const MENU_TITLE_TEXT := "Kiev call of the King"
 const MENU_TITLE_FONT_PATH := "res://assets_improved/pixel_kit_v3/atlases/font_medieval.png"
@@ -270,6 +271,16 @@ func _fit_castle_layer() -> void:
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	castle_layer.scale = viewport_size / MENU_SCENE_SIZE
+	var castle_offset := MENU_SCENE_SIZE * (1.0 - MENU_CASTLE_ZOOM) * 0.5
+	var castle_artwork := castle_layer.get_node_or_null("CastleArtwork") as Node2D
+	if castle_artwork != null:
+		castle_artwork.position = castle_offset
+		castle_artwork.scale = Vector2.ONE * MENU_CASTLE_ZOOM
+	for layer_name in ["17_castle_glow_ADD", "18_castle_flags"]:
+		var castle_layer_sprite := castle_layer.get_node_or_null(layer_name) as Sprite2D
+		if castle_layer_sprite != null:
+			castle_layer_sprite.position = castle_offset
+			castle_layer_sprite.scale = Vector2.ONE * MENU_LAYER_SCALE * MENU_CASTLE_ZOOM
 
 
 func _update_castle_tint() -> void:
