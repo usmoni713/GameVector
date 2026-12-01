@@ -271,7 +271,8 @@ func _fit_castle_layer() -> void:
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
 		return
 	castle_layer.scale = viewport_size / MENU_SCENE_SIZE
-	var castle_offset := MENU_SCENE_SIZE * (1.0 - MENU_CASTLE_ZOOM) * 0.5
+	var castle_offset := MENU_SCENE_SIZE * (1.0 - MENU_CASTLE_ZOOM) * 0.5 \
+			+ Vector2(20.0, 0.0)
 	var castle_artwork := castle_layer.get_node_or_null("CastleArtwork") as Node2D
 	if castle_artwork != null:
 		castle_artwork.position = castle_offset
