@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
@@ -7,15 +7,11 @@
 [sub_resource type="StyleBoxFlat" id="MainPanelStyle"]
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.82, 0.67, 0.42, 0.95)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.82, 0.67, 0.42, 0)
 shadow_color = Color(0, 0, 0, 0)
 shadow_size = 0
 content_margin_left = 18.0
@@ -106,6 +102,22 @@ content_margin_top = 8.0
 content_margin_right = 14.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="NewGameButtonNormal"]
+bg_color = Color(0.12, 0.43, 0.29, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.48, 0.83, 0.52, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxFlat" id="MainMenuButtonNormal"]
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 1
@@ -122,33 +134,65 @@ content_margin_top = 8.0
 content_margin_right = 14.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="LoadGameButtonNormal"]
+bg_color = Color(0.12, 0.32, 0.55, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.7, 0.95, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="ExitButtonNormal"]
+bg_color = Color(0.55, 0.2, 0.22, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94, 0.49, 0.43, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxFlat" id="MainMenuButtonHover"]
-bg_color = Color(0.82, 0.67, 0.42, 0.1)
+bg_color = Color(0.93, 0.7, 0.31, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.82, 0.54, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+border_color = Color(1, 0.9, 0.61, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 content_margin_left = 14.0
 content_margin_top = 8.0
 content_margin_right = 14.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="MainMenuButtonPressed"]
-bg_color = Color(0.82, 0.67, 0.42, 0.18)
+bg_color = Color(0.69, 0.42, 0.16, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.73, 0.38, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+border_color = Color(1, 0.78, 0.4, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 content_margin_left = 14.0
 content_margin_top = 8.0
 content_margin_right = 14.0
@@ -173,15 +217,11 @@ content_margin_bottom = 8.0
 [sub_resource type="StyleBoxFlat" id="ButtonGroupStyle"]
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.82, 0.67, 0.42, 0.62)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+border_color = Color(0.82, 0.67, 0.42, 0)
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -229,9 +269,9 @@ theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 34
 theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
-text = "PRINCES' ROOSTER RUMBLE"
+text = "Kiev call of the King"
 
 [node name="SubtitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
 layout_mode = 2
@@ -276,54 +316,54 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
-theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_color = Color(1, 1, 0.95, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.1, 0.07, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
 theme_override_constants/outline_size = 2
-theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/normal = SubResource("NewGameButtonNormal")
 theme_override_styles/hover = SubResource("MainMenuButtonHover")
 theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Новая игра"
-alignment = 0
+alignment = 1
 
 [node name="LoadGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
-theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.81, 0.48, 1)
+theme_override_colors/font_color = Color(1, 1, 0.95, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.1, 0.07, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
 theme_override_constants/outline_size = 2
-theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/normal = SubResource("LoadGameButtonNormal")
 theme_override_styles/hover = SubResource("MainMenuButtonHover")
 theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Загрузить игру"
-alignment = 0
+alignment = 1
 
 [node name="ExitButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
-theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.81, 0.48, 1)
+theme_override_colors/font_color = Color(1, 1, 0.95, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.1, 0.07, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.96, 0.85, 1)
 theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
 theme_override_constants/outline_size = 2
-theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/normal = SubResource("ExitButtonNormal")
 theme_override_styles/hover = SubResource("MainMenuButtonHover")
 theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Выход"
-alignment = 0
+alignment = 1
 
 [node name="FooterSpace" type="Control" parent="MainPanel/Margin/Layout"]
 layout_mode = 2
