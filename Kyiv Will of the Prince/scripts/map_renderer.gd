@@ -349,7 +349,7 @@ func _surface_detail_key(tile: int, moisture: float,
 				return "decal/crack/%d" % rng.randi_range(0, 3)
 		WorldMap.Tile.DIRT:
 			if moisture >= 0.84 and roll < 0.16:
-				return "decal/puddle/%d/0" % rng.randi_range(0, 3)
+				return ""
 			if moisture >= 0.72 and roll < 0.38:
 				return "decal/mud/%d" % rng.randi_range(0, 3)
 			if roll < 0.12:
@@ -417,7 +417,7 @@ func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst
 	if roll < 0.05:
 		key = "decal/tuft/%d" % rng.randi_range(0, 3)
 	elif roll < 0.08:
-		key = "decal/pebbles/%d" % rng.randi_range(0, 2)
+		return
 	elif roll < 0.10:
 		var flowers := ["decal/flowers_red/%d", "decal/flowers_white/%d", "decal/flowers_yellow/%d"]
 		key = str(flowers[rng.randi_range(0, 2)]) % rng.randi_range(0, 3)

@@ -28,6 +28,10 @@ func _run_test() -> void:
 		push_error("Generated castle wall ring must not contain gaps or dangling segments")
 		get_tree().quit(1)
 		return
+	if not _random_rocks_and_pits_are_removed(renderer, world_map):
+		push_error("Random rocks, pebble patches, and puddle pits must not be generated")
+		get_tree().quit(1)
+		return
 	if not _castle_sections_are_distinct(world_map):
 		push_error("Castle must have separate residential, warehouse, special, and plaza areas")
 		get_tree().quit(1)
@@ -231,6 +235,39 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 				return false
 			flower_box_count += 1
 	return found_fountain and bench_count == 4 and flower_box_count == 4
+
+
+func _random_rocks_and_pits_are_removed(renderer: MapRenderer,
+		world_map: WorldMap) -> bool:
+	for prop in world_map.props:
+		if str(prop.get("kind", "")) == "rock":
+			return false
+
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 192
+	for _attempt in 256:
+		if renderer._surface_detail_key(WorldMap.Tile.DIRT, 1.0,
+				detail_rng).begins_with("decal/puddle/"):
+			return false
+
+	var terrain_img := renderer._atlas_image("terrain")
+	var pebble_images: Array[Image] = []
+	for variant in 3:
+		var pebble_image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+		pebble_image.fill(Color.TRANSPARENT)
+		renderer._blit_cell_key(pebble_image, terrain_img,
+				"decal/pebbles/%d" % variant, Vector2i.ZERO)
+		pebble_images.append(pebble_image)
+	for seed in 256:
+		var decal_rng := RandomNumberGenerator.new()
+		decal_rng.seed = seed
+		var decal_image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+		decal_image.fill(Color.TRANSPARENT)
+		renderer._blit_decal(decal_image, terrain_img, decal_rng, Vector2i.ZERO)
+		for pebble_image in pebble_images:
+			if decal_image.get_data() == pebble_image.get_data():
+				return false
+	return true
 
 
 func _castle_plaza_renders_as_flagstone(renderer: MapRenderer,

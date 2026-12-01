@@ -318,16 +318,13 @@ func _legacy_props(random: RandomNumberGenerator) -> void:
 				Tile.GRASS, Tile.DRY_GRASS, Tile.DIRT:
 					var grass_roll := random.randf()
 					if grass_roll < 0.012:
-						props.append({"kind": "rock", "cell": cell, "variant": random.randi_range(0, 2)})
+						continue
 					elif grass_roll < 0.03:
 						props.append({"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)})
 					elif grass_roll < 0.033:
 						props.append({"kind": "stump", "cell": cell, "variant": 0})
 					elif grass_roll < 0.036:
 						props.append({"kind": "tree/small", "cell": cell, "variant": random.randi_range(0, 1)})
-				Tile.SAND:
-					if random.randf() < 0.05:
-						props.append({"kind": "rock", "cell": cell, "variant": random.randi_range(0, 2)})
 
 
 func _configure_castle_shape(random: RandomNumberGenerator) -> void:
