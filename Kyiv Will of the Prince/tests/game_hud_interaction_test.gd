@@ -31,17 +31,15 @@ func _ready() -> void:
 		return
 	var resource_panel := hud.get_node(
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
-	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxTexture
 	for panel in [
 		hud.phase_panel, hud.command_panel, hud.squad_panel, hud.speed_panel,
 		hud.right_action_panel, resource_panel, hud.saved_messages_panel
 	]:
-		var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+		var panel_style := panel.get_theme_stylebox("panel") as StyleBoxTexture
 		if wave_style == null or panel_style == null \
-				or panel_style.bg_color != wave_style.bg_color \
-				or panel_style.border_color != wave_style.border_color \
-				or panel_style.border_width_left != 2:
-			_fail("HUD panels must share a dark background with a gold outline")
+				or panel_style.texture != wave_style.texture:
+			_fail("HUD panels must share the menu's pixel-art frame")
 			return
 	var pause_icon := hud.pause_button.icon as ImageTexture
 	if hud.pause_button.text != "" or hud.pause_button.icon == null \
@@ -141,13 +139,12 @@ func _ready() -> void:
 	var toast_label := toast.get_child(0) as Label
 	var warning_bottom := hud.warning_panel.get_global_rect().end.y
 	var game_time_top := hud.game_time_label.get_global_rect().position.y
-	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxFlat
+	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxTexture
 	if toast.custom_minimum_size.y > 36.0 \
 			or toast_label.text.length() > 43 \
 			or warning_bottom > game_time_top \
-			or toast_style == null or toast_style.bg_color.a >= 1.0 \
-			or toast_style.bg_color.b <= toast_style.bg_color.r:
-		_fail("Notifications must be compact, blue, translucent, and above game time")
+			or toast_style == null or toast_style.texture == null:
+		_fail("Notifications must use compact menu-styled buttons above game time")
 		return
 	if not hud.message_inbox_button.visible:
 		_fail("The right-side inbox button must remain available")

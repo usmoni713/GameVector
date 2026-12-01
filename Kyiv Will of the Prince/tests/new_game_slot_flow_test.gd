@@ -24,6 +24,13 @@ func _run() -> void:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"New-game slot picker must show three shields")
 		return
+	var slot_card := cards.get_child(0) as Button
+	if not (menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox")
+			.get_theme_stylebox("panel") is StyleBoxTexture) \
+			or not (slot_card.get_theme_stylebox("normal") is StyleBoxTexture):
+		_finish_test(save_manager, test_slot, menu, null, 1,
+				"New-game slot cards must use the shared pixel-art menu theme")
+		return
 
 	menu.call("start_new_game")
 	if not menu.get_node("SlotsPanel/Margin/Layout/SlotCardsBox").visible:

@@ -419,6 +419,7 @@ func _build_unit_bar(parent: Container) -> void:
 	for entry in DEFENDER_KINDS:
 		var kind: StringName = entry[0]
 		var button := unit_bar.get_node(button_nodes[kind]) as Button
+		PixelThemeScript.apply_button_skin(button, "green")
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons",
 					"portrait/%s" % _portrait_for_kind(kind))
@@ -429,6 +430,7 @@ func _build_unit_bar(parent: Container) -> void:
 	counts_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	council_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/CouncilButton") as Button
+	PixelThemeScript.apply_button_skin(council_button, "green")
 	if council_button.icon == null:
 		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
@@ -534,6 +536,7 @@ func _build_routes_button() -> void:
 	routes_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/RoutesButton") as Button
 	routes_button.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(routes_button, "wood")
 	if routes_button.icon == null:
 		routes_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/map")
 	routes_button.custom_minimum_size = Vector2(184.0, 48.0)
@@ -552,6 +555,7 @@ func _build_action_dock() -> void:
 	help_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/HelpButton") as Button
 	help_button.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(help_button, "wood")
 	if help_button.icon == null:
 		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
 	help_button.custom_minimum_size = Vector2(184.0, 40.0)
@@ -563,6 +567,7 @@ func _build_action_dock() -> void:
 	units_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/UnitsButton") as Button
 	units_button.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(units_button, "wood")
 	if units_button.icon == null:
 		units_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/population")
 	units_button.custom_minimum_size = Vector2(184.0, 40.0)
@@ -574,9 +579,7 @@ func _build_action_dock() -> void:
 func _build_warning_feed() -> void:
 	warning_panel = get_node("HUDRoot/WarningPanel") as PanelContainer
 	warning_panel.theme = pixel_theme
-	warning_panel.add_theme_stylebox_override("panel",
-			_notification_style(Color(0.06, 0.2, 0.42, 0.54),
-					Color(0.34, 0.66, 1.0, 0.72)))
+	_apply_hud_panel_style(warning_panel)
 	warning_feed = get_node("HUDRoot/WarningPanel/WarningFeed") as VBoxContainer
 	warning_feed.add_theme_constant_override("separation", 3)
 	warning_feed.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -592,9 +595,7 @@ func _build_expanded_notification() -> void:
 	expanded_notification_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	expanded_notification_panel.theme = pixel_theme
 	expanded_notification_panel.custom_minimum_size = Vector2(310.0, 150.0)
-	expanded_notification_panel.add_theme_stylebox_override("panel",
-			_notification_style(Color(0.08, 0.26, 0.52, 0.82),
-					Color(0.34, 0.66, 1.0, 0.92)))
+	_apply_hud_panel_style(expanded_notification_panel)
 	hud_root.add_child(expanded_notification_panel)
 
 	var margin := MarginContainer.new()
@@ -619,9 +620,9 @@ func _build_expanded_notification() -> void:
 	expanded_notification_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_scroll.add_child(expanded_notification_body)
 	expanded_notification_title.add_theme_color_override("font_color",
-			Color(0.9, 0.96, 1.0, 1.0))
+			Color(1.0, 0.95, 0.84, 1.0))
 	expanded_notification_body.add_theme_color_override("font_color",
-			Color(0.9, 0.96, 1.0, 1.0))
+			Color(1.0, 0.95, 0.84, 1.0))
 
 	expanded_notification_timer = Timer.new()
 	expanded_notification_timer.name = "ExpandedNotificationTimer"
@@ -633,24 +634,9 @@ func _build_expanded_notification() -> void:
 	hud_root.add_child(expanded_notification_timer)
 
 
-func _notification_style(background: Color, border: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = background
-	style.border_color = border
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.set_content_margin_all(5.0)
-	return style
-
-
 func _apply_hud_panel_style(panel: PanelContainer) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.07, 0.095, 0.98)
-	style.border_color = Color(0.86, 0.68, 0.32, 1.0)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(3)
-	style.set_content_margin_all(7.0)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/minimap_frame"))
 
 
 func add_warning(text: String) -> void:
@@ -677,18 +663,10 @@ func add_warning(text: String) -> void:
 	warning_panel.visible = true
 	var toast := Button.new()
 	toast.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(toast, "red")
 	toast.set_meta("message_id", message_id)
 	toast.custom_minimum_size = Vector2(0.0, 34.0)
 	toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toast.add_theme_stylebox_override("normal",
-			_notification_style(Color(0.08, 0.26, 0.52, 0.78),
-					Color(0.34, 0.66, 1.0, 0.88)))
-	toast.add_theme_stylebox_override("hover",
-			_notification_style(Color(0.11, 0.34, 0.64, 0.88),
-					Color(0.48, 0.74, 1.0, 1.0)))
-	toast.add_theme_stylebox_override("pressed",
-			_notification_style(Color(0.06, 0.20, 0.42, 0.94),
-					Color(0.34, 0.66, 1.0, 1.0)))
 	toast.tooltip_text = text
 	toast.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	toast.pressed.connect(_open_message_from_toast.bind(toast, message_id))
@@ -840,6 +818,7 @@ func _build_message_center() -> void:
 	var close_button := Button.new()
 	close_button.name = "MessageCenterCloseButton"
 	close_button.text = "×"
+	PixelThemeScript.apply_button_skin(close_button, "red")
 	close_button.custom_minimum_size = Vector2(38.0, 38.0)
 	close_button.tooltip_text = "Закрыть центр сообщений"
 	close_button.pressed.connect(_close_message_center)
@@ -885,6 +864,7 @@ func _build_message_center() -> void:
 	layout.add_child(footer)
 	var continue_button := Button.new()
 	continue_button.text = "ПРОДОЛЖИТЬ ИГРУ"
+	PixelThemeScript.apply_button_skin(continue_button, "green")
 	continue_button.pressed.connect(_close_message_center)
 	footer.add_child(continue_button)
 
@@ -919,6 +899,7 @@ func _build_saved_messages_panel(hud_root: Control) -> void:
 	var close_button := Button.new()
 	close_button.name = "SavedMessagesCloseButton"
 	close_button.text = "×"
+	PixelThemeScript.apply_button_skin(close_button, "red")
 	close_button.custom_minimum_size = Vector2(34.0, 34.0)
 	close_button.tooltip_text = "Закрыть список сообщений"
 	close_button.pressed.connect(_close_saved_messages_panel)
@@ -982,6 +963,7 @@ func _refresh_message_list() -> void:
 		if full_text.length() > 52:
 			summary += "…"
 		var item := Button.new()
+		PixelThemeScript.apply_button_skin(item, "wood")
 		item.custom_minimum_size = Vector2(0.0, 54.0)
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.text = "%s Сообщение %d\n%s" % [
@@ -1015,6 +997,7 @@ func _refresh_saved_messages() -> void:
 			summary += "…"
 		var item := Button.new()
 		item.theme = pixel_theme
+		PixelThemeScript.apply_button_skin(item, "wood")
 		item.custom_minimum_size = Vector2(0.0, 30.0)
 		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item.text = "%s%s" % [
@@ -1079,6 +1062,7 @@ func _build_unit_roster() -> void:
 	header.add_child(title)
 	var close_button := Button.new()
 	close_button.text = "ЗАКРЫТЬ"
+	PixelThemeScript.apply_button_skin(close_button, "red")
 	close_button.pressed.connect(_close_unit_roster)
 	header.add_child(close_button)
 	unit_roster_total = Label.new()
@@ -1169,11 +1153,13 @@ func _build_speed_controls() -> void:
 		var button := get_node(
 				"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/" + str(entry[0])) as Button
 		button.theme = pixel_theme
+		PixelThemeScript.apply_button_skin(button, "wood")
 		button.pressed.connect(_set_game_speed.bind(float(entry[1])))
 		speed_buttons.append(button)
 	pause_button = get_node(
 			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
 	pause_button.theme = pixel_theme
+	PixelThemeScript.apply_button_skin(pause_button, "red")
 	pause_button.text = ""
 	pause_button.icon = _create_pause_icon()
 	pause_button.custom_minimum_size = Vector2(42.0, 34.0)
@@ -1438,10 +1424,12 @@ func _build_save_panel() -> void:
 	save_bar.theme = pixel_theme
 	for slot in range(1, 4):
 		var save_button := save_bar.get_node("SaveSlot%d" % slot) as Button
+		PixelThemeScript.apply_button_skin(save_button, "green")
 		if save_button.icon == null:
 			save_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/save")
 		save_button.pressed.connect(game.save_slot.bind(slot))
 		var load_button := save_bar.get_node("LoadSlot%d" % slot) as Button
+		PixelThemeScript.apply_button_skin(load_button, "wood")
 		if load_button.icon == null:
 			load_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/load")
 		load_button.pressed.connect(game.load_slot.bind(slot))
@@ -1462,6 +1450,12 @@ func _build_pause_panel() -> void:
 	]
 	for entry in buttons:
 		var button := layout.get_node(entry[0]) as Button
+		var skin := "wood"
+		if entry[0] == "ContinueButton":
+			skin = "green"
+		elif entry[0] == "RestartButton":
+			skin = "red"
+		PixelThemeScript.apply_button_skin(button, skin)
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons", entry[1])
 		button.pressed.connect(entry[2])

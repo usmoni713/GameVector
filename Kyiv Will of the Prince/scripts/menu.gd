@@ -436,6 +436,10 @@ func _apply_menu_theme() -> void:
 	theme.set_color("font_color", "CheckButton", Color(1.0, 0.95, 0.84))
 	theme.set_color("font_hover_color", "CheckButton", Color(1.0, 0.98, 0.9))
 	theme.set_color("font_pressed_color", "CheckButton", Color(1.0, 0.84, 0.53))
+	var slot_cards_panel := get_node(
+		"SlotsPanel/Margin/Layout/SlotCardsBox") as PanelContainer
+	slot_cards_panel.add_theme_stylebox_override("panel",
+		PixelThemeScript.panel_style(&"ui", "panel/minimap_frame"))
 	var main_menu_button_skins := {
 		"NewGameButton": "green",
 		"LoadGameButton": "wood",
@@ -478,11 +482,7 @@ func _apply_menu_theme() -> void:
 
 
 func _apply_colored_button_skin(button: Control, skin: String) -> void:
-	for state in ["normal", "hover", "pressed", "disabled"]:
-		button.add_theme_stylebox_override(state,
-				PixelThemeScript.panel_style(&"ui", "button/%s/%s" % [skin, state]))
-	button.add_theme_stylebox_override("focus",
-			PixelThemeScript.panel_style(&"ui", "button/%s/hover" % skin))
+	PixelThemeScript.apply_button_skin(button, skin)
 
 
 func _apply_bitmap_button_font(button: Button) -> void:

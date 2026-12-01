@@ -30,10 +30,15 @@ func setup(game_node: Node2D, controller: UnitCommandController) -> void:
 	backdrop.gui_input.connect(_on_backdrop_gui_input)
 	swordsman_button = get_node("Screen/Panel/Margin/Layout/SwordsmanButton") as Button
 	archer_button = get_node("Screen/Panel/Margin/Layout/ArcherButton") as Button
+	PixelThemeScript.apply_button_skin(swordsman_button, "green")
+	PixelThemeScript.apply_button_skin(archer_button, "wood")
+	swordsman_button.toggle_mode = true
+	archer_button.toggle_mode = true
 	selected_label = get_node("Screen/Panel/Margin/Layout/SelectedLabel") as Label
 	deployed_label = get_node("Screen/Panel/Margin/Layout/DeployedLabel") as Label
 	status_label = get_node("Screen/Panel/Margin/Layout/StatusLabel") as Label
 	start_button = get_node("Screen/Panel/Margin/Layout/StartButton") as Button
+	PixelThemeScript.apply_button_skin(start_button, "green")
 	swordsman_button.pressed.connect(_select_reserve.bind(&"swordsman"))
 	archer_button.pressed.connect(_select_reserve.bind(&"archer"))
 	start_button.pressed.connect(finish_deployment)
@@ -111,6 +116,8 @@ func _refresh_ui(_kind: StringName = &"", _remaining: int = 0) -> void:
 	swordsman_button.disabled = swordsman_count <= 0
 	archer_button.disabled = archer_count <= 0
 	var selected := unit_commands.selected_reserve_kind
+	swordsman_button.button_pressed = selected == &"swordsman"
+	archer_button.button_pressed = selected == &"archer"
 	if selected.is_empty():
 		selected_label.text = "Выберите отряд для размещения"
 	else:

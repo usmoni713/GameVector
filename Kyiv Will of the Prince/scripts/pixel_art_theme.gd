@@ -17,6 +17,17 @@ static func panel_style(atlas_name: StringName, frame_name: String) -> StyleBoxT
 	return _frame_style(atlas_name, frame_name)
 
 
+static func apply_button_skin(button: Control, skin: String) -> void:
+	if skin not in ["green", "wood", "red"]:
+		push_error("Unknown pixel-art button skin: " + skin)
+		return
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state,
+				panel_style(&"ui", "button/%s/%s" % [skin, state]))
+	button.add_theme_stylebox_override("focus",
+			panel_style(&"ui", "button/%s/hover" % skin))
+
+
 static func frame_texture(atlas_name: StringName, frame_name: String) -> AtlasTexture:
 	var cache_key := "%s/%s" % [atlas_name, frame_name]
 	if _frame_cache.has(cache_key):

@@ -28,6 +28,16 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("During deployment only unit placement controls should be visible")
 		get_tree().quit(1)
 		return
+	var deployment_panel := game.deployment_menu.get_node("Screen/Panel") as PanelContainer
+	if not (deployment_panel.get_theme_stylebox("panel") is StyleBoxTexture) \
+			or not (game.deployment_menu.swordsman_button.get_theme_stylebox("normal")
+					is StyleBoxTexture) \
+			or not (hud.get_node(
+					"HUDRoot/MainMargin/MainLayout/ResourcePanel")
+					.get_theme_stylebox("panel") is StyleBoxTexture):
+		push_error("Gameplay panels and deployment buttons must use the shared pixel-art theme")
+		get_tree().quit(1)
+		return
 	if game.course_manager.is_event_open():
 		push_error("Campaign events must wait until deployment is complete")
 		get_tree().quit(1)
@@ -65,6 +75,21 @@ func _verify_initial_deployment(game: Node) -> void:
 	if fog_image.get_pixel(castle_cell.x, castle_cell.y).a > 0.01 \
 			or fog_image.get_pixel(0, 0).a < 0.9:
 		push_error("Fog must cover the outside of the castle but not its interior")
+		get_tree().quit(1)
+		return
+	var has_fog_transition := false
+	for y in game.world_map.rows:
+		for x in game.world_map.columns:
+			if game.world_map.castle_contains_cell(Vector2i(x, y)):
+				continue
+			var fog_alpha := fog_image.get_pixel(x, y).a
+			if fog_alpha > 0.02 and fog_alpha < 0.9:
+				has_fog_transition = true
+				break
+		if has_fog_transition:
+			break
+	if not has_fog_transition:
+		push_error("Fog must fade gradually for several tiles beyond castle walls")
 		get_tree().quit(1)
 		return
 
