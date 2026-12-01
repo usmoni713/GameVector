@@ -196,8 +196,6 @@ theme = ExtResource("5_theme")
 [node name="CastleLayer" type="Node2D" parent="."]
 
 [node name="CastleArtwork" parent="CastleLayer" instance=ExtResource("2_castle")]
-position = Vector2(69.12, 38.88)
-scale = Vector2(0.82, 0.82)
 
 [node name="BackdropShade" type="ColorRect" parent="."]
 anchors_preset = 15
