@@ -1,6 +1,6 @@
-[gd_scene format=3 uid="uid://dxj3kp8bj3f53"]
+[gd_scene load_steps=11 format=3]
 
-[ext_resource type="Script" uid="uid://cw0pl2ccd5idi" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reinforcement_council.tscn" id="3_council"]
 [ext_resource type="PackedScene" path="res://scenes/ui/supply_routes_menu.tscn" id="4_routes"]
@@ -11,31 +11,30 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/political_event_popup.tscn" id="9_political_event"]
 [ext_resource type="PackedScene" path="res://scenes/ui/deployment_menu.tscn" id="10_deployment"]
 
-[node name="Main" type="Node2D" unique_id=1245386510]
+[node name="Main" type="Node2D"]
 script = ExtResource("1_game")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1315768349]
+[node name="Camera2D" type="Camera2D" parent="."]
 
-[node name="MapRenderer" parent="." unique_id=1256740690 instance=ExtResource("5_map")]
+[node name="MapRenderer" parent="." instance=ExtResource("5_map")]
 
-[node name="UnitCommandController" parent="." unique_id=645757754 instance=ExtResource("6_commands")]
-position = Vector2(-1, -1)
+[node name="UnitCommandController" parent="." instance=ExtResource("6_commands")]
 
-[node name="AIDirector" parent="." unique_id=48615554 instance=ExtResource("7_director")]
+[node name="AIDirector" parent="." instance=ExtResource("7_director")]
 
-[node name="PoliticalCourseManager" parent="." unique_id=892408402 instance=ExtResource("8_course")]
+[node name="PoliticalCourseManager" parent="." instance=ExtResource("8_course")]
 
-[node name="UI" type="Node" parent="." unique_id=284965920]
+[node name="UI" type="Node" parent="."]
 
-[node name="GameHUD" parent="UI" unique_id=327986866 instance=ExtResource("2_hud")]
+[node name="GameHUD" parent="UI" instance=ExtResource("2_hud")]
 
-[node name="ReinforcementCouncil" parent="UI" unique_id=1242702627 instance=ExtResource("3_council")]
+[node name="ReinforcementCouncil" parent="UI" instance=ExtResource("3_council")]
 visible = false
 
-[node name="SupplyRoutesMenu" parent="UI" unique_id=370824287 instance=ExtResource("4_routes")]
+[node name="SupplyRoutesMenu" parent="UI" instance=ExtResource("4_routes")]
 visible = false
 
-[node name="PoliticalEventPopup" parent="UI" unique_id=505785003 instance=ExtResource("9_political_event")]
+[node name="PoliticalEventPopup" parent="UI" instance=ExtResource("9_political_event")]
 
-[node name="DeploymentMenu" parent="UI" unique_id=1557347846 instance=ExtResource("10_deployment")]
+[node name="DeploymentMenu" parent="UI" instance=ExtResource("10_deployment")]
 visible = false
