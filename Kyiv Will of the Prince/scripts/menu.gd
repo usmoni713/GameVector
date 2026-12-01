@@ -550,9 +550,10 @@ func _refresh_slot_cards() -> void:
 	for index in range(slot_card_buttons.size()):
 		var slot := index + 1
 		var occupied := save_manager.has_save(slot)
-		slot_card_buttons[index].disabled = false
+		slot_card_buttons[index].disabled = occupied
 		slot_card_buttons[index].tooltip_text = (
-				"Продолжить игру из слота %d" % slot
+				"Удалите сохранение в разделе «Загрузить игру», чтобы использовать слот %d"
+						% slot
 				if occupied else "Создать новую игру в слоте %d" % slot)
 		var shield_color := "black" if occupied else "brown"
 		var shield_state := "disabled" if occupied else "normal"
@@ -581,7 +582,7 @@ func _refresh_load_slots() -> void:
 
 func _on_new_game_slot_pressed(slot: int) -> void:
 	if save_manager.has_save(slot):
-		load_slot(slot)
+		_refresh_slot_cards()
 		return
 	selected_new_game_slot = slot
 	Sfx.play("ui_open_panel")

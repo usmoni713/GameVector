@@ -44,13 +44,13 @@ func _run() -> void:
 
 	var free_card: Button
 	for card in cards.get_children():
-		if card.disabled:
-			_finish_test(save_manager, test_slot, menu, null, 1,
-					"Occupied shields must remain clickable for resuming")
-			return
-	for card in cards.get_children():
 		var card_slot := int(str(card.name).trim_prefix("Slot"))
-		if not save_manager.has_save(card_slot):
+		var occupied := save_manager.has_save(card_slot)
+		if card.disabled != occupied:
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"Only occupied shields should be disabled for new games")
+			return
+		if not occupied:
 			free_card = card
 			break
 	var selected_new_slot := test_slot
@@ -83,11 +83,11 @@ func _run() -> void:
 		_finish_test(save_manager, test_slot, menu, null, 1,
 				"Could not create a temporary save for the resume test")
 		return
-	menu.call("start_new_game")
-	menu.call("_on_new_game_slot_pressed", test_slot)
+	menu.call("show_slots")
+	menu.call("load_slot", test_slot)
 	if int(menu.get("pending_slot_load")) != test_slot:
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"Selecting an occupied shield must resume its saved game")
+				"Selecting a saved slot must resume its saved game")
 		return
 	if not menu.get_node("LoadingOverlay").visible \
 			or menu.get_node("MainPanel").visible \
