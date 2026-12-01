@@ -13,6 +13,8 @@ func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
 		for x in map.columns:
 			var cell := Vector2i(x, y)
 			var tile: int = map.tiles[y][x]
+			if map.castle_plaza_cells.has(cell):
+				continue
 			if castle_wall_buffer.has(cell):
 				if tile == WorldMap.Tile.ROAD:
 					_decorate_road(map, random, cell)

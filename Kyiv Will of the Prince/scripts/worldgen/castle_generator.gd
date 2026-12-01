@@ -7,6 +7,10 @@ const CASTLE_WALL_CLEARANCE := 4
 const GATE_TOWER_BUILDING_CLEARANCE := 6
 const CASTLE_BUILDING_SPACING := 1
 const GATEHOUSE_DEPTH := 7
+const PLAZA_HALF_SIZE := Vector2i(6, 5)
+const SPECIAL_SECTION_HALF_WIDTH := 5
+const WAREHOUSE_SECTION_OFFSET := 11
+const WAREHOUSE_SECTION_WIDTH := 6
 const CHAPEL_SPRITE := "civic/chapel/slate"
 const CHAPEL_SIZE := Vector2i(4, 4)
 const CHAPEL_DOOR_X := 1
@@ -23,7 +27,7 @@ const WAREHOUSE_SPRITES := [
 ]
 const WAREHOUSE_SIZE := Vector2i(5, 3)
 const WAREHOUSE_DOOR_X := 2
-const RESIDENTIAL_ROW_SPACING := 5
+const RESIDENTIAL_ROW_SPACING := 4
 const RESIDENTIAL_HOUSES := [
 	{"shape": "hut", "w": 2, "h": 2, "door_x": 1, "weight": 6},
 	{"shape": "house_3x2", "w": 3, "h": 2, "door_x": 1, "weight": 4},
@@ -80,6 +84,15 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	var clearance_walls := map.castle_wall_cells()
 	clearance_walls.append_array(gatehouse_walls)
 	var wall_clearance := _wall_clearance_cells(clearance_walls)
+	var plaza_rect := Rect2i(center - PLAZA_HALF_SIZE, PLAZA_HALF_SIZE * 2 + Vector2i.ONE)
+	var special_zone := _special_buildings_zone(center, plaza_rect)
+	var warehouse_zone := _warehouse_zone(bounds, center, plaza_rect)
+	for y in range(plaza_rect.position.y, plaza_rect.end.y):
+		for x in range(plaza_rect.position.x, plaza_rect.end.x):
+			var plaza_cell := Vector2i(x, y)
+			if map.castle_contains_cell(plaza_cell):
+				map.castle_plaza_cells[plaza_cell] = true
+				wall_clearance[plaza_cell] = true
 	for tower_cell in _gatehouse_tower_cells(map):
 		for dy in range(-GATE_TOWER_BUILDING_CLEARANCE,
 				GATE_TOWER_BUILDING_CLEARANCE + 1):
@@ -89,35 +102,38 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	_generate_castle_roads(map, random, gate_y, bounds)
 	var occupied: Array[Rect2i] = []
 	var chapel_cell := _find_building_cell(map, random, CHAPEL_SIZE, CHAPEL_DOOR_X,
-			CHAPEL_FOOTPRINT, wall_clearance, occupied)
+			CHAPEL_FOOTPRINT, wall_clearance, occupied, special_zone)
 	if chapel_cell == Vector2i(-1, -1):
 		push_error("CastleGenerator: cannot place atlas chapel inside castle")
 		return
 	_add_atlas_building(map, chapel_cell, "chapel", CHAPEL_SPRITE, CHAPEL_SIZE,
-			CHAPEL_DOOR_X, CHAPEL_FOOTPRINT)
+			CHAPEL_DOOR_X, CHAPEL_FOOTPRINT, "special")
 	occupied.append(Rect2i(chapel_cell, CHAPEL_SIZE).grow(CASTLE_BUILDING_SPACING))
 
 	var warehouse_footprint := _rect_cells(WAREHOUSE_SIZE)
 	for warehouse_sprite_value in WAREHOUSE_SPRITES:
 		var warehouse_sprite: String = str(warehouse_sprite_value)
 		var warehouse_cell := _find_building_cell(map, random, WAREHOUSE_SIZE,
-				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance, occupied)
+				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance, occupied,
+				warehouse_zone, true)
 		if warehouse_cell == Vector2i(-1, -1):
 			push_error("CastleGenerator: cannot place required atlas warehouse %s inside castle" \
 					% warehouse_sprite)
 			return
 		_add_atlas_building(map, warehouse_cell, "warehouse", warehouse_sprite,
-				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint)
+				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint, "warehouse")
 		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(CASTLE_BUILDING_SPACING))
 
-	_generate_residential_district(map, random, occupied, wall_clearance)
+	_generate_residential_district(map, random, occupied, wall_clearance,
+			[plaza_rect, special_zone])
 	_connect_house_doors_to_roads(map, random)
-	map.props.append({"kind": "well", "cell": Vector2i(center.x + 2, center.y + 2),
-			"variant": 0})
-	map.props.append({"kind": "crate", "cell": Vector2i(center.x + 6, center.y),
-			"variant": random.randi_range(0, 2)})
-	map.props.append({"kind": "barrel", "cell": Vector2i(center.x - 5, center.y + 2),
-			"variant": random.randi_range(0, 2)})
+	map.props.append({"kind": "street/fountain", "cell": center, "variant": 0})
+	for offset in [Vector2i(-5, 0), Vector2i(5, 0),
+			Vector2i(0, -4), Vector2i(0, 4)]:
+		map.props.append({"kind": "street/bench", "cell": center + offset})
+	for offset in [Vector2i(-5, -4), Vector2i(5, -4),
+			Vector2i(-5, 4), Vector2i(5, 4)]:
+		map.props.append({"kind": "street/flower_box", "cell": center + offset})
 
 	for vertex in map.castle_wall_vertices():
 		map.towers.append({"cell": vertex, "kind": KIND_ROUND, "size": "large"})
@@ -182,7 +198,8 @@ func _gatehouse_tower_cells(map: WorldMap) -> Array[Vector2i]:
 
 
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,
-		occupied: Array[Rect2i], wall_clearance: Dictionary) -> void:
+		occupied: Array[Rect2i], wall_clearance: Dictionary,
+		restricted_zones: Array[Rect2i]) -> void:
 	var candidates_by_row: Dictionary = {}
 	var bounds := map.castle_cell_bounds()
 	for house in RESIDENTIAL_HOUSES:
@@ -192,6 +209,9 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 			for x in range(bounds.position.x + 1, bounds.end.x - width + 1):
 				var cell := Vector2i(x, y)
 				var door := Vector2i(x + int(house["door_x"]), y + height)
+				if _building_intersects_zones(cell, Vector2i(width, height), door,
+						restricted_zones):
+					continue
 				if not map.castle_contains_cell(door):
 					continue
 				var clear := true
@@ -452,13 +472,17 @@ func _set_castle_road(map: WorldMap, cell: Vector2i) -> bool:
 
 func _find_building_cell(map: WorldMap, random: RandomNumberGenerator, size: Vector2i,
 		door_x: int, footprint: Array[Vector2i], wall_clearance: Dictionary,
-		occupied: Array[Rect2i]) -> Vector2i:
+		occupied: Array[Rect2i], zone: Rect2i, prefer_top: bool = false) -> Vector2i:
 	var candidates: Array[Vector2i] = []
 	var bounds := map.castle_cell_bounds()
 	for y in range(bounds.position.y + 1, bounds.end.y - size.y + 1):
 		for x in range(bounds.position.x + 1, bounds.end.x - size.x + 1):
 			var cell := Vector2i(x, y)
 			var door := cell + Vector2i(door_x, size.y)
+			if cell.x < zone.position.x or cell.y < zone.position.y \
+					or cell.x + size.x > zone.end.x \
+					or cell.y + size.y >= zone.end.y:
+				continue
 			if not map.castle_contains_cell(door) or wall_clearance.has(door):
 				continue
 			if map.get_tile(door.x, door.y) not in [
@@ -495,6 +519,13 @@ func _find_building_cell(map: WorldMap, random: RandomNumberGenerator, size: Vec
 				candidates.append(cell)
 	if candidates.is_empty():
 		return Vector2i(-1, -1)
+	if prefer_top:
+		var topmost := candidates[0]
+		for candidate in candidates:
+			if candidate.y < topmost.y or (candidate.y == topmost.y
+					and candidate.x < topmost.x):
+				topmost = candidate
+		return topmost
 	return candidates[random.randi_range(0, candidates.size() - 1)]
 
 
@@ -508,7 +539,7 @@ func _rect_cells(size: Vector2i) -> Array[Vector2i]:
 
 func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 		sprite_key: String, size: Vector2i, door_x: int,
-		footprint: Array[Vector2i]) -> void:
+		footprint: Array[Vector2i], section: String) -> void:
 	for offset in footprint:
 		map.set_tile(cell.x + offset.x, cell.y + offset.y, WorldMap.Tile.BUILDING)
 	var building := {
@@ -517,6 +548,7 @@ func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 		"w": size.x,
 		"h": size.y,
 		"district": "castle",
+		"section": section,
 		"sprite_key": sprite_key,
 		"door_cell": cell + Vector2i(door_x, size.y),
 	}
@@ -535,8 +567,33 @@ func _add_house(map: WorldMap, cell: Vector2i, width: int, height: int,
 		"h": height,
 		"roof": roof,
 		"district": "castle",
+		"section": "residential",
 		"residence": true,
 		"door_cell": door_cell,
 		"sprite_shape": sprite_shape,
 	}
 	map.buildings.append(building)
+
+
+func _special_buildings_zone(center: Vector2i, plaza: Rect2i) -> Rect2i:
+	var top := plaza.position.y - 8
+	var bottom := plaza.position.y - 1
+	return Rect2i(Vector2i(center.x - SPECIAL_SECTION_HALF_WIDTH, top),
+			Vector2i(SPECIAL_SECTION_HALF_WIDTH * 2 + 1, maxi(0, bottom - top)))
+
+
+func _warehouse_zone(bounds: Rect2i, center: Vector2i,
+		plaza: Rect2i) -> Rect2i:
+	var top := plaza.position.y
+	var bottom := bounds.end.y - CASTLE_WALL_CLEARANCE - 1
+	return Rect2i(Vector2i(center.x + WAREHOUSE_SECTION_OFFSET, top),
+			Vector2i(WAREHOUSE_SECTION_WIDTH, maxi(0, bottom - top)))
+
+
+func _building_intersects_zones(cell: Vector2i, size: Vector2i, door: Vector2i,
+		zones: Array[Rect2i]) -> bool:
+	var footprint := Rect2i(cell, size)
+	for zone in zones:
+		if zone.intersects(footprint) or zone.has_point(door):
+			return true
+	return false

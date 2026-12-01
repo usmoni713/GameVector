@@ -28,6 +28,14 @@ func _run_test() -> void:
 		push_error("Generated castle wall ring must not contain gaps or dangling segments")
 		get_tree().quit(1)
 		return
+	if not _castle_sections_are_distinct(world_map):
+		push_error("Castle must have separate residential, warehouse, special, and plaza areas")
+		get_tree().quit(1)
+		return
+	if not _castle_sections_survive_map_sizes():
+		push_error("Castle sections must remain valid across supported map sizes and shapes")
+		get_tree().quit(1)
+		return
 	if not _castle_clearance_has_no_nature_or_water(world_map):
 		push_error("Water, trees, bushes, and rocks must stay outside the castle wall buffer")
 		get_tree().quit(1)
@@ -52,13 +60,26 @@ func _run_test() -> void:
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
 			"ground/grass_trampled/0", "decal/mud/0", "reeds/0",
-			"ground/woodfloor/0"]:
+			"ground/woodfloor/0", "ground/flagstone/0", "street/fountain/0",
+			"street/bench", "street/flower_box"]:
 		if not renderer.frames.has(frame_key):
 			push_error("Map renderer did not load expected atlas frame: %s" % frame_key)
 			get_tree().quit(1)
 			return
 	if not renderer.atlas_textures.has("terrain_details"):
 		push_error("Map renderer did not load the v3 terrain detail atlas")
+		get_tree().quit(1)
+		return
+	if not renderer.atlas_textures.has("city_props"):
+		push_error("Map renderer did not load the city props atlas")
+		get_tree().quit(1)
+		return
+	if not _castle_plaza_renders_as_flagstone(renderer, world_map):
+		push_error("The central castle plaza must render as flagstone")
+		get_tree().quit(1)
+		return
+	if not _castle_fountain_is_centered(renderer, world_map):
+		push_error("The castle fountain must render centered on the plaza")
 		get_tree().quit(1)
 		return
 	if not _castle_cell_matches_grass(renderer, world_map, WorldMap.Tile.COURTYARD):
@@ -134,7 +155,8 @@ func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
 	for y in world_map.rows:
 		for x in world_map.columns:
 			var cell := Vector2i(x, y)
-			if world_map.get_tile(x, y) == tile and world_map.castle_contains_cell(cell):
+			if world_map.get_tile(x, y) == tile and world_map.castle_contains_cell(cell) \
+					and not world_map.castle_plaza_cells.has(cell):
 				target = cell
 				break
 		if target.x >= 0:
@@ -165,6 +187,122 @@ func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	return rendered_cell.get_data() == expected_grass.get_data()
+
+
+func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
+	if world_map.castle_plaza_cells.size() < 100 or world_map.cities.is_empty():
+		return false
+	var center: Vector2i = world_map.cities[0]["cell"]
+	var section_counts: Dictionary = {}
+	for building in world_map.buildings:
+		var section := str(building.get("section", ""))
+		section_counts[section] = int(section_counts.get(section, 0)) + 1
+		var cell: Vector2i = building["cell"]
+		for dy in int(building.get("h", 1)):
+			for dx in int(building.get("w", 1)):
+				if world_map.castle_plaza_cells.has(cell + Vector2i(dx, dy)):
+					return false
+		var door_cell: Vector2i = building["door_cell"]
+		if world_map.castle_plaza_cells.has(door_cell):
+			return false
+		if bool(building.get("residence", false)) and section != "residential":
+			return false
+	if int(section_counts.get("residential", 0)) < 32 \
+			or int(section_counts.get("warehouse", 0)) != 3 \
+			or int(section_counts.get("special", 0)) != 1:
+		return false
+
+	var found_fountain := false
+	var bench_count := 0
+	var flower_box_count := 0
+	for prop in world_map.props:
+		var kind := str(prop.get("kind", ""))
+		var cell: Vector2i = prop.get("cell", Vector2i(-1, -1))
+		if kind == "street/fountain":
+			if cell != center or not world_map.castle_plaza_cells.has(cell):
+				return false
+			found_fountain = true
+		elif kind == "street/bench":
+			if not world_map.castle_plaza_cells.has(cell):
+				return false
+			bench_count += 1
+		elif kind == "street/flower_box":
+			if not world_map.castle_plaza_cells.has(cell):
+				return false
+			flower_box_count += 1
+	return found_fountain and bench_count == 4 and flower_box_count == 4
+
+
+func _castle_plaza_renders_as_flagstone(renderer: MapRenderer,
+		world_map: WorldMap) -> bool:
+	if world_map.cities.is_empty():
+		return false
+	var center: Vector2i = world_map.cities[0]["cell"]
+	if not world_map.castle_plaza_cells.has(center):
+		return false
+	var terrain_img := renderer._atlas_image("terrain")
+	var details_img := renderer._atlas_image("terrain_details")
+	var structures_img := renderer._atlas_image("structures")
+	var render_rng := RandomNumberGenerator.new()
+	render_rng.seed = 246
+	var detail_rng := RandomNumberGenerator.new()
+	detail_rng.seed = 135
+	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
+			false, Image.FORMAT_RGBA8)
+	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
+			render_rng, detail_rng, center.x, center.y)
+	var rendered_cell := rendered_map.get_region(Rect2i(center.x * 16, center.y * 16,
+			16, 16))
+	for variant in 3:
+		var frame: Rect2 = renderer.frames["ground/flagstone/%d" % variant]
+		var expected := terrain_img.get_region(Rect2i(
+				int(frame.position.x), int(frame.position.y),
+				int(frame.size.x), int(frame.size.y)))
+		if expected.get_width() != 16 or expected.get_height() != 16:
+			expected.resize(16, 16, Image.INTERPOLATE_NEAREST)
+		if rendered_cell.get_data() == expected.get_data():
+			return true
+	return false
+
+
+func _castle_fountain_is_centered(renderer: MapRenderer,
+		world_map: WorldMap) -> bool:
+	var center: Vector2i = world_map.cities[0]["cell"]
+	var props_img := renderer._atlas_image("props")
+	var city_props_img := renderer._atlas_image("city_props")
+	var frame: Rect2 = renderer.frames["street/fountain/0"]
+	var source_center := city_props_img.get_pixel(
+			int(frame.position.x + frame.size.x / 2.0),
+			int(frame.position.y + frame.size.y / 2.0))
+	if source_center.a <= 0.0:
+		return false
+	var props_layer := Image.create_empty(world_map.columns * 16,
+			world_map.rows * 16, false, Image.FORMAT_RGBA8)
+	props_layer.fill(Color.TRANSPARENT)
+	renderer._blit_props(props_layer, props_img, city_props_img)
+	var rendered_center := props_layer.get_pixel(center.x * 16 + 8,
+			center.y * 16 + 8)
+	return rendered_center == source_center
+
+
+func _castle_sections_survive_map_sizes() -> bool:
+	var test_maps := [
+		{"width": 108, "height": 78, "seed": 1101},
+		{"width": 144, "height": 102, "seed": 2202},
+		{"width": 192, "height": 132, "seed": 3303},
+		{"width": 108, "height": 78, "seed": 4404},
+		{"width": 108, "height": 78, "seed": 5505},
+		{"width": 108, "height": 78, "seed": 6606},
+		{"width": 128, "height": 92, "seed": 7707},
+	]
+	for test_case in test_maps:
+		var test_map := WorldMap.new()
+		test_map.generate(test_case["width"], test_case["height"], test_case["seed"])
+		if not _castle_sections_are_distinct(test_map):
+			push_error("Castle sections failed for shape %s and seed %d" % [
+					test_map.castle_shape, test_case["seed"]])
+			return false
+	return true
 
 
 func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:

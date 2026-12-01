@@ -114,8 +114,8 @@ func _load_atlases() -> void:
 	frames.clear()
 	atlas_textures.clear()
 	blob_lookup.clear()
-	for atlas_name in ["terrain", "terrain_details", "props", "structures", "buildings",
-			"flora"]:
+	for atlas_name in ["terrain", "terrain_details", "props", "city_props",
+			"structures", "buildings", "flora"]:
 		var texture_path := "%s/%s.png" % [KIT_ROOT, atlas_name]
 		var json_path := "%s/%s.json" % [KIT_ROOT, atlas_name]
 		if not ResourceLoader.exists(texture_path) or not FileAccess.file_exists(json_path):
@@ -146,6 +146,7 @@ func _render_static() -> void:
 	var terrain_img := _atlas_image("terrain")
 	var terrain_details_img := _atlas_image("terrain_details")
 	var props_img := _atlas_image("props")
+	var city_props_img := _atlas_image("city_props")
 	var flora_img := _atlas_image("flora")
 	var structures_img := _atlas_image("structures")
 	var buildings_img := _atlas_image("buildings")
@@ -164,7 +165,7 @@ func _render_static() -> void:
 	if structures_img != null:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
-		_blit_props(img, props_img)
+		_blit_props(img, props_img, city_props_img)
 	var tex := ImageTexture.create_from_image(img)
 	map_sprite.texture = tex
 	map_sprite.centered = false
@@ -244,6 +245,10 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 	var dst := Vector2i(x * CELL, y * CELL)
 	var moisture := _moisture_at(x, y)
 	var inside_castle := world_map.castle_contains_cell(Vector2i(x, y))
+	if world_map.castle_plaza_cells.has(Vector2i(x, y)):
+		var plaza_variant := rng.randi_range(0, 2)
+		_blit_cell_key(img, terrain_img, "ground/flagstone/%d" % plaza_variant, dst)
+		return
 	# В атласе у каждой поверхности 3-4 кадра-варианта: ключ обязателен с /N.
 	var ground_variant := rng.randi_range(0, 3)
 	var wood_variant := rng.randi_range(0, 2)
@@ -529,7 +534,7 @@ func _blit_building_sprite(img: Image, buildings_img: Image,
 	_safe_blit(img, buildings_img, frames[key], Vector2i(cell.x * CELL, cell.y * CELL))
 
 
-func _blit_props(img: Image, props_img: Image) -> void:
+func _blit_props(img: Image, props_img: Image, city_props_img: Image) -> void:
 	for prop in world_map.props:
 		var cell: Vector2i = prop["cell"]
 		var base_key: String = prop["kind"]
@@ -539,16 +544,27 @@ func _blit_props(img: Image, props_img: Image) -> void:
 			key = base_key
 		if not frames.has(key):
 			continue
+		var source_img := props_img
+		if base_key.begins_with("street/"):
+			source_img = city_props_img
+		if source_img == null:
+			push_error("MapRenderer: нет атласа для декора %s" % base_key)
+			continue
 		var rect: Rect2 = frames[key]
-		var dst := Vector2i(cell.x * CELL + int((CELL - rect.size.x) / 2.0),
-				cell.y * CELL + CELL - int(rect.size.y))
+		var dst: Vector2i
+		if base_key == "street/fountain":
+			dst = Vector2i(cell.x * CELL + int((CELL - rect.size.x) / 2.0),
+					cell.y * CELL + int((CELL - rect.size.y) / 2.0))
+		else:
+			dst = Vector2i(cell.x * CELL + int((CELL - rect.size.x) / 2.0),
+					cell.y * CELL + CELL - int(rect.size.y))
 		# Тень под деревьями и большими объектами.
 		if base_key.begins_with("tree/") and frames.has("shadow/medium"):
 			var shadow: Rect2 = frames["shadow/medium"]
 			_safe_blit(img, props_img, shadow, Vector2i(
 					cell.x * CELL + int((CELL - shadow.size.x) / 2.0),
 					cell.y * CELL + CELL - int(shadow.size.y)))
-		_safe_blit(img, props_img, rect, dst)
+		_safe_blit(img, source_img, rect, dst)
 
 
 func _blit_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
