@@ -61,6 +61,7 @@ var _castle_wall_buffer: Dictionary = {}
 var tiles: Array = []
 var _path_grids: Dictionary = {}
 var _navigation_status := PackedByteArray()
+var _navigation_weight := PackedFloat32Array()
 var navigation_revision := 0
 var _wall_climb_cells: Array[Vector2i] = []
 var _wall_climb_cells_cached := false
@@ -135,6 +136,15 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	# Отчёт валидатора в консоль (живой журнал генерации).
 	for message in validation_log:
 		print("WorldGen: ", message)
+
+
+func prepare_navigation() -> void:
+	_ensure_navigation_status()
+	wall_climb_cells()
+	tower_climb_cells()
+	for gate_open in [false, true]:
+		for allow_water in [false, true]:
+			_path_grid(gate_open, allow_water)
 
 
 ## Запуск подсистем по порядку ТЗ. false — если ключевых нет, уходим в запасную.
@@ -553,6 +563,7 @@ func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
 
 func _invalidate_navigation() -> void:
 	_navigation_status.clear()
+	_navigation_weight.clear()
 	_path_grids.clear()
 	_wall_climb_cells.clear()
 	_wall_climb_cells_cached = false
@@ -566,21 +577,36 @@ func _ensure_navigation_status() -> void:
 		return
 	var size := navigation_size()
 	_navigation_status.resize(size.x * size.y)
-	for y in range(size.y):
-		for x in range(size.x):
-			var tile_x := floori(float(x) / float(NAV_CELLS_PER_TILE))
-			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
+	_navigation_weight.resize(size.x * size.y)
+	_navigation_weight.fill(1.0)
+	for tile_y in rows:
+		for tile_x in columns:
 			var status := NavigationStatus.FREE
+			var weight := 1.0
 			match get_tile(tile_x, tile_y):
 				Tile.WALL:
 					status = NavigationStatus.WALL
 				Tile.WATER:
 					status = NavigationStatus.WATER
+					weight = 2.5
 				Tile.GATE:
 					status = NavigationStatus.GATE
 				Tile.KEEP, Tile.BUILDING, Tile.PALISADE:
 					status = NavigationStatus.STRUCTURE
-			_navigation_status[y * size.x + x] = status
+				Tile.FOREST:
+					weight = 1.35
+				Tile.SAND:
+					weight = 1.15
+				Tile.FIELD:
+					weight = 1.08
+			var nav_x := tile_x * NAV_CELLS_PER_TILE
+			var nav_y := tile_y * NAV_CELLS_PER_TILE
+			for sub_y in NAV_CELLS_PER_TILE:
+				var row_offset := (nav_y + sub_y) * size.x + nav_x
+				for sub_x in NAV_CELLS_PER_TILE:
+					var index := row_offset + sub_x
+					_navigation_status[index] = status
+					_navigation_weight[index] = weight
 
 
 func is_buildable(grid_position: Vector2i) -> bool:
@@ -885,6 +911,7 @@ func nearest_passable_world(point: Vector2, p_gate_open: bool = true) -> Vector2
 
 
 func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
+	_ensure_navigation_status()
 	var cache_key := Vector2i(int(p_gate_open), int(allow_water))
 	if _path_grids.has(cache_key):
 		return _path_grids[cache_key]
@@ -898,21 +925,16 @@ func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
 	for y in range(size.y):
 		for x in range(size.x):
 			var cell := Vector2i(x, y)
-			var tile_x := floori(float(x) / float(NAV_CELLS_PER_TILE))
-			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
-			var tile: int = get_tile(tile_x, tile_y)
-			if not is_navigation_cell_passable(cell, p_gate_open, false, allow_water):
+			var index := y * size.x + x
+			var status := int(_navigation_status[index])
+			if status == NavigationStatus.WALL or status == NavigationStatus.STRUCTURE \
+					or (status == NavigationStatus.GATE and not p_gate_open) \
+					or (status == NavigationStatus.WATER and not allow_water):
 				grid.set_point_solid(cell, true)
 			else:
-				match tile:
-					Tile.WATER:
-						grid.set_point_weight_scale(cell, 2.5)
-					Tile.FOREST:
-						grid.set_point_weight_scale(cell, 1.35)
-					Tile.SAND:
-						grid.set_point_weight_scale(cell, 1.15)
-					Tile.FIELD:
-						grid.set_point_weight_scale(cell, 1.08)
+				var weight := _navigation_weight[index]
+				if not is_equal_approx(weight, 1.0):
+					grid.set_point_weight_scale(cell, weight)
 	_path_grids[cache_key] = grid
 	return grid
 

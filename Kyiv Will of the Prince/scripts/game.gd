@@ -111,6 +111,7 @@ func _ready() -> void:
 	apply_pending_setup()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
+	world_map.prepare_navigation()
 	map_ambience = _get_map_ambience()
 	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
@@ -1001,6 +1002,7 @@ func restart_current_game() -> void:
 		hud.update_pause_button()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
+	world_map.prepare_navigation()
 	map_renderer.setup(world_map.columns, world_map.rows)
 	if supply_routes_menu != null:
 		supply_routes_menu.reset_routes()
@@ -1085,6 +1087,7 @@ func load_slot(slot: int) -> void:
 	game_map_size = int(data.get("map_size", 1))
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
+	world_map.prepare_navigation()
 	map_renderer.setup(world_map.columns, world_map.rows)
 	for ladder_data in data.get("siege_ladders", []):
 		if ladder_data is Dictionary:

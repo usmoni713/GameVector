@@ -17,8 +17,14 @@ func _initialize() -> void:
 	map.set_tile(6, 5, 9)
 	map.set_tile(3, 3, 4)
 	map.set_tile(3, 5, 4)
-
 	var nav_size = map.navigation_size()
+	map.prepare_navigation()
+	if map._path_grids.size() != 4 \
+			or map._navigation_status.size() != nav_size.x * nav_size.y:
+		push_error("Navigation data must be prepared for all movement modes before combat")
+		quit(1)
+		return
+
 	var gate_cell = map.navigation_grid(map.to_world(Vector2i(6, 5)))
 	var water_cell = map.navigation_grid(map.to_world(Vector2i(3, 3)))
 	var wall_cell = map.navigation_grid(map.to_world(Vector2i(6, 4)))

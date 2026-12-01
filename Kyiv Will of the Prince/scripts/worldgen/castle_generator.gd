@@ -6,7 +6,7 @@ const KIND_ROUND := "round_stone"
 const CASTLE_WALL_CLEARANCE := 4
 const GATE_TOWER_BUILDING_CLEARANCE := 6
 const CASTLE_BUILDING_SPACING := 1
-const WAREHOUSE_BUILDING_SPACING := 3
+const WAREHOUSE_BUILDING_SPACING := 2
 const GATEHOUSE_DEPTH := 7
 const PLAZA_HALF_SIZE := Vector2i(6, 5)
 const SPECIAL_SECTION_HALF_WIDTH := 5
@@ -114,10 +114,11 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	occupied.append(Rect2i(chapel_cell, CHAPEL_SIZE).grow(CASTLE_BUILDING_SPACING))
 
 	var warehouse_footprint := _rect_cells(WAREHOUSE_SIZE)
+	var warehouse_occupied := occupied.duplicate()
 	for warehouse_sprite_value in WAREHOUSE_SPRITES:
 		var warehouse_sprite: String = str(warehouse_sprite_value)
 		var warehouse_cell := _find_building_cell(map, random, WAREHOUSE_SIZE,
-				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance, occupied,
+				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance, warehouse_occupied,
 				warehouse_zone, true)
 		if warehouse_cell == Vector2i(-1, -1):
 			push_error("CastleGenerator: cannot place required atlas warehouse %s inside castle" \
@@ -125,8 +126,9 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			return
 		_add_atlas_building(map, warehouse_cell, "warehouse", warehouse_sprite,
 				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint, "warehouse")
-		occupied.append(Rect2i(warehouse_cell, WAREHOUSE_SIZE).grow(
-				WAREHOUSE_BUILDING_SPACING))
+		var warehouse_rect := Rect2i(warehouse_cell, WAREHOUSE_SIZE)
+		warehouse_occupied.append(warehouse_rect.grow(WAREHOUSE_BUILDING_SPACING))
+		occupied.append(warehouse_rect.grow(CASTLE_BUILDING_SPACING))
 
 	_generate_residential_district(map, random, occupied, wall_clearance,
 			[plaza_rect, special_zone])

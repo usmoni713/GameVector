@@ -24,6 +24,10 @@ func _run_test() -> void:
 		push_error("Historical course resources must stay in the top-left resource panel")
 		get_tree().quit(1)
 		return
+	if not _navigation_data_is_prepared(world_map):
+		push_error("Navigation data must be ready before units enter the map")
+		get_tree().quit(1)
+		return
 	if world_map.castle_wall_size().x < 49:
 		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
 		get_tree().quit(1)
@@ -417,7 +421,18 @@ func _castle_sections_survive_map_sizes() -> bool:
 			push_error("Castle sections failed for shape %s and seed %d" % [
 					test_map.castle_shape, test_case["seed"]])
 			return false
+		if int(test_case["width"]) == 192:
+			test_map.prepare_navigation()
+			if not _navigation_data_is_prepared(test_map):
+				push_error("Largest supported map did not prepare navigation data")
+				return false
 	return true
+
+
+func _navigation_data_is_prepared(world_map: WorldMap) -> bool:
+	var size := world_map.navigation_size()
+	return world_map._navigation_status.size() == size.x * size.y \
+			and world_map._path_grids.size() == 4
 
 
 func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:

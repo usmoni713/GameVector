@@ -910,12 +910,20 @@ func _draw() -> void:
 
 ## Виден ли прямой путь: замер тайлов по линии каждые 8 пикселей.
 func _line_passable(from: Vector2, to: Vector2) -> bool:
+	var wm: WorldMap = game_ref.world_map if game_ref != null else null
+	if wm == null:
+		return true
+	var gate_open := bool(game_ref.get("gate_open"))
+	var allow_walls := on_wall
+	var allow_water := faction == &"enemy"
 	var distance := from.distance_to(to)
 	if distance < 1.0:
 		return true
 	var steps := ceili(distance / 8.0)
 	for i in steps + 1:
-		if not _tile_passable(from.lerp(to, float(i) / float(steps))):
+		var point := from.lerp(to, float(i) / float(steps))
+		if not wm.is_navigation_cell_passable(wm.navigation_grid(point),
+				gate_open, allow_walls, allow_water):
 			return false
 	return true
 
