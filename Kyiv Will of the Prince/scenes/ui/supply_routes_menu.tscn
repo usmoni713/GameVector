@@ -101,7 +101,7 @@ tooltip_text = "Закрыть · Esc"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 19
-text = "ТОРГОВЫЕ ПУТИ"
+text = "ГОРОДА И ПОСТАВКИ"
 horizontal_alignment = 1
 
 [node name="HeaderSpacer" type="Control" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Header"]
@@ -191,7 +191,7 @@ theme_override_constants/separation = 2
 [node name="ConvoyHeading" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel/ConvoyLayout"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "ОБОЗЫ В ПУТИ"
+text = "СНАБЖЕНИЕ ГОРОДОВ"
 
 [node name="ConvoyRow" type="HBoxContainer" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/ConvoyPanel/ConvoyLayout"]
 layout_mode = 2
@@ -249,7 +249,7 @@ stretch_mode = 5
 [node name="RouteLabel" type="Label" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar/Legend/RouteLegend"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Торговый путь"
+text = "Связь с городом"
 
 [node name="ActionButton" type="Button" parent="Screen/OuterMargin/Layout/SidebarPanel/SidebarMargin/Sidebar"]
 custom_minimum_size = Vector2(0, 44)

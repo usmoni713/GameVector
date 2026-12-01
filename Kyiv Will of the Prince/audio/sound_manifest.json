@@ -3310,8 +3310,8 @@
   "units": {
    "swordsman": {
     "walk": {
-     "4": "footstep",
-     "8": "footstep"
+     "0": "footstep",
+     "4": "footstep"
     },
     "attack": {
      "13": "sword_swing",
@@ -3326,8 +3326,8 @@
    },
    "spearman": {
     "walk": {
-     "4": "footstep",
-     "8": "footstep"
+     "0": "footstep",
+     "4": "footstep"
     },
     "attack": {
      "13": "spear_thrust",
@@ -3342,8 +3342,8 @@
    },
    "militia": {
     "walk": {
-     "4": "footstep",
-     "8": "footstep"
+     "0": "footstep",
+     "4": "footstep"
     },
     "attack": {
      "14": "militia_hit"
@@ -3357,8 +3357,8 @@
    },
    "archer": {
     "walk": {
-     "4": "footstep",
-     "8": "footstep"
+     "0": "footstep",
+     "4": "footstep"
     },
     "attack": {
      "12": "arrow_draw",
@@ -3373,8 +3373,8 @@
    },
    "crossbowman": {
     "walk": {
-     "4": "footstep",
-     "8": "footstep"
+     "0": "footstep",
+     "4": "footstep"
     },
     "attack": {
      "14": "crossbow_shot",
@@ -3389,10 +3389,8 @@
    },
    "light_cavalry": {
     "walk": {
-     "4": "horse_step",
-     "6": "horse_step",
-     "8": "horse_step",
-     "10": "horse_step"
+     "0": "horse_step",
+     "4": "horse_step"
     },
     "attack": {
      "13": "sword_swing",
@@ -3407,10 +3405,8 @@
    },
    "heavy_cavalry": {
     "walk": {
-     "4": "horse_step",
-     "6": "horse_step",
-     "8": "horse_step",
-     "10": "horse_step"
+     "0": "horse_step",
+     "4": "horse_step"
     },
     "attack": {
      "14": "cavalry_impact"
@@ -3805,20 +3801,15 @@
    ]
   },
   "events": {
-   "ev_ransom": [
-    "event_open",
-    "coin_jingle",
-    "varangian_arrive"
-   ],
-   "ev_four_faiths": [
-    "event_open",
-    "gong_year"
-   ],
-   "ev_korsun": [
-    "event_open",
-    "catapult_release",
-    "wall_crumble"
-   ],
+   "ransom": {
+    "open": ["event_open"]
+   },
+   "envoys": {
+    "open": ["event_open", "gong_year"]
+   },
+   "korsun": {
+    "open": ["event_open"]
+   },
    "ev_baptism": [
     "baptism_water",
     "bell_church_big"
@@ -3836,11 +3827,9 @@
     "horn_pecheneg",
     "horse_gallop_loop"
    ],
-   "ev_belgorod_kissel": [
-    "kissel_bubble",
-    "kissel_success",
-    "kissel_fail"
-   ],
+   "jelly": {
+    "open": ["event_open", "kissel_bubble"]
+   },
    "ev_bruno": [
     "bell_small",
     "horn_pecheneg"
@@ -3849,21 +3838,49 @@
     "threshold_crisis",
     "drum_war_low"
    ],
-   "ev_yaroslav_tribute": [
-    "event_open",
-    "horn_rus_double",
-    "drum_war_low"
-   ],
-   "ev_berestovo": [
-    "bell_toll",
-    "epilogue_*"
-   ],
+   "yaroslav": {
+    "open": ["event_open"]
+   },
+   "berestovo": {
+    "open": ["bell_toll"]
+   },
    "ev_feast": [
     "feast_cheer"
    ],
    "ev_tithe": [
     "tithe_coin"
    ]
+  },
+  "event_outcomes": {
+   "ransom": {
+    "pay": ["coin_jingle", "varangian_arrive"],
+    "send": ["event_close"]
+   },
+   "envoys": {
+    "pagan": ["faith_pagan"],
+    "christian": ["faith_orthodox"],
+    "islam": ["faith_islam"],
+    "judaism": ["faith_judaism"],
+    "latin": ["faith_latin"]
+   },
+   "korsun": {
+    "water": ["oar_splash"],
+    "siege": ["event_close"]
+   },
+   "jelly": {
+    "trick": {
+     "success": ["kissel_success"],
+     "failure": ["kissel_fail"]
+    },
+    "wait": ["event_close"]
+   },
+   "yaroslav": {
+    "force": ["horn_rus_double", "drum_war_low"],
+    "yield": ["coin_jingle"]
+   },
+   "berestovo": {
+    "continue": ["event_close"]
+   }
   }
  }
 }

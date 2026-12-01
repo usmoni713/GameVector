@@ -19,6 +19,15 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("Game must pause and open the deployment menu before the first wave")
 		get_tree().quit(1)
 		return
+	var hud: GameHUD = game.hud
+	if hud.command_panel.visible or hud.squad_panel.visible \
+			or hud.right_action_panel.visible or hud.save_bar.visible \
+			or hud.speed_panel.visible or not game.deployment_menu.swordsman_button.visible \
+			or not game.deployment_menu.archer_button.visible \
+			or not game.deployment_menu.start_button.visible:
+		push_error("During deployment only unit placement controls should be visible")
+		get_tree().quit(1)
+		return
 	if game.course_manager.is_event_open():
 		push_error("Campaign events must wait until deployment is complete")
 		get_tree().quit(1)
@@ -91,7 +100,9 @@ func _verify_initial_deployment(game: Node) -> void:
 		return
 	game.deployment_menu.finish_deployment()
 	if get_tree().paused or game.deployment_menu.visible \
-			or game.map_renderer.fog_overlay.visible:
+			or game.map_renderer.fog_overlay.visible \
+			or not hud.command_panel.visible or not hud.squad_panel.visible \
+			or not hud.right_action_panel.visible or not hud.speed_panel.visible:
 		push_error("Finishing deployment must resume the game and reveal the map")
 		get_tree().quit(1)
 		return

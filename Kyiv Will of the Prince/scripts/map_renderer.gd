@@ -8,6 +8,8 @@ extends Node2D
 const TILE_SIZE := 32.0
 const KIT_ROOT := "res://assets_improved/pixel_kit"
 const SIEGE_ROOT := "res://assets_improved/pixel_native/siege"
+const LADDER_TEXTURE: Texture2D = preload(
+		"res://assets_improved/pixel_native/siege/ladder.png")
 const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
@@ -16,8 +18,10 @@ const GATE_RENDER_SCALE := 1.25
 var map_sprite: Sprite2D
 var gate_overlay: Sprite2D
 var inner_gate_overlay: Sprite2D
+var siege_ladder_layer: Node2D
 var fog_overlay: Sprite2D
 var world_map: WorldMap
+var siege_ladders: Dictionary = {}
 
 var frames: Dictionary = {}          # ключ кадра -> Rect2 (по всем атласам)
 var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
@@ -36,6 +40,10 @@ func setup(p_width: int, p_height: int) -> void:
 	map_sprite = get_node("MapSprite") as Sprite2D
 	gate_overlay = get_node("GateOverlay") as Sprite2D
 	inner_gate_overlay = get_node("InnerGateOverlay") as Sprite2D
+	siege_ladder_layer = get_node("SiegeLadders") as Node2D
+	for ladder in siege_ladder_layer.get_children():
+		ladder.free()
+	siege_ladders.clear()
 	world_map = null
 	var parent := get_parent()
 	if parent != null:
@@ -51,6 +59,25 @@ func setup(p_width: int, p_height: int) -> void:
 	water_frame = 0
 	anim_timer = 0.0
 	queue_redraw()
+
+
+func add_siege_ladder(cell: Vector2i,
+		approach_cell: Vector2i = Vector2i.ZERO) -> void:
+	if world_map == null or siege_ladders.has(cell):
+		return
+	if world_map.get_tile(cell.x, cell.y) not in [WorldMap.Tile.WALL, WorldMap.Tile.GATE]:
+		return
+	var ladder := Sprite2D.new()
+	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
+	ladder.texture = LADDER_TEXTURE
+	ladder.position = world_map.to_world(cell)
+	var approach_direction := approach_cell - cell
+	if abs(approach_direction.x) > abs(approach_direction.y):
+		ladder.rotation = PI * 0.5
+	ladder.z_index = 1
+	ladder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	siege_ladder_layer.add_child(ladder)
+	siege_ladders[cell] = ladder
 
 
 func _load_atlases() -> void:

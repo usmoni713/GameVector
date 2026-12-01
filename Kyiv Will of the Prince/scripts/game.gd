@@ -3,7 +3,7 @@ extends Node2D
 ## обозы идут к замку во время осады, рейдеры врага их перехватывают.
 ## Кнопок на старте нет: мышь (выделение/приказы) + горячие клавиши.
 ## DEV-режим: F1 справка, F3 отладка, F4 волна, F5 зачистка, F6 ресурсы,
-## F7/F8 урон/ремонт замка, F9 скорость времени, F10 обоз, F12 рестарт.
+## F9 скорость времени, F10 обоз, F12 рестарт.
 ## U — галерея меню (все сразу), I — меню по одному, P — код позиций.
 
 const WorldMapScript = preload("res://scripts/world_map.gd")
@@ -34,11 +34,10 @@ var course_manager: PoliticalCourseManager
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
 var upgrade_levels := {"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0}
-const BASE_CASTLE_HP := 1000.0
 ## Каталог улучшений: id, метка, описание, макс. уровень, цена за уровень.
 const UPGRADE_CATALOG := [
-	{"id": "walls", "branch": "defense", "label": "Кладка стен",
-		"desc": "Прочность замка +20% за уровень",
+	{"id": "walls", "branch": "defense", "label": "Защита от лестниц",
+		"desc": "Вражеским отрядам нужно на 15% больше времени для подъёма за уровень",
 		"levels": 3, "cost": [60, 100, 160]},
 	{"id": "garrison", "branch": "defense", "label": "Щиты гарнизона",
 		"desc": "Защитники +3% блока за уровень",
@@ -63,9 +62,6 @@ var rng := RandomNumberGenerator.new()
 
 var resources := {"gold": 120, "food": STARTING_FOOD, "population": 30}
 
-var castle_hp := 1000.0
-var castle_max_hp := 1000.0
-
 var wave := 0
 var build_time := 45.0
 var current_phase := &"build"
@@ -81,6 +77,7 @@ var configured_save_slot := 1
 var tutorial_enabled := true
 var fast_resources_enabled := false
 var campaign_mode := false
+var map_ambience: Array[String] = []
 var starving := false
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
@@ -111,9 +108,9 @@ func _ready() -> void:
 	world_map = WorldMapScript.new()
 	save_manager = SaveManagerScript.new()
 	apply_pending_setup()
-	_load_sap_config()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
+	map_ambience = _get_map_ambience()
 	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
@@ -142,7 +139,7 @@ func _ready() -> void:
 	current_phase = &"build"
 	queue_redraw()
 	add_to_group("game_world")
-	Sfx.music_for("build")
+	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
 
@@ -202,6 +199,41 @@ func castle_center() -> Vector2:
 	return world_map.to_world(world_map.castle_position)
 
 
+func _get_map_ambience() -> Array[String]:
+	var result: Array[String] = []
+	if not world_map.river_cells.is_empty():
+		result.append("amb_river")
+	var forest_cells := 0
+	for y in range(world_map.rows):
+		for x in range(world_map.columns):
+			if world_map.get_tile(x, y) == WorldMap.Tile.FOREST:
+				forest_cells += 1
+				if forest_cells >= 16:
+					result.append("amb_forest")
+					break
+		if forest_cells >= 16:
+			break
+	for building: Dictionary in world_map.buildings:
+		if str(building.get("kind", "")) == "market":
+			result.append("amb_market")
+			break
+	return result
+
+
+func deploy_siege_ladder(cell: Vector2i,
+		approach_cell: Vector2i = Vector2i.ZERO) -> void:
+	if map_renderer == null:
+		return
+	var ladder_exists := map_renderer.siege_ladders.has(cell)
+	map_renderer.add_siege_ladder(cell, approach_cell)
+	if not ladder_exists and map_renderer.siege_ladders.has(cell):
+		Sfx.siege_engine("ladder", "attach", world_map.to_world(cell))
+
+
+func enemy_ladder_climb_multiplier() -> float:
+	return 1.0 + 0.15 * float(upgrade_levels.get("walls", 0))
+
+
 func get_wagons() -> Array:
 	return director.get_wagons() if director != null else []
 
@@ -257,42 +289,6 @@ func on_general_slain() -> void:
 		course_manager.add_will(1)
 
 
-func apply_sap_damage(amount: float) -> void:
-	castle_hp -= amount
-	Sfx.play("wall_crumble", castle_center())
-	hud.add_warning("⚠ Подкоп! Кладка обрушилась (−%d крепости)" % int(amount))
-	_check_castle_fall()
-
-
-## Урон обрушения на одного сапёра: tactics/sapping/sap_damage из ТЗ
-## (ai_generals.json), делённый на sap_squad, чтобы отряд сапы целиком
-## наносил ровно указанный урон.
-var sap_damage_per_digger := 55.0
-
-
-func _load_sap_config() -> void:
-	var file := FileAccess.open("res://data/ai_generals.json", FileAccess.READ)
-	if file == null:
-		return
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if parsed is Dictionary and parsed["tactics"] is Dictionary:
-		var sap: Dictionary = parsed["tactics"].get("sapping", {})
-		var total := float(sap.get("sap_damage", 220.0))
-		var squad := maxf(1.0, float(sap.get("sap_squad", 4)))
-		sap_damage_per_digger = total / squad
-
-
-func apply_catapult_hit(amount: float) -> void:
-	castle_hp -= amount
-	Sfx.projectile("stone", "hit", castle_center())
-	_check_castle_fall()
-
-
-func _check_castle_fall() -> void:
-	if castle_hp <= 0.0 and current_phase != &"defeat":
-		defeat()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if course_manager != null and course_manager.is_event_open():
 		get_viewport().set_input_as_handled()
@@ -335,10 +331,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			dev_clear_enemies()
 		elif event.is_action_pressed("game_add_resources"):
 			dev_resources()
-		elif event.is_action_pressed("game_damage_castle"):
-			dev_damage_castle()
-		elif event.is_action_pressed("game_repair_castle"):
-			dev_heal_castle()
 		elif event.is_action_pressed("game_timescale"):
 			dev_timescale()
 		elif event.is_action_pressed("game_spawn_wagon"):
@@ -390,17 +382,11 @@ func dev_resources() -> void:
 	status_label.text = "DEV: +1000 еды, +500 золота"
 
 
-func dev_damage_castle() -> void:
-	castle_hp = maxf(1.0, castle_hp - castle_max_hp * 0.2)
-
-
-func dev_heal_castle() -> void:
-	castle_hp = castle_max_hp
-
-
 func dev_timescale() -> void:
 	var scale := 3.0 if Engine.time_scale < 2.0 else 1.0
 	Engine.time_scale = scale
+	if hud != null:
+		hud.update_speed_buttons()
 	status_label.text = "DEV: скорость времени ×%d" % int(scale)
 
 
@@ -430,7 +416,7 @@ func start_siege() -> void:
 	var steppe_wave := campaign_mode and course_manager != null \
 			and course_manager.current_year >= 995 \
 			and course_manager.current_year <= 1008
-	Sfx.music_for("siege", "", steppe_wave, wave)
+	Sfx.music_for("siege", "", steppe_wave, wave, map_ambience)
 	Sfx.wave_start("pecheneg" if steppe_wave else "rus",
 			wave >= victory_wave_target)
 	status_label.text = "Волна %d началась!" % wave
@@ -439,6 +425,8 @@ func start_siege() -> void:
 	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
 	update_ui()
+	if hud != null:
+		hud.show_wave_start_notification(wave)
 
 
 func _spawn_town_residents() -> void:
@@ -623,10 +611,6 @@ func upgrade_requirements_met(id: String) -> bool:
 
 func _apply_upgrade_effects(id: String, level: int) -> void:
 	match id:
-		"walls":
-			var ratio := 1.0 if castle_max_hp <= 0.0 else castle_hp / castle_max_hp
-			castle_max_hp = BASE_CASTLE_HP * (1.0 + 0.2 * float(level))
-			castle_hp = castle_max_hp * ratio
 		"granary":
 			resources["food"] = float(resources["food"]) + 30.0 * float(level)
 	# Боевые улучшения бойцам применяет apply_supply_buffs.
@@ -760,7 +744,7 @@ func _process(delta: float) -> void:
 			start_siege()
 	elif current_phase == &"siege":
 		_tick_starvation(delta)
-		apply_castle_damage(delta)
+		check_siege_defeat()
 		check_siege_end()
 	ui_refresh_timer -= delta
 	if ui_refresh_timer <= 0.0:
@@ -814,26 +798,30 @@ func _set_starving(value: bool) -> void:
 			unit.morale_mult = morale
 
 
-func apply_castle_damage(delta: float) -> void:
-	# Большой замок: урон — враги в зоне стен (+1.5 клетки), а не круг вокруг центра.
-	var zone := world_map.castle_rect_world().grow(1.5 * WorldMap.TILE_SIZE)
-	var enemies_near_castle := 0
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"enemy":
-			if zone.has_point(unit.global_position):
-				enemies_near_castle += 1
-	if enemies_near_castle > 0:
-		castle_hp -= float(enemies_near_castle) * 1.8 * delta
-	if castle_hp <= 0.0:
-		defeat()
-
-
 func _count_faction(faction: StringName) -> int:
 	var count := 0
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == faction and is_instance_valid(unit):
 			count += 1
 	return count
+
+
+func check_siege_defeat() -> void:
+	if current_phase != &"siege":
+		return
+	var has_enemies := false
+	var has_defenders := false
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if not is_instance_valid(unit) or not unit is BattleUnit:
+			continue
+		if unit.faction == &"enemy":
+			has_enemies = true
+		elif unit.faction == &"defender":
+			has_defenders = true
+		if has_enemies and has_defenders:
+			return
+	if has_enemies:
+		defeat()
 
 
 func check_siege_end() -> void:
@@ -851,7 +839,7 @@ func check_siege_end() -> void:
 	if wave >= victory_wave_target:
 		current_phase = &"victory"
 		Sfx.wave_end("victory_campaign")
-		Sfx.music_for("epilogue")
+		Sfx.music_for("epilogue", "", false, wave, map_ambience)
 		status_label.text = "Победа: замок выдержал все %d волн" % victory_wave_target
 		update_ui()
 		if course_manager != null:
@@ -859,7 +847,7 @@ func check_siege_end() -> void:
 		return
 	current_phase = &"build"
 	Sfx.wave_end("repelled")
-	Sfx.music_for("build")
+	Sfx.music_for("build", "", false, 1, map_ambience)
 	var course_modifiers: Dictionary = {}
 	if course_manager != null and course_manager.enabled:
 		course_modifiers = course_manager.get_modifiers()
@@ -894,12 +882,12 @@ func defeat() -> void:
 		return
 	current_phase = &"defeat"
 	Sfx.wave_end("defeat")
-	Sfx.music_for("epilogue")
+	Sfx.music_for("epilogue", "", false, wave, map_ambience)
 	if council != null and council.visible:
 		council.close()
 	if director != null:
 		director.wave_cleared()
-	status_label.text = "Замок пал"
+	status_label.text = "Гарнизон разбит"
 	update_ui()
 
 
@@ -921,9 +909,9 @@ func update_ui() -> void:
 	if deployment_menu != null and deployment_menu.visible:
 		phase_text = "Расстановка войск · игра на паузе"
 	elif current_phase == &"build":
-		phase_text = "Подготовка: %d сек | Волна %d" % [ceili(build_time), wave + 1]
+		phase_text = "Подготовка к следующей волне"
 	elif current_phase == &"siege":
-		phase_text = "Осада: волна %d | Замок: %d%%" % [wave, int(castle_hp / castle_max_hp * 100.0)]
+		phase_text = "ОСАДА"
 	elif current_phase == &"defeat":
 		phase_text = "Замок взят"
 	elif current_phase == &"victory":
@@ -939,6 +927,10 @@ func update_ui() -> void:
 		hud.update_resource_display()
 		hud.update_unit_counts()
 		hud.update_course_display()
+		hud.update_game_status(elapsed_time)
+		hud.update_wave_display(
+				wave + 1 if current_phase == &"build" else maxi(1, wave),
+				ceili(build_time), current_phase == &"build")
 		if hud.council_button != null:
 			hud.council_button.visible = current_phase == &"build"
 
@@ -948,8 +940,8 @@ func _build_debug_info() -> String:
 	var lines := [
 		"FPS: %d" % Engine.get_frames_per_second(),
 		"Фаза: %s | Волна: %d | Очки: %d" % [current_phase, wave, score],
-		"Замок: %d/%d | Еда: %d | Голод: %s" % [
-			int(castle_hp), int(castle_max_hp), int(resources["food"]), "да" if starving else "нет"],
+		"Еда: %d | Голод: %s" % [
+			int(resources["food"]), "да" if starving else "нет"],
 		"Юниты: защитники %d | враги %d" % [_count_faction(&"defender"), _count_faction(&"enemy")],
 	]
 	if director != null:
@@ -975,6 +967,8 @@ func toggle_pause() -> void:
 	save_bar.visible = false
 	get_tree().paused = paused
 	status_label.text = "Игра на паузе" if paused else "Игра продолжена"
+	if hud != null:
+		hud.update_pause_button()
 
 
 func restart_current_game() -> void:
@@ -982,6 +976,9 @@ func restart_current_game() -> void:
 	paused = false
 	pause_panel.visible = false
 	Engine.time_scale = 1.0
+	if hud != null:
+		hud.update_speed_buttons()
+		hud.update_pause_button()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
 	map_renderer.setup(world_map.columns, world_map.rows)
@@ -992,8 +989,6 @@ func restart_current_game() -> void:
 	resources = {"gold": 120, "food": STARTING_FOOD, "population": 30}
 	supply_stocks = {"arrows": 0, "armor": 0, "weapons": 0}
 	upgrade_levels = {"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0}
-	castle_hp = BASE_CASTLE_HP
-	castle_max_hp = BASE_CASTLE_HP
 	wave = 0
 	score = 0
 	build_time = 45.0
@@ -1042,8 +1037,7 @@ func save_slot(slot: int) -> void:
 		"elapsed_time": elapsed_time,
 		"phase": str(current_phase),
 		"build_time": build_time,
-		"castle_hp": castle_hp,
-		"castle_max_hp": castle_max_hp,
+		"siege_ladders": _siege_ladder_save_data(),
 		"resources": resources,
 		"supplies": supply_stocks.duplicate(true),
 		"upgrades": upgrade_levels.duplicate(true),
@@ -1067,6 +1061,11 @@ func load_slot(slot: int) -> void:
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
 	map_renderer.setup(world_map.columns, world_map.rows)
+	for ladder_data in data.get("siege_ladders", []):
+		if ladder_data is Dictionary:
+			deploy_siege_ladder(Vector2i(
+					int(ladder_data.get("x", -1)),
+					int(ladder_data.get("y", -1))))
 	if supply_routes_menu != null:
 		supply_routes_menu.rebuild_routes(data.get("supply_routes", {}))
 	gate_open = true
@@ -1083,8 +1082,6 @@ func load_slot(slot: int) -> void:
 	elapsed_time = float(data.get("elapsed_time", 0.0))
 	current_phase = StringName(data["phase"])
 	build_time = float(data["build_time"])
-	castle_hp = float(data["castle_hp"])
-	castle_max_hp = float(data["castle_max_hp"])
 	difficulty_level = int(data.get("difficulty", 1))
 	victory_wave_target = int(data.get("victory_wave_target", 10))
 	campaign_mode = bool(data.get("campaign_mode", false))
@@ -1112,3 +1109,13 @@ func load_slot(slot: int) -> void:
 	status_label.text = "Игра загружена из слота %d" % slot
 	queue_redraw()
 	update_ui()
+
+
+func _siege_ladder_save_data() -> Array[Dictionary]:
+	var saved_ladders: Array[Dictionary] = []
+	if map_renderer == null:
+		return saved_ladders
+	for key in map_renderer.siege_ladders:
+		var cell: Vector2i = key
+		saved_ladders.append({"x": cell.x, "y": cell.y})
+	return saved_ladders

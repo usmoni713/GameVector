@@ -1,5 +1,0 @@
-[gd_scene format=3]
-
-[node name="EventOption" type="Button"]
-size_flags_horizontal = 3
-text = "Продолжить"

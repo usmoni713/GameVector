@@ -47,6 +47,7 @@ func begin_deployment() -> void:
 	previous_tree_paused = get_tree().paused
 	unit_commands.selected_reserve_kind = &""
 	visible = true
+	game.hud.set_initial_deployment_mode(true)
 	get_tree().paused = true
 	status_label.text = "Выберите отряд и щёлкните один раз по свободному месту: весь отряд встанет квадратом."
 	_refresh_ui()
@@ -60,6 +61,7 @@ func finish_deployment() -> void:
 		return
 	unit_commands.selected_reserve_kind = &""
 	visible = false
+	game.hud.set_initial_deployment_mode(false)
 	game.map_renderer.reveal_entire_map()
 	get_tree().paused = previous_tree_paused
 	game.status_label.text = "Расстановка завершена. Началась подготовка к первой волне."

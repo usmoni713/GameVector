@@ -51,15 +51,12 @@
       "all_cav_raid": true
     },
     "sapping": {
-      "название": "Подкоп (сапа)",
-      "описание": "Сапёры рыли туннель под стену и поджигают подпорки: обрушение кладки. Остальное войско прикрывает щитами",
+      "название": "Лестничный штурм",
+      "описание": "Пехота устанавливает лестницы и штурмует стены, пока остальное войско прикрывает её",
       "weights": {"infantry": 6, "archer": 2, "spear": 3, "cav": 1, "champion": 0},
       "gather_threshold": 0.85, "gather_timeout": 45.0, "retreat_at": 0.30,
       "raid_chance": 0.30, "aggro_range": 100.0, "assault_when_engaged": false,
-      "prefers_formation": "testudo",
-      "sap_squad": 4,
-      "dig_time": 14.0,
-      "sap_damage": 220.0
+      "prefers_formation": "testudo"
     },
     "feint": {
       "название": "Ложное отступление",

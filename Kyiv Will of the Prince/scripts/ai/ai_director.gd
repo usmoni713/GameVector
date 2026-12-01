@@ -441,18 +441,6 @@ func assault_point(side: int) -> Vector2:
 			castle_world() + direction * distance, bool(game.get("gate_open")))
 
 
-func sap_point(side: int) -> Vector2:
-	# Точка подкопа: чуть за стеной замка со стороны генерала.
-	var castle := castle_world()
-	var direction := Vector2.ZERO
-	match side:
-		0: direction = Vector2(-1, 0)
-		1: direction = Vector2(1, 0)
-		2: direction = Vector2(0, -1)
-		_: direction = Vector2(0, 1)
-	return castle + direction * (_castle_wall_distance(direction) + 26.0)
-
-
 ## ---------- Обозы с едой ----------
 
 func _process(delta: float) -> void:

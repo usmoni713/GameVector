@@ -519,28 +519,11 @@ func _begin_advance() -> void:
 		for unit in army:
 			unit.order_mode = &"rally"
 			unit.ai_rally_point = advance_point
-	if tactic.has("sap_squad"):
-		_send_sappers()
 	if raid_enabled and not raid_dispatched:
 		_try_dispatch_raid()
 	announced.emit("⚔ %s: «%s — строй %s, выдвигаемся!» (%s)" % [
 		display_name, tactic.get("название", tactic_id),
 		_formation_russian(used_formation), _side_name()])
-
-
-func _send_sappers() -> void:
-	var squad_size := int(tactic.get("sap_squad", 4))
-	var sent := 0
-	for i in range(army.size() - 1, -1, -1):
-		if sent >= squad_size:
-			break
-		var unit := army[i]
-		if unit.unit_kind == &"enemy_infantry":
-			army.remove_at(i)
-			unit.order_mode = &"dig"
-			unit.dig_point = director.sap_point(side)
-			unit.dig_time_total = float(tactic.get("dig_time", 14.0))
-			sent += 1
 
 
 func _tick_advance() -> void:

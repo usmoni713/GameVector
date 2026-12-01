@@ -28,101 +28,6 @@ window/size/mode=2
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[input]
-
-game_cancel={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194305,"physical_keycode":4194305)]
-}
-game_help={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194332,"physical_keycode":4194332)]
-}
-game_save={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194333,"physical_keycode":4194333)]
-}
-game_debug={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194334,"physical_keycode":4194334)]
-}
-game_next_wave={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194335,"physical_keycode":4194335)]
-}
-game_clear_enemies={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194336,"physical_keycode":4194336)]
-}
-game_add_resources={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194337,"physical_keycode":4194337)]
-}
-game_damage_castle={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194338,"physical_keycode":4194338)]
-}
-game_repair_castle={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194339,"physical_keycode":4194339)]
-}
-game_timescale={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194340,"physical_keycode":4194340)]
-}
-game_spawn_wagon={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194341,"physical_keycode":4194341)]
-}
-game_fullscreen={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194342,"physical_keycode":4194342)]
-}
-game_restart={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":4194343,"physical_keycode":4194343)]
-}
-game_council={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":67,"physical_keycode":67)]
-}
-game_supply_routes={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":77,"physical_keycode":77)]
-}
-game_toggle_gate={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":71,"physical_keycode":71)]
-}
-camera_move_up={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":87,"physical_keycode":87)]
-}
-camera_move_down={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":83,"physical_keycode":83)]
-}
-camera_move_left={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":65,"physical_keycode":65)]
-}
-camera_move_right={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":68,"physical_keycode":68)]
-}
-dev_gallery_all={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":85,"physical_keycode":85)]
-}
-dev_gallery_single={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":73,"physical_keycode":73)]
-}
-dev_print_positions={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"keycode":80,"physical_keycode":80)]
-}
-
 [dotnet]
 
 project/assembly_name="Товер дефенс"
@@ -130,6 +35,114 @@ project/assembly_name="Товер дефенс"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
+
+[input]
+
+game_cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194305,"physical_keycode":4194305,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_help={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194332,"physical_keycode":4194332,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_save={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194333,"physical_keycode":4194333,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_debug={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194334,"physical_keycode":4194334,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_next_wave={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194335,"physical_keycode":4194335,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_clear_enemies={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194336,"physical_keycode":4194336,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_add_resources={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194337,"physical_keycode":4194337,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_timescale={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194340,"physical_keycode":4194340,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_spawn_wagon={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194341,"physical_keycode":4194341,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_fullscreen={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194342,"physical_keycode":4194342,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_restart={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194343,"physical_keycode":4194343,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_council={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":67,"physical_keycode":67,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_supply_routes={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":77,"physical_keycode":77,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+game_toggle_gate={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":71,"physical_keycode":71,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+camera_move_up={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":87,"physical_keycode":87,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+camera_move_down={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":83,"physical_keycode":83,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+camera_move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":65,"physical_keycode":65,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+camera_move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":68,"physical_keycode":68,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+dev_gallery_all={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":85,"physical_keycode":85,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+dev_gallery_single={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":73,"physical_keycode":73,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+dev_print_positions={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":80,"physical_keycode":80,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 
 [mcp_toolkit]
 

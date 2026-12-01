@@ -625,8 +625,10 @@ function main() {
       const big = buildSheet(
         (dirIdx, fi) => drawUnit(kind, DIRECTIONS[dirIdx], FRAMES[fi], pal),
         4, 16, 48, 48);
+      const kindIndex = ALL_UNITS.indexOf(kind);
       for (let r = 0; r < 4; r++) for (let c = 0; c < 16; c++) {
-        atlasFrames[team][`${kind}/${DIRECTIONS[r]}/${FRAMES[c]}`] = { frame: [c * 48, r * 48, 48, 48] };
+        atlasFrames[team][`${kind}/${DIRECTIONS[r]}/${FRAMES[c]}`] =
+          { frame: [c * 48, (kindIndex * 4 + r) * 48, 48, 48] };
       }
     }
     const atlas = buildSheet(

@@ -56,6 +56,7 @@ var castle_shape := "pentagon"
 var castle_area_cells := 0
 var castle_target_area_cells := 0
 var _castle_vertices: Array[Vector2i] = []
+var _castle_contains_cache: Dictionary = {}
 var _castle_wall_buffer: Dictionary = {}
 var tiles: Array = []
 var _path_grids: Dictionary = {}
@@ -94,6 +95,8 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	seed_value = p_seed if p_seed != 0 else randi()
 	_invalidate_navigation()
 	castle_position = Vector2i(columns / 2, rows / 2)
+	_castle_vertices.clear()
+	_castle_contains_cache.clear()
 	props.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
@@ -397,6 +400,7 @@ func _configure_castle_shape(random: RandomNumberGenerator) -> void:
 		attempts += 1
 
 	_castle_vertices = vertices
+	_castle_contains_cache.clear()
 	castle_area_cells = area
 	if castle_area_cells < CASTLE_MIN_AREA_CELLS \
 			or castle_area_cells > CASTLE_MAX_AREA_CELLS:
@@ -599,10 +603,17 @@ func castle_wall_vertices() -> Array[Vector2i]:
 
 
 func castle_contains_cell(cell: Vector2i) -> bool:
+	if _castle_vertices.is_empty():
+		return false
+	if _castle_contains_cache.has(cell):
+		return bool(_castle_contains_cache[cell])
 	var polygon := PackedVector2Array()
-	for vertex in castle_wall_vertices():
+	for vertex in _castle_vertices:
 		polygon.append(Vector2(vertex) + Vector2(0.5, 0.5))
-	return Geometry2D.is_point_in_polygon(Vector2(cell) + Vector2(0.5, 0.5), polygon)
+	var contains := Geometry2D.is_point_in_polygon(
+			Vector2(cell) + Vector2(0.5, 0.5), polygon)
+	_castle_contains_cache[cell] = contains
+	return contains
 
 
 func castle_wall_cells() -> Array[Vector2i]:

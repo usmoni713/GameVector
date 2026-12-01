@@ -198,11 +198,31 @@ func play_seq(items: Array) -> void:
 			get_tree().create_timer(delay, true).timeout.connect(play.bind(name))
 
 
+func _play_sound_chain(sounds: Array, spacing: float = 0.5) -> void:
+	var sequence: Array = []
+	var delay := 0.0
+	for sound in sounds:
+		var sound_name := str(sound)
+		if not has_sound(sound_name):
+			push_warning("Sfx: sound chain references unknown sound: %s" % sound_name)
+			continue
+		sequence.append([sound_name, delay])
+		delay += spacing
+	play_seq(sequence)
+
+
 # ───────────── кадры анимации (pixel_kit: units/*.json, civilians/*.json) ─────────────
-## Вызывать при смене кадра: frame = индекс колонки в листе (idle 0–3, walk 4–11, attack/work 12–17, hurt 18–19, dead 20+).
+## Вызывать на кадрах событий анимации; шаги используют кадры walk 0 и 4.
 func unit_frame(unit: String, anim: String, frame: int, pos: Vector2, surface: String = "grass") -> void:
 	var fe: Dictionary = _m.get("frame_events", {})
-	var table: Dictionary = fe.get("units", {}).get(unit, fe.get("civilians", {}).get(unit, {}))
+	var unit_aliases := {
+		"varangian": "swordsman",
+		"horse_archer": "light_cavalry",
+		"bogatyr": "heavy_cavalry"
+	}
+	var frame_unit: String = unit_aliases.get(unit, unit)
+	var table: Dictionary = fe.get("units", {}).get(frame_unit,
+			fe.get("civilians", {}).get(frame_unit, {}))
 	var sound = table.get(anim, {}).get(str(frame), "")
 	if sound == "":
 		return
@@ -307,10 +327,27 @@ func focus_done(focus_id: String, big: bool = false) -> void:
 
 
 func event_opened(event_id: String) -> void:
-	var list: Array = _m.get("course_bindings", {}).get("events", {}).get(event_id, ["event_open"])
-	play_seq([[list[0], 0.0]])
-	if list.size() > 1 and has_sound(list[1]):
-		play_seq([[list[1], 0.5]])
+	var binding: Variant = _m.get("course_bindings", {}).get("events", {}).get(event_id, {})
+	var sounds: Array = []
+	if binding is Dictionary:
+		sounds = binding.get("open", [])
+	elif binding is Array:
+		sounds = binding
+	if sounds.is_empty():
+		sounds = ["event_open"]
+	_play_sound_chain(sounds)
+
+
+func event_resolved(event_id: String, option_id: String, outcome: String = "") -> void:
+	var event_bindings: Dictionary = _m.get("course_bindings", {}).get(
+			"event_outcomes", {}).get(event_id, {})
+	var choice_binding: Variant = event_bindings.get(option_id, [])
+	var sounds: Array = []
+	if choice_binding is Dictionary:
+		sounds = choice_binding.get(outcome, [])
+	elif choice_binding is Array:
+		sounds = choice_binding
+	_play_sound_chain(sounds)
 
 
 func year_card(year: int) -> void:
@@ -343,7 +380,8 @@ func wave_end(kind: String) -> void:   # repelled | victory_campaign | defeat
 		t += 1.2
 
 
-func music_for(state: String, faith: String = "", steppe: bool = false, wave: int = 1) -> void:
+func music_for(state: String, faith: String = "", steppe: bool = false,
+		wave: int = 1, map_ambience: Array = []) -> void:
 	match state:
 		"menu":
 			play_music("mus_menu")
@@ -359,4 +397,8 @@ func music_for(state: String, faith: String = "", steppe: bool = false, wave: in
 		"epilogue":
 			play_music("mus_epilogue")
 	var amb: Array = ["amb_steppe_wind"] if (steppe and state == "siege") else ["amb_day"]
+	for ambience_name in map_ambience:
+		var name := str(ambience_name)
+		if has_sound(name) and not amb.has(name):
+			amb.append(name)
 	set_ambience(amb)
