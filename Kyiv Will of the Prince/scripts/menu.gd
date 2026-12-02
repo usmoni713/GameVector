@@ -199,6 +199,9 @@ func _apply_setup_bitmap_text() -> void:
 
 func _add_bitmap_text_overlay(control: Control, text: String, style: String,
 		alignment: int, padding: float = 0.0, glyph_scale: float = 1.0) -> Control:
+	if control is Button:
+		control.set_meta("bitmap_text_source", text)
+		(control as Button).text = ""
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color",
 			"font_disabled_color", "font_outline_color"]:
 		control.add_theme_color_override(color_name, Color.TRANSPARENT)
@@ -223,7 +226,9 @@ func _sync_option_bitmap_text(index: int, option_button: OptionButton,
 		bitmap_label: Control) -> void:
 	if index < 0 or index >= option_button.item_count:
 		return
-	bitmap_label.call("configure", option_button.get_item_text(index), menu_title_glyphs,
+	var selected_text := option_button.get_item_text(index)
+	option_button.text = ""
+	bitmap_label.call("configure", selected_text, menu_title_glyphs,
 			"sm_light/", HORIZONTAL_ALIGNMENT_LEFT, 8.0, 1.15)
 
 

@@ -52,9 +52,11 @@ func _run() -> void:
 			return
 		if bitmap_label != null:
 			if bitmap_label.get("font_style") != "sm_light/" \
-					or float(bitmap_label.get("glyph_scale")) < 1.15:
+					or float(bitmap_label.get("glyph_scale")) < 1.15 \
+					or not button.text.is_empty() \
+					or str(button.get_meta("bitmap_text_source", "")) == "":
 				_finish_test(save_manager, test_slot, menu, null, 1,
-						"Bitmap button labels must be white and slightly larger")
+						"Bitmap button labels must be the only rendered button text")
 				return
 		else:
 			for color_name in ["font_color", "font_hover_color", "font_pressed_color",
@@ -111,15 +113,17 @@ func _run() -> void:
 			"SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") \
 			as OptionButton
 	var difficulty_bitmap := difficulty.get_node("BitmapText")
-	if difficulty_bitmap.get("font_style") != "sm_light/" \
+	if not difficulty.text.is_empty() \
+			or difficulty_bitmap.get("font_style") != "sm_light/" \
 			or float(difficulty_bitmap.get("glyph_scale")) < 1.15:
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"Option button labels must be white and slightly larger")
+				"Option button bitmap label must be the only rendered selection text")
 		return
 	difficulty.item_selected.emit(3)
-	if difficulty_bitmap.get("label_text") != difficulty.get_item_text(3):
+	if not difficulty.text.is_empty() \
+			or difficulty_bitmap.get("label_text") != difficulty.get_item_text(3):
 		_finish_test(save_manager, test_slot, menu, null, 1,
-				"Option labels must update with the selected value")
+				"Option selection must update without restoring native text")
 		return
 	if not save_manager.save_game(test_slot, {"seed": 1234}):
 		_finish_test(save_manager, test_slot, menu, null, 1,
