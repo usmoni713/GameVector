@@ -10,6 +10,12 @@ centered = false
 z_index = -10
 texture_filter = 1
 
+[node name="WaterOverlay" type="Sprite2D" parent="."]
+visible = false
+centered = false
+z_index = -9
+texture_filter = 1
+
 [node name="GateOverlay" type="Sprite2D" parent="."]
 visible = false
 centered = false

@@ -70,6 +70,10 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
+	if not _water_overlay_is_batched(renderer):
+		push_error("Animated water must render through a single pixel-correct overlay")
+		get_tree().quit(1)
+		return
 	if not _expanded_wall_frames_render_at_cell_scale(renderer):
 		push_error("Expanded stone wall textures must exist and align to the map cell")
 		get_tree().quit(1)
@@ -712,3 +716,37 @@ func _expanded_wall_frames_render_at_cell_scale(renderer: MapRenderer) -> bool:
 			and target.get_pixel(24, 12).r > 0.9 \
 			and target.get_pixel(24, 35).r > 0.9 \
 			and target.get_pixel(24, 36).a < 0.1
+
+
+func _water_overlay_is_batched(renderer: MapRenderer) -> bool:
+	var overlay := renderer.get_node("WaterOverlay") as Sprite2D
+	if renderer.water_cells.is_empty():
+		return not overlay.visible
+	if not overlay.visible or overlay.texture == null \
+			or renderer.water_overlay_image == null:
+		return false
+	if renderer.water_overlay_image.get_width() != renderer.map_width * MapRenderer.CELL \
+			or renderer.water_overlay_image.get_height() != renderer.map_height * MapRenderer.CELL:
+		return false
+	var atlas := renderer.terrain_atlas_image
+	var initial_frame := renderer.water_frame
+	for animation_step in 2:
+		for cell in renderer.water_cells.slice(0, mini(renderer.water_cells.size(), 3)):
+			var index := renderer._blob_index(cell, &"water")
+			var key := "auto/water_on_grass/%d/f%d" % [index, renderer.water_frame]
+			if not renderer.frames.has(key):
+				return false
+			var frame: Rect2 = renderer.frames[key]
+			var source := atlas.get_region(Rect2i(int(frame.position.x),
+					int(frame.position.y), int(frame.size.x), int(frame.size.y)))
+			var destination := Vector2i(
+					cell.x * MapRenderer.CELL, cell.y * MapRenderer.CELL)
+			for y in source.get_height():
+				for x in source.get_width():
+					if not renderer.water_overlay_image.get_pixel(
+							destination.x + x, destination.y + y).is_equal_approx(
+							source.get_pixel(x, y)):
+						return false
+		if animation_step == 0:
+			renderer._process(0.28)
+	return renderer.water_frame == (initial_frame + 1) % 4

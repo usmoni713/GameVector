@@ -106,6 +106,9 @@ var wall_climb_via_tower := false
 var wall_entry_point := Vector2.ZERO
 var wall_approach_point := Vector2.ZERO
 var garrison_point := Vector2.ZERO
+var wall_state_map: WorldMap
+var wall_state_cell := Vector2i(-1, -1)
+var wall_state_revision := -1
 ## ---------- Путь по сетке (обход стен/воды) ----------
 var path_waypoints: PackedVector2Array = PackedVector2Array()
 var path_index := 0
@@ -1043,9 +1046,18 @@ func _point_on_wall(point: Vector2) -> bool:
 func _update_wall_state() -> void:
 	if game_ref == null or game_ref.get("world_map") == null:
 		on_wall = false
+		wall_state_map = null
+		wall_state_cell = Vector2i(-1, -1)
+		wall_state_revision = -1
 		return
 	var wm: WorldMap = game_ref.world_map
 	var cell := wm.to_grid(global_position)
+	if wm == wall_state_map and cell == wall_state_cell \
+			and wm.navigation_revision == wall_state_revision:
+		return
+	wall_state_map = wm
+	wall_state_cell = cell
+	wall_state_revision = wm.navigation_revision
 	var tile: int = wm.get_tile(cell.x, cell.y)
 	on_wall = tile == WorldMap.Tile.WALL or tile == WorldMap.Tile.GATE
 

@@ -18,10 +18,14 @@ const FOG_EDGE_ALPHA := 0.12
 const FOG_FULL_ALPHA := 0.96
 
 var map_sprite: Sprite2D
+var water_overlay_sprite: Sprite2D
 var gate_overlay: Sprite2D
 var inner_gate_overlay: Sprite2D
 var siege_ladder_layer: Node2D
 var fog_overlay: Sprite2D
+var terrain_atlas_image: Image
+var water_overlay_image: Image
+var water_overlay_texture: ImageTexture
 var world_map: WorldMap
 var siege_ladders: Dictionary = {}
 var climb_occupants: Dictionary = {}
@@ -30,6 +34,7 @@ var frames: Dictionary = {}          # ключ кадра -> Rect2 (по все
 var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
 var blob_lookup: Array = []          # маска 256 -> индекс 0..46
 var water_cells: Array[Vector2i] = []
+var water_blob_indices: Array[int] = []
 var water_frame := 0
 var anim_timer := 0.0
 var map_width := 0
@@ -41,6 +46,7 @@ func setup(p_width: int, p_height: int) -> void:
 	map_height = p_height
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	map_sprite = get_node("MapSprite") as Sprite2D
+	water_overlay_sprite = get_node("WaterOverlay") as Sprite2D
 	gate_overlay = get_node("GateOverlay") as Sprite2D
 	inner_gate_overlay = get_node("InnerGateOverlay") as Sprite2D
 	siege_ladder_layer = get_node("SiegeLadders") as Node2D
@@ -58,11 +64,10 @@ func setup(p_width: int, p_height: int) -> void:
 		push_warning("MapRenderer: рядом нет WorldMap — карта не нарисована")
 		return
 	_load_atlases()
-	_render_static()
-	_render_fog_of_war()
 	water_frame = 0
 	anim_timer = 0.0
-	queue_redraw()
+	_render_static()
+	_render_fog_of_war()
 
 
 func add_siege_ladder(cell: Vector2i,
@@ -144,7 +149,9 @@ func _load_atlases() -> void:
 
 func _render_static() -> void:
 	water_cells.clear()
+	water_blob_indices.clear()
 	var terrain_img := _atlas_image("terrain")
+	terrain_atlas_image = terrain_img
 	var terrain_details_img := _atlas_image("terrain_details")
 	var props_img := _atlas_image("props")
 	var city_props_img := _atlas_image("city_props")
@@ -167,12 +174,17 @@ func _render_static() -> void:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
 		_blit_props(img, props_img, city_props_img)
+	for cell in water_cells:
+		water_blob_indices.append(_blob_index(cell, &"water"))
+	if water_overlay_image != null:
+		water_overlay_image.fill(Color.TRANSPARENT)
 	var tex := ImageTexture.create_from_image(img)
 	map_sprite.texture = tex
 	map_sprite.centered = false
 	map_sprite.scale = Vector2(TILE_SIZE / float(CELL), TILE_SIZE / float(CELL))
 	map_sprite.z_index = -10
 	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_update_water_overlay()
 
 
 func _render_fog_of_war() -> void:
@@ -609,7 +621,7 @@ func _blit_scaled_key(img: Image, src: Image, key: String,
 	img.blend_rect(source, Rect2i(Vector2i.ZERO, scaled_size), dst + offset)
 
 
-## Блоб-автотайл (8 соседей): dirt/sand/flag поверх травы, вода — в _draw().
+## Блоб-автотайл (8 соседей): dirt/sand/flag поверх травы, вода — в overlay.
 func _blit_blob(img: Image, terrain_img: Image, prefix: String, group: StringName,
 		x: int, y: int, dst: Vector2i) -> void:
 	var index := _blob_index(Vector2i(x, y), group)
@@ -668,23 +680,37 @@ func _process(delta: float) -> void:
 	if anim_timer >= 0.28:
 		anim_timer = 0.0
 		water_frame = (water_frame + 1) % 4
-		queue_redraw()
+		_update_water_overlay()
 
 
-func _draw() -> void:
-	if water_cells.is_empty() or not atlas_textures.has("terrain"):
+func _update_water_overlay() -> void:
+	if water_cells.is_empty() or terrain_atlas_image == null:
+		water_overlay_sprite.visible = false
 		return
-	var tex: Texture2D = atlas_textures["terrain"]
-	for cell in water_cells:
-		var index := _blob_index(cell, &"water")
+	if water_overlay_image == null \
+			or water_overlay_image.get_width() != map_width * CELL \
+			or water_overlay_image.get_height() != map_height * CELL:
+		water_overlay_image = Image.create_empty(
+				map_width * CELL, map_height * CELL, false, Image.FORMAT_RGBA8)
+		water_overlay_texture = ImageTexture.create_from_image(water_overlay_image)
+		water_overlay_sprite.texture = water_overlay_texture
+	for water_index in water_cells.size():
+		var cell: Vector2i = water_cells[water_index]
+		var index := water_blob_indices[water_index]
 		var key := "auto/water_on_grass/%d/f%d" % [index, water_frame]
+		var destination := Vector2i(cell.x * CELL, cell.y * CELL)
+		water_overlay_image.fill_rect(
+				Rect2i(destination, Vector2i(CELL, CELL)), Color.TRANSPARENT)
 		if not frames.has(key):
 			continue
 		var rect: Rect2 = frames[key]
-		draw_texture_rect_region(tex,
-				Rect2(Vector2(cell.x * TILE_SIZE, cell.y * TILE_SIZE),
-						rect.size * (TILE_SIZE / float(CELL))),
-				rect)
+		_safe_blit(water_overlay_image, terrain_atlas_image, rect, destination)
+	water_overlay_texture.update(water_overlay_image)
+	water_overlay_sprite.centered = false
+	water_overlay_sprite.scale = Vector2(TILE_SIZE / float(CELL),
+			TILE_SIZE / float(CELL))
+	water_overlay_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	water_overlay_sprite.visible = true
 
 
 ## ---------- Ворота: закрытые створки поверх карты ----------

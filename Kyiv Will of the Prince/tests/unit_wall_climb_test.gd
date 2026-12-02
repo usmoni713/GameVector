@@ -71,6 +71,21 @@ func _run() -> void:
 	unit.ai_assault_point = unit.global_position
 	unit.add_to_group("battle_units")
 	get_tree().root.add_child(unit)
+	unit.position = map.to_world(Vector2i(0, 0))
+	unit._update_wall_state()
+	map.set_tile(0, 0, WorldMap.Tile.WALL)
+	unit._update_wall_state()
+	if not unit.on_wall:
+		push_error("Wall state cache must invalidate after the map navigation revision changes")
+		_finish_test(1, game, unit, null)
+		return
+	map.set_tile(0, 0, WorldMap.Tile.GRASS)
+	unit._update_wall_state()
+	if unit.on_wall:
+		push_error("Wall state cache must update when a wall tile is removed")
+		_finish_test(1, game, unit, null)
+		return
+	unit.position = map.to_world(Vector2i(2, 0))
 	var outward := (Vector2(outer_tower_cell) - Vector2(map.castle_position)).normalized()
 	var tower_offset := map_renderer._tower_render_offset(
 			outer_tower_cell, outer_wall_lookup)
