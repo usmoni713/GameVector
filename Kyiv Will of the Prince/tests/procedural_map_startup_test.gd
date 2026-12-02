@@ -70,6 +70,10 @@ func _run_test() -> void:
 		push_error("Procedural map renderer did not create its map texture")
 		get_tree().quit(1)
 		return
+	if not _rendered_map_has_no_transparent_pixels(renderer):
+		push_error("Procedural map contains transparent terrain pixels")
+		get_tree().quit(1)
+		return
 	if not _water_overlay_is_batched(renderer):
 		push_error("Animated water must render through a single pixel-correct overlay")
 		get_tree().quit(1)
@@ -484,6 +488,10 @@ func _castle_sections_survive_map_sizes() -> bool:
 	for test_case in test_maps:
 		var test_map := WorldMap.new()
 		test_map.generate(test_case["width"], test_case["height"], test_case["seed"])
+		if not _tile_grid_is_complete(test_map):
+			push_error("Generated terrain grid contains empty or invalid cells for seed %d" % [
+					test_case["seed"]])
+			return false
 		if not _castle_sections_are_distinct(test_map):
 			push_error("Castle sections failed for shape %s and seed %d" % [
 					test_map.castle_shape, test_case["seed"]])
@@ -750,3 +758,26 @@ func _water_overlay_is_batched(renderer: MapRenderer) -> bool:
 		if animation_step == 0:
 			renderer._process(0.28)
 	return renderer.water_frame == (initial_frame + 1) % 4
+
+
+func _rendered_map_has_no_transparent_pixels(renderer: MapRenderer) -> bool:
+	var texture := (renderer.map_sprite.texture as Texture2D).get_image()
+	for y in texture.get_height():
+		for x in texture.get_width():
+			if texture.get_pixel(x, y).a < 0.99:
+				push_error("Transparent terrain pixel at (%d, %d)" % [x, y])
+				return false
+	return true
+
+
+func _tile_grid_is_complete(world_map: WorldMap) -> bool:
+	if world_map.tiles.size() != world_map.rows:
+		return false
+	for y in world_map.rows:
+		var row: Array = world_map.tiles[y]
+		if row.size() != world_map.columns:
+			return false
+		for tile in row:
+			if int(tile) < WorldMap.Tile.GRASS or int(tile) > WorldMap.Tile.FIELD:
+				return false
+	return true
