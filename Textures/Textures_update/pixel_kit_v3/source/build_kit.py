@@ -41,7 +41,7 @@ def build_terrain():
         a.add(f'decal/tuft/{i}', TR.decal_tuft(i))
     for i in range(3):
         a.add(f'decal/pebbles/{i}', TR.decal_pebbles(i)); a.add(f'decal/cracks/{i}', TR.decal_cracks(i))
-        a.add(f'decal/mud/{i}', TR.decal_blood_mud(i)); a.add(f'decal/scorch/{i}', TR.decal_scorch(i))
+        a.add(f'decal/scorch/{i}', TR.decal_scorch(i))
         a.add(f'decal/puddle/{i}', TR.decal_puddle(i)); a.add(f'decal/moss/{i}', TR.decal_moss(i))
     for name in TR.AUTOTILES:
         frames = 4 if name == 'water_on_grass' else 1

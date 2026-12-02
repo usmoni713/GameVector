@@ -48,7 +48,6 @@
   "obj/rock_cluster": "blocked",
   "obj/mound": 1.6,
   "obj/log": 1.3,
-  "obj/thicket": 2.0,
-  "obj/mud_pit": 2.2
+  "obj/thicket": 2.0
  }
 }

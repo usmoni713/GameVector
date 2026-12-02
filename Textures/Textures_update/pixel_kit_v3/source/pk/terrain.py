@@ -279,13 +279,6 @@ def decal_cracks(seed):
     return c
 
 
-def decal_blood_mud(seed):
-    c = Canvas(T, T); rng = random.Random(seed)
-    for _ in range(14):
-        c.px(rng.randrange(2, 14), rng.randrange(2, 14), (90, 40, 20, 150))
-    return c
-
-
 def decal_scorch(seed):
     c = Canvas(T, T); rng = random.Random(seed)
     c.ellipse(8, 8, 6, 5, (20, 16, 12, 120))

@@ -196,18 +196,16 @@ def build_flora(pr, pj):
             'obj/rock_cluster': (WA.obj_boulder(24, 2), dict(blocks=True, footprint_tiles=[2, 1])),
             'obj/mound': (WA.obj_mound(32, 1), dict(slow=1.6, footprint_tiles=[2, 1], note='earth bump: passable, slows units')),
             'obj/log': (WA.obj_log(32), dict(slow=1.3, footprint_tiles=[2, 1], note='units climb over it')),
-            'obj/thicket': (WA.obj_thicket(24, ramp), dict(slow=2.0, footprint_tiles=[2, 2], note='dense thorns: passable but very slow')),
-            'obj/mud_pit': (WA.obj_mudpit(32), dict(slow=2.2, footprint_tiles=[2, 1], note='slows units'))}
+            'obj/thicket': (WA.obj_thicket(24, ramp), dict(slow=2.0, footprint_tiles=[2, 2], note='dense thorns: passable but very slow'))}
     for k, (cv, meta) in objs.items(): a.add(k, cv, category='interactive', **meta)
     sheet, js = a.save(OUT); write_normal('flora', sheet.a, js)
-    INDEX['flora'] = 'v3: tree/bush/flower/grass/mushroom/reed/lily overlay sprites with wind-sway frames; interactive objects (boulder, mound, log, thicket, mud pit) with pathing metadata'
+    INDEX['flora'] = 'v3: tree/bush/flower/grass/mushroom/reed/lily overlay sprites with wind-sway frames; interactive objects (boulder, mound, log, thicket) with pathing metadata'
     print(f'  flora: {len(js["frames"])} frames')
     return sheet.a, js
 
 
 def build_terrain_details(te, tj):
     a = Atlas('terrain_details', 1024)
-    for v in range(4): a.add(f'decal/mud/{v}', WA.mud_patch(v))
     for v in range(4):
         for f in range(4): a.add(f'decal/puddle/{v}/{f}', WA.puddle(v, f), anim=f'puddle_{v}', frame_index=f, note='ripple animation ~4 fps')
     for v in range(4): a.add(f'decal/crack/{v}', WA.crack_decal(v))
@@ -222,7 +220,7 @@ def build_terrain_details(te, tj):
                 c = cell_of(te, tf[k]); s = seed_of(k + tag)
                 a.add(f'ground/{name}_{tag}/{i}', cv_of(fn(c, s)), tile=True)
     sheet, js = a.save(OUT); write_normal('terrain_details', sheet.a, js, ('ground', 'snow_layer'))
-    INDEX['terrain_details'] = 'v3: mud patches, animated puddles, soil cracks, wet spots, footprints, ruts; seamless ground variants (wet/mud/cracked/trampled); snow layer overlay'
+    INDEX['terrain_details'] = 'v3: animated puddles, soil cracks, wet spots, footprints, ruts; seamless ground variants (wet/mud/cracked/trampled); snow layer overlay'
     print(f'  terrain_details: {len(js["frames"])} frames')
 
 
@@ -287,7 +285,7 @@ def pathing_json():
                      'water': 'blocked', 'dirt_wet': 1.3, 'dirt_mud': 2.0, 'dirt_cracked': 1.0, 'grass_wet': 1.15, 'grass_trampled': 1.5, 'snow': 1.4, 'ice': .9},
           'props': {'tree/*': 'blocked', 'rock/*': 'blocked', 'stump': 'blocked', 'bush/*': 1.4, 'well': 'blocked', 'tent': 'blocked', 'cart': 'blocked', 'barrel': 'blocked', 'crate': 'blocked', 'haystack': 'blocked'},
           'flora': {'tree/*': 'blocked', 'bush/*': 1.4, 'bush/thorn': 1.8, 'flower/*': 1.0, 'tuft/*': 1.0, 'reeds/*': 1.5, 'mushroom/*': 1.0},
-          'interactive': {'obj/boulder': 'blocked', 'obj/rock_cluster': 'blocked', 'obj/mound': 1.6, 'obj/log': 1.3, 'obj/thicket': 2.0, 'obj/mud_pit': 2.2}}
+          'interactive': {'obj/boulder': 'blocked', 'obj/rock_cluster': 'blocked', 'obj/mound': 1.6, 'obj/log': 1.3, 'obj/thicket': 2.0}}
     json.dump(P_, open(f'{OUT}/pathing_v3.json', 'w'), indent=1)
     INDEX['pathing_v3'] = 'v3: terrain/prop/object movement costs for path-finding (JSON)'
 

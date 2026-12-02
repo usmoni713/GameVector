@@ -509,36 +509,12 @@ def obj_thicket(S=24, ramp=None):
     return c
 
 
-def obj_mudpit(S=32):
-    c = Canvas(S, 22); N = tnoise(S, 22, 4, 7)
-    for y in range(22):
-        for x in range(S):
-            d = ((x + .5 - S / 2) / (S * .48)) ** 2 + ((y + .5 - 11) / 9.5) ** 2 + (N[y, x] - .5) * .5
-            if d < 1:
-                rim = d > .72
-                col = (86, 60, 40) if rim else (52, 36, 26) if d > .4 else (40, 28, 20)
-                if not rim and hsh(x, y, 2) < .06: col = (118, 128, 146)
-                c.px(x, y, col)
-    c.outline((30, 22, 18)); return c
-
-
 # ================================================================================ terrain detail decals
 def blob_mask(S, seed, rad=.40, rough=.18):
     N = tnoise(S, S, 4, seed)
     yy, xx = np.mgrid[0:S, 0:S]
     d = np.hypot((xx + .5 - S / 2) / (S * rad * 2), (yy + .5 - S / 2) / (S * rad * 2)) * 2 + (N - .5) * rough * 4
     return d < 1, d
-
-
-def mud_patch(v, S=16):
-    m, d = blob_mask(S, v * 7 + 1); c = Canvas(S, S)
-    for y, x in zip(*np.nonzero(m)):
-        rim = d[y, x] > .78
-        col = (78, 54, 36) if rim else (54, 38, 26) if d[y, x] > .45 else (44, 30, 22)
-        if not rim and hsh(x, y, v) < .07: col = (120, 130, 148)
-        a = 255 if d[y, x] < .9 else dq(.5, x, y, 3)
-        if a: c.px(x, y, (*col, a))
-    return c
 
 
 def puddle(v, f, S=16):

@@ -82,7 +82,7 @@ func _run_test() -> void:
 		get_tree().quit(1)
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
-			"ground/grass_trampled/0", "decal/mud/0", "reeds/0",
+			"ground/grass_trampled/0", "reeds/0",
 			"ground/woodfloor/0", "ground/flagstone/0", "street/fountain/0",
 			"street/bench", "street/flower_box"]:
 		if not renderer.frames.has(frame_key):
@@ -282,12 +282,21 @@ func _random_rocks_and_pits_are_removed(renderer: MapRenderer,
 	for prop in world_map.props:
 		if str(prop.get("kind", "")) == "rock":
 			return false
+	for frame_key in renderer.frames:
+		if str(frame_key).begins_with("decal/mud/") or frame_key == "obj/mud_pit":
+			return false
 
 	var detail_rng := RandomNumberGenerator.new()
 	detail_rng.seed = 192
 	for _attempt in 256:
 		if renderer._surface_detail_key(WorldMap.Tile.DIRT, 1.0,
 				detail_rng).begins_with("decal/puddle/"):
+			return false
+	var muddy_rng := RandomNumberGenerator.new()
+	muddy_rng.seed = 192
+	for _attempt in 256:
+		if renderer._surface_detail_key(WorldMap.Tile.DIRT, 1.0,
+				muddy_rng).begins_with("decal/mud/"):
 			return false
 
 	var terrain_img := renderer._atlas_image("terrain")
