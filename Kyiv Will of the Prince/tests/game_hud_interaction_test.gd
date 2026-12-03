@@ -92,6 +92,15 @@ func _ready() -> void:
 		_fail("The command buttons must be visibly larger")
 		return
 
+	game.spawn_unit(&"shield", &"defender", game.castle_center())
+	game.spawn_unit(&"shield", &"defender", game.castle_center())
+	game.spawn_unit(&"archer", &"defender", game.castle_center())
+	hud.update_unit_counts()
+	if hud.unit_buttons[&"shield"].text != "2" \
+			or hud.unit_buttons[&"archer"].text != "1":
+		_fail("The squad HUD must display aggregated defender counts")
+		return
+
 	game.elapsed_time = 3661.0
 	game.update_ui()
 	if hud.game_time_label.text != "ВРЕМЯ ИГРЫ: 01:01:01":

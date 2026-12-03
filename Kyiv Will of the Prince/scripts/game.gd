@@ -497,6 +497,7 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	unit.add_to_group("battle_units")
 	add_child(unit)
 	unit_spatial_timer = 0.0
+	unit_spatial_hash.clear()
 	return unit
 
 
@@ -742,6 +743,17 @@ func _count_kind(kind: StringName) -> int:
 	return count
 
 
+func get_defender_unit_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if not is_instance_valid(unit) or not unit is BattleUnit \
+				or unit.faction != &"defender":
+			continue
+		var kind: StringName = unit.unit_kind
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	return counts
+
+
 func _process(delta: float) -> void:
 	_process_unit_path_requests()
 	elapsed_time += delta
@@ -759,8 +771,7 @@ func _process(delta: float) -> void:
 			start_siege()
 	elif current_phase == &"siege":
 		_tick_starvation(delta)
-		check_siege_defeat()
-		check_siege_end()
+		_check_siege_status()
 	ui_refresh_timer -= delta
 	if ui_refresh_timer <= 0.0:
 		ui_refresh_timer = UI_REFRESH_INTERVAL
@@ -827,7 +838,7 @@ func _count_faction(faction: StringName) -> int:
 	return count
 
 
-func check_siege_defeat() -> void:
+func _check_siege_status() -> void:
 	if current_phase != &"siege":
 		return
 	var has_enemies := false
@@ -840,15 +851,13 @@ func check_siege_defeat() -> void:
 		elif unit.faction == &"defender":
 			has_defenders = true
 		if has_enemies and has_defenders:
-			return
-	if has_enemies:
+			break
+	if has_enemies and not has_defenders:
 		defeat()
-
-
-func check_siege_end() -> void:
+		return
 	if director != null and director.has_pending_wave_spawns():
 		return
-	if _count_faction(&"enemy") > 0:
+	if has_enemies:
 		return
 	if director != null:
 		director.wave_cleared()

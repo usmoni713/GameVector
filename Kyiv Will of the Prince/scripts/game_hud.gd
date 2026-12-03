@@ -474,12 +474,13 @@ func _on_unit_shield_pressed(kind: StringName) -> void:
 
 ## Живое количество солдат каждого типа (вызывается из game.update_ui).
 func update_unit_counts() -> void:
+	var counts: Dictionary = game.get_defender_unit_counts()
 	for entry in DEFENDER_KINDS:
 		var kind: StringName = entry[0]
 		var button: Button = unit_buttons.get(kind)
 		if button == null:
 			continue
-		var count: int = game._count_kind(kind)
+		var count: int = int(counts.get(kind, 0))
 		button.visible = count > 0 and game.course_manager != null \
 				and game.course_manager.is_unit_unlocked(str(kind))
 		button.text = str(count)
