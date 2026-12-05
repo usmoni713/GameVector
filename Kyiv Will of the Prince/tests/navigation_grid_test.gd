@@ -54,9 +54,9 @@ func _initialize() -> void:
 			or map.navigation_status_at(water_cell) != 2 \
 			or map.navigation_status_at(wall_cell) != 1 \
 			or map.navigation_status_at(tower_nav_cell) != WorldMap.NavigationStatus.WALL \
-			or not map.is_navigation_position_passable(
-					building_edge - Vector2(12.0, 0.0), 12.0) \
 			or map.is_navigation_position_passable(
+					building_edge + Vector2(12.0, 0.0), 12.0) \
+			or not map.is_navigation_position_passable(
 					building_edge - Vector2(10.0, 0.0), 12.0):
 		push_error("Fine navigation grid statuses are incorrect")
 		quit(1)

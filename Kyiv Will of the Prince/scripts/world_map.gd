@@ -626,7 +626,7 @@ func set_gate_open(open: bool) -> void:
 	if gates_open == open:
 		return
 	gates_open = open
-	navigation_revision += 1
+	_invalidate_navigation()
 
 
 ## Вызывать после изменения массивов wall_segments, towers или buildings.

@@ -125,7 +125,20 @@ func _walk_toward_waypoint(delta: float) -> void:
 			_arrive_at_destination()
 		return
 	var direction := offset / distance
-	global_position += direction * minf(distance, WALK_SPEED * delta)
+	var requested_move := direction * minf(distance, WALK_SPEED * delta)
+	var next_position := global_position + requested_move
+	if not world_map.is_navigation_position_passable(
+			next_position, 6.0, true, false, false):
+		var x_slide := Vector2(next_position.x, global_position.y)
+		var y_slide := Vector2(global_position.x, next_position.y)
+		if world_map.is_navigation_position_passable(
+				x_slide, 6.0, true, false, false):
+			global_position = x_slide
+		elif world_map.is_navigation_position_passable(
+				y_slide, 6.0, true, false, false):
+			global_position = y_slide
+	else:
+		global_position = next_position
 	if absf(direction.x) >= absf(direction.y):
 		_facing = "e" if direction.x > 0.0 else "w"
 	else:
