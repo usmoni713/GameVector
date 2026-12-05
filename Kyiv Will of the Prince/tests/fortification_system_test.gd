@@ -100,8 +100,35 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 	var vertices := map.castle_wall_vertices()
 	if map.wall_segments.is_empty() or map.fortification_gatehouses.size() != 1:
 		return false
-	for index in vertices.size():
-		if str(map.towers[index].get("kind", "")) != "round_wood":
+	var tower_wall_ratio := FortificationSystem.ROUND_TOWER_DIAMETER \
+			/ FortificationSystem.WALL_THICKNESS
+	if map.fortification_level != FortificationSystem.WOOD_LEVEL \
+			or FortificationSystem.GATEHOUSE_DEPTH_CELLS != 2 \
+			or tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8:
+		return false
+	for vertex in vertices:
+		var found_round_tower := false
+		for tower: Dictionary in map.towers:
+			if tower.get("cell", Vector2i(-1, -1)) == vertex \
+					and str(tower.get("kind", "")) == "round_wood":
+				found_round_tower = true
+				break
+		if not found_round_tower:
+			return false
+	var gate_support_count := 0
+	for tower: Dictionary in map.towers:
+		if str(tower.get("kind", "")) == "gate_support_round":
+			gate_support_count += 1
+	if gate_support_count != 4:
+		return false
+	var gatehouse: Dictionary = map.fortification_gatehouses[0]
+	var passage_center: Vector2 = gatehouse["outer_center"].lerp(
+			gatehouse["inner_center"], 0.5)
+	var passage_tangent: Vector2 = gatehouse["tangent"]
+	for lane: float in [-0.5, 0.5]:
+		var road_cell := map.to_grid(
+				passage_center + passage_tangent * lane * WorldMap.TILE_SIZE)
+		if map.get_tile(road_cell.x, road_cell.y) != WorldMap.Tile.ROAD:
 			return false
 	for segment: Dictionary in map.wall_segments:
 		var edge_index := int(segment["edge_index"])
@@ -118,12 +145,14 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 		if str(tower.get("kind", "")) != "square_wood":
 			continue
 		var center: Vector2 = tower["world_position"]
-		var centered := false
+		var ends_at_tower := false
 		for segment: Dictionary in map.wall_segments:
-			if center.distance_to((segment["start"] + segment["finish"]) * 0.5) <= 0.01:
-				centered = true
+			if int(segment["edge_index"]) == int(tower["edge_index"]) \
+					and (center.distance_to(segment["start"]) <= 0.01 \
+							or center.distance_to(segment["finish"]) <= 0.01):
+				ends_at_tower = true
 				break
-		if not centered:
+		if not ends_at_tower:
 			return false
 	return true
 

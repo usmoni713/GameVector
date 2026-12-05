@@ -3,7 +3,7 @@ extends Node
 const MainScene = preload("res://scenes/main.tscn")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CASTLE_WALL_BUILDING_CLEARANCE := 4
-const GATE_TOWER_BUILDING_CLEARANCE := 6
+const GATE_TOWER_BUILDING_CLEARANCE := 3
 
 
 func _ready() -> void:
@@ -91,11 +91,16 @@ func _run_test() -> void:
 		push_error("Expanded stone wall textures must exist and align to the map cell")
 		get_tree().quit(1)
 		return
-	var expanded_tower_frame: Rect2 = renderer.frames["tower_exp/round"]
-	var wall_frame: Rect2 = renderer.frames["wall_exp_stone/15"]
-	if expanded_tower_frame.size.x * MapRenderer.TOWER_RENDER_SCALE \
-			< wall_frame.size.x * MapRenderer.WALL_RENDER_SCALE * 2.4:
-		push_error("Expanded castle towers must be proportionally larger than wall segments")
+	var tower_wall_ratio := FortificationSystem.ROUND_TOWER_DIAMETER \
+			/ FortificationSystem.WALL_THICKNESS
+	if tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8:
+		push_error("Castle towers must keep the configured wall proportions")
+		get_tree().quit(1)
+		return
+	var fortification_renderer := renderer.get_node(
+			"FortificationLayer") as FortificationRenderer
+	if not _fortification_layers_are_ordered(fortification_renderer):
+		push_error("Walls, gates, and towers must use the configured Z order")
 		get_tree().quit(1)
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
@@ -530,11 +535,23 @@ func _fortification_geometry_is_valid(world_map: WorldMap) -> bool:
 			or world_map.wall_segments.is_empty() \
 			or world_map.fortification_gatehouses.size() != 1:
 		return false
-	for index in vertices.size():
-		if str(world_map.towers[index].get("kind", "")) != "round_wood":
+	for vertex in vertices:
+		var found_round_tower := false
+		for tower: Dictionary in world_map.towers:
+			if tower.get("cell", Vector2i(-1, -1)) == vertex \
+					and str(tower.get("kind", "")) == "round_wood":
+				found_round_tower = true
+				break
+		if not found_round_tower:
 			return false
-		if not world_map.towers[index].has("world_position"):
-			return false
+	var support_towers := 0
+	for tower: Dictionary in world_map.towers:
+		if str(tower.get("kind", "")) == "gate_support_round":
+			support_towers += 1
+			if int(tower.get("level", 0)) != FortificationSystem.WOOD_LEVEL:
+				return false
+	if support_towers != 4:
+		return false
 	for segment: Dictionary in world_map.wall_segments:
 		var start: Vector2 = segment["start"]
 		var finish: Vector2 = segment["finish"]
@@ -558,14 +575,27 @@ func _fortification_geometry_is_valid(world_map: WorldMap) -> bool:
 		if str(tower.get("kind", "")) != "square_wood":
 			continue
 		var position: Vector2 = tower["world_position"]
-		var found_midpoint := false
+		var wall_ends_at_tower := false
 		for segment: Dictionary in world_map.wall_segments:
-			if position.distance_to((segment["start"] + segment["finish"]) * 0.5) <= 0.01:
-				found_midpoint = true
+			if int(segment["edge_index"]) == int(tower["edge_index"]) \
+					and (position.distance_to(segment["start"]) <= 0.01 \
+							or position.distance_to(segment["finish"]) <= 0.01):
+				wall_ends_at_tower = true
 				break
-		if not found_midpoint:
+		if not wall_ends_at_tower:
 			return false
 	return true
+
+
+func _fortification_layers_are_ordered(renderer: FortificationRenderer) -> bool:
+	var walls := renderer.get_node("Walls") as Node2D
+	var gates := renderer.get_node("Gates") as Node2D
+	var towers := renderer.get_node("Towers") as Node2D
+	var tower_texture: Texture2D = towers.get("round_wood_tower_texture")
+	var gate_textures: Dictionary = gates.get("wood_gate_textures")
+	return renderer.z_index == -8 and walls.z_index == 0 \
+			and gates.z_index == 1 and towers.z_index == 2 \
+			and tower_texture != null and gate_textures.size() == 2
 
 
 func _water_generation_is_compact(world_map: WorldMap) -> bool:
@@ -704,10 +734,10 @@ func _castle_buildings_respect_wall_clearance(world_map: WorldMap) -> bool:
 	var gatehouse_towers: Array[Vector2i] = []
 	if world_map.gate_cells.size() == 2 and world_map.inner_gate_cells.size() == 2:
 		gatehouse_towers = [
-			world_map.gate_cells[0] + Vector2i.LEFT * 3,
-			world_map.gate_cells[1] + Vector2i.RIGHT * 3,
-			world_map.inner_gate_cells[0] + Vector2i.LEFT * 3,
-			world_map.inner_gate_cells[1] + Vector2i.RIGHT * 3,
+			world_map.gate_cells[0] + Vector2i.LEFT,
+			world_map.gate_cells[1] + Vector2i.RIGHT,
+			world_map.inner_gate_cells[0] + Vector2i.LEFT,
+			world_map.inner_gate_cells[1] + Vector2i.RIGHT,
 		]
 	for building in world_map.buildings:
 		var building_cell: Vector2i = building["cell"]

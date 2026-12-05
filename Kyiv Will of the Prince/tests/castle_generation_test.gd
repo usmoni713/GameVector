@@ -1,8 +1,9 @@
 extends Node
 
-const GATEHOUSE_DEPTH := 7
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
+const GATEHOUSE_DEPTH := FortificationSystem.GATEHOUSE_DEPTH_CELLS
 const CASTLE_WALL_BUILDING_CLEARANCE := 4
-const GATE_TOWER_BUILDING_CLEARANCE := 6
+const GATE_TOWER_BUILDING_CLEARANCE := 3
 
 
 func _ready() -> void:
@@ -60,10 +61,8 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var structure_frames: Dictionary = structures_json.get("frames", {})
 	var standard_tower_data: Dictionary = structure_frames.get("tower_std/round", {})
 	var expanded_tower_data: Dictionary = structure_frames.get("tower_exp/round", {})
-	var wall_frame_data: Dictionary = structure_frames.get("wall_exp_stone/15", {})
 	var standard_tower_frame: Dictionary = standard_tower_data.get("frame", {})
 	var expanded_tower_frame: Dictionary = expanded_tower_data.get("frame", {})
-	var wall_frame: Dictionary = wall_frame_data.get("frame", {})
 	var gate_data: Dictionary = structure_frames.get("gate_std/wood_open", {})
 	var gate_cells: Array = gate_data.get("cells", [])
 	if gate_cells.size() != 2 or int(gate_cells[0]) != 2 \
@@ -74,12 +73,12 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			or int(expanded_tower_frame.get("h", 0)) <= int(standard_tower_frame.get("h", 0)):
 		push_error("Expanded castle tower sprite must be larger than the standard one")
 		return false
-	var rendered_tower_width := roundi(
-			float(expanded_tower_frame.get("w", 0)) * MapRenderer.TOWER_RENDER_SCALE)
-	var rendered_wall_width := roundi(
-			float(wall_frame.get("w", 0)) * MapRenderer.WALL_RENDER_SCALE)
-	if rendered_wall_width <= 0 or rendered_tower_width < rendered_wall_width * 2.4:
-		push_error("Expanded castle towers must be proportionally larger than wall segments")
+	var tower_wall_ratio := FortificationSystem.ROUND_TOWER_DIAMETER \
+			/ FortificationSystem.WALL_THICKNESS
+	if tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8 \
+			or not FileAccess.file_exists(
+					"res://assets_improved/pixel_native/structures/tower_wood.png"):
+		push_error("Wooden towers must match the configured wall proportions")
 		return false
 	var bounds := map.castle_cell_bounds()
 	var castle_wall_buffer: Dictionary = map.castle_wall_buffer_cells()
@@ -142,16 +141,18 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		push_error("Castle must have a two-cell southern gate")
 		return false
 	var wall_cells := map.castle_wall_cells()
-	for index in vertices.size():
-		var vertex: Vector2i = vertices[index]
+	for vertex_value in vertices:
+		var vertex: Vector2i = vertex_value
 		if not wall_cells.has(vertex) or map.get_tile(vertex.x, vertex.y) != WorldMap.Tile.WALL:
 			push_error("Corner tower does not sit on a wall vertex")
 			return false
-		if map.towers[index]["cell"] != vertex:
+		var found_corner_tower := false
+		for tower: Dictionary in map.towers:
+			if tower["cell"] == vertex and str(tower.get("kind", "")) == "round_wood":
+				found_corner_tower = true
+				break
+		if not found_corner_tower:
 			push_error("A corner tower is missing")
-			return false
-		if str(map.towers[index].get("size", "")) != "large":
-			push_error("A castle tower is not set to the expanded size")
 			return false
 	for cell in wall_cells:
 		if cell in map.gate_cells:
@@ -206,13 +207,14 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var gate_tower_cells := []
 	for depth in [0, GATEHOUSE_DEPTH]:
 		gate_tower_cells.append(Vector2i(
-				map.gate_cells[0].x - 3, map.gate_cells[0].y - depth))
+				map.gate_cells[0].x - 1, map.gate_cells[0].y - depth))
 		gate_tower_cells.append(Vector2i(
-				map.gate_cells[1].x + 3, map.gate_cells[1].y - depth))
+				map.gate_cells[1].x + 1, map.gate_cells[1].y - depth))
 	for tower_cell in gate_tower_cells:
 		var found_tower := false
 		for tower in map.towers:
-			if tower["cell"] == tower_cell and str(tower.get("size", "")) == "large":
+			if tower["cell"] == tower_cell \
+					and str(tower.get("kind", "")) == "gate_support_round":
 				found_tower = true
 				break
 		if not found_tower or map.get_tile(tower_cell.x, tower_cell.y) != WorldMap.Tile.WALL:
@@ -237,7 +239,12 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	renderer.world_map = map
 	var corner_offset := renderer._tower_render_offset(vertices[0], outer_wall_lookup)
 	var outward := (Vector2(vertices[0]) - Vector2(map.castle_position)).normalized()
-	var inner_tower_cell: Vector2i = map.towers.back()["cell"]
+	var inner_tower_cell := Vector2i(-1, -1)
+	for tower: Dictionary in map.towers:
+		if str(tower.get("kind", "")) == "gate_support_round" \
+				and int(tower["cell"].y) == map.inner_gate_cells[0].y:
+			inner_tower_cell = tower["cell"]
+			break
 	if Vector2(corner_offset).dot(outward) <= 0.0 \
 			or renderer._tower_render_offset(inner_tower_cell,
 					outer_wall_lookup) != Vector2i.ZERO:

@@ -11,8 +11,6 @@ const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 0.5
-const TOWER_RENDER_SCALE := 0.75
-const STANDARD_TOWER_RENDER_SCALE := 0.5
 const TOWER_WALL_OUTSET_PIXELS := 3
 const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
 const FOG_EDGE_ALPHA := 0.12
@@ -709,7 +707,7 @@ func set_gate_closed(closed: bool) -> void:
 	gate_overlay.visible = false
 	inner_gate_overlay.visible = false
 	if fortification_layer != null:
-		fortification_layer.queue_redraw()
+		fortification_layer.call("refresh")
 
 
 ## ---------- Осадные машины / бывшие здания ----------

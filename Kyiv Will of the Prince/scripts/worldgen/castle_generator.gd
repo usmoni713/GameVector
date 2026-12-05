@@ -6,12 +6,12 @@ const FortificationSystem = preload("res://scripts/worldgen/fortification_system
 const KIND_ROUND_WOOD := "round_wood"
 const KIND_SQUARE_WOOD := "square_wood"
 const CASTLE_WALL_CLEARANCE := 4
-const GATE_TOWER_BUILDING_CLEARANCE := 6
+const GATE_TOWER_BUILDING_CLEARANCE := 3
 const MIN_WALL_TOWER_SPAN_CELLS := 24.0
 const MIN_WALL_TOWER_SPAN := MIN_WALL_TOWER_SPAN_CELLS * WorldMap.TILE_SIZE
 const CASTLE_BUILDING_SPACING := 1
 const WAREHOUSE_BUILDING_SPACING := 2
-const GATEHOUSE_DEPTH := 7
+const GATEHOUSE_DEPTH := FortificationSystem.GATEHOUSE_DEPTH_CELLS
 const PLAZA_HALF_SIZE := Vector2i(6, 5)
 const SPECIAL_SECTION_HALF_WIDTH := 5
 const WAREHOUSE_SECTION_OFFSET := 11
@@ -171,17 +171,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			"max_hp": FortificationSystem.TOWER_WOOD_HP,
 			"armor": FortificationSystem.WOOD_ARMOR,
 		})
-	for tower_cell in _gatehouse_tower_cells(map):
-		map.towers.append({
-			"cell": tower_cell,
-			"world_position": map.to_world(tower_cell),
-			"kind": KIND_ROUND_WOOD,
-			"size": "large",
-			"level": FortificationSystem.WOOD_LEVEL,
-			"hp": FortificationSystem.TOWER_WOOD_HP,
-			"max_hp": FortificationSystem.TOWER_WOOD_HP,
-			"armor": FortificationSystem.WOOD_ARMOR,
-		})
+	FortificationSystem.rebuild_wall_segments(map)
 
 	map.cities.append({
 		"name": "Столичный посад",
@@ -233,10 +223,10 @@ func _gatehouse_tower_cells(map: WorldMap) -> Array[Vector2i]:
 	var gate_y: int = map.gate_cells[0].y
 	var inner_gate_y: int = map.inner_gate_cells[0].y
 	return [
-		Vector2i(map.gate_cells[0].x - 3, gate_y),
-		Vector2i(map.gate_cells[1].x + 3, gate_y),
-		Vector2i(map.inner_gate_cells[0].x - 3, inner_gate_y),
-		Vector2i(map.inner_gate_cells[1].x + 3, inner_gate_y),
+		Vector2i(map.gate_cells[0].x - 1, gate_y),
+		Vector2i(map.gate_cells[1].x + 1, gate_y),
+		Vector2i(map.inner_gate_cells[0].x - 1, inner_gate_y),
+		Vector2i(map.inner_gate_cells[1].x + 1, inner_gate_y),
 	]
 
 
@@ -297,6 +287,7 @@ func _midpoint_wall_tower_positions(map: WorldMap) -> Array[Dictionary]:
 					nearest_distance = distance
 			if nearest_cell.x >= 0:
 				tower_data.append({
+					"edge_index": index,
 					"cell": nearest_cell,
 					"world_position": midpoint,
 				})
@@ -520,26 +511,24 @@ func _generate_castle_roads(map: WorldMap, random: RandomNumberGenerator,
 	var main_road_cells: Array[Vector2i] = []
 	var road_x: int = map.gate_cells[0].x
 	for y in range(gate_y - 1, bounds.position.y + 1, -1):
-		var main_cell := Vector2i(road_x, y)
-		if _set_castle_road(map, main_cell):
-			main_road_cells.append(main_cell)
-		if y == gate_y - 1:
-			var other_gate_approach := Vector2i(map.gate_cells[1].x, y)
-			if _set_castle_road(map, other_gate_approach):
-				main_road_cells.append(other_gate_approach)
+		for lane in 2:
+			var main_cell := Vector2i(road_x + lane, y)
+			if _set_castle_road(map, main_cell):
+				main_road_cells.append(main_cell)
 		if y < gate_y - GATEHOUSE_DEPTH and y > bounds.position.y + 5 \
 				and random.randf() < 0.18:
 			var next_x := clampi(road_x + random.randi_range(-1, 1),
-					center.x - 2, center.x + 2)
-			if next_x != road_x \
-					and map.castle_contains_cell(Vector2i(next_x, y - 1)):
+					center.x - 2, center.x + 1)
+			if next_x != road_x and map.castle_contains_cell(
+					Vector2i(next_x + 1, y - 1)):
 				var step := 1 if next_x > road_x else -1
 				var connector_x := road_x
 				while connector_x != next_x:
 					connector_x += step
-					var connector := Vector2i(connector_x, y)
-					if _set_castle_road(map, connector):
-						main_road_cells.append(connector)
+					for lane in 2:
+						var connector := Vector2i(connector_x + lane, y)
+						if _set_castle_road(map, connector):
+							main_road_cells.append(connector)
 				road_x = next_x
 
 	var cross_y := center.y + random.randi_range(-4, 4)

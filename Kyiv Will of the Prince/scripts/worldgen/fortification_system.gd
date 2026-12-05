@@ -12,13 +12,18 @@ const GATE_WOOD_HP := 680.0
 const GATE_STONE_HP := 1450.0
 const WOOD_ARMOR := 0.0
 const STONE_ARMOR := 18.0
-const GATEHOUSE_DEPTH_CELLS := 5
-const MIN_GATEHOUSE_SPAN := 18.0
-const GATE_WIDTH := WorldMap.TILE_SIZE * 2.0
-const GATE_CLEARANCE := WorldMap.TILE_SIZE * 0.45
+# Размеры укреплений в мировых пикселях; подгоняются под WorldMap.TILE_SIZE.
+const WALL_THICKNESS := WorldMap.TILE_SIZE * 0.75
+const ROUND_TOWER_RADIUS := WALL_THICKNESS * 0.875
+const ROUND_TOWER_DIAMETER := ROUND_TOWER_RADIUS * 2.0
+const SQUARE_TOWER_SIZE := ROUND_TOWER_DIAMETER
+const GATE_SUPPORT_DIAMETER := WorldMap.TILE_SIZE
+const GATE_WIDTH := WorldMap.TILE_SIZE * 1.5
+const GATEHOUSE_DEPTH_CELLS := 2
+const MIN_GATEHOUSE_SPAN := GATE_WIDTH + WALL_THICKNESS * 2.0
+const GATE_CLEARANCE := WALL_THICKNESS * 0.25
 const UPGRADE_COST := {"wood": 120, "stone": 80, "gold": 60}
 const GATEHOUSE_COST := {"wood": 70, "stone": 20, "gold": 40}
-const GATEHOUSE_OPENING_MARGIN := 8.0
 
 
 static func initialize(map: WorldMap) -> void:
@@ -52,6 +57,7 @@ static func initialize(map: WorldMap) -> void:
 		"outer_cells": map.gate_cells.duplicate(),
 		"inner_cells": map.inner_gate_cells.duplicate(),
 	})
+	_add_gatehouse_support_towers(map, map.fortification_gatehouses.back())
 	rebuild_wall_segments(map)
 
 
@@ -77,17 +83,41 @@ static func rebuild_wall_segments(map: WorldMap) -> void:
 			gaps.append(Vector2(maxf(0.0, center_distance - half_width),
 					minf(length, center_distance + half_width)))
 		gaps.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+		var tower_distances: Array[float] = []
+		for tower: Dictionary in map.towers:
+			if int(tower.get("edge_index", -1)) != edge_index \
+					or not str(tower.get("kind", "")).begins_with("square"):
+				continue
+			var tower_position: Vector2 = tower.get("world_position", start)
+			tower_distances.append(clampf((tower_position - start).dot(direction),
+					0.0, length))
+		tower_distances.sort()
 		var cursor := 0.0
 		for gap in gaps:
 			if gap.x > cursor:
-				_add_wall_segment(map, edge_index, start + direction * cursor,
-						start + direction * gap.x, "perimeter")
+				_add_wall_range_with_towers(map, edge_index, start, direction,
+						cursor, gap.x, tower_distances)
 			cursor = maxf(cursor, gap.y)
 		if cursor < length:
-			_add_wall_segment(map, edge_index, start + direction * cursor, finish,
-					"perimeter")
+			_add_wall_range_with_towers(map, edge_index, start, direction,
+					cursor, length, tower_distances)
 	for gatehouse: Dictionary in map.fortification_gatehouses:
 		_add_gatehouse_wall_segments(map, gatehouse)
+
+
+static func _add_wall_range_with_towers(map: WorldMap, edge_index: int,
+		edge_start: Vector2, direction: Vector2, range_start: float,
+		range_end: float, tower_distances: Array[float]) -> void:
+	var cursor := range_start
+	for tower_distance in tower_distances:
+		if tower_distance <= cursor + 0.01 or tower_distance >= range_end - 0.01:
+			continue
+		_add_wall_segment(map, edge_index, edge_start + direction * cursor,
+				edge_start + direction * tower_distance, "perimeter")
+		cursor = tower_distance
+	if cursor < range_end:
+		_add_wall_segment(map, edge_index, edge_start + direction * cursor,
+				edge_start + direction * range_end, "perimeter")
 
 
 static func upgrade_to_stone(map: WorldMap, resources: Dictionary) -> bool:
@@ -147,6 +177,7 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 	gatehouse["outer_cells"] = outer_cells
 	gatehouse["inner_cells"] = inner_cells
 	map.fortification_gatehouses.append(gatehouse)
+	_add_gatehouse_support_towers(map, gatehouse)
 	_carve_gatehouse_tiles(map, gatehouse)
 	rebuild_wall_segments(map)
 	return true
@@ -211,8 +242,8 @@ static func _add_gatehouse_wall_segments(map: WorldMap,
 	var inner: Vector2 = gatehouse["inner_center"]
 	var tangent: Vector2 = gatehouse["tangent"]
 	var half_gate := float(gatehouse["width"]) * 0.5
-	var side_offset := half_gate + WorldMap.TILE_SIZE * 0.5
-	var end_offset := half_gate + WorldMap.TILE_SIZE * 1.5
+	var side_offset := half_gate + WALL_THICKNESS * 0.5
+	var end_offset := side_offset
 	_add_wall_segment(map, edge_index, outer - tangent * side_offset,
 			inner - tangent * side_offset, "gatehouse_side")
 	_add_wall_segment(map, edge_index, outer + tangent * side_offset,
@@ -221,6 +252,29 @@ static func _add_gatehouse_wall_segments(map: WorldMap,
 			inner - tangent * half_gate, "gatehouse_front")
 	_add_wall_segment(map, edge_index, inner + tangent * half_gate,
 			inner + tangent * end_offset, "gatehouse_front")
+
+
+static func _add_gatehouse_support_towers(map: WorldMap,
+		gatehouse: Dictionary) -> void:
+	var level := int(gatehouse.get("level", WOOD_LEVEL))
+	var hp := TOWER_STONE_HP if level >= STONE_LEVEL else TOWER_WOOD_HP
+	var tangent: Vector2 = gatehouse["tangent"]
+	var side_offset := float(gatehouse["width"]) * 0.5 + WALL_THICKNESS * 0.5
+	for center_key in ["outer_center", "inner_center"]:
+		var center: Vector2 = gatehouse[center_key]
+		for side: float in [-1.0, 1.0]:
+			var position := center + tangent * side * side_offset
+			map.towers.append({
+				"cell": map.to_grid(position),
+				"world_position": position,
+				"kind": "gate_support_round",
+				"edge_index": int(gatehouse["edge_index"]),
+				"size": "gate_support",
+				"level": level,
+				"hp": hp,
+				"max_hp": hp,
+				"armor": STONE_ARMOR if level >= STONE_LEVEL else WOOD_ARMOR,
+			})
 
 
 static func _set_durability(structure: Dictionary, hp: float, armor: float) -> void:
@@ -300,7 +354,7 @@ static func _gatehouse_fits(map: WorldMap, outer: Vector2, inner: Vector2,
 		var center := outer.lerp(inner, ratio)
 		for side: float in [-1.0, 0.0, 1.0]:
 			var point: Vector2 = center \
-					+ tangent * side * (GATE_WIDTH * 0.5 + WorldMap.TILE_SIZE)
+					+ tangent * side * (GATE_WIDTH * 0.5 + WALL_THICKNESS * 0.5)
 			var cell := map.to_grid(point)
 			if not map.castle_contains_cell(cell):
 				return false
@@ -339,16 +393,20 @@ static func _carve_gatehouse_tiles(map: WorldMap, gatehouse: Dictionary) -> void
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.GATE)
 
 	for side: float in [-1.0, 1.0]:
-		var start: Vector2 = outer + tangent * half_width * side
-		var finish: Vector2 = inner + tangent * half_width * side
+		var side_offset := half_width + WALL_THICKNESS * 0.5
+		var start: Vector2 = outer + tangent * side_offset * side
+		var finish: Vector2 = inner + tangent * side_offset * side
 		_paint_line(map, start, finish, WorldMap.Tile.WALL, true)
-	_paint_line(map, outer + inward * WorldMap.TILE_SIZE,
-			inner - inward * WorldMap.TILE_SIZE, WorldMap.Tile.ROAD, false)
-	var inner_half_width := maxf(0.0, half_width - GATEHOUSE_OPENING_MARGIN)
-	_paint_line(map, inner - tangent * half_width,
-			inner - tangent * inner_half_width, WorldMap.Tile.WALL, true)
-	_paint_line(map, inner + tangent * inner_half_width,
-			inner + tangent * half_width, WorldMap.Tile.WALL, true)
+	for lane: float in [-0.5, 0.5]:
+		var lane_offset: Vector2 = tangent * lane * WorldMap.TILE_SIZE
+		_paint_line(map, outer + inward * WorldMap.TILE_SIZE + lane_offset,
+				inner - inward * WorldMap.TILE_SIZE + lane_offset,
+				WorldMap.Tile.ROAD, false)
+	var side_offset := half_width + WALL_THICKNESS * 0.5
+	_paint_line(map, inner - tangent * side_offset,
+			inner - tangent * half_width, WorldMap.Tile.WALL, true)
+	_paint_line(map, inner + tangent * half_width,
+			inner + tangent * side_offset, WorldMap.Tile.WALL, true)
 	for cell: Vector2i in inner_cells:
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.GATE)
 
