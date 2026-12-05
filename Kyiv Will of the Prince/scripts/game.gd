@@ -1039,18 +1039,19 @@ func _update_camera_pan(delta: float) -> void:
 
 
 func _update_course_auras() -> void:
-	var defenders: Array = []
 	var heroes: Array = []
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if not unit is BattleUnit or not is_instance_valid(unit) \
 				or unit.faction != &"defender":
 			continue
 		unit.aura_damage_mult = 1.0
-		defenders.append(unit)
 		if unit.unit_kind == &"bogatyr":
 			heroes.append(unit)
+	var nearby: Array = []
 	for hero: BattleUnit in heroes:
-		for ally: BattleUnit in defenders:
+		get_units_near_into(hero.global_position, course_aura_radius,
+				nearby, &"defender")
+		for ally: BattleUnit in nearby:
 			if ally != hero and ally.global_position.distance_squared_to(
 					hero.global_position) <= course_aura_radius * course_aura_radius:
 				ally.aura_damage_mult = 1.1
