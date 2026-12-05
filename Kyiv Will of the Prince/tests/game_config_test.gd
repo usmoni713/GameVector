@@ -25,6 +25,12 @@ func _run() -> void:
 		push_error("Runtime camera, aura, or economy defaults changed unexpectedly")
 		quit(1)
 		return
+	if GameConfigScript.runtime_float("units/target_rescan_interval", 0.0) != 0.5 \
+			or GameConfigScript.runtime_float("units/separation_radius", 0.0) != 30.0 \
+			or GameConfigScript.runtime_float("units/shallow_water_speed_mult", 0.0) != 0.75:
+		push_error("Runtime unit movement defaults changed unexpectedly")
+		quit(1)
+		return
 	if GameConfigScript.runtime_float("missing/setting", 12.5) != 12.5:
 		push_error("Runtime configuration fallback must return the supplied value")
 		quit(1)

@@ -17,6 +17,17 @@ const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn"
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const GameConfigScript = preload("res://scripts/game_config.gd")
 
+var target_rescan_interval := GameConfigScript.runtime_float(
+		"units/target_rescan_interval", TARGET_RESCAN_INTERVAL)
+var separation_refresh_interval := GameConfigScript.runtime_float(
+		"units/separation_refresh_interval", SEPARATION_REFRESH_INTERVAL)
+var unit_separation_radius := GameConfigScript.runtime_float(
+		"units/separation_radius", UNIT_SEPARATION_RADIUS)
+var min_unit_center_distance := GameConfigScript.runtime_float(
+		"units/min_center_distance", MIN_UNIT_CENTER_DISTANCE)
+var shallow_water_speed_mult := GameConfigScript.runtime_float(
+		"units/shallow_water_speed_mult", SHALLOW_WATER_SPEED_MULT)
+
 var faction: StringName = &"defender"
 var unit_kind: StringName = &"shield"
 var max_hp: float = 100.0
@@ -227,7 +238,7 @@ func configure(p_faction: StringName, p_kind: StringName) -> void:
 	wall_cover_ranged_mult = float(rules.get("wall_cover_ranged_mult", 0.7))
 	siege_ignores_armor = bool(rules.get("siege_ignores_armor", true))
 	hp = max_hp
-	target_scan_timer = randf_range(0.0, TARGET_RESCAN_INTERVAL)
+	target_scan_timer = randf_range(0.0, target_rescan_interval)
 	destination = global_position
 	create_unit_sprite()
 	queue_redraw()
@@ -662,7 +673,7 @@ func _acquire_target(force_rescan: bool = false) -> BattleUnit:
 		force_rescan = true
 	if not force_rescan and target_scan_timer > 0.0:
 		return target
-	target_scan_timer = TARGET_RESCAN_INTERVAL + randf_range(-0.025, 0.025)
+	target_scan_timer = target_rescan_interval + randf_range(-0.025, 0.025)
 	var candidate := find_target()
 	if candidate == null:
 		return target
@@ -860,7 +871,7 @@ func _separated_direction(desired: Vector2, delta: float) -> Vector2:
 	separation_timer -= delta
 	if separation_timer <= 0.0:
 		cached_separation = _calculate_separation()
-		separation_timer = SEPARATION_REFRESH_INTERVAL + randf_range(0.0, 0.04)
+		separation_timer = separation_refresh_interval + randf_range(0.0, 0.04)
 	if cached_separation.length_squared() < 0.001:
 		return direction
 	var adjusted := (direction + cached_separation * 0.9).normalized()
@@ -871,7 +882,7 @@ func _separated_direction(desired: Vector2, delta: float) -> Vector2:
 
 func _calculate_separation() -> Vector2:
 	var separation := Vector2.ZERO
-	for ally in _get_nearby_units(global_position, UNIT_SEPARATION_RADIUS):
+	for ally in _get_nearby_units(global_position, unit_separation_radius):
 		if ally == self:
 			continue
 		if not ally is BattleUnit or ally.climbing_wall \
@@ -879,7 +890,7 @@ func _calculate_separation() -> Vector2:
 			continue
 		var away: Vector2 = global_position - ally.global_position
 		var distance_squared := away.length_squared()
-		if distance_squared >= UNIT_SEPARATION_RADIUS * UNIT_SEPARATION_RADIUS:
+		if distance_squared >= unit_separation_radius * unit_separation_radius:
 			continue
 		if distance_squared < 0.001:
 			var id_difference: int = get_instance_id() - ally.get_instance_id()
@@ -889,7 +900,7 @@ func _calculate_separation() -> Vector2:
 			away = Vector2.RIGHT.rotated(angle)
 		else:
 			away = away.normalized()
-		separation += away * (1.0 - sqrt(distance_squared) / UNIT_SEPARATION_RADIUS)
+		separation += away * (1.0 - sqrt(distance_squared) / unit_separation_radius)
 	return separation
 
 
@@ -1248,7 +1259,7 @@ func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
 				and (start_tile == WorldMap.Tile.WATER \
 						or end_tile == WorldMap.Tile.WATER)
 		if crosses_shallow:
-			step *= SHALLOW_WATER_SPEED_MULT
+			step *= shallow_water_speed_mult
 		elif enemy_crosses_legacy_water:
 			step *= RIVER_CROSSING_SPEED_MULT
 	var next := global_position + step
@@ -1286,7 +1297,7 @@ func _can_move_without_crossing(destination: Vector2) -> bool:
 				or other.v2_dying >= 0.0 or other.climbing_wall \
 				or other.height_layer != height_layer:
 			continue
-		var min_center_distance := maxf(MIN_UNIT_CENTER_DISTANCE,
+		var min_center_distance := maxf(min_unit_center_distance,
 				own_radius + other.navigation_collision_radius())
 		var min_distance_squared := min_center_distance * min_center_distance
 		var current_distance_squared := global_position.distance_squared_to(
