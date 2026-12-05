@@ -11,9 +11,12 @@ const FORTIFICATION_Z_INDEX := -8
 const WALLS_Z_INDEX := 0
 const GATES_Z_INDEX := 1
 const TOWERS_Z_INDEX := 2
-const LAYER_PARTS := [0, 1, 2]
-const LAYER_NAMES := ["Walls", "Gates", "Towers"]
-const LAYER_Z_INDICES := [WALLS_Z_INDEX, GATES_Z_INDEX, TOWERS_Z_INDEX]
+const SELECTION_Z_INDEX := 3
+const LAYER_PARTS := [0, 1, 2, 3]
+const LAYER_NAMES := ["Walls", "Gates", "Towers", "Selection"]
+const LAYER_Z_INDICES := [
+	WALLS_Z_INDEX, GATES_Z_INDEX, TOWERS_Z_INDEX, SELECTION_Z_INDEX
+]
 
 var world_map: WorldMap
 var structures_texture: Texture2D
@@ -38,6 +41,14 @@ func configure(p_map: WorldMap, p_texture: Texture2D,
 func refresh() -> void:
 	for layer in render_layers:
 		layer.queue_redraw()
+
+
+func set_selected_gatehouse(index: int) -> void:
+	if render_layers.size() < LAYER_NAMES.size():
+		return
+	var selection_layer := render_layers[3] as FortificationRenderLayer
+	selection_layer.selected_gatehouse_index = index
+	selection_layer.queue_redraw()
 
 
 func _ensure_render_layers() -> void:

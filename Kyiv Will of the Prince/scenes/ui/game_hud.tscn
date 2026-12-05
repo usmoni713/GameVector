@@ -40,7 +40,7 @@ layout_mode = 2
 [node name="ResourcePanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
 layout_mode = 2
 
-[node name="ResourceRow" type="VBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
+[node name="ResourceRow" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -226,6 +226,12 @@ mouse_filter = 2
 layout_mode = 2
 text = "Отряды:"
 mouse_filter = 2
+
+[node name="GateSelectButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
+custom_minimum_size = Vector2(62, 40)
+layout_mode = 2
+text = "Ворота"
+tooltip_text = "Выбрать главные ворота"
 
 [node name="ShieldButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
 custom_minimum_size = Vector2(62, 40)
@@ -436,9 +442,11 @@ mouse_filter = 2
 [node name="RightActionPanel" type="PanelContainer" parent="HUDRoot"]
 mouse_filter = 2
 
-[node name="RightActionDock" type="VBoxContainer" parent="HUDRoot/RightActionPanel"]
+[node name="RightActionDock" type="GridContainer" parent="HUDRoot/RightActionPanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+columns = 2
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
 
 [node name="UnitsButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)
@@ -491,6 +499,13 @@ theme_override_constants/separation = 4
 layout_mode = 2
 text = "СКОРОСТЬ"
 vertical_alignment = 1
+
+[node name="SpeedHalfButton" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
+custom_minimum_size = Vector2(42, 34)
+layout_mode = 2
+toggle_mode = true
+text = "½×"
+tooltip_text = "Замедлить игру вдвое"
 
 [node name="Speed1Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 custom_minimum_size = Vector2(42, 34)
@@ -618,7 +633,7 @@ theme_override_constants/separation = 2
 
 [node name="HelpLine1" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "ЛКМ — выделить отряд | ПКМ — приказ/снятие выделения"
+text = "ЛКМ — выделить отряд | ПКМ — приказ | двойной ПКМ — сбросить выделение"
 autowrap_mode = 3
 
 [node name="HelpLine2" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
@@ -648,17 +663,17 @@ autowrap_mode = 3
 
 [node name="HelpLine7" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Кнопки команд: держать позицию, поиск и уничтожение,"
+text = "Кнопки команд: удерживать, рассыпаться, стена копий, огонь,"
 autowrap_mode = 3
 
 [node name="HelpLine8" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "держать дистанцию, плотный строй, растянуться (линией),"
+text = "стоп, разделить отряд, плотный/свободный строй, линия,"
 autowrap_mode = 3
 
 [node name="HelpLine9" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "на стены (через башни), сойти со стен."
+text = "на стены (через башни), сойти со стен, управлять воротами."
 autowrap_mode = 3
 
 [node name="HelpLine10" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
@@ -688,19 +703,21 @@ autowrap_mode = 3
 
 [node name="HelpLine15" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Справа: карта поставок, состав юнитов и подсказки."
+text = "Справа внизу: курсы, совет, сообщения, поставки, список юнитов,"
 autowrap_mode = 3
 
 [node name="HelpLine16" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Снизу справа: скорость 1×, 2× или 3×. Слева — центр сообщений.\nВо время расстановки: камера — WASD, ПКМ/средняя кнопка — панорама, колесо — масштаб."
+text = "справка и слоты сохранения. Сверху: ресурсы, мораль, стены, таймер и скорость (пауза, ½×, 1×, 2×, 3×).\nВо время расстановки: WASD — камера, ПКМ/средняя кнопка — панорама, колесо — масштаб."
 autowrap_mode = 3
 
-[node name="SaveBar" type="HBoxContainer" parent="HUDRoot"]
+[node name="SaveBar" type="GridContainer" parent="HUDRoot"]
 visible = false
 offset_left = 20.0
 offset_top = 90.0
-theme_override_constants/separation = 6
+columns = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [node name="SaveSlot1" type="Button" parent="HUDRoot/SaveBar"]
 layout_mode = 2

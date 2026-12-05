@@ -177,7 +177,7 @@ var ui: CanvasLayer
 var status_label: Label
 var resource_label: Label
 var phase_label: Label
-var save_bar: HBoxContainer
+var save_bar: GridContainer
 var pause_panel: PanelContainer
 var map_renderer: MapRenderer
 var unit_commands: UnitCommandController
@@ -1022,7 +1022,7 @@ func get_defender_unit_counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if not is_instance_valid(unit) or not unit is BattleUnit \
-				or unit.faction != &"defender":
+				or unit.faction != &"defender" or unit.v2_dying >= 0.0:
 			continue
 		var kind: StringName = unit.unit_kind
 		counts[kind] = int(counts.get(kind, 0)) + 1
@@ -1260,6 +1260,8 @@ func update_ui() -> void:
 		hud.update_unit_counts()
 		hud.update_course_display()
 		hud.update_game_status(elapsed_time)
+		hud.update_status_indicators()
+		hud.update_speed_buttons()
 		hud.update_wave_display(
 				wave + 1 if current_phase == &"build" else maxi(1, wave),
 				ceili(build_time), current_phase == &"build")

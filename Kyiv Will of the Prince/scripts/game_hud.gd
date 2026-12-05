@@ -14,7 +14,7 @@ var game
 var status_label: Label
 var resource_label: Label
 var phase_label: Label
-var save_bar: HBoxContainer
+var save_bar: GridContainer
 var pause_panel: PanelContainer
 var pixel_theme: Theme
 var warning_feed: VBoxContainer
@@ -35,6 +35,7 @@ var stone_value_label: Label
 var arrows_value_label: Label
 var armor_value_label: Label
 var weapons_value_label: Label
+var council_button: Button
 var routes_button: Button
 var course_status_panel: PanelContainer
 var course_status_label: Label
@@ -48,14 +49,33 @@ var political_course_button: Button
 var phase_panel: PanelContainer
 var command_panel: PanelContainer
 var squad_panel: PanelContainer
+var resource_panel: PanelContainer
+var top_bar: PanelContainer
+var top_bar_scroll: ScrollContainer
+var top_bar_row: HBoxContainer
+var morale_bar: ProgressBar
+var morale_label: Label
+var fortification_bar: ProgressBar
+var fortification_label: Label
+var selection_summary_panel: PanelContainer
+var selection_summary_icon: TextureRect
+var selection_summary_label: Label
+var gate_panel: PanelContainer
+var gate_status_label: Label
+var gate_hp_label: Label
+var gate_open_button: Button
+var gate_shut_button: Button
+var gate_select_button: Button
+var fire_command_label: Label
 var game_time_label: Label
 var right_action_panel: PanelContainer
-var right_action_dock: VBoxContainer
+var right_action_dock: GridContainer
 var help_button: Button
 var units_button: Button
 var speed_panel: PanelContainer
 var pause_button: Button
 var speed_buttons: Array[Button] = []
+var speed_values: Array[float] = []
 var wave_status_panel: PanelContainer
 var wave_number_label: Label
 var wave_timer_label: Label
@@ -81,6 +101,9 @@ var _modal_pause_snapshot_valid := false
 var _modal_previous_tree_paused := false
 var _modal_previous_game_paused := false
 var _modal_previous_pause_panel_visible := false
+enum ContextMode { FREE, UNITS, GATE }
+
+var context_mode := ContextMode.FREE
 var _deployment_visibility_snapshot: Dictionary = {}
 
 const UNIT_KIND_LABELS := {
@@ -139,6 +162,10 @@ func _apply_editor_preview() -> void:
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(
 					&"icons", "portrait/%s" % unit_icons[button_name])
+	var gate_button := get_node(
+			"HUDRoot/SquadPanel/UnitBar/GateSelectButton") as Button
+	if gate_button.icon == null:
+		gate_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	var command_frames := [
 		["HoldCommand", "defend"], ["AttackCommand", "attack"],
 		["RangeCommand", "defend"], ["TightCommand", "gather"],
@@ -280,7 +307,14 @@ func _build() -> void:
 	_build_unit_roster()
 	_build_speed_controls()
 	_build_wave_display()
+	_build_top_bar(hud_root)
+	_build_context_panels(hud_root)
+	if game.unit_commands != null:
+		game.unit_commands.selection_changed.connect(_refresh_context_panel)
+		game.unit_commands.gate_selection_changed.connect(_refresh_context_panel)
+		game.unit_commands.command_state_changed.connect(_refresh_context_panel)
 	get_viewport().size_changed.connect(_layout_overlays)
+	_refresh_context_panel()
 	_layout_overlays()
 
 
@@ -372,7 +406,8 @@ func _on_ruler_portrait_input(event: InputEvent) -> void:
 
 
 func _build_resource_panel(parent: Container) -> void:
-	var panel := parent as PanelContainer
+	resource_panel = parent as PanelContainer
+	var panel := resource_panel
 	panel.theme = pixel_theme
 	_apply_hud_panel_style(panel)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -401,14 +436,19 @@ func _configure_resource_stat(parent: Node, stat_name: String,
 
 
 func update_resource_display() -> void:
-	gold_value_label.text = str(int(game.resources["gold"]))
-	food_value_label.text = str(int(game.resources["food"]))
-	wood_value_label.text = str(int(game.resources.get("wood", 0)))
-	stone_value_label.text = str(int(game.resources.get("stone", 0)))
-	population_value_label.text = str(int(game.resources["population"]))
-	arrows_value_label.text = str(int(game.supply_stocks["arrows"]))
-	armor_value_label.text = str(int(game.supply_stocks["armor"]))
-	weapons_value_label.text = str(int(game.supply_stocks["weapons"]))
+	_set_label_value(gold_value_label, str(int(game.resources["gold"])))
+	_set_label_value(food_value_label, str(int(game.resources["food"])))
+	_set_label_value(wood_value_label, str(int(game.resources.get("wood", 0))))
+	_set_label_value(stone_value_label, str(int(game.resources.get("stone", 0))))
+	_set_label_value(population_value_label, str(int(game.resources["population"])))
+	_set_label_value(arrows_value_label, str(int(game.supply_stocks["arrows"])))
+	_set_label_value(armor_value_label, str(int(game.supply_stocks["armor"])))
+	_set_label_value(weapons_value_label, str(int(game.supply_stocks["weapons"])))
+
+
+func _set_label_value(label: Label, value: String) -> void:
+	if label != null and label.text != value:
+		label.text = value
 
 
 func _build_wave_display() -> void:
@@ -444,10 +484,11 @@ func _build_wave_display() -> void:
 
 func update_wave_display(display_wave: int, seconds_to_wave: int,
 		show_countdown: bool) -> void:
-	wave_number_label.text = "ВОЛНА %d" % maxi(1, display_wave)
-	wave_timer_label.visible = show_countdown
+	_set_label_value(wave_number_label, "ВОЛНА %d" % maxi(1, display_wave))
+	if wave_timer_label.visible != show_countdown:
+		wave_timer_label.visible = show_countdown
 	if show_countdown:
-		wave_timer_label.text = "ДО ВОЛНЫ: %dс" % maxi(0, seconds_to_wave)
+		_set_label_value(wave_timer_label, "ДО ВОЛНЫ: %dс" % maxi(0, seconds_to_wave))
 
 
 func update_game_status(elapsed_seconds: float) -> void:
@@ -455,7 +496,14 @@ func update_game_status(elapsed_seconds: float) -> void:
 	var hours := floori(float(total_seconds) / 3600.0)
 	var minutes := floori(float(total_seconds % 3600) / 60.0)
 	var seconds := total_seconds % 60
-	game_time_label.text = "ВРЕМЯ ИГРЫ: %02d:%02d:%02d" % [hours, minutes, seconds]
+	_set_label_value(game_time_label,
+			"ВРЕМЯ ИГРЫ: %02d:%02d:%02d" % [hours, minutes, seconds])
+
+
+func update_status_indicators() -> void:
+	_update_top_bar_gauges()
+	if context_mode == ContextMode.GATE:
+		_refresh_gate_panel()
 
 
 func show_wave_start_notification(wave: int) -> void:
@@ -492,20 +540,276 @@ func update_course_display() -> void:
 	if not campaign_enabled:
 		return
 	var course: PoliticalCourseManager = game.course_manager
-	ruler_opk_label.text = course.get_opk_text()
+	_set_label_value(ruler_opk_label, course.get_opk_text())
 	var opk_per_day := course.political_points_per_day \
 			+ float(course.get_modifier("opk_per_day_add"))
 	ruler_opk_label.tooltip_text = "+%.2f ОПК / день" % opk_per_day
-	course_status_label.text = "Воля: %d   ·   Дружина: %d\nЗемля: %d   ·   Церковь: %d" % [
+	_set_label_value(course_status_label,
+			"Воля: %d   ·   Дружина: %d\nЗемля: %d   ·   Церковь: %d" % [
 		course.will, int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
-		int(course.axes.get("c", 0))]
+		int(course.axes.get("c", 0))])
+
+
+func _build_top_bar(hud_root: Control) -> void:
+	top_bar = PanelContainer.new()
+	top_bar.name = "TopBar"
+	top_bar.theme = pixel_theme
+	top_bar.z_index = 5
+	_apply_hud_panel_style(top_bar)
+	hud_root.add_child(top_bar)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 6)
+	margin.add_theme_constant_override("margin_top", 4)
+	margin.add_theme_constant_override("margin_right", 6)
+	margin.add_theme_constant_override("margin_bottom", 4)
+	top_bar.add_child(margin)
+	top_bar_scroll = ScrollContainer.new()
+	top_bar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	top_bar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	top_bar_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_bar_scroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	margin.add_child(top_bar_scroll)
+	top_bar_row = HBoxContainer.new()
+	top_bar_row.add_theme_constant_override("separation", 6)
+	top_bar_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	top_bar_scroll.add_child(top_bar_row)
+
+	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
+	for panel in [ruler_panel, resource_panel, phase_panel, wave_status_panel]:
+		if panel == null:
+			continue
+		var old_parent := panel.get_parent()
+		if old_parent != null:
+			old_parent.remove_child(panel)
+		top_bar_row.add_child(panel)
+	main_margin.hide()
+	_build_top_bar_gauges()
+	var speed_parent := speed_panel.get_parent()
+	if speed_parent != null:
+		speed_parent.remove_child(speed_panel)
+	top_bar_row.add_child(speed_panel)
+
+
+func _build_top_bar_gauges() -> void:
+	var morale_panel := _create_top_bar_gauge("Боевой дух")
+	morale_label = morale_panel.get_node("Layout/Value") as Label
+	morale_bar = morale_panel.get_node("Layout/Bar") as ProgressBar
+	top_bar_row.add_child(morale_panel)
+	var fortification_panel := _create_top_bar_gauge("Укрепления")
+	fortification_label = fortification_panel.get_node("Layout/Value") as Label
+	fortification_bar = fortification_panel.get_node("Layout/Bar") as ProgressBar
+	top_bar_row.add_child(fortification_panel)
+
+
+func _create_top_bar_gauge(title_text: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.theme = pixel_theme
+	_apply_hud_panel_style(panel)
+	var layout := VBoxContainer.new()
+	layout.name = "Layout"
+	layout.add_theme_constant_override("separation", 2)
+	panel.add_child(layout)
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = title_text
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var value := Label.new()
+	value.name = "Value"
+	header.add_child(value)
+	var bar := ProgressBar.new()
+	bar.name = "Bar"
+	bar.max_value = 1.25 if title_text == "Боевой дух" else 1.0
+	bar.custom_minimum_size = Vector2(110.0, 12.0)
+	bar.show_percentage = false
+	layout.add_child(bar)
+	return panel
+
+
+func _build_context_panels(hud_root: Control) -> void:
+	selection_summary_panel = PanelContainer.new()
+	selection_summary_panel.name = "SelectionSummaryPanel"
+	selection_summary_panel.visible = false
+	selection_summary_panel.theme = pixel_theme
+	_apply_hud_panel_style(selection_summary_panel)
+	hud_root.add_child(selection_summary_panel)
+	var selection_row := HBoxContainer.new()
+	selection_row.add_theme_constant_override("separation", 8)
+	selection_summary_panel.add_child(selection_row)
+	selection_summary_icon = TextureRect.new()
+	selection_summary_icon.custom_minimum_size = Vector2(32.0, 32.0)
+	selection_summary_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	selection_summary_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	selection_summary_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	selection_row.add_child(selection_summary_icon)
+	selection_summary_label = Label.new()
+	selection_summary_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	selection_row.add_child(selection_summary_label)
+
+	gate_panel = PanelContainer.new()
+	gate_panel.name = "GatePanel"
+	gate_panel.visible = false
+	gate_panel.theme = pixel_theme
+	_apply_hud_panel_style(gate_panel)
+	hud_root.add_child(gate_panel)
+	var gate_row := HBoxContainer.new()
+	gate_row.add_theme_constant_override("separation", 8)
+	gate_panel.add_child(gate_row)
+	gate_status_label = Label.new()
+	gate_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gate_row.add_child(gate_status_label)
+	gate_hp_label = Label.new()
+	gate_row.add_child(gate_hp_label)
+	gate_open_button = Button.new()
+	gate_open_button.text = "Открыть"
+	gate_open_button.toggle_mode = true
+	PixelThemeScript.apply_button_skin(gate_open_button, "green")
+	gate_open_button.pressed.connect(_set_gate_open.bind(true))
+	gate_row.add_child(gate_open_button)
+	gate_shut_button = Button.new()
+	gate_shut_button.text = "Закрыть"
+	gate_shut_button.toggle_mode = true
+	PixelThemeScript.apply_button_skin(gate_shut_button, "red")
+	gate_shut_button.pressed.connect(_set_gate_open.bind(false))
+	gate_row.add_child(gate_shut_button)
+
+
+func _select_main_gate() -> void:
+	var gatehouses: Array = game.world_map.fortification_gatehouses
+	if gatehouses.is_empty():
+		return
+	for index in gatehouses.size():
+		if bool(gatehouses[index].get("generated", false)):
+			game.unit_commands.select_gatehouse(index)
+			return
+	game.unit_commands.select_gatehouse(0)
+
+
+func _set_gate_open(open: bool) -> void:
+	if bool(game.get("gate_open")) != open:
+		game.toggle_gate()
+	_refresh_gate_panel()
+
+
+func _refresh_context_panel() -> void:
+	if game == null or game.unit_commands == null:
+		return
+	var commands: UnitCommandController = game.unit_commands
+	var mode := ContextMode.FREE
+	if not commands.selected_units.is_empty():
+		mode = ContextMode.UNITS
+	elif commands.selected_gate_index >= 0:
+		mode = ContextMode.GATE
+	var mode_changed := context_mode != mode
+	if context_mode != mode:
+		context_mode = mode
+	squad_panel.visible = context_mode == ContextMode.FREE
+	command_panel.visible = context_mode == ContextMode.UNITS
+	selection_summary_panel.visible = context_mode == ContextMode.UNITS
+	gate_panel.visible = context_mode == ContextMode.GATE
+	if context_mode == ContextMode.UNITS:
+		_update_selection_summary(commands)
+	elif context_mode == ContextMode.GATE:
+		_refresh_gate_panel()
+	if mode_changed:
+		_layout_overlays()
+
+
+func _update_selection_summary(commands: UnitCommandController) -> void:
+	var first_unit := commands.selected_units[0]
+	selection_summary_icon.texture = PixelThemeScript.frame_texture(&"icons",
+			"portrait/%s" % _portrait_for_kind(first_unit.unit_kind))
+	var order_names := {
+		"hold": "Удерживать",
+		"search": "Атаковать по усмотрению",
+		"stand_range": "Держать дистанцию",
+		"garrison": "Гарнизон на стенах",
+		"stop": "Остановлены",
+	}
+	var formation_names := {
+		"rectangle": "обычный строй",
+		"square": "плотный строй",
+		"line": "свободная линия",
+		"circle": "круг",
+		"shields": "стена щитов",
+	}
+	var first_order := first_unit.order_mode
+	var mixed_orders := false
+	var formation_text: String = formation_names.get(
+			str(commands.selected_formation), "строй")
+	var all_fire := true
+	for unit in commands.selected_units:
+		if not is_instance_valid(unit):
+			continue
+		if unit.order_mode != first_order:
+			mixed_orders = true
+		if not unit.fire_at_will:
+			all_fire = false
+	var order_text: String = "Смешанные приказы" if mixed_orders \
+			else str(order_names.get(str(first_order), "Приказ"))
+	var fire_text := "огонь по усмотрению" if all_fire else "не стрелять"
+	var summary := "%s ×%d · %s · %s · %s" % [
+		UNIT_KIND_LABELS.get(str(first_unit.unit_kind), "Отряд"),
+		commands.selected_units.size(), order_text, formation_text, fire_text
+	]
+	_set_label_value(selection_summary_label, summary)
+	_set_label_value(fire_command_label,
+			"Огонь: да" if all_fire else "Огонь: нет")
+
+
+func _refresh_gate_panel() -> void:
+	if game == null or game.world_map == null or game.unit_commands == null:
+		return
+	var index: int = game.unit_commands.selected_gate_index
+	if index < 0 or index >= game.world_map.fortification_gatehouses.size():
+		return
+	var gatehouse: Dictionary = game.world_map.fortification_gatehouses[index]
+	var gate_name := "Главные ворота" if bool(gatehouse.get("generated", false)) \
+			else "Ворота · участок %d" % (int(gatehouse.get("edge_index", 0)) + 1)
+	var hp := int(round(float(gatehouse.get("hp", 0.0))))
+	var max_hp := int(round(float(gatehouse.get("max_hp", hp))))
+	_set_label_value(gate_status_label, gate_name)
+	_set_label_value(gate_hp_label, "HP %d / %d" % [hp, max_hp])
+	var is_open := bool(game.get("gate_open"))
+	var should_shut_be_pressed := not is_open
+	if gate_open_button.button_pressed != is_open:
+		gate_open_button.button_pressed = is_open
+	if gate_shut_button.button_pressed != should_shut_be_pressed:
+		gate_shut_button.button_pressed = should_shut_be_pressed
+
+
+func _update_top_bar_gauges() -> void:
+	if game == null or game.world_map == null \
+			or morale_bar == null or fortification_bar == null:
+		return
+	var morale := float(game._current_morale_multiplier())
+	_set_progress_value(morale_bar, clampf(morale, 0.0, morale_bar.max_value))
+	_set_label_value(morale_label, "Мораль %d%%" % roundi(morale * 100.0))
+	var current_hp := 0.0
+	var maximum_hp := 0.0
+	for structure_group in [
+		game.world_map.wall_segments,
+		game.world_map.towers,
+		game.world_map.fortification_gatehouses
+	]:
+		for structure in structure_group:
+			current_hp += maxf(0.0, float(structure.get("hp", 0.0)))
+			maximum_hp += maxf(0.0, float(structure.get("max_hp", 0.0)))
+	var health_ratio := current_hp / maximum_hp if maximum_hp > 0.0 else 0.0
+	_set_progress_value(fortification_bar, clampf(health_ratio, 0.0, 1.0))
+	_set_label_value(fortification_label, "Стены %d%%" % roundi(health_ratio * 100.0))
+
+
+func _set_progress_value(bar: ProgressBar, value: float) -> void:
+	if not is_equal_approx(bar.value, value):
+		bar.value = value
 
 
 ## ---------- Щиты отрядов: кнопки с живым количеством солдат ----------
 
 var unit_bar: HBoxContainer
 var unit_buttons: Dictionary = {}  # kind -> Button
-var council_button: Button
 const DEFENDER_KINDS := [
 	[&"shield", "Пехота со щитом"],
 	[&"archer", "Лучники"],
@@ -548,11 +852,17 @@ func _build_unit_bar(parent: Container) -> void:
 		button.tooltip_text = "Клик — выделить всех: %s (двойной клик по юниту тоже работает)" % entry[1]
 		button.pressed.connect(_on_unit_shield_pressed.bind(kind))
 		unit_buttons[kind] = button
+	gate_select_button = unit_bar.get_node("GateSelectButton") as Button
+	PixelThemeScript.apply_button_skin(gate_select_button, "wood")
+	if gate_select_button.icon == null:
+		gate_select_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	gate_select_button.tooltip_text = "Выбрать и показать главные ворота"
+	gate_select_button.pressed.connect(_select_main_gate)
 	var counts_hint := unit_bar.get_node("CountsHint") as Label
 	counts_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	council_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/CouncilButton") as Button
-	PixelThemeScript.apply_button_skin(council_button, "green")
+	PixelThemeScript.apply_button_skin(council_button, "wood")
 	if council_button.icon == null:
 		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
@@ -587,15 +897,28 @@ func _on_unit_shield_pressed(kind: StringName) -> void:
 ## Живое количество солдат каждого типа (вызывается из game.update_ui).
 func update_unit_counts() -> void:
 	var counts: Dictionary = game.get_defender_unit_counts()
+	var layout_changed := false
 	for entry in DEFENDER_KINDS:
 		var kind: StringName = entry[0]
 		var button: Button = unit_buttons.get(kind)
 		if button == null:
 			continue
 		var count: int = int(counts.get(kind, 0))
-		button.visible = count > 0 and game.course_manager != null \
-				and game.course_manager.is_unit_unlocked(str(kind))
-		button.text = str(count)
+		var is_unlocked := game.course_manager == null \
+				or game.course_manager.is_unit_unlocked(str(kind))
+		var should_be_visible := count > 0 and is_unlocked
+		if button.visible != should_be_visible:
+			button.visible = should_be_visible
+			layout_changed = true
+		var count_text := str(count)
+		if button.text != count_text:
+			button.text = count_text
+			layout_changed = true
+	var gate_disabled := game.world_map.fortification_gatehouses.is_empty()
+	if gate_select_button.disabled != gate_disabled:
+		gate_select_button.disabled = gate_disabled
+	if layout_changed:
+		_layout_overlays()
 
 
 ## ---------- Панель команд войск ----------
@@ -617,9 +940,9 @@ func _build_command_bar() -> void:
 				func(): game.unit_commands.command_search_destroy()],
 		["Дистанция — держать рубеж", "Дистанция", "defend",
 				func(): game.unit_commands.command_stand_range()],
-		["Плотный строй", "Строй", "gather",
+		["Плотный строй", "Плотный", "gather",
 				func(): game.unit_commands.command_form_tight()],
-		["Линия — растянуть отряд", "Линия", "scatter",
+		["Свободный строй — растянуть отряд", "Свободный", "scatter",
 				func(): game.unit_commands.command_spread_line()],
 		["На стены — занять башни", "На стены", "defend",
 				func(): game.unit_commands.command_garrison_walls()],
@@ -653,6 +976,49 @@ func _build_command_bar() -> void:
 		button.pressed.connect(command[3])
 		var label := item.get_node("Label") as Label
 		label.text = command[1]
+	_add_command_button("Копья", "defend",
+			func(): game.unit_commands.command_pike_wall(), false, "Стена копий")
+	_add_command_button("Ряды", "scatter",
+			func(): game.unit_commands.command_break_ranks(), false, "Рассыпаться")
+	_add_command_button("Огонь", "attack",
+			func(): game.unit_commands.command_toggle_fire(), true,
+			"Огонь по усмотрению / не стрелять")
+	_add_command_button("Стоп", "defend",
+			func(): game.unit_commands.command_halt())
+	_add_command_button("Разделить", "scatter",
+			func(): game.unit_commands.command_split_selection())
+
+
+func _add_command_button(label_text: String, icon_group: String,
+		action: Callable, is_fire_toggle: bool = false,
+		tooltip_text: String = "") -> void:
+	var item := VBoxContainer.new()
+	item.add_theme_constant_override("separation", 1)
+	var button := TextureButton.new()
+	button.custom_minimum_size = Vector2(62.0, 42.0)
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_SCALE
+	var frame_prefix := "cmd/%s/rect/brown/" % icon_group
+	button.texture_normal = PixelThemeScript.frame_texture(
+			&"game_buttons", frame_prefix + "normal")
+	button.texture_hover = PixelThemeScript.frame_texture(
+			&"game_buttons", frame_prefix + "hover")
+	button.texture_pressed = PixelThemeScript.frame_texture(
+			&"game_buttons", frame_prefix + "pressed")
+	button.texture_disabled = PixelThemeScript.frame_texture(
+			&"game_buttons", frame_prefix + "disabled")
+	button.tooltip_text = tooltip_text if not tooltip_text.is_empty() else label_text
+	button.pressed.connect(action)
+	item.add_child(button)
+	var label := Label.new()
+	label.text = label_text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 11)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	item.add_child(label)
+	command_bar.add_child(item)
+	if is_fire_toggle:
+		fire_command_label = label
 
 
 func _build_routes_button() -> void:
@@ -662,9 +1028,9 @@ func _build_routes_button() -> void:
 	PixelThemeScript.apply_button_skin(routes_button, "wood")
 	if routes_button.icon == null:
 		routes_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/map")
-	routes_button.custom_minimum_size = Vector2(184.0, 48.0)
+	routes_button.custom_minimum_size = Vector2(132.0, 48.0)
 	routes_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	routes_button.text = "КАРТА ПОСТАВОК"
+	routes_button.text = "ПОСТАВКИ"
 	routes_button.tooltip_text = "Карта поставок между городами (M)"
 	routes_button.pressed.connect(game.toggle_supply_routes)
 
@@ -674,16 +1040,17 @@ func _build_action_dock() -> void:
 	right_action_panel.theme = pixel_theme
 	_apply_hud_panel_style(right_action_panel)
 	right_action_dock = get_node(
-			"HUDRoot/RightActionPanel/RightActionDock") as VBoxContainer
+			"HUDRoot/RightActionPanel/RightActionDock") as GridContainer
+	right_action_dock.columns = 2
 	help_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/HelpButton") as Button
 	help_button.theme = pixel_theme
 	PixelThemeScript.apply_button_skin(help_button, "wood")
 	if help_button.icon == null:
 		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
-	help_button.custom_minimum_size = Vector2(184.0, 40.0)
+	help_button.custom_minimum_size = Vector2(132.0, 44.0)
 	help_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_button.text = "ПОДСКАЗКИ"
+	help_button.text = "СПРАВКА"
 	help_button.tooltip_text = "Открыть справку по игре (F1)"
 	help_button.pressed.connect(toggle_help)
 
@@ -693,10 +1060,22 @@ func _build_action_dock() -> void:
 	PixelThemeScript.apply_button_skin(units_button, "wood")
 	if units_button.icon == null:
 		units_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/population")
-	units_button.custom_minimum_size = Vector2(184.0, 40.0)
+	units_button.custom_minimum_size = Vector2(132.0, 44.0)
 	units_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	units_button.text = "ЮНИТЫ"
 	units_button.tooltip_text = "Показать все типы юнитов на карте"
 	units_button.pressed.connect(open_unit_roster)
+
+	political_course_button.get_parent().remove_child(political_course_button)
+	PixelThemeScript.apply_button_skin(political_course_button, "wood")
+	political_course_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/scroll")
+	political_course_button.text = "КУРСЫ"
+	political_course_button.custom_minimum_size = Vector2(132.0, 44.0)
+	political_course_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	political_course_button.visibility_changed.connect(_layout_overlays)
+	right_action_dock.add_child(political_course_button)
+	council_button.custom_minimum_size = Vector2(132.0, 44.0)
+	council_button.text = "СОВЕТ"
 
 
 func _build_warning_feed() -> void:
@@ -897,8 +1276,8 @@ func _update_message_inbox() -> void:
 		if not bool(message.get("read", false)):
 			unread_count += 1
 	message_inbox_button.visible = true
-	message_inbox_button.text = "СООБЩЕНИЯ · %d" % archived_count if archived_count > 0 \
-			else "СООБЩЕНИЯ"
+	message_inbox_button.text = "ПИСЬМА · %d" % archived_count if archived_count > 0 \
+			else "ПИСЬМА"
 	message_inbox_button.tooltip_text = \
 			"Сохранённых сообщений: %d · непрочитанных: %d" % [archived_count, unread_count]
 
@@ -908,10 +1287,10 @@ func _build_message_center() -> void:
 	message_inbox_button = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock/MessageInboxButton") as Button
 	message_inbox_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(message_inbox_button, "green")
+	PixelThemeScript.apply_button_skin(message_inbox_button, "wood")
 	if message_inbox_button.icon == null:
 		message_inbox_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/scroll")
-	message_inbox_button.custom_minimum_size = Vector2(184.0, 44.0)
+	message_inbox_button.custom_minimum_size = Vector2(132.0, 44.0)
 	message_inbox_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
 	_build_saved_messages_panel(hud_root)
@@ -1273,6 +1652,7 @@ func _build_speed_controls() -> void:
 	speed_panel.theme = pixel_theme
 	_apply_hud_panel_style(speed_panel)
 	for entry in [
+		["SpeedHalfButton", 0.5],
 		["Speed1Button", 1.0],
 		["Speed2Button", 2.0],
 		["Speed3Button", 3.0]
@@ -1283,14 +1663,18 @@ func _build_speed_controls() -> void:
 		PixelThemeScript.apply_button_skin(button, "wood")
 		button.pressed.connect(_set_game_speed.bind(float(entry[1])))
 		speed_buttons.append(button)
+		speed_values.append(float(entry[1]))
+	var speed_row := get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow") as HBoxContainer
 	pause_button = get_node(
 			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
 	pause_button.theme = pixel_theme
 	PixelThemeScript.apply_button_skin(pause_button, "red")
-	pause_button.text = ""
+	pause_button.text = "ПАУЗА"
 	pause_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/pause")
-	pause_button.custom_minimum_size = Vector2(42.0, 34.0)
+	pause_button.custom_minimum_size = Vector2(76.0, 34.0)
 	pause_button.pressed.connect(_toggle_game_pause)
+	speed_row.move_child(pause_button, 1)
 	update_pause_button()
 	update_speed_buttons()
 
@@ -1302,8 +1686,9 @@ func _set_game_speed(speed: float) -> void:
 
 func update_speed_buttons() -> void:
 	for index in range(speed_buttons.size()):
-		speed_buttons[index].button_pressed = is_equal_approx(
-				Engine.time_scale, float(index + 1))
+		var is_active := is_equal_approx(Engine.time_scale, speed_values[index])
+		if speed_buttons[index].button_pressed != is_active:
+			speed_buttons[index].button_pressed = is_active
 
 
 func _toggle_game_pause() -> void:
@@ -1376,43 +1761,30 @@ func _build_help_panel() -> void:
 func _layout_overlays() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
-	var main_layout := get_node("HUDRoot/MainMargin/MainLayout") as VBoxContainer
-	var resource_panel := get_node(
-			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
-	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	main_margin.position = Vector2(12.0, 12.0)
-	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
-	main_margin.size = Vector2(left_width,
-			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
-	var resource_width := resource_panel.custom_minimum_size.x
-	var wave_left := main_margin.position.x + 12.0
-	var wave_top := main_margin.position.y + 12.0 \
-			+ resource_panel.get_combined_minimum_size().y + 8.0
-	if wave_status_panel != null:
-		wave_status_panel.anchor_left = 0.0
-		wave_status_panel.anchor_top = 0.0
-		wave_status_panel.anchor_right = 0.0
-		wave_status_panel.anchor_bottom = 0.0
-		wave_status_panel.offset_left = wave_left
-		wave_status_panel.offset_top = wave_top
-		wave_status_panel.offset_right = wave_left + resource_width
-		wave_status_panel.offset_bottom = wave_top + 76.0
-	if phase_panel != null:
-		var phase_top := wave_top + 82.0
-		phase_panel.anchor_left = 0.0
-		phase_panel.anchor_top = 0.0
-		phase_panel.anchor_right = 0.0
-		phase_panel.anchor_bottom = 0.0
-		phase_panel.offset_left = wave_left
-		phase_panel.offset_top = phase_top
-		phase_panel.offset_right = wave_left + resource_width
-		phase_panel.offset_bottom = phase_top + 68.0
+	main_margin.hide()
+	if top_bar != null:
+		top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var top_width := minf(1640.0, maxf(320.0, viewport_size.x - 24.0))
+		top_bar.custom_minimum_size.x = top_width
+		top_bar.size = Vector2(top_width,
+				maxf(72.0, top_bar.get_combined_minimum_size().y))
+		top_bar.position = Vector2((viewport_size.x - top_width) * 0.5, 8.0)
+	if right_action_panel != null and right_action_dock != null:
+		right_action_dock.custom_minimum_size.x = minf(184.0,
+				maxf(152.0, viewport_size.x - 24.0))
+		right_action_panel.size = right_action_panel.get_combined_minimum_size()
+		right_action_panel.position = Vector2(
+				maxf(12.0, viewport_size.x - right_action_panel.size.x - 12.0),
+				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
+	var center_area_right := right_action_panel.position.x - 12.0 \
+			if right_action_panel != null else viewport_size.x - 12.0
+	var context_center_x := center_area_right * 0.5
 	if squad_panel != null:
 		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var squad_size := squad_panel.get_combined_minimum_size()
 		squad_panel.size = squad_size
 		squad_panel.position = Vector2(
-				maxf(8.0, (viewport_size.x - squad_size.x) * 0.5),
+				maxf(8.0, context_center_x - squad_size.x * 0.5),
 				maxf(8.0, viewport_size.y - squad_size.y - 10.0))
 	if command_panel != null:
 		command_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -1421,32 +1793,29 @@ func _layout_overlays() -> void:
 		var command_bottom := squad_panel.position.y - 10.0 if squad_panel != null \
 				else viewport_size.y - 78.0
 		command_panel.position = Vector2(
-				maxf(8.0, (viewport_size.x - command_size.x) * 0.5),
+				maxf(8.0, context_center_x - command_size.x * 0.5),
 				maxf(8.0, command_bottom - command_size.y))
-	if right_action_panel != null and right_action_dock != null:
-		right_action_dock.custom_minimum_size.x = minf(184.0,
-				maxf(152.0, viewport_size.x - 24.0))
-		right_action_panel.size = right_action_panel.get_combined_minimum_size()
-		right_action_panel.position = Vector2(
-				maxf(12.0, viewport_size.x - right_action_panel.size.x - 12.0),
-				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
-	if speed_panel != null:
-		var speed_size := speed_panel.get_combined_minimum_size()
-		speed_size.x = minf(speed_size.x, viewport_size.x - 24.0)
-		var speed_right := viewport_size.x - 12.0
-		var speed_bottom := right_action_panel.position.y - 10.0 \
-				if right_action_panel != null else viewport_size.y - 12.0
-		var speed_top := maxf(12.0, speed_bottom - speed_size.y)
-		speed_panel.anchor_left = 0.0
-		speed_panel.anchor_top = 0.0
-		speed_panel.anchor_right = 0.0
-		speed_panel.anchor_bottom = 0.0
-		speed_panel.offset_left = speed_right - speed_size.x
-		speed_panel.offset_top = speed_top
-		speed_panel.offset_right = speed_right
-		speed_panel.offset_bottom = speed_top + speed_size.y
+	if selection_summary_panel != null:
+		selection_summary_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		selection_summary_panel.custom_minimum_size.x = minf(
+				940.0, maxf(280.0, center_area_right - 24.0))
+		var summary_size := selection_summary_panel.get_combined_minimum_size()
+		selection_summary_panel.size = summary_size
+		var summary_bottom := command_panel.position.y - 8.0 \
+				if command_panel != null else viewport_size.y - 76.0
+		selection_summary_panel.position = Vector2(
+				context_center_x - summary_size.x * 0.5,
+				maxf(8.0, summary_bottom - summary_size.y))
+	if gate_panel != null:
+		gate_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var gate_size := gate_panel.get_combined_minimum_size()
+		gate_size.x = minf(gate_size.x, center_area_right - 24.0)
+		gate_panel.size = gate_size
+		gate_panel.position = Vector2(
+				context_center_x - gate_size.x * 0.5,
+				maxf(8.0, viewport_size.y - gate_size.y - 12.0))
 	if message_inbox_button != null:
-		message_inbox_button.custom_minimum_size = Vector2(184.0, 40.0)
+		message_inbox_button.custom_minimum_size = Vector2(132.0, 44.0)
 	if saved_messages_panel != null:
 		var drawer_size := Vector2(
 				minf(340.0, maxf(260.0, viewport_size.x - 24.0)),
@@ -1474,10 +1843,9 @@ func _layout_overlays() -> void:
 					(child.get_child(0) as Label).custom_minimum_size.x = \
 							warning_width - 44.0
 		warning_panel.size = warning_panel.get_combined_minimum_size()
-		var warning_anchor_y := speed_panel.position.y \
-				if speed_panel != null else viewport_size.y - 184.0
-		var right_edge := speed_panel.get_global_rect().end.x \
-				if speed_panel != null else viewport_size.x - 12.0
+		var warning_anchor_y := top_bar.position.y + top_bar.size.y + 8.0 \
+				if top_bar != null else 12.0
+		var right_edge := viewport_size.x - 12.0
 		warning_panel.position = Vector2(
 				right_edge - warning_width,
 				maxf(12.0, warning_anchor_y - warning_panel.size.y - 8.0))
@@ -1537,19 +1905,34 @@ func toggle_help() -> void:
 
 
 func _build_save_panel() -> void:
-	save_bar = get_node("HUDRoot/SaveBar") as HBoxContainer
+	save_bar = get_node("HUDRoot/SaveBar") as GridContainer
 	save_bar.theme = pixel_theme
+	save_bar.columns = 2
+	save_bar.add_theme_constant_override("h_separation", 4)
+	save_bar.add_theme_constant_override("v_separation", 4)
+	save_bar.custom_minimum_size = Vector2(132.0, 0.0)
 	for slot in range(1, 4):
 		var save_button := save_bar.get_node("SaveSlot%d" % slot) as Button
 		PixelThemeScript.apply_button_skin(save_button, "green")
+		save_button.custom_minimum_size = Vector2(56.0, 34.0)
+		save_button.text = ""
+		save_button.tooltip_text = "Сохранить игру в слот %d" % slot
 		if save_button.icon == null:
 			save_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/save")
 		save_button.pressed.connect(game.save_slot.bind(slot))
 		var load_button := save_bar.get_node("LoadSlot%d" % slot) as Button
 		PixelThemeScript.apply_button_skin(load_button, "wood")
+		load_button.custom_minimum_size = Vector2(56.0, 34.0)
+		load_button.text = ""
+		load_button.tooltip_text = "Загрузить игру из слота %d" % slot
 		if load_button.icon == null:
 			load_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/load")
 		load_button.pressed.connect(game.load_slot.bind(slot))
+	var parent := save_bar.get_parent()
+	if parent != null:
+		parent.remove_child(save_bar)
+	right_action_dock.add_child(save_bar)
+	save_bar.visibility_changed.connect(_layout_overlays)
 
 
 func _build_pause_panel() -> void:

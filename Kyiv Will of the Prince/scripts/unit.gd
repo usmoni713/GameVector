@@ -178,6 +178,7 @@ var attack_dir := Vector2.ZERO
 var hit_flash := 0.0
 var visual_lift := 0.0
 var wall_climb_base_scale := Vector2.ONE
+var fire_at_will := true
 ## ---------- Спрайты v2 (атлас: тип × команда × направление × кадр) ----------
 var v2_active := false
 var v2_facing := &"s"
@@ -328,6 +329,7 @@ func _reset_runtime_state() -> void:
 	hit_flash = 0.0
 	visual_lift = 0.0
 	wall_climb_base_scale = Vector2.ONE
+	fire_at_will = true
 	v2_facing = &"s"
 	v2_team = "blue"
 	v2_dying = -1.0
@@ -917,6 +919,8 @@ func _calculate_separation() -> Vector2:
 
 
 func _attack_target(victim: BattleUnit) -> void:
+	if not fire_at_will and _is_ranged_kind(unit_kind):
+		return
 	var outgoing := damage * morale_mult * damage_mult * aura_damage_mult
 	if game_ref != null and game_ref.get("course_manager") != null:
 		var course_modifiers: Dictionary = game_ref.course_manager.get_modifiers()

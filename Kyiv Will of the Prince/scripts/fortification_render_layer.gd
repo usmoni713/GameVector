@@ -2,7 +2,7 @@ class_name FortificationRenderLayer
 extends Node2D
 ## Отдельный CanvasItem для корректного Z-порядка стен, ворот и башен.
 
-enum Part { WALLS, GATES, TOWERS }
+enum Part { WALLS, GATES, TOWERS, SELECTION }
 
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const WALL_TILE_LENGTH := WorldMap.TILE_SIZE
@@ -14,6 +14,7 @@ var wood_tower_texture: Texture2D
 var round_wood_tower_texture: Texture2D
 var wood_gate_textures: Dictionary = {}
 var part := Part.WALLS
+var selected_gatehouse_index := -1
 
 
 func configure(p_map: WorldMap, p_texture: Texture2D, p_frames: Dictionary,
@@ -46,6 +47,27 @@ func _draw() -> void:
 		Part.TOWERS:
 			for tower: Dictionary in world_map.towers:
 				_draw_tower(tower)
+		Part.SELECTION:
+			_draw_gate_selection()
+
+
+func _draw_gate_selection() -> void:
+	if selected_gatehouse_index < 0 \
+			or selected_gatehouse_index >= world_map.fortification_gatehouses.size():
+		return
+	var gatehouse: Dictionary = world_map.fortification_gatehouses[
+			selected_gatehouse_index]
+	var width := float(gatehouse.get("width", FortificationSystem.GATE_WIDTH))
+	var height := float(gatehouse.get("thickness", FortificationSystem.WALL_THICKNESS))
+	var tangent: Vector2 = gatehouse.get("tangent", Vector2.RIGHT)
+	var frame_color := Color(1.0, 0.79, 0.29, 1.0)
+	for center_key in ["outer_center", "inner_center"]:
+		if not gatehouse.has(center_key):
+			continue
+		draw_set_transform(gatehouse[center_key], tangent.angle(), Vector2.ONE)
+		draw_rect(Rect2(-width * 0.5 - 4.0, -height * 0.5 - 4.0,
+				width + 8.0, height + 8.0), frame_color, false, 3.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_wall_segment(segment: Dictionary) -> void:

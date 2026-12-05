@@ -164,6 +164,12 @@ func release_climb_cell(cell: Vector2i, unit: BattleUnit) -> void:
 		climb_occupants.erase(cell)
 
 
+func set_selected_gatehouse(index: int) -> void:
+	if fortification_layer != null \
+			and fortification_layer.has_method("set_selected_gatehouse"):
+		fortification_layer.call("set_selected_gatehouse", index)
+
+
 func _load_atlases() -> void:
 	frames.clear()
 	atlas_textures.clear()
