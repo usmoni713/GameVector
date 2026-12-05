@@ -15,6 +15,7 @@ const CLIMB_ROUTE_LOAD_PENALTY := 12000.0
 const SHALLOW_WATER_SPEED_MULT := 0.75
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const GameConfigScript = preload("res://scripts/game_config.gd")
 
 var faction: StringName = &"defender"
 var unit_kind: StringName = &"shield"
@@ -491,17 +492,11 @@ func _v2_rect(anim: String) -> Rect2:
 func load_balance() -> Dictionary:
 	if not _unit_balance_cache.is_empty():
 		return _unit_balance_cache
-	var file := FileAccess.open("res://data/unit_balance.json", FileAccess.READ)
-	if file == null:
-		push_error("Missing unit balance file")
-		_unit_balance_cache = {"units": {}, "armor_classes": {}}
+	var balance := GameConfigScript.unit_balance()
+	if not balance.is_empty():
+		_unit_balance_cache = balance
 		return _unit_balance_cache
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) == TYPE_DICTIONARY:
-		_unit_balance_cache = parsed
-		return _unit_balance_cache
-	push_error("Invalid unit balance JSON")
+	push_error("Missing or invalid unit balance JSON")
 	_unit_balance_cache = {"units": {}, "armor_classes": {}}
 	return _unit_balance_cache
 

@@ -4,7 +4,7 @@ extends Node
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const EventOptionScene = preload("res://scenes/ui/political_event_option.tscn")
-const DATA_PATH := "res://data/political_course.json"
+const GameConfigScript = preload("res://scripts/game_config.gd")
 const MULTIPLICATIVE_MODIFIERS := [
 	"melee_damage_mult", "ranged_damage_mult", "damage_mult", "attack_speed_mult",
 	"wave_gold_mult", "hunger_mult", "morale_mult",
@@ -62,19 +62,13 @@ func setup(game_node) -> void:
 
 
 func _load_course_data() -> bool:
-	if not FileAccess.file_exists(DATA_PATH):
-		push_error("Political course data is missing: %s" % DATA_PATH)
+	if not FileAccess.file_exists(GameConfigScript.POLITICAL_COURSE_PATH):
+		push_error("Political course data is missing: %s" % GameConfigScript.POLITICAL_COURSE_PATH)
 		return false
-	var file := FileAccess.open(DATA_PATH, FileAccess.READ)
-	if file == null:
-		push_error("Could not open political course data: %s" % DATA_PATH)
-		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if not parsed is Dictionary:
+	course_data = GameConfigScript.political_course()
+	if course_data.is_empty():
 		push_error("Political course data must contain a JSON object")
 		return false
-	course_data = parsed
 	branches = course_data.get("branches", [])
 	focus = course_data.get("focus", {})
 	events = course_data.get("events", {})

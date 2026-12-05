@@ -1,0 +1,22 @@
+{
+  "pools": {
+    "unit_capacity": 256,
+    "projectile_capacity": 128,
+    "prewarm_batch_size": 8
+  },
+  "timers": {
+    "unit_spatial_refresh": 0.12,
+    "path_requests_per_frame": 4,
+    "ui_refresh": 0.2,
+    "course_aura_update": 0.25
+  },
+  "camera": {
+    "pan_speed": 600.0
+  },
+  "aura": {
+    "radius": 120.0
+  },
+  "economy": {
+    "starting_food": 1200.0
+  }
+}

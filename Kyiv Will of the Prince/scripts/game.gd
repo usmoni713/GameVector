@@ -15,6 +15,7 @@ const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const UnitSpatialIndexScript = preload("res://scripts/unit_spatial_index.gd")
 const UnitPathRequestQueueScript = preload("res://scripts/unit_path_request_queue.gd")
 const ObjectPoolScript = preload("res://scripts/object_pool.gd")
+const GameConfigScript = preload("res://scripts/game_config.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -39,6 +40,25 @@ const UNIT_POOL_WARMUP_KINDS: Array[StringName] = [
 	&"light_cavalry", &"heavy_cavalry", &"enemy_general",
 	&"enemy_catapult", &"enemy_trebuchet",
 ]
+
+var starting_food := GameConfigScript.runtime_float("economy/starting_food", STARTING_FOOD)
+var unit_spatial_refresh_interval := GameConfigScript.runtime_float(
+		"timers/unit_spatial_refresh", UNIT_SPATIAL_REFRESH_INTERVAL)
+var max_unit_path_requests_per_frame := GameConfigScript.runtime_int(
+		"timers/path_requests_per_frame", MAX_UNIT_PATH_REQUESTS_PER_FRAME)
+var ui_refresh_interval := GameConfigScript.runtime_float(
+		"timers/ui_refresh", UI_REFRESH_INTERVAL)
+var camera_pan_speed := GameConfigScript.runtime_float(
+		"camera/pan_speed", CAMERA_PAN_SPEED)
+var course_aura_update_interval := GameConfigScript.runtime_float(
+		"timers/course_aura_update", COURSE_AURA_UPDATE_INTERVAL)
+var course_aura_radius := GameConfigScript.runtime_float("aura/radius", 120.0)
+var unit_pool_capacity := GameConfigScript.runtime_int(
+		"pools/unit_capacity", UNIT_POOL_CAPACITY)
+var projectile_pool_capacity := GameConfigScript.runtime_int(
+		"pools/projectile_capacity", PROJECTILE_POOL_CAPACITY)
+var pool_prewarm_batch_size := GameConfigScript.runtime_int(
+		"pools/prewarm_batch_size", POOL_PREWARM_BATCH_SIZE)
 
 var world_map: WorldMap
 var save_manager: SaveManager
@@ -79,7 +99,7 @@ var rng := RandomNumberGenerator.new()
 
 var resources := {
 	"gold": 120,
-	"food": STARTING_FOOD,
+	"food": starting_food,
 	"population": 30,
 	"wood": 300,
 	"stone": 180,
@@ -166,10 +186,10 @@ var gate_open := true
 
 
 func _ensure_object_pools() -> void:
-	if battle_unit_pool_store.capacity != UNIT_POOL_CAPACITY:
-		battle_unit_pool_store.configure(UNIT_POOL_CAPACITY)
-	if ranged_projectile_pool_store.capacity != PROJECTILE_POOL_CAPACITY:
-		ranged_projectile_pool_store.configure(PROJECTILE_POOL_CAPACITY)
+	if battle_unit_pool_store.capacity != unit_pool_capacity:
+		battle_unit_pool_store.configure(unit_pool_capacity)
+	if ranged_projectile_pool_store.capacity != projectile_pool_capacity:
+		ranged_projectile_pool_store.configure(projectile_pool_capacity)
 
 
 func _ready() -> void:
@@ -323,7 +343,7 @@ func _yield_loading_frame() -> void:
 
 func _prewarm_runtime_pools() -> void:
 	ArrowProjectile.preload_resources()
-	for index in UNIT_POOL_CAPACITY:
+	for index in unit_pool_capacity:
 		var unit := BattleUnitScene.instantiate() as BattleUnit
 		unit.game_ref = self
 		var kind: StringName = UNIT_POOL_WARMUP_KINDS[
@@ -333,31 +353,31 @@ func _prewarm_runtime_pools() -> void:
 		unit.prepare_for_pool()
 		add_child(unit)
 		battle_unit_pool.append(unit)
-		if (index + 1) % POOL_PREWARM_BATCH_SIZE == 0:
+		if (index + 1) % pool_prewarm_batch_size == 0:
 			var progress := 60.0 + 26.0 * float(index + 1) \
-					/ float(UNIT_POOL_CAPACITY)
+					/ float(unit_pool_capacity)
 			_set_loading_progress(progress, "Подготовка бойцов (%d/%d)…" % [
-					index + 1, UNIT_POOL_CAPACITY])
+					index + 1, unit_pool_capacity])
 			await _yield_loading_frame()
 
-	for index in PROJECTILE_POOL_CAPACITY:
+	for index in projectile_pool_capacity:
 		var projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
 		projectile.hide()
 		projectile.set_process(false)
 		add_child(projectile)
 		ranged_projectile_pool.append(projectile)
-		if (index + 1) % POOL_PREWARM_BATCH_SIZE == 0:
+		if (index + 1) % pool_prewarm_batch_size == 0:
 			var progress := 86.0 + 10.0 * float(index + 1) \
-					/ float(PROJECTILE_POOL_CAPACITY)
+					/ float(projectile_pool_capacity)
 			_set_loading_progress(progress, "Прогрев снарядов (%d/%d)…" % [
-					index + 1, PROJECTILE_POOL_CAPACITY])
+					index + 1, projectile_pool_capacity])
 			await _yield_loading_frame()
 
 	if Sfx.has_method("preload_runtime_resources"):
 		Sfx.resource_preload_progress.connect(_on_audio_resource_preload_progress)
 		await Sfx.preload_runtime_resources()
 		Sfx.resource_preload_progress.disconnect(_on_audio_resource_preload_progress)
-	battle_unit_pool_ready = battle_unit_pool.size() == UNIT_POOL_CAPACITY
+	battle_unit_pool_ready = battle_unit_pool.size() == unit_pool_capacity
 	_set_loading_progress(99.0, "Проверка игровых ресурсов…")
 	await _yield_loading_frame()
 
@@ -674,7 +694,7 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	if unit == null and not battle_unit_pool_ready:
 		unit = BattleUnitScene.instantiate() as BattleUnit
 	elif unit == null:
-		push_error("Battle unit pool exhausted; increase UNIT_POOL_CAPACITY")
+		push_error("Battle unit pool exhausted; increase unit_pool_capacity")
 		return null
 	unit.configure(faction, kind)
 	unit.game_ref = self
@@ -716,7 +736,7 @@ func queue_unit_path_request(unit: BattleUnit) -> void:
 
 
 func _process_unit_path_requests() -> void:
-	unit_path_request_queue.process(MAX_UNIT_PATH_REQUESTS_PER_FRAME)
+	unit_path_request_queue.process(max_unit_path_requests_per_frame)
 
 
 func acquire_ranged_projectile() -> ArrowProjectile:
@@ -728,7 +748,7 @@ func acquire_ranged_projectile() -> ArrowProjectile:
 		var new_projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
 		add_child(new_projectile)
 		return new_projectile
-	push_error("Ranged projectile pool exhausted; increase PROJECTILE_POOL_CAPACITY")
+	push_error("Ranged projectile pool exhausted; increase projectile_pool_capacity")
 	return null
 
 
@@ -984,9 +1004,9 @@ func _process(delta: float) -> void:
 	unit_spatial_timer -= delta
 	if unit_spatial_timer <= 0.0:
 		_refresh_unit_spatial_hash()
-		unit_spatial_timer = UNIT_SPATIAL_REFRESH_INTERVAL
+		unit_spatial_timer = unit_spatial_refresh_interval
 	course_aura_timer += delta
-	if course_aura_timer >= COURSE_AURA_UPDATE_INTERVAL:
+	if course_aura_timer >= course_aura_update_interval:
 		course_aura_timer = 0.0
 		_update_course_auras()
 	if current_phase == &"build":
@@ -998,7 +1018,7 @@ func _process(delta: float) -> void:
 		_check_siege_status()
 	ui_refresh_timer -= delta
 	if ui_refresh_timer <= 0.0:
-		ui_refresh_timer = UI_REFRESH_INTERVAL
+		ui_refresh_timer = ui_refresh_interval
 		update_ui()
 
 
@@ -1014,7 +1034,7 @@ func _update_camera_pan(delta: float) -> void:
 		direction.x += 1.0
 	if direction == Vector2.ZERO:
 		return
-	camera.position += direction.normalized() * CAMERA_PAN_SPEED * delta \
+	camera.position += direction.normalized() * camera_pan_speed * delta \
 			/ maxf(camera.zoom.x, 0.001)
 	camera.force_update_scroll()
 
@@ -1033,7 +1053,7 @@ func _update_course_auras() -> void:
 	for hero: BattleUnit in heroes:
 		for ally: BattleUnit in defenders:
 			if ally != hero and ally.global_position.distance_squared_to(
-					hero.global_position) <= COURSE_AURA_RADIUS_SQUARED:
+					hero.global_position) <= course_aura_radius * course_aura_radius:
 				ally.aura_damage_mult = 1.1
 
 
@@ -1260,7 +1280,7 @@ func restart_current_game() -> void:
 	map_renderer.set_gate_closed(false)
 	resources = {
 		"gold": 120,
-		"food": STARTING_FOOD,
+		"food": starting_food,
 		"population": 30,
 		"wood": 300,
 		"stone": 180,

@@ -12,6 +12,7 @@ signal warning(text: String)
 
 const GeneralScene = preload("res://scenes/units/ai_general.tscn")
 const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
+const GameConfigScript = preload("res://scripts/game_config.gd")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
@@ -41,13 +42,10 @@ func setup(p_game: Node2D) -> void:
 
 
 func _load_config() -> Dictionary:
-	var file := FileAccess.open("res://data/ai_generals.json", FileAccess.READ)
-	if file == null:
-		push_warning("ai_generals.json не найден — работают встроенные значения")
-		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+	var loaded := GameConfigScript.ai_generals()
+	if loaded.is_empty():
+		push_warning("ai_generals.json не найден или повреждён — работают встроенные значения")
+	return loaded
 
 
 func _cfg(path: String, fallback: Variant) -> Variant:
@@ -78,12 +76,8 @@ func unit_costs() -> Dictionary:
 
 
 func _compute_unit_costs() -> Dictionary:
-	var file := FileAccess.open("res://data/unit_balance.json", FileAccess.READ)
-	if file == null:
-		return {"infantry": 2, "archer": 2, "spear": 2, "cav": 3, "champion": 6, "catapult": 8}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var parsed := GameConfigScript.unit_balance()
+	if parsed.is_empty():
 		return {"infantry": 2, "archer": 2, "spear": 2, "cav": 3, "champion": 6, "catapult": 8}
 	var units: Dictionary = parsed.get("units", {})
 	var armor: Dictionary = parsed.get("armor_classes", {})
