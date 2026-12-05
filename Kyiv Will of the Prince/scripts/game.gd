@@ -17,6 +17,8 @@ const UnitPathRequestQueueScript = preload("res://scripts/unit_path_request_queu
 const ObjectPoolScript = preload("res://scripts/object_pool.gd")
 const GameConfigScript = preload("res://scripts/game_config.gd")
 const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
+const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
+const CampaignUIControllerScript = preload("res://scripts/campaign_ui_controller.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -70,6 +72,7 @@ var course_manager: PoliticalCourseManager
 var course_window
 var diplomatic_manager
 var diplomatic_window
+var campaign_ui
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -237,6 +240,8 @@ func _ready() -> void:
 	diplomatic_manager.setup(self, course_manager)
 	diplomatic_window = get_node("UI/DiplomaticWindow")
 	diplomatic_window.setup(diplomatic_manager, course_manager)
+	campaign_ui = CampaignUIControllerScript.new()
+	campaign_ui.setup(self, course_window, diplomatic_window)
 	council = get_node("UI/ReinforcementCouncil") as ReinforcementCouncil
 	council.setup(self)
 	supply_routes_menu = get_node("UI/SupplyRoutesMenu") as SupplyRoutesMenu
@@ -352,6 +357,7 @@ func _yield_loading_frame() -> void:
 
 func _prewarm_runtime_pools() -> void:
 	ArrowProjectile.preload_resources()
+	CampaignAtlasScript.preload_all()
 	for index in unit_pool_capacity:
 		var unit := BattleUnitScene.instantiate() as BattleUnit
 		unit.game_ref = self
@@ -1009,6 +1015,8 @@ func get_defender_unit_counts() -> Dictionary:
 func _process(delta: float) -> void:
 	_update_camera_pan(delta)
 	_process_unit_path_requests()
+	if paused_by_menu:
+		return
 	elapsed_time += delta
 	unit_spatial_timer -= delta
 	if unit_spatial_timer <= 0.0:

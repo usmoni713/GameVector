@@ -352,7 +352,9 @@ func _build_ruler_panel(hud_root: Control) -> void:
 func _open_political_course_window() -> void:
 	if game == null:
 		return
-	if game.get("course_window") != null:
+	if game.get("campaign_ui") != null:
+		game.campaign_ui.open_political()
+	elif game.get("course_window") != null:
 		game.course_window.open()
 	elif game.course_manager != null:
 		game.course_manager.game.hud.add_warning("Окно политических курсов ещё не готово")
@@ -363,7 +365,10 @@ func _on_ruler_portrait_input(event: InputEvent) -> void:
 		var mouse_event := event as InputEventMouseButton
 		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
 			if game != null and game.get("diplomatic_window") != null:
-				game.diplomatic_window.open()
+				if game.get("campaign_ui") != null:
+					game.campaign_ui.open_diplomatic()
+				else:
+					game.diplomatic_window.open()
 
 
 func _build_resource_panel(parent: Container) -> void:

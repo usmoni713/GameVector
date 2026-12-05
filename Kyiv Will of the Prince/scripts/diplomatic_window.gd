@@ -32,6 +32,8 @@ func setup(p_diplomatic_manager, p_course_manager) -> void:
 func open() -> void:
 	_show_selector()
 	visible = true
+	if diplomatic_manager != null and diplomatic_manager.game != null:
+		diplomatic_manager.game.paused_by_menu = true
 
 
 func open_dialogue(p_dialogue_id: String) -> void:
@@ -42,10 +44,14 @@ func open_dialogue(p_dialogue_id: String) -> void:
 	step_index = 0
 	_show_step()
 	visible = true
+	if diplomatic_manager != null and diplomatic_manager.game != null:
+		diplomatic_manager.game.paused_by_menu = true
 
 
 func close() -> void:
 	visible = false
+	if diplomatic_manager != null and diplomatic_manager.game != null:
+		diplomatic_manager.game.paused_by_menu = false
 
 
 func _build_window() -> void:

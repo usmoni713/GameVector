@@ -30,6 +30,8 @@ func setup(manager) -> void:
 func open() -> void:
 	if course_manager == null or not course_manager.enabled:
 		return
+	if course_manager.game != null:
+		course_manager.game.paused_by_menu = true
 	visible = true
 	_build_course_map()
 
