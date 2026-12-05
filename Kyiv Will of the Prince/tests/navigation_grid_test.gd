@@ -47,17 +47,17 @@ func _initialize() -> void:
 	var water_cell = map.navigation_grid(map.to_world(Vector2i(3, 3)))
 	var wall_cell = map.navigation_grid(map.to_world(Vector2i(6, 4)))
 	var tower_nav_cell = map.navigation_grid(tower_center)
-	var building_edge := Vector2(9 * WorldMap.TILE_SIZE,
-			8 * WorldMap.TILE_SIZE + WorldMap.TILE_SIZE * 0.5)
+	var building_center: Vector2 = map.to_world(Vector2i(9, 8))
 	if nav_size != Vector2i(48, 40) or WorldMap.NAV_CELL_SIZE != 8 \
 			or map.navigation_status_at(gate_cell) != 3 \
 			or map.navigation_status_at(water_cell) != 2 \
 			or map.navigation_status_at(wall_cell) != 1 \
 			or map.navigation_status_at(tower_nav_cell) != WorldMap.NavigationStatus.WALL \
+			or map.is_navigation_position_passable(building_center) \
 			or map.is_navigation_position_passable(
-					building_edge + Vector2(12.0, 0.0), 12.0) \
+					building_center - Vector2(24.0, 0.0), 12.0) \
 			or not map.is_navigation_position_passable(
-					building_edge - Vector2(10.0, 0.0), 12.0):
+					building_center - Vector2(32.0, 0.0), 12.0):
 		push_error("Fine navigation grid statuses are incorrect")
 		quit(1)
 		return
@@ -91,6 +91,21 @@ func _initialize() -> void:
 		quit(1)
 		return
 	map.set_gate_open(true)
+	var segment_midpoint: Vector2 = (
+			map.wall_segments[0]["start"] + map.wall_segments[0]["finish"]) * 0.5
+	var destroyed_segment: Dictionary = map.wall_segments[0]
+	map.destroy_wall_segment(destroyed_segment)
+	if map.is_fortification_world_point(segment_midpoint) \
+			or map.navigation_status_at(map.navigation_grid(segment_midpoint)) \
+					!= WorldMap.NavigationStatus.FREE:
+		push_error("Destroying a wall section must clear its navigation footprint")
+		quit(1)
+		return
+	map.destroy_tower(map.towers[0])
+	if not map.is_navigation_position_passable(tower_center):
+		push_error("Destroying a tower must clear its navigation footprint")
+		quit(1)
+		return
 
 	var river_map = map_script.new()
 	river_map.columns = 7

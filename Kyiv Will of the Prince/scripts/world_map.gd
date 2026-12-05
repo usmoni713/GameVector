@@ -7,6 +7,8 @@ extends RefCounted
 ## Публичный API сохранён (от него зависит боевая логика): TILE_SIZE 32,
 ## процедурный замок игрока с воротами на юге, wall-функции, to_grid/to_world.
 
+signal fortifications_changed
+
 const TILE_SIZE := 32
 const NAV_CELL_SIZE := 8
 const NAV_CELLS_PER_TILE := 4
@@ -622,6 +624,38 @@ func navigation_segment_passable(start: Vector2, finish: Vector2,
 	return true
 
 
+func nearest_navigation_position(world_position: Vector2,
+		collision_radius: float = 0.0, p_gate_open: bool = true,
+		allow_water: bool = false) -> Vector2:
+	if is_navigation_position_passable(world_position, collision_radius,
+			p_gate_open, false, allow_water):
+		return world_position
+	var origin := navigation_grid(world_position)
+	var size := navigation_size()
+	for radius in range(1, 25):
+		var best := Vector2(-1.0, -1.0)
+		var best_distance := INF
+		for dy in range(-radius, radius + 1):
+			for dx in range(-radius, radius + 1):
+				if maxi(absi(dx), absi(dy)) != radius:
+					continue
+				var candidate_cell := origin + Vector2i(dx, dy)
+				if candidate_cell.x < 0 or candidate_cell.y < 0 \
+						or candidate_cell.x >= size.x or candidate_cell.y >= size.y:
+					continue
+				var candidate := navigation_world(candidate_cell)
+				if not is_navigation_position_passable(candidate,
+						collision_radius, p_gate_open, false, allow_water):
+					continue
+				var distance := candidate.distance_squared_to(world_position)
+				if distance < best_distance:
+					best = candidate
+					best_distance = distance
+		if best.x >= 0.0:
+			return best
+	return Vector2(-1.0, -1.0)
+
+
 func set_gate_open(open: bool) -> void:
 	if gates_open == open:
 		return
@@ -1016,6 +1050,131 @@ func wall_t(world_point: Vector2) -> float:
 			best_t = travelled + sqrt(length_squared) * fraction
 		travelled += sqrt(length_squared)
 	return best_t
+
+
+func is_fortification_world_point(world_point: Vector2) -> bool:
+	var cell := to_grid(world_point)
+	if get_tile(cell.x, cell.y) in [Tile.WALL, Tile.GATE]:
+		return true
+	for tower: Dictionary in towers:
+		var center: Vector2 = tower.get("world_position",
+				to_world(tower.get("cell", Vector2i.ZERO)))
+		var radius := float(tower.get("collision_radius",
+				NAVIGATION_DEFAULT_TOWER_RADIUS))
+		if str(tower.get("kind", "")).begins_with("square"):
+			radius = float(tower.get("collision_size",
+					NAVIGATION_DEFAULT_TOWER_RADIUS * 2.0)) * 0.5
+		if world_point.distance_squared_to(center) <= (radius + NAV_CELL_SIZE) ** 2:
+			return true
+	for segment: Dictionary in wall_segments:
+		var start: Vector2 = segment.get("start", Vector2.ZERO)
+		var finish: Vector2 = segment.get("finish", start)
+		var edge := finish - start
+		var ratio := 0.0
+		if edge.length_squared() > 0.0:
+			ratio = clampf((world_point - start).dot(edge) \
+					/ edge.length_squared(), 0.0, 1.0)
+		var nearest := start + edge * ratio
+		var thickness := float(segment.get(
+				"thickness", NAVIGATION_DEFAULT_WALL_THICKNESS))
+		if world_point.distance_squared_to(nearest) \
+				<= (thickness * 0.5 + NAV_CELL_SIZE) ** 2:
+			return true
+	return false
+
+
+func tower_entry_point(tower_cell: Vector2i, from_inside: bool,
+		unit_radius: float = 0.0) -> Vector2:
+	for tower: Dictionary in towers:
+		if tower.get("cell", Vector2i(-1, -1)) != tower_cell:
+			continue
+		var center: Vector2 = tower.get("world_position", to_world(tower_cell))
+		var inward: Vector2 = tower.get("entry_direction",
+				(Vector2(castle_position) - Vector2(tower_cell)).normalized())
+		if inward.length_squared() < 0.001:
+			inward = Vector2.UP
+		inward = inward.normalized()
+		if not from_inside:
+			inward = -inward
+		var radius := float(tower.get("collision_radius",
+				NAVIGATION_DEFAULT_TOWER_RADIUS))
+		if str(tower.get("kind", "")).begins_with("square"):
+			radius = float(tower.get("collision_size",
+					NAVIGATION_DEFAULT_TOWER_RADIUS * 2.0)) * 0.5
+		return center + inward * (radius + unit_radius + NAV_CELL_SIZE)
+	return Vector2.ZERO
+
+
+func is_tower_inner_side(tower_cell: Vector2i, world_position: Vector2) -> bool:
+	for tower: Dictionary in towers:
+		if tower.get("cell", Vector2i(-1, -1)) != tower_cell:
+			continue
+		var center: Vector2 = tower.get("world_position", to_world(tower_cell))
+		var inward: Vector2 = tower.get("entry_direction",
+				(Vector2(castle_position) - Vector2(tower_cell)).normalized())
+		if inward.length_squared() > 0.001:
+			return (world_position - center).dot(inward.normalized()) >= 0.0
+	return castle_contains_cell(to_grid(world_position))
+
+
+func destroy_wall_segment(segment: Dictionary) -> void:
+	if not wall_segments.has(segment):
+		return
+	wall_segments.erase(segment)
+	var start: Vector2 = segment.get("start", Vector2.ZERO)
+	var finish: Vector2 = segment.get("finish", start)
+	var samples := maxi(1, ceili(start.distance_to(finish) / (TILE_SIZE * 0.5)))
+	for sample_index in range(samples + 1):
+		var point := start.lerp(finish,
+				float(sample_index) / float(samples))
+		var cell := to_grid(point)
+		if get_tile(cell.x, cell.y) != Tile.WALL:
+			continue
+		var occupied_by_tower := false
+		for tower: Dictionary in towers:
+			if tower.get("cell", Vector2i(-1, -1)) == cell:
+				occupied_by_tower = true
+				break
+		if occupied_by_tower:
+			continue
+		var covered_by_wall := false
+		for remaining_segment: Dictionary in wall_segments:
+			if _wall_segment_covers_point(point, remaining_segment):
+				covered_by_wall = true
+				break
+		if covered_by_wall:
+			continue
+		tiles[cell.y][cell.x] = Tile.COURTYARD \
+				if castle_contains_cell(cell) else Tile.GRASS
+		wall_geometry_cells.erase(cell)
+	refresh_navigation_obstacles()
+	fortifications_changed.emit()
+
+
+func _wall_segment_covers_point(point: Vector2, segment: Dictionary) -> bool:
+	var start: Vector2 = segment.get("start", Vector2.ZERO)
+	var finish: Vector2 = segment.get("finish", start)
+	var edge := finish - start
+	var fraction := 0.0
+	if edge.length_squared() > 0.0:
+		fraction = clampf((point - start).dot(edge) / edge.length_squared(),
+				0.0, 1.0)
+	var nearest := start + edge * fraction
+	var half_thickness := float(segment.get(
+			"thickness", NAVIGATION_DEFAULT_WALL_THICKNESS)) * 0.5
+	return point.distance_squared_to(nearest) <= half_thickness * half_thickness
+
+
+func destroy_tower(tower: Dictionary) -> void:
+	if not towers.has(tower):
+		return
+	var cell: Vector2i = tower.get("cell", Vector2i(-1, -1))
+	towers.erase(tower)
+	if get_tile(cell.x, cell.y) == Tile.WALL:
+		set_tile(cell.x, cell.y,
+				Tile.COURTYARD if castle_contains_cell(cell) else Tile.GRASS)
+	refresh_navigation_obstacles()
+	fortifications_changed.emit()
 
 
 ## Ближайшая точка подъёма на стены (башни замка) в мировых координатах.

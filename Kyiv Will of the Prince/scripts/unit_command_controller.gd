@@ -241,14 +241,23 @@ func _issue_move_order(destination: Vector2) -> void:
 	_purge_dead()
 	if selected_units.is_empty():
 		return
+	var map: WorldMap = game.world_map
+	if map.is_fortification_world_point(destination):
+		var center_t := float(map.wall_t(destination))
+		var spacing := 26.0
+		var first_offset := -float(selected_units.size() - 1) * spacing * 0.5
+		for index in selected_units.size():
+			var unit := selected_units[index]
+			var slot_t := center_t + first_offset + float(index) * spacing
+			unit.issue_wall_order(map.wall_point(slot_t))
+		game.status_label.text = "Отряд занимает позиции на стене"
+		return
 	var offsets := _formation_offsets(selected_units.size(), selected_formation)
 	for index in selected_units.size():
 		var unit := selected_units[index]
-		unit.move_destination = destination + offsets[index]
-		unit.move_destination_active = true
+		var unit_destination := destination + offsets[index]
+		unit.issue_ground_order(unit_destination)
 		unit.garrison_point = Vector2.ZERO
-		if unit.order_mode in [&"stop", &"garrison", &"stand_range"]:
-			unit.order_mode = &"search"
 	game.status_label.text = "Отряд движется строем: " + str(selected_formation)
 
 

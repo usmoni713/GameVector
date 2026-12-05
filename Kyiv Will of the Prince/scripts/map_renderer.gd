@@ -46,6 +46,9 @@ var navigation_debug_gate_open := true
 
 
 func setup(p_width: int, p_height: int) -> void:
+	if world_map != null \
+			and world_map.fortifications_changed.is_connected(_on_fortifications_changed):
+		world_map.fortifications_changed.disconnect(_on_fortifications_changed)
 	map_width = p_width
 	map_height = p_height
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -70,6 +73,7 @@ func setup(p_width: int, p_height: int) -> void:
 	if world_map == null:
 		push_warning("MapRenderer: рядом нет WorldMap — карта не нарисована")
 		return
+	world_map.fortifications_changed.connect(_on_fortifications_changed)
 	_load_atlases()
 	water_frame = 0
 	anim_timer = 0.0
@@ -203,6 +207,10 @@ func refresh_fortifications() -> void:
 		return
 	_render_static()
 	_update_navigation_debug_overlay(true)
+
+
+func _on_fortifications_changed() -> void:
+	refresh_fortifications()
 
 
 func _render_fog_of_war() -> void:

@@ -172,6 +172,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		map.towers.append({
 			"cell": vertex,
 			"world_position": _vertex_world(map, vertex),
+			"entry_direction": (map.castle_center_world()
+					- _vertex_world(map, vertex)).normalized(),
 			"kind": KIND_ROUND_WOOD,
 			"size": "large",
 			"collision_radius": FortificationSystem.ROUND_TOWER_RADIUS,
@@ -185,6 +187,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		map.towers.append({
 			"cell": tower_cell,
 			"world_position": edge_data["world_position"],
+			"entry_direction": _wall_edge_inward_direction(map,
+					int(edge_data["edge_index"])),
 			"kind": KIND_SQUARE_WOOD,
 			"size": "large",
 			"collision_size": FortificationSystem.SQUARE_TOWER_SIZE,
@@ -319,6 +323,19 @@ func _midpoint_wall_tower_positions(map: WorldMap) -> Array[Dictionary]:
 func _vertex_world(_map: WorldMap, vertex: Vector2i) -> Vector2:
 	return Vector2(vertex) * WorldMap.TILE_SIZE \
 			+ Vector2.ONE * WorldMap.TILE_SIZE * 0.5
+
+
+func _wall_edge_inward_direction(map: WorldMap, edge_index: int) -> Vector2:
+	var vertices := map.castle_wall_vertices()
+	if edge_index < 0 or edge_index >= vertices.size():
+		return Vector2.ZERO
+	var start := _vertex_world(map, vertices[edge_index])
+	var finish := _vertex_world(map, vertices[(edge_index + 1) % vertices.size()])
+	var inward := (finish - start).normalized().rotated(PI * 0.5)
+	if not map.castle_contains_cell(map.to_grid(
+			(start + finish) * 0.5 + inward * WorldMap.TILE_SIZE)):
+		inward = -inward
+	return inward
 
 
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,

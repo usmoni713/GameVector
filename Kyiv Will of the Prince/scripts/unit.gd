@@ -9,7 +9,7 @@ const LARGE_UNIT_NAVIGATION_RADIUS := 12.0
 const SEPARATION_REFRESH_INTERVAL := 0.12
 const RIVER_CROSSING_SPEED_MULT := 0.45
 const WALL_CLIMB_DELAY := 5.0
-const TOWER_CLIMB_DELAY := 2.0
+const TOWER_CLIMB_DELAY := 1.5
 const ENEMY_WALL_CLIMB_DELAY := 1.0
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
@@ -91,13 +91,31 @@ var aura_damage_mult: float = 1.0
 var harass_anchor: Vector2 = Vector2.ZERO
 var harass_timer: float = 0.0
 ## ---------- Стены/башни/ворота ----------
+enum HeightLayer { GROUND, WALL_TOP }
+enum VerticalState { GROUND, APPROACHING_TOWER, CLIMBING, WALL_TOP, APPROACHING_DESCENT }
+
+var height_layer := HeightLayer.GROUND
+var vertical_state := VerticalState.GROUND
 var on_wall := false:
 	set(value):
 		if on_wall == value:
 			return
 		on_wall = value
+		height_layer = HeightLayer.WALL_TOP if value else HeightLayer.GROUND
+		if not climbing_wall:
+			vertical_state = VerticalState.WALL_TOP if value else VerticalState.GROUND
+		z_index = 10 if value else 0
 		queue_redraw()
-var climbing_wall := false
+var climbing_wall := false:
+	set(value):
+		if climbing_wall == value:
+			return
+		climbing_wall = value
+		if value:
+			vertical_state = VerticalState.CLIMBING
+		else:
+			vertical_state = VerticalState.WALL_TOP if on_wall \
+					else VerticalState.GROUND
 var wall_climb_remaining := 0.0
 var wall_climb_duration := 0.0
 var wall_climb_progress := 0.0
@@ -108,6 +126,10 @@ var wall_climb_via_tower := false
 var wall_entry_point := Vector2.ZERO
 var wall_approach_point := Vector2.ZERO
 var garrison_point := Vector2.ZERO
+var wall_descent_pending := false
+var wall_descent_ground_point := Vector2.ZERO
+var wall_exit_after_climb := false
+var wall_dismount_target := Vector2.ZERO
 var wall_state_map: WorldMap
 var wall_state_cell := Vector2i(-1, -1)
 var wall_state_revision := -1
@@ -375,8 +397,16 @@ func _process(delta: float) -> void:
 	target_scan_timer = maxf(0.0, target_scan_timer - delta)
 	attack_anim = maxf(0.0, attack_anim - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
+	if height_layer == HeightLayer.WALL_TOP and game_ref != null \
+			and game_ref.get("world_map") != null:
+		var current_map: WorldMap = game_ref.world_map
+		if not current_map.is_fortification_world_point(global_position):
+			_fall_from_destroyed_wall(current_map)
 	_update_wall_state()
 	_tick_visuals(delta)
+	if wall_descent_pending and on_wall:
+		_descend_toward(delta, wall_descent_ground_point)
+		return
 	if order_mode == &"stop":
 		return
 	if move_destination_active:
@@ -529,7 +559,8 @@ func _acquire_target(force_rescan: bool = false) -> BattleUnit:
 
 func _is_valid_target(candidate: BattleUnit) -> bool:
 	if not is_instance_valid(candidate) or candidate.faction == faction \
-			or candidate.v2_dying >= 0.0 or not candidate.is_in_group("battle_units"):
+			or candidate.v2_dying >= 0.0 or candidate.climbing_wall \
+			or not candidate.is_in_group("battle_units"):
 		return false
 	var scan_radius := _target_scan_radius()
 	return global_position.distance_squared_to(candidate.global_position) \
@@ -605,6 +636,8 @@ func _tick_ranged_engagement(victim: BattleUnit, delta: float) -> void:
 func take_damage(amount: float, source: Vector2, damage_kind: StringName = &"melee", pierce: float = 0.0) -> void:
 	if v2_dying >= 0.0:
 		return  # уже умирает
+	if climbing_wall and wall_climb_via_tower:
+		return
 	var block := armor_melee if damage_kind == &"melee" else armor_ranged
 	# Осадный удар (камни/брёвна): по правилам ТЗ игнорирует броню цели.
 	if damage_kind == &"siege":
@@ -712,6 +745,9 @@ func _calculate_separation() -> Vector2:
 	var separation := Vector2.ZERO
 	for ally in _get_nearby_units(global_position, UNIT_SEPARATION_RADIUS):
 		if ally == self:
+			continue
+		if not ally is BattleUnit or ally.climbing_wall \
+				or ally.height_layer != height_layer:
 			continue
 		var away: Vector2 = global_position - ally.global_position
 		var distance_squared := away.length_squared()
@@ -954,6 +990,51 @@ func _request_path(point: Vector2) -> void:
 	resolve_path_request()
 
 
+func issue_wall_order(point: Vector2) -> void:
+	garrison_point = point
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
+	move_destination_active = false
+	wall_descent_pending = false
+	wall_exit_after_climb = false
+	order_mode = &"garrison"
+	target = null
+	_drop_path()
+
+
+func issue_ground_order(point: Vector2) -> void:
+	if on_wall:
+		wall_descent_ground_point = point
+		wall_descent_pending = true
+		move_destination = point
+		move_destination_active = true
+		order_mode = &"search"
+		target = null
+		_drop_path()
+		return
+	if climbing_wall:
+		if wall_climb_via_tower and wall_descent_pending:
+			wall_descent_ground_point = point
+			move_destination = point
+			move_destination_active = true
+			order_mode = &"search"
+			target = null
+			_drop_path()
+			return
+		wall_dismount_target = point
+		wall_exit_after_climb = true
+		move_destination = point
+		move_destination_active = true
+		order_mode = &"search"
+		target = null
+		_drop_path()
+		return
+	move_destination = point
+	move_destination_active = true
+	if order_mode in [&"stop", &"garrison", &"stand_range"]:
+		order_mode = &"search"
+
+
 func resolve_path_request() -> void:
 	path_request_pending = false
 	if game_ref == null or game_ref.get("world_map") == null:
@@ -991,13 +1072,20 @@ func _tile_passable(point: Vector2) -> bool:
 ## Шаг со скольжением вдоль препятствия: если прямо нельзя,
 ## пробуем по X и по Y отдельно.
 func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
+	if on_wall and game_ref != null and game_ref.get("world_map") != null:
+		var wm: WorldMap = game_ref.world_map
+		var proposed_position := global_position + step
+		if not wm.is_fortification_world_point(proposed_position):
+			wall_descent_ground_point = proposed_position
+			wall_descent_pending = true
+			return
 	if slow_for_river and faction == &"enemy" and game_ref != null \
 			and game_ref.get("world_map") != null:
-		var wm: WorldMap = game_ref.world_map
-		var start_cell := wm.to_grid(global_position)
-		var end_cell := wm.to_grid(global_position + step)
-		if wm.get_tile(start_cell.x, start_cell.y) == WorldMap.Tile.WATER \
-				or wm.get_tile(end_cell.x, end_cell.y) == WorldMap.Tile.WATER:
+		var river_map: WorldMap = game_ref.world_map
+		var start_cell := river_map.to_grid(global_position)
+		var end_cell := river_map.to_grid(global_position + step)
+		if river_map.get_tile(start_cell.x, start_cell.y) == WorldMap.Tile.WATER \
+				or river_map.get_tile(end_cell.x, end_cell.y) == WorldMap.Tile.WATER:
 			step *= RIVER_CROSSING_SPEED_MULT
 	var next := global_position + step
 	if _tile_passable(next) and _can_move_without_crossing(next):
@@ -1031,7 +1119,8 @@ func _can_move_without_crossing(destination: Vector2) -> bool:
 			+ movement.length() * 0.5
 	for other in _get_nearby_units(midpoint, search_radius):
 		if not is_instance_valid(other) or other == self or not other is BattleUnit \
-				or other.v2_dying >= 0.0:
+				or other.v2_dying >= 0.0 or other.climbing_wall \
+				or other.height_layer != height_layer:
 			continue
 		var min_center_distance := maxf(MIN_UNIT_CENTER_DISTANCE,
 				own_radius + other.navigation_collision_radius())
@@ -1215,6 +1304,7 @@ func _tick_garrison(delta: float) -> void:
 		order_mode = &"hold"
 		return
 	if not on_wall:
+		vertical_state = VerticalState.APPROACHING_TOWER
 		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
 			var route := nearest_climb_route(global_position)
 			if route.is_empty():
@@ -1259,6 +1349,28 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 			continue
 		if faction != &"enemy" and not is_tower \
 				and (map_renderer == null or not map_renderer.siege_ladders.has(climb_cell)):
+			continue
+		if is_tower:
+			var approach := wm.tower_entry_point(climb_cell,
+					inside_castle, navigation_collision_radius())
+			if approach == Vector2.ZERO or not _tile_passable(approach):
+				continue
+			var distance := from_point.distance_squared_to(approach)
+			if map_renderer != null \
+					and map_renderer.is_climb_cell_busy(climb_cell, self):
+				if distance < best_distance:
+					best_distance = distance
+					best_climb = climb
+					best_approach = approach
+				continue
+			if distance < best_available_distance:
+				best_available_distance = distance
+				best_available_climb = climb
+				best_available_approach = approach
+			if distance < best_distance:
+				best_distance = distance
+				best_climb = climb
+				best_approach = approach
 			continue
 		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var approach_cell: Vector2i = climb_cell + offset
@@ -1319,8 +1431,17 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 		return false
 	var approach_cell := wm.to_grid(global_position)
 	var approach_offset := approach_cell - cell
-	if absi(approach_offset.x) + absi(approach_offset.y) != 1 \
-			or not _tile_passable(wm.to_world(approach_cell)):
+	if not is_tower and absi(approach_offset.x) + absi(approach_offset.y) != 1:
+		return false
+	if is_tower:
+		var approach_inside := wm.is_tower_inner_side(cell, global_position)
+		var doorway := wm.tower_entry_point(cell, approach_inside,
+				navigation_collision_radius())
+		if doorway == Vector2.ZERO \
+				or global_position.distance_to(doorway) > navigation_collision_radius() \
+						+ WorldMap.NAV_CELL_SIZE * 2.0:
+			return false
+	if not _tile_passable(global_position):
 		return false
 	if not is_tower and not map_renderer.siege_ladders.has(cell):
 		if faction != &"enemy" or not game_ref.has_method("deploy_siege_ladder"):
@@ -1336,6 +1457,7 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	wall_climb_progress = 0.0
 	wall_climb_cell = cell
 	wall_climb_via_tower = is_tower
+	wall_descent_pending = false
 	wall_climb_start_position = global_position
 	wall_climb_approach_cell = approach_cell
 	wall_entry_point = Vector2.ZERO
@@ -1360,13 +1482,17 @@ func _tick_wall_climb(delta: float) -> void:
 		return
 	var wm: WorldMap = game_ref.world_map
 	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	if wall_climb_via_tower and not wm.is_tower_climb_cell(wall_climb_cell):
+		_abort_tower_traversal()
+		return
 	var approach_offset := wall_climb_approach_cell - wall_climb_cell
-	var has_valid_approach := absi(approach_offset.x) + absi(approach_offset.y) == 1
-	var can_finish_climb := has_valid_approach \
-			and (wm.is_tower_climb_cell(wall_climb_cell) \
-					or (wm.is_wall_climb_cell(wall_climb_cell) \
-							and map_renderer != null \
-							and map_renderer.siege_ladders.has(wall_climb_cell)))
+	var is_tower := wm.is_tower_climb_cell(wall_climb_cell)
+	var has_valid_approach := is_tower \
+			or absi(approach_offset.x) + absi(approach_offset.y) == 1
+	var can_finish_climb := has_valid_approach and (
+			is_tower or (wm.is_wall_climb_cell(wall_climb_cell)
+					and map_renderer != null
+					and map_renderer.siege_ladders.has(wall_climb_cell)))
 	if not can_finish_climb:
 		if map_renderer != null:
 			map_renderer.release_climb_cell(wall_climb_cell, self)
@@ -1381,6 +1507,26 @@ func _tick_wall_climb(delta: float) -> void:
 		wall_climb_remaining = maxf(0.0, wall_climb_remaining - delta)
 		if wall_climb_remaining > 0.0:
 			return
+		if wall_descent_pending and wall_descent_ground_point != Vector2.ZERO:
+			var ground_point := wall_descent_ground_point
+			if not wm.is_navigation_position_passable(ground_point,
+					navigation_collision_radius(),
+					bool(game_ref.get("gate_open")), false,
+					faction == &"enemy"):
+				ground_point = wm.tower_entry_point(wall_climb_cell,
+						wm.castle_contains_cell(wm.to_grid(ground_point)),
+						navigation_collision_radius())
+			global_position = ground_point
+			on_wall = false
+			climbing_wall = false
+			wall_climb_via_tower = false
+			wall_descent_pending = false
+			visible = true
+			visual_lift = 0.0
+			if map_renderer != null:
+				map_renderer.release_climb_cell(wall_climb_cell, self)
+			_tick_visuals(delta)
+			return
 		var tower_top := wm.to_world(wall_climb_cell)
 		if not _can_move_without_crossing(tower_top):
 			return
@@ -1389,6 +1535,10 @@ func _tick_wall_climb(delta: float) -> void:
 		climbing_wall = false
 		wall_climb_via_tower = false
 		visible = true
+		if wall_exit_after_climb:
+			wall_exit_after_climb = false
+			wall_descent_pending = true
+			wall_descent_ground_point = wall_dismount_target
 		_tick_visuals(delta)
 		return
 	var next_remaining := maxf(0.0, wall_climb_remaining - delta)
@@ -1406,10 +1556,17 @@ func _tick_wall_climb(delta: float) -> void:
 		on_wall = true
 		climbing_wall = false
 		wall_climb_progress = 0.0
+		if wall_exit_after_climb:
+			wall_exit_after_climb = false
+			wall_descent_pending = true
+			wall_descent_ground_point = wall_dismount_target
 	_tick_visuals(delta)
 
 
 func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
+	if climbing_wall:
+		_tick_wall_climb(delta)
+		return
 	if not on_wall:
 		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
 			var route := nearest_climb_route(global_position)
@@ -1464,24 +1621,88 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 ## точке и слезаем с внешней/внутренней стороны.
 func _descend_toward(delta: float, goal: Vector2) -> void:
 	var wm: WorldMap = game_ref.world_map
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
 	var my_t := float(wm.wall_t(global_position))
-	var goal_t := float(wm.wall_t(goal))
 	var ring := float(wm.wall_perimeter_length())
-	var diff := fposmod(goal_t - my_t + ring * 0.5, ring) - ring * 0.5
-	if absf(diff) > 8.0:
-		var step_amount := signf(diff) * minf(absf(diff),
-				speed * form_speed_mult * course_speed_mult * delta)
-		var next_position := wm.wall_point(my_t + step_amount)
-		if _can_move_without_crossing(next_position):
-			global_position = next_position
+	var best_tower := Vector2i(-1, -1)
+	var best_position := Vector2.ZERO
+	var best_distance := INF
+	for tower_cell in wm.tower_climb_cells():
+		var tower_position := wm.to_world(tower_cell)
+		var tower_t := float(wm.wall_t(tower_position))
+		var distance := absf(fposmod(tower_t - my_t + ring * 0.5,
+				ring) - ring * 0.5)
+		if distance >= best_distance:
+			continue
+		if map_renderer != null \
+				and map_renderer.is_climb_cell_busy(tower_cell, self):
+			continue
+		best_distance = distance
+		best_tower = tower_cell
+		best_position = tower_position
+	if best_tower.x < 0:
+		return
+	if global_position.distance_to(best_position) > 10.0:
+		_walk_wall_toward(delta, best_position)
 		_release_climb_claim_if_clear()
 		return
-	# Слезаем: шаг с кольца в сторону цели.
-	var position_before_descent := global_position
-	_try_step((goal - global_position).normalized() * 26.0, false)
-	if global_position != position_before_descent:
-		on_wall = false
-	_release_climb_claim_if_clear()
+	var inside := wm.castle_contains_cell(wm.to_grid(goal))
+	var doorway := wm.tower_entry_point(best_tower, inside,
+			navigation_collision_radius())
+	if doorway == Vector2.ZERO:
+		return
+	if map_renderer != null \
+			and not map_renderer.try_claim_climb_cell(best_tower, self):
+		return
+	wall_climb_cell = best_tower
+	wall_climb_start_position = global_position
+	wall_climb_approach_cell = wm.to_grid(global_position)
+	wall_descent_ground_point = doorway
+	wall_climb_duration = TOWER_CLIMB_DELAY
+	wall_climb_remaining = wall_climb_duration
+	wall_climb_progress = 0.0
+	wall_climb_via_tower = true
+	wall_descent_pending = true
+	climbing_wall = true
+	visible = false
+	target = null
+
+
+func _abort_tower_traversal() -> void:
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	if map_renderer != null:
+		map_renderer.release_climb_cell(wall_climb_cell, self)
+	if climbing_wall:
+		global_position = wall_climb_start_position
+	climbing_wall = false
+	on_wall = false
+	wall_climb_via_tower = false
+	wall_descent_pending = false
+	visible = true
+	visual_lift = 0.0
+	take_damage(maxf(1.0, max_hp * 0.1), global_position, &"siege")
+	_tick_visuals(0.0)
+
+
+func _fall_from_destroyed_wall(wm: WorldMap) -> void:
+	var fall_point := global_position
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer
+	if map_renderer != null:
+		map_renderer.release_climb_cell(wall_climb_cell, self)
+	on_wall = false
+	climbing_wall = false
+	wall_climb_via_tower = false
+	wall_climb_progress = 0.0
+	wall_descent_pending = false
+	wall_exit_after_climb = false
+	visible = true
+	visual_lift = 0.0
+	var safe_point := wm.nearest_navigation_position(fall_point,
+			navigation_collision_radius(), bool(game_ref.get("gate_open")),
+			faction == &"enemy")
+	if safe_point.x >= 0.0:
+		global_position = safe_point
+	take_damage(maxf(1.0, max_hp * 0.2), fall_point, &"siege")
 
 
 func _release_climb_claim_if_clear() -> void:

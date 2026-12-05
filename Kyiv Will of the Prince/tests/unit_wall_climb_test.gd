@@ -49,8 +49,12 @@ func _run() -> void:
 	var gate_cell := Vector2i(3, 5)
 	for cell in map.castle_wall_cells():
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.WALL)
-	map.towers.append({"cell": outer_tower_cell})
-	map.towers.append({"cell": inner_tower_cell})
+	map.towers.append({
+		"cell": outer_tower_cell,
+		"collision_radius": 16.0,
+		"entry_direction": Vector2(1.0, 1.0).normalized(),
+	})
+	map.towers.append({"cell": inner_tower_cell, "collision_radius": 16.0})
 	map.set_tile(inner_tower_cell.x, inner_tower_cell.y, WorldMap.Tile.WALL)
 	map.set_tile(gate_cell.x, gate_cell.y, WorldMap.Tile.GATE)
 
@@ -133,14 +137,22 @@ func _run() -> void:
 		push_error("Enemy ladder approach must be on a traversable cell outside the castle")
 		_finish_test(1, game, unit, target)
 		return
-	unit.position = map.to_world(outer_tower_cell + Vector2i.UP)
+	unit.position = map.tower_entry_point(outer_tower_cell, false,
+			unit.navigation_collision_radius())
 	if not unit._climb_onto_wall(map.to_world(outer_tower_cell)):
 		push_error("An outer tower must be climbable without a ladder")
 		_finish_test(1, game, unit, target)
 		return
 	if unit.visible or unit.on_wall or not unit.climbing_wall \
+			or unit.vertical_state != BattleUnit.VerticalState.CLIMBING \
 			or not is_equal_approx(unit.wall_climb_remaining, BattleUnit.TOWER_CLIMB_DELAY):
 		push_error("A unit must disappear immediately when it enters a tower")
+		_finish_test(1, game, unit, target)
+		return
+	var hp_before_tower_climb_hit := unit.hp
+	unit.take_damage(100.0, unit.global_position, &"melee")
+	if not is_equal_approx(unit.hp, hp_before_tower_climb_hit):
+		push_error("Units inside a tower must be protected from melee damage")
 		_finish_test(1, game, unit, target)
 		return
 	unit._tick_wall_climb(BattleUnit.TOWER_CLIMB_DELAY - 0.1)
@@ -150,6 +162,8 @@ func _run() -> void:
 		return
 	unit._tick_wall_climb(0.2)
 	if not unit.visible or not unit.on_wall or unit.climbing_wall \
+			or unit.height_layer != BattleUnit.HeightLayer.WALL_TOP \
+			or unit.z_index <= 0 \
 			or map.to_grid(unit.global_position) != outer_tower_cell:
 		push_error("A unit must emerge from the tower onto its wall cell")
 		_finish_test(1, game, unit, target)
@@ -253,14 +267,43 @@ func _run() -> void:
 		if not unit.on_wall:
 			break
 	var ended_at_tower := false
-	for tower in map.towers:
-		if tower["cell"] == map.to_grid(unit.global_position):
+	for tower_cell in map.tower_climb_cells():
+		var door := map.tower_entry_point(tower_cell, true,
+				unit.navigation_collision_radius())
+		if unit.global_position.distance_to(door) < 12.0:
 			ended_at_tower = true
 			break
 	var ended_inside := map.castle_contains_cell(map.to_grid(unit.global_position))
 	var should_scale_again := unit._should_scale_wall(target)
 	if unit.on_wall or not ended_inside or ended_at_tower or should_scale_again:
-		push_error("Climbers must descend inside without entering a tower")
+		push_error("Climbers must descend through a tower and emerge at its inner door")
+		_finish_test(1, game, unit, target)
+		return
+
+	unit.faction = &"defender"
+	unit.issue_wall_order(map.to_world(outer_tower_cell))
+	unit._tick_garrison(0.01)
+	if not unit.climbing_wall or unit.visible:
+		push_error("A direct wall order must route the unit through a hidden tower climb")
+		_finish_test(1, game, unit, target)
+		return
+	unit._tick_wall_climb(BattleUnit.TOWER_CLIMB_DELAY)
+	if not unit.on_wall or unit.height_layer != BattleUnit.HeightLayer.WALL_TOP:
+		push_error("A unit sent to a wall must emerge at the WALL_TOP height")
+		_finish_test(1, game, unit, target)
+		return
+	var ground_goal := map.to_world(Vector2i(3, 2))
+	unit.issue_ground_order(ground_goal)
+	unit._descend_toward(0.01, ground_goal)
+	if not unit.climbing_wall or unit.visible:
+		push_error("A ground order from the wall must descend through a tower")
+		_finish_test(1, game, unit, target)
+		return
+	for _index in range(ceili(BattleUnit.TOWER_CLIMB_DELAY / 0.1)):
+		unit._tick_wall_climb(0.1)
+	if unit.on_wall or unit.height_layer != BattleUnit.HeightLayer.GROUND \
+			or not unit.visible:
+		push_error("A descending unit must appear at the ground-side tower door")
 		_finish_test(1, game, unit, target)
 		return
 
@@ -318,6 +361,25 @@ func _run() -> void:
 		_finish_test(1, game, unit, blocker)
 		return
 	blocker.free()
+
+	unit.position = map.tower_entry_point(outer_tower_cell, true,
+			unit.navigation_collision_radius())
+	unit.issue_wall_order(map.to_world(outer_tower_cell))
+	unit._tick_garrison(0.01)
+	if not unit.climbing_wall:
+		push_error("A unit must be able to climb the tower before testing collapse")
+		_finish_test(1, game, unit, target)
+		return
+	unit._tick_wall_climb(BattleUnit.TOWER_CLIMB_DELAY)
+	var hp_before_tower_collapse := unit.hp
+	map.destroy_tower(map.towers[0])
+	unit._process(0.01)
+	if unit.on_wall or unit.climbing_wall \
+			or unit.height_layer != BattleUnit.HeightLayer.GROUND \
+			or unit.hp >= hp_before_tower_collapse:
+		push_error("A unit on a destroyed tower must fall safely to the ground")
+		_finish_test(1, game, unit, target)
+		return
 
 	var river_map := WorldMap.new()
 	river_map.columns = 3
