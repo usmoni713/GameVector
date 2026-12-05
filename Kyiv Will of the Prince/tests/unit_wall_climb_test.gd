@@ -188,6 +188,11 @@ func _run() -> void:
 	unit.wall_entry_point = route["climb"]
 	unit.wall_approach_point = route["approach"]
 	var climb_cell := map.to_grid(route["climb"])
+	var climb_sprite := Sprite2D.new()
+	climb_sprite.scale = Vector2(1.2, 0.8)
+	unit.add_child(climb_sprite)
+	unit.unit_sprite = climb_sprite
+	unit.wall_climb_base_scale = climb_sprite.scale
 	if unit._acquire_target(true) != null:
 		push_error("Siege test requires an enemy with no nearby defender target")
 		_finish_test(1, game, unit, target)
@@ -200,18 +205,41 @@ func _run() -> void:
 		push_error("Enemy must start climbing from the accessible ladder approach")
 		_finish_test(1, game, unit, target)
 		return
+	unit._tick_visuals(0.0)
+	if not is_equal_approx(unit.unit_sprite.scale.x, 1.02) \
+			or not is_equal_approx(unit.unit_sprite.scale.y, 0.68):
+		push_error("A ladder climber must start at 85% of its normal scale")
+		_finish_test(1, game, unit, target)
+		return
 	var ladder := map_renderer.siege_ladders.get(climb_cell) as Sprite2D
 	var ladder_texture := ladder.texture as AtlasTexture if ladder != null else null
+	var approach_direction := Vector2(unit.wall_climb_approach_cell - climb_cell).normalized()
+	var expected_ladder_position := map.to_world(climb_cell) + approach_direction * 4.0
+	var expected_shadow_position := expected_ladder_position \
+			+ Vector2(8.0, 10.0) + approach_direction * 4.0
+	var shadow := map_renderer.siege_ladder_layer.get_node_or_null(
+			"LadderShadow_%d_%d" % [climb_cell.x, climb_cell.y]) as Sprite2D
 	if ladder == null or not ladder.visible \
 			or ladder_texture == null \
 			or ladder_texture.atlas.resource_path \
 					!= "res://assets_improved/pixel_kit_v3/atlases/siege.png" \
 			or ladder_texture.region.size != Vector2(12.0, 40.0) \
+			or ladder.position.distance_to(expected_ladder_position) > 0.01 \
+			or not is_equal_approx(ladder.rotation,
+					(-approach_direction).angle() + PI * 0.5) \
+			or ladder.z_index <= map_renderer.fortification_layer.z_index \
+			or ladder.z_index >= 0 \
+			or not ladder.material is ShaderMaterial \
+			or shadow == null or shadow.texture != ladder.texture \
+			or shadow.position.distance_to(expected_shadow_position) > 0.01 \
+			or shadow.z_index >= map_renderer.fortification_layer.z_index \
+			or shadow.z_index <= -10 \
+			or shadow.modulate != Color(0.0, 0.0, 0.0, 0.35) \
 			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL \
 			or map_renderer.siege_ladders.has(outer_tower_cell) \
 			or map_renderer.siege_ladders.has(inner_tower_cell) \
 			or map_renderer.siege_ladders.has(gate_cell):
-		push_error("Enemy climbing must deploy the ladder texture without damaging the wall")
+		push_error("Enemy climbing must deploy layered ladder visuals without damaging the wall")
 		_finish_test(1, game, unit, target)
 		return
 	var queued_unit := load("res://scripts/unit.gd").new() as BattleUnit
@@ -241,16 +269,20 @@ func _run() -> void:
 	if not unit.climbing_wall or not unit.visible or unit.on_wall \
 			or unit.global_position == climb_start \
 			or unit.global_position.distance_to(wall_position) \
-					>= climb_start.distance_to(wall_position):
-		push_error("Unit must visibly climb toward the selected wall cell")
+					>= climb_start.distance_to(wall_position) \
+			or not is_equal_approx(unit.unit_sprite.scale.x, 1.11) \
+			or not is_equal_approx(unit.unit_sprite.scale.y, 0.74):
+		push_error("Unit must visibly climb and scale smoothly toward the selected wall cell")
 		_finish_test(1, game, unit, target)
 		return
 
 	unit._tick_wall_climb(climb_delay * 0.5)
 	if unit.climbing_wall or not unit.visible or not unit.on_wall \
 			or map.to_grid(unit.global_position) != climb_cell \
-			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL:
-		push_error("Unit must appear on the wall after the climb delay")
+			or map.get_tile(climb_cell.x, climb_cell.y) != WorldMap.Tile.WALL \
+			or not is_equal_approx(unit.unit_sprite.scale.x, 1.2) \
+			or not is_equal_approx(unit.unit_sprite.scale.y, 0.8):
+		push_error("Unit must finish the climb at full scale on the wall")
 		_finish_test(1, game, unit, target)
 		return
 
@@ -308,9 +340,6 @@ func _run() -> void:
 		return
 
 	unit.target = target
-	var sprite := Sprite2D.new()
-	unit.add_child(sprite)
-	unit.unit_sprite = sprite
 	unit.anim_last_pos = unit.global_position
 	unit.facing_sample_position = unit.global_position
 	unit.facing_sample_initialized = true

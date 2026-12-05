@@ -177,6 +177,7 @@ var attack_anim := 0.0
 var attack_dir := Vector2.ZERO
 var hit_flash := 0.0
 var visual_lift := 0.0
+var wall_climb_base_scale := Vector2.ONE
 ## ---------- Спрайты v2 (атлас: тип × команда × направление × кадр) ----------
 var v2_active := false
 var v2_facing := &"s"
@@ -242,6 +243,7 @@ func configure(p_faction: StringName, p_kind: StringName) -> void:
 	target_scan_timer = randf_range(0.0, target_rescan_interval)
 	destination = global_position
 	create_unit_sprite()
+	wall_climb_base_scale = unit_sprite.scale
 	queue_redraw()
 
 
@@ -325,6 +327,7 @@ func _reset_runtime_state() -> void:
 	attack_dir = Vector2.ZERO
 	hit_flash = 0.0
 	visual_lift = 0.0
+	wall_climb_base_scale = Vector2.ONE
 	v2_facing = &"s"
 	v2_team = "blue"
 	v2_dying = -1.0
@@ -1423,6 +1426,9 @@ func _tick_visuals(delta: float) -> void:
 	var lunge := Vector2.ZERO
 	if attack_anim > 0.0:
 		lunge = attack_dir * 4.5 * (attack_anim / 0.18)
+	var climb_scale := lerpf(0.85, 1.0, clampf(wall_climb_progress, 0.0, 1.0)) \
+			if climbing_wall else 1.0
+	unit_sprite.scale = wall_climb_base_scale * climb_scale
 	unit_sprite.position = sprite_offset_override + Vector2(0.0, bob + lift) + lunge
 	if hit_flash > 0.0:
 		unit_sprite.modulate = Color(1.8, 0.5, 0.5)

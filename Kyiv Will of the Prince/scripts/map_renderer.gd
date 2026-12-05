@@ -15,6 +15,14 @@ const TOWER_WALL_OUTSET_PIXELS := 3
 const FOG_FADE_RADIUS_CELLS := 9 # Fades to full opacity about half a tower beyond it.
 const FOG_EDGE_ALPHA := 0.12
 const FOG_FULL_ALPHA := 0.96
+const SIEGE_LADDER_SHADER = preload("res://scripts/siege_ladder.gdshader")
+const LADDER_APPROACH_OFFSET := 4.0
+const LADDER_SHADOW_OFFSET := Vector2(8.0, 10.0)
+const LADDER_SHADOW_BASE_OFFSET := 4.0
+const LADDER_SHADOW_ANGLE := 0.12
+const LADDER_SHADOW_SCALE := Vector2(0.9, 0.55)
+const LADDER_Z_INDEX := -5
+const LADDER_SHADOW_Z_INDEX := -9
 
 var map_sprite: Sprite2D
 var water_overlay_sprite: Sprite2D
@@ -43,6 +51,7 @@ var map_height := 0
 var navigation_debug_enabled := false
 var navigation_debug_revision := -1
 var navigation_debug_gate_open := true
+var siege_ladder_material: ShaderMaterial
 
 
 func setup(p_width: int, p_height: int) -> void:
@@ -58,6 +67,7 @@ func setup(p_width: int, p_height: int) -> void:
 	inner_gate_overlay = get_node("InnerGateOverlay") as Sprite2D
 	fortification_layer = get_node("FortificationLayer") as Node2D
 	siege_ladder_layer = get_node("SiegeLadders") as Node2D
+	_get_siege_ladder_material()
 	_ensure_navigation_debug_overlay()
 	set_process_unhandled_key_input(true)
 	for ladder in siege_ladder_layer.get_children():
@@ -88,17 +98,43 @@ func add_siege_ladder(cell: Vector2i,
 		return
 	if not world_map.is_wall_climb_cell(cell):
 		return
+	var approach_direction := Vector2(approach_cell - cell)
+	if approach_direction.length_squared() <= 0.0:
+		approach_direction = Vector2.DOWN
+	else:
+		approach_direction = approach_direction.normalized()
+	var inward_direction := -approach_direction
 	var ladder := Sprite2D.new()
 	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
 	ladder.texture = PixelThemeScript.frame_texture(&"siege", "ladder")
-	ladder.position = world_map.to_world(cell)
-	var approach_direction := approach_cell - cell
-	if abs(approach_direction.x) > abs(approach_direction.y):
-		ladder.rotation = PI * 0.5
-	ladder.z_index = 1
+	ladder.position = world_map.to_world(cell) \
+			+ approach_direction * LADDER_APPROACH_OFFSET
+	ladder.rotation = inward_direction.angle() + PI * 0.5
+	ladder.z_index = LADDER_Z_INDEX
 	ladder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ladder.material = _get_siege_ladder_material()
+
+	var shadow := Sprite2D.new()
+	shadow.name = "LadderShadow_%d_%d" % [cell.x, cell.y]
+	shadow.texture = ladder.texture
+	shadow.position = ladder.position + LADDER_SHADOW_OFFSET \
+			+ approach_direction * LADDER_SHADOW_BASE_OFFSET
+	shadow.rotation = ladder.rotation + LADDER_SHADOW_ANGLE
+	shadow.scale = LADDER_SHADOW_SCALE
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.35)
+	shadow.z_index = LADDER_SHADOW_Z_INDEX
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	shadow.material = _get_siege_ladder_material()
+	siege_ladder_layer.add_child(shadow)
 	siege_ladder_layer.add_child(ladder)
 	siege_ladders[cell] = ladder
+
+
+func _get_siege_ladder_material() -> ShaderMaterial:
+	if siege_ladder_material == null:
+		siege_ladder_material = ShaderMaterial.new()
+		siege_ladder_material.shader = SIEGE_LADDER_SHADER
+	return siege_ladder_material
 
 
 func try_claim_climb_cell(cell: Vector2i, unit: BattleUnit) -> bool:
