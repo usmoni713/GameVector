@@ -19,9 +19,39 @@ var flight_progress := 0.0
 var flight_duration := 0.1
 var flight_elapsed := 0.0
 var active := false
-var siege_atlas: Texture2D
-var siege_frames: Dictionary = {}
-var siege_resources_loaded := false
+static var _siege_atlas: Texture2D
+static var _siege_frames: Dictionary = {}
+static var _siege_resources_loaded := false
+
+
+static func preload_resources() -> void:
+	if _siege_resources_loaded:
+		return
+	_siege_resources_loaded = true
+	_siege_atlas = load(SIEGE_ATLAS_PATH) as Texture2D
+	if _siege_atlas == null:
+		push_error("Cannot load siege projectile atlas")
+		return
+	var file := FileAccess.open(SIEGE_ATLAS_JSON_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Cannot open siege projectile atlas metadata")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Dictionary:
+		push_error("Invalid siege projectile atlas metadata")
+		return
+	var atlas_frames: Dictionary = parsed.get("frames", {})
+	for projectile_key in ["projectile/stone", "projectile/boulder"]:
+		var entry: Variant = atlas_frames.get(projectile_key, {})
+		if not entry is Dictionary:
+			continue
+		var frame: Variant = entry.get("frame", {})
+		if not frame is Dictionary:
+			continue
+		_siege_frames[projectile_key] = Rect2(
+				float(frame.get("x", 0)), float(frame.get("y", 0)),
+				float(frame.get("w", 0)), float(frame.get("h", 0)))
 
 
 func launch(p_target: Node2D, p_damage: float, p_pierce_ratio: float,
@@ -115,11 +145,11 @@ func _draw() -> void:
 	if projectile_kind == "projectile/stone" \
 			or projectile_kind == "projectile/boulder":
 		var frame := _siege_projectile_frame(projectile_kind)
-		if frame.size.x > 0.0 and frame.size.y > 0.0 and siege_atlas != null:
+		if frame.size.x > 0.0 and frame.size.y > 0.0 and _siege_atlas != null:
 			var draw_size := frame.size * 2.0
 			var arc := -sin(flight_progress * PI) * (
 					18.0 if projectile_kind == "projectile/boulder" else 10.0)
-			draw_texture_rect_region(siege_atlas, Rect2(
+			draw_texture_rect_region(_siege_atlas, Rect2(
 					Vector2(-draw_size.x * 0.5, arc - draw_size.y * 0.5),
 					draw_size), frame)
 		return
@@ -151,31 +181,9 @@ func _projectile_speed(kind: String) -> float:
 			return ARROW_SPEED
 
 
-func _siege_projectile_frame(key: String) -> Rect2:
-	if not siege_resources_loaded:
-		siege_resources_loaded = true
-		siege_atlas = load(SIEGE_ATLAS_PATH) as Texture2D
-		var file := FileAccess.open(SIEGE_ATLAS_JSON_PATH, FileAccess.READ)
-		if file == null:
-			push_error("Cannot open siege projectile atlas metadata")
-			return Rect2()
-		var parsed: Variant = JSON.parse_string(file.get_as_text())
-		file.close()
-		if not parsed is Dictionary:
-			push_error("Invalid siege projectile atlas metadata")
-			return Rect2()
-		var atlas_frames: Dictionary = parsed.get("frames", {})
-		for projectile_key in ["projectile/stone", "projectile/boulder"]:
-			var entry: Variant = atlas_frames.get(projectile_key, {})
-			if not entry is Dictionary:
-				continue
-			var frame: Variant = entry.get("frame", {})
-			if not frame is Dictionary:
-				continue
-			siege_frames[projectile_key] = Rect2(
-					float(frame.get("x", 0)), float(frame.get("y", 0)),
-					float(frame.get("w", 0)), float(frame.get("h", 0)))
-	if not siege_frames.has(key):
+static func _siege_projectile_frame(key: String) -> Rect2:
+	preload_resources()
+	if not _siege_frames.has(key):
 		push_error("Missing siege projectile frame: %s" % key)
 		return Rect2()
-	return siege_frames[key]
+	return _siege_frames[key]

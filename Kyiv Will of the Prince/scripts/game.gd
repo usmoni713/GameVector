@@ -6,6 +6,8 @@ extends Node2D
 ## F9 скорость времени, F10 обоз, F12 рестарт.
 ## U — галерея меню (все сразу), I — меню по одному, P — код позиций.
 
+signal initialization_finished
+
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
@@ -23,6 +25,14 @@ const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 8
 const UI_REFRESH_INTERVAL := 0.2
+const UNIT_POOL_CAPACITY := 256
+const PROJECTILE_POOL_CAPACITY := 128
+const POOL_PREWARM_BATCH_SIZE := 8
+const UNIT_POOL_WARMUP_KINDS: Array[StringName] = [
+	&"shield", &"light_sword", &"pikeman", &"archer", &"crossbow",
+	&"light_cavalry", &"heavy_cavalry", &"enemy_general",
+	&"enemy_catapult", &"enemy_trebuchet",
+]
 
 var world_map: WorldMap
 var save_manager: SaveManager
@@ -94,7 +104,10 @@ var unit_spatial_hash: Dictionary = {}
 var unit_path_requests: Array[int] = []
 var unit_path_request_head := 0
 var queued_unit_path_units: Dictionary = {}
+var battle_unit_pool: Array[BattleUnit] = []
 var ranged_projectile_pool: Array[ArrowProjectile] = []
+var battle_unit_pool_ready := false
+var initialization_complete := false
 var camera: Camera2D
 var ui: CanvasLayer
 var status_label: Label
@@ -107,23 +120,39 @@ var unit_commands: UnitCommandController
 var hud: GameHUD
 var menu_gallery: DevMenuGallery
 var debug_visible := false
+var loading_layer: CanvasLayer
+var loading_label: Label
+var loading_bar: ProgressBar
 ## Ворота замка: открыты по умолчанию; закрытые блокируют проход юнитов.
 var gate_open := true
 
 
 func _ready() -> void:
+	set_process(false)
+	_create_loading_overlay()
+	await _yield_loading_frame()
 	rng.randomize()
 	world_map = WorldMapScript.new()
 	save_manager = SaveManagerScript.new()
 	apply_pending_setup()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
+	_set_loading_progress(5.0, "Генерация ландшафта и крепости…")
+	await _yield_loading_frame()
 	world_map.generate(selected_size.x, selected_size.y, 0)
-	world_map.prepare_navigation()
+	_set_loading_progress(26.0, "Подготовка навигационной сетки…")
+	await _yield_loading_frame()
+	for nav_mode in range(4):
+		world_map.prepare_navigation_mode(nav_mode)
+		_set_loading_progress(30.0 + float(nav_mode + 1) * 6.0,
+				"Расчёт маршрутов (%d/4)…" % (nav_mode + 1))
+		await _yield_loading_frame()
 	map_ambience = _get_map_ambience()
 	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
 	map_renderer = get_node("MapRenderer") as MapRenderer
+	_set_loading_progress(56.0, "Подготовка изображения карты…")
+	await _yield_loading_frame()
 	map_renderer.setup(world_map.columns, world_map.rows)
 	unit_commands = get_node("UnitCommandController") as UnitCommandController
 	unit_commands.setup(self)
@@ -151,8 +180,112 @@ func _ready() -> void:
 	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
+	await _prewarm_runtime_pools()
+	_set_loading_progress(100.0, "Готово")
+	await _yield_loading_frame()
+	if is_instance_valid(loading_layer):
+		loading_layer.queue_free()
+	loading_layer = null
+	loading_label = null
+	loading_bar = null
+	set_process(true)
 	if save_new_game_on_start:
 		call_deferred("_save_initial_game")
+	initialization_complete = true
+	initialization_finished.emit()
+
+
+func _create_loading_overlay() -> void:
+	loading_layer = CanvasLayer.new()
+	loading_layer.layer = 100
+	add_child(loading_layer)
+
+	var background := ColorRect.new()
+	background.color = Color(0.035, 0.045, 0.055, 0.96)
+	background.mouse_filter = Control.MOUSE_FILTER_STOP
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading_layer.add_child(background)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading_layer.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(480.0, 136.0)
+	center.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 14)
+	panel.add_child(content)
+	loading_label = Label.new()
+	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loading_label.add_theme_font_size_override("font_size", 20)
+	content.add_child(loading_label)
+	loading_bar = ProgressBar.new()
+	loading_bar.min_value = 0.0
+	loading_bar.max_value = 100.0
+	loading_bar.show_percentage = true
+	loading_bar.custom_minimum_size = Vector2(420.0, 24.0)
+	content.add_child(loading_bar)
+	_set_loading_progress(0.0, "Подготовка загрузки…")
+
+
+func _set_loading_progress(progress: float, message: String) -> void:
+	if not is_instance_valid(loading_layer):
+		return
+	loading_label.text = message
+	loading_bar.value = clampf(progress, 0.0, 100.0)
+
+
+func _yield_loading_frame() -> void:
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+
+
+func _prewarm_runtime_pools() -> void:
+	ArrowProjectile.preload_resources()
+	for index in UNIT_POOL_CAPACITY:
+		var unit := BattleUnitScene.instantiate() as BattleUnit
+		unit.game_ref = self
+		var kind: StringName = UNIT_POOL_WARMUP_KINDS[
+				index % UNIT_POOL_WARMUP_KINDS.size()]
+		var faction: StringName = &"defender" if index % 2 == 0 else &"enemy"
+		unit.configure(faction, kind)
+		unit.prepare_for_pool()
+		add_child(unit)
+		battle_unit_pool.append(unit)
+		if (index + 1) % POOL_PREWARM_BATCH_SIZE == 0:
+			var progress := 60.0 + 26.0 * float(index + 1) \
+					/ float(UNIT_POOL_CAPACITY)
+			_set_loading_progress(progress, "Подготовка бойцов (%d/%d)…" % [
+					index + 1, UNIT_POOL_CAPACITY])
+			await _yield_loading_frame()
+
+	for index in PROJECTILE_POOL_CAPACITY:
+		var projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
+		projectile.hide()
+		projectile.set_process(false)
+		add_child(projectile)
+		ranged_projectile_pool.append(projectile)
+		if (index + 1) % POOL_PREWARM_BATCH_SIZE == 0:
+			var progress := 86.0 + 10.0 * float(index + 1) \
+					/ float(PROJECTILE_POOL_CAPACITY)
+			_set_loading_progress(progress, "Прогрев снарядов (%d/%d)…" % [
+					index + 1, PROJECTILE_POOL_CAPACITY])
+			await _yield_loading_frame()
+
+	if Sfx.has_method("preload_runtime_resources"):
+		Sfx.resource_preload_progress.connect(_on_audio_resource_preload_progress)
+		await Sfx.preload_runtime_resources()
+		Sfx.resource_preload_progress.disconnect(_on_audio_resource_preload_progress)
+	battle_unit_pool_ready = battle_unit_pool.size() == UNIT_POOL_CAPACITY
+	_set_loading_progress(99.0, "Проверка игровых ресурсов…")
+	await _yield_loading_frame()
+
+
+func _on_audio_resource_preload_progress(progress: float) -> void:
+	var percent := 97.0 + clampf(progress, 0.0, 1.0) * 2.0
+	_set_loading_progress(percent, "Предзагрузка звуков…")
 
 
 ## DEV-галерея меню (U/I/P): показывает все меню поверх 2D-сцены для просмотра
@@ -311,6 +444,8 @@ func on_general_slain() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not initialization_complete:
+		return
 	if course_manager != null and course_manager.is_event_open():
 		get_viewport().set_input_as_handled()
 		return
@@ -393,7 +528,7 @@ func dev_next_wave() -> void:
 func dev_clear_enemies() -> void:
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"enemy" and is_instance_valid(unit):
-			unit.queue_free()
+			recycle_battle_unit(unit)
 	status_label.text = "DEV: враги зачищены"
 
 
@@ -491,7 +626,14 @@ func _spawn_town_residents() -> void:
 
 
 func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> BattleUnit:
-	var unit := BattleUnitScene.instantiate() as BattleUnit
+	var unit: BattleUnit
+	if not battle_unit_pool.is_empty():
+		unit = battle_unit_pool.pop_back()
+	elif not battle_unit_pool_ready:
+		unit = BattleUnitScene.instantiate() as BattleUnit
+	else:
+		push_error("Battle unit pool exhausted; increase UNIT_POOL_CAPACITY")
+		return null
 	unit.configure(faction, kind)
 	unit.game_ref = self
 	if faction == &"enemy" and course_manager != null and course_manager.enabled \
@@ -502,10 +644,29 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 		unit.order_mode = &"hold"
 		unit.morale_mult = _current_morale_multiplier()
 	unit.add_to_group("battle_units")
-	add_child(unit)
+	if not unit.is_inside_tree():
+		add_child(unit)
 	unit_spatial_timer = 0.0
 	unit_spatial_hash.clear()
 	return unit
+
+
+func recycle_battle_unit(unit: BattleUnit) -> void:
+	if not is_instance_valid(unit) or unit.in_object_pool:
+		return
+	if not battle_unit_pool_ready:
+		unit.queue_free()
+		return
+	queued_unit_path_units.erase(unit.get_instance_id())
+	if unit_commands != null:
+		unit_commands.forget_unit(unit)
+	unit.prepare_for_pool()
+	if battle_unit_pool.size() >= UNIT_POOL_CAPACITY:
+		unit.queue_free()
+		return
+	battle_unit_pool.append(unit)
+	unit_spatial_timer = 0.0
+	unit_spatial_hash.clear()
 
 
 func queue_unit_path_request(unit: BattleUnit) -> void:
@@ -549,9 +710,12 @@ func acquire_ranged_projectile() -> ArrowProjectile:
 		var projectile: ArrowProjectile = ranged_projectile_pool.pop_back()
 		if is_instance_valid(projectile):
 			return projectile
-	var projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
-	add_child(projectile)
-	return projectile
+	if not battle_unit_pool_ready:
+		var new_projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
+		add_child(new_projectile)
+		return new_projectile
+	push_error("Ranged projectile pool exhausted; increase PROJECTILE_POOL_CAPACITY")
+	return null
 
 
 func recycle_ranged_projectile(projectile: ArrowProjectile) -> void:
@@ -1081,7 +1245,7 @@ func restart_current_game() -> void:
 		director.used_names.clear()
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if is_instance_valid(unit):
-			unit.queue_free()
+			recycle_battle_unit(unit)
 	unit_commands.reset_deployment_reserve()
 	if council != null:
 		council.reset_run()
@@ -1184,17 +1348,17 @@ func load_slot(slot: int) -> void:
 		council.refresh_campaign_tab()
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if is_instance_valid(unit):
-			unit.queue_free()
+			recycle_battle_unit(unit)
 	for unit_data in data["units"]:
-		var unit := BattleUnitScene.instantiate() as BattleUnit
-		unit.configure(StringName(unit_data["faction"]), StringName(unit_data["kind"]))
-		unit.game_ref = self
+		var unit := spawn_unit(
+				StringName(unit_data["kind"]),
+				StringName(unit_data["faction"]),
+				Vector2(float(unit_data["x"]), float(unit_data["y"])))
+		if unit == null:
+			push_error("Cannot restore saved unit because the pool is exhausted")
+			continue
 		unit.position = Vector2(float(unit_data["x"]), float(unit_data["y"]))
 		unit.hp = float(unit_data["hp"])
-		if unit.faction == &"defender":
-			unit.order_mode = &"hold"
-		unit.add_to_group("battle_units")
-		add_child(unit)
 	apply_supply_buffs()
 	if current_phase == &"siege" and director != null:
 		director.current_wave = wave

@@ -12,6 +12,7 @@ func _run() -> void:
 	var defender := unit_script.new() as BattleUnit
 	var nearby_enemy := unit_script.new() as BattleUnit
 	var distant_enemy := unit_script.new() as BattleUnit
+	var no_target_unit := unit_script.new() as BattleUnit
 	defender.faction = &"defender"
 	nearby_enemy.faction = &"enemy"
 	distant_enemy.faction = &"enemy"
@@ -39,11 +40,46 @@ func _run() -> void:
 	var returned: Array = game.get_units_near(Vector2.ZERO, 50.0)
 	if returned.size() != results.size():
 		push_error("The allocating nearby-unit wrapper must preserve its existing results")
-		_finish_test(game, [defender, nearby_enemy, distant_enemy], 1)
+		_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 1)
 		return
 
-	print("Reusable unit spatial query test passed")
-	_finish_test(game, [defender, nearby_enemy, distant_enemy], 0)
+	no_target_unit.target_scan_timer = 0.25
+	no_target_unit._acquire_target()
+	if not is_equal_approx(no_target_unit.target_scan_timer, 0.25):
+		push_error("Units without a target must honor the staggered rescan interval")
+		_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 1)
+		return
+
+	if not _pooled_unit_resets_before_reuse():
+		push_error("Pooled units must clear combat state and restore visuals when reused")
+		_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 1)
+		return
+
+	print("Reusable unit spatial query and pooling test passed")
+	_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 0)
+
+
+func _pooled_unit_resets_before_reuse() -> bool:
+	var unit_scene: PackedScene = load("res://scenes/units/battle_unit.tscn")
+	var unit := unit_scene.instantiate() as BattleUnit
+	add_child(unit)
+	unit.configure(&"defender", &"light_sword")
+	unit.add_to_group("battle_units")
+	unit.selected = true
+	unit.target_scan_timer = 0.8
+	unit.on_wall = true
+	unit.prepare_for_pool()
+	var pooled_state_is_inactive := unit.in_object_pool and not unit.visible \
+			and not unit.is_processing() and not unit.is_in_group("battle_units")
+
+	unit.configure(&"enemy", &"archer")
+	var reused_state_is_clean := not unit.in_object_pool and unit.visible \
+			and unit.unit_sprite.visible and unit.is_processing() \
+			and not unit.is_in_group("battle_units") and not unit.selected \
+			and not unit.on_wall and unit.target == null \
+			and unit.target_scan_timer <= BattleUnit.TARGET_RESCAN_INTERVAL
+	unit.free()
+	return pooled_state_is_inactive and reused_state_is_clean
 
 
 func _finish_test(game: Object, units: Array, exit_code: int) -> void:

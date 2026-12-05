@@ -149,8 +149,16 @@ func _process(_delta: float) -> void:
 ## "assignment on a base object of type 'previously freed'".
 func _purge_dead() -> void:
 	for i in range(selected_units.size() - 1, -1, -1):
-		if not is_instance_valid(selected_units[i]):
+		if not is_instance_valid(selected_units[i]) \
+				or not selected_units[i].is_in_group("battle_units"):
 			selected_units.remove_at(i)
+
+
+func forget_unit(unit: BattleUnit) -> void:
+	if not is_instance_valid(unit):
+		return
+	unit.set_selected(false)
+	selected_units.erase(unit)
 
 
 func _draw() -> void:

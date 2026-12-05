@@ -168,6 +168,7 @@ var v2_team := "blue"
 var v2_dying := -1.0  # >= 0 — играет анимацию смерти
 var v2_tint := Color.WHITE
 var v2_scale_mult := 1.0
+var in_object_pool := false
 ## ---------- Правила из unit_balance.json → rules ----------
 var wall_cover_ranged_mult := 0.7
 var siege_ignores_armor := true
@@ -178,6 +179,7 @@ var siege_ignores_armor := true
 
 
 func configure(p_faction: StringName, p_kind: StringName) -> void:
+	_reset_runtime_state()
 	faction = p_faction
 	unit_kind = p_kind
 	var balance := load_balance()
@@ -225,6 +227,120 @@ func configure(p_faction: StringName, p_kind: StringName) -> void:
 	destination = global_position
 	create_unit_sprite()
 	queue_redraw()
+
+
+func _reset_runtime_state() -> void:
+	in_object_pool = false
+	visible = true
+	set_process(true)
+	target = null
+	destination = Vector2.ZERO
+	cooldown = 0.0
+	charge_used = false
+	selected = false
+	order_mode = &"search"
+	formation_offset = Vector2.ZERO
+	army_formation = "acies"
+	move_destination = Vector2.ZERO
+	move_destination_active = false
+	ai_assault_point = Vector2.ZERO
+	ai_routed = false
+	shields_raised = false
+	army_general = null
+	ai_rally_point = Vector2.ZERO
+	ai_aggro_range = 110.0
+	retreat_point = Vector2.ZERO
+	morale_mult = 1.0
+	damage_mult = 1.0
+	extra_block = 0.0
+	is_general_banner = false
+	form_speed_mult = 1.0
+	course_speed_mult = 1.0
+	form_ranged_block = 0.0
+	form_charge_mult = 1.0
+	aura_damage_mult = 1.0
+	harass_anchor = Vector2.ZERO
+	harass_timer = 0.0
+	on_wall = false
+	climbing_wall = false
+	height_layer = HeightLayer.GROUND
+	vertical_state = VerticalState.GROUND
+	wall_climb_remaining = 0.0
+	wall_climb_duration = 0.0
+	wall_climb_progress = 0.0
+	wall_climb_start_position = Vector2.ZERO
+	wall_climb_approach_cell = Vector2i.ZERO
+	wall_climb_cell = Vector2i.ZERO
+	wall_climb_via_tower = false
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
+	garrison_point = Vector2.ZERO
+	wall_descent_pending = false
+	wall_descent_ground_point = Vector2.ZERO
+	wall_exit_after_climb = false
+	wall_dismount_target = Vector2.ZERO
+	wall_state_map = null
+	wall_state_cell = Vector2i(-1, -1)
+	wall_state_revision = -1
+	path_waypoints.clear()
+	path_index = 0
+	path_goal = Vector2.ZERO
+	path_cooldown = 0.0
+	path_request_pending = false
+	path_failed = false
+	path_failed_gate_open = true
+	path_failed_allow_water = false
+	path_failed_revision = -1
+	separation_timer = 0.0
+	cached_separation = Vector2.ZERO
+	nearby_units_buffer.clear()
+	cooldown_mult = 1.0
+	target_scan_timer = 0.0
+	anim_last_pos = global_position
+	walk_phase = 0.0
+	footstep_distance = 0.0
+	footstep_count = 0
+	facing_sample_position = global_position
+	facing_sample_timer = 0.0
+	facing_sample_initialized = false
+	attack_anim = 0.0
+	attack_dir = Vector2.ZERO
+	hit_flash = 0.0
+	visual_lift = 0.0
+	v2_facing = &"s"
+	v2_team = "blue"
+	v2_dying = -1.0
+	v2_tint = Color.WHITE
+	v2_scale_mult = 1.0
+	z_index = 0
+
+
+func prepare_for_pool() -> void:
+	if in_object_pool:
+		return
+	if is_instance_valid(army_general) and army_general.has_method("release_unit"):
+		army_general.release_unit(self)
+	var map_renderer := game_ref.get("map_renderer") as MapRenderer \
+			if is_instance_valid(game_ref) else null
+	if map_renderer != null:
+		map_renderer.release_climb_cell(wall_climb_cell, self)
+	in_object_pool = true
+	if is_in_group("battle_units"):
+		remove_from_group("battle_units")
+	target = null
+	army_general = null
+	path_request_pending = false
+	path_waypoints.clear()
+	nearby_units_buffer.clear()
+	for connection: Dictionary in get_signal_connection_list("died"):
+		var callback: Callable = connection["callable"]
+		if died.is_connected(callback):
+			died.disconnect(callback)
+	if unit_sprite != null:
+		unit_sprite.visible = false
+		unit_sprite.modulate = Color.WHITE
+	visible = false
+	set_process(false)
 
 
 func set_selected(value: bool) -> void:
@@ -410,8 +526,7 @@ func _process(delta: float) -> void:
 	if order_mode == &"stop":
 		return
 	if move_destination_active:
-		var move_distance := global_position.distance_to(move_destination)
-		if move_distance > 8.0:
+		if global_position.distance_squared_to(move_destination) > 64.0:
 			_step_toward(move_destination, delta)
 			return
 		move_destination_active = false
@@ -419,16 +534,17 @@ func _process(delta: float) -> void:
 	if selected and shields_raised:
 		target = _acquire_target()
 		if target != null:
-			var shield_distance := global_position.distance_to(target.global_position)
-			if shield_distance <= effective_range() and cooldown <= 0.0:
+			var range_squared := effective_range() ** 2
+			if global_position.distance_squared_to(target.global_position) \
+					<= range_squared and cooldown <= 0.0:
 				_attack_target(target)
 		return
 
 	if order_mode == &"hold":
 		target = _acquire_target()
-		if target != null:
-			var hold_distance := global_position.distance_to(target.global_position)
-			if hold_distance <= effective_range() and cooldown <= 0.0:
+		if target != null and global_position.distance_squared_to(
+				target.global_position) <= effective_range() ** 2 \
+				and cooldown <= 0.0:
 				_attack_target(target)
 		return
 
@@ -470,12 +586,14 @@ func _process(delta: float) -> void:
 				else:
 					_tick_scale_wall(delta)
 		return
-	var distance := global_position.distance_to(target.global_position)
-	if faction == &"enemy" and ai_routed and distance > ai_aggro_range:
+	var distance_squared := global_position.distance_squared_to(target.global_position)
+	if faction == &"enemy" and ai_routed \
+			and distance_squared > ai_aggro_range * ai_aggro_range:
 		return
-	if faction == &"enemy" and distance > ai_aggro_range:
-		var approach_distance := global_position.distance_to(ai_assault_point)
-		if ai_assault_point != Vector2.ZERO and approach_distance > 48.0:
+	if faction == &"enemy" \
+			and distance_squared > ai_aggro_range * ai_aggro_range:
+		if ai_assault_point != Vector2.ZERO \
+				and global_position.distance_squared_to(ai_assault_point) > 2304.0:
 			_step_toward(ai_assault_point, delta)
 		elif _should_scale_wall(target):
 			_tick_scale_wall(delta, target)
@@ -491,7 +609,7 @@ func _process(delta: float) -> void:
 	if _is_ranged_kind(unit_kind):
 		_tick_ranged_engagement(target, delta)
 		return
-	if distance <= effective_range():
+	if distance_squared <= effective_range() ** 2:
 		if cooldown <= 0.0:
 			_attack_target(target)
 		return
@@ -536,10 +654,11 @@ func _get_nearby_units(center: Vector2, radius: float) -> Array:
 
 
 func _acquire_target(force_rescan: bool = false) -> BattleUnit:
-	if not is_instance_valid(target):
-		target = null
-		force_rescan = true
-	elif not _is_valid_target(target):
+	if is_instance_valid(target):
+		if not _is_valid_target(target):
+			target = null
+			force_rescan = true
+	elif target != null:
 		target = null
 		force_rescan = true
 	if not force_rescan and target_scan_timer > 0.0:
@@ -673,13 +792,21 @@ func _start_v2_death() -> void:
 	Sfx.play("death_male", global_position)
 	v2_dying = 0.0  # защита от повторного died.emit в тот же кадр
 	if not v2_active or unit_sprite == null:
-		queue_free()
+		_recycle_or_free()
 		return
 	remove_from_group("battle_units")
 	selected = false
 	target = null
 	order_mode = &"stop"
 	queue_redraw()
+
+
+func _recycle_or_free() -> void:
+	if is_instance_valid(game_ref) \
+			and game_ref.has_method("recycle_battle_unit"):
+		game_ref.call("recycle_battle_unit", self)
+	else:
+		queue_free()
 
 
 ## ---------- Обработчики полевых приказов ----------
@@ -808,6 +935,8 @@ func _launch_ranged_projectile(victim: BattleUnit, amount: float,
 	else:
 		projectile = RangedProjectileScene.instantiate() as ArrowProjectile
 		projectile_parent.add_child(projectile)
+	if projectile == null:
+		return false
 	projectile.global_position = global_position + Vector2(0.0, -6.0)
 	projectile.launch(victim, amount, pierce_ratio, global_position,
 			projectile_kind, projectile_damage_kind)
@@ -1187,7 +1316,7 @@ func _tick_visuals(delta: float) -> void:
 			unit_sprite.modulate = Color(1.0, 1.0, 1.0,
 					1.0 - clampf((v2_dying - 0.5) / 0.4, 0.0, 1.0))
 		if v2_dying > 0.9:
-			queue_free()
+			_recycle_or_free()
 		return
 	var moved := global_position - anim_last_pos
 	var walking := moved.length() > 0.4

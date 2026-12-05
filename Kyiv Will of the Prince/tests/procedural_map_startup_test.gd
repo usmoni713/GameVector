@@ -13,7 +13,11 @@ func _ready() -> void:
 func _run_test() -> void:
 	var game := MainScene.instantiate()
 	add_child(game)
-	await get_tree().process_frame
+	var initialized: bool = await _wait_for_game_initialization(game)
+	if not initialized:
+		push_error("Game loading did not finish within the test timeout")
+		get_tree().quit(1)
+		return
 
 	var world_map := game.get("world_map") as WorldMap
 	var renderer := game.get_node("MapRenderer") as MapRenderer
@@ -200,6 +204,14 @@ func _run_test() -> void:
 
 	print("Procedural main scene map startup passed")
 	get_tree().quit(0)
+
+
+func _wait_for_game_initialization(game: Node) -> bool:
+	for _frame in 180:
+		if bool(game.get("initialization_complete")):
+			return true
+		await get_tree().process_frame
+	return bool(game.get("initialization_complete"))
 
 
 func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,

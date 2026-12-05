@@ -3,6 +3,8 @@ extends Node
 ## Читает res://audio/sound_manifest.json и проигрывает звуки по имени, по кадру анимации
 ## и по событиям курса. Не проверялось в запущенном движке (Godot 4.x): сначала прогнать сцену-тест.
 
+signal resource_preload_progress(progress: float)
+
 const AUDIO_ROOT := "res://audio/"
 const MANIFEST := "res://audio/sound_manifest.json"
 const BUSES := ["UI", "Combat", "Siege", "World", "Ambience", "Course", "Stinger", "Music"]
@@ -22,6 +24,7 @@ var _music_cur := ""
 var _amb: Dictionary = {}      # имя → AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 var _last_ui_hover_ms := 0
+var _runtime_players_prewarmed := false
 
 
 func _ready() -> void:
@@ -105,8 +108,10 @@ func _get_streams(sound: String) -> Array:
 	var arr: Array = []
 	var info: Dictionary = _m.get("sounds", {}).get(sound, {})
 	for file in info.get("files", []):
-		var s = load(AUDIO_ROOT + file)
+		var path := AUDIO_ROOT + file
+		var s = load(path)
 		if s == null:
+			push_error("Sfx: cannot load audio resource: %s" % path)
 			continue
 		if info.get("loop", false):
 			if s is AudioStreamOggVorbis:
@@ -117,6 +122,41 @@ func _get_streams(sound: String) -> Array:
 		arr.append(s)
 	_streams[sound] = arr
 	return arr
+
+
+func preload_runtime_resources() -> void:
+	var sound_names: Array = _m.get("sounds", {}).keys()
+	for index in sound_names.size():
+		_get_streams(str(sound_names[index]))
+		if (index + 1) % 16 == 0:
+			resource_preload_progress.emit(
+					float(index + 1) / float(maxi(sound_names.size(), 1)))
+			await get_tree().process_frame
+	if _runtime_players_prewarmed:
+		resource_preload_progress.emit(1.0)
+		return
+	var positional_count := 0
+	var nonpositional_count := 0
+	for player in _players:
+		if not is_instance_valid(player):
+			continue
+		if player is AudioStreamPlayer2D:
+			positional_count += 1
+		else:
+			nonpositional_count += 1
+	while positional_count < 72:
+		_create_effect_player(true, "Combat")
+		positional_count += 1
+	while nonpositional_count < 16:
+		_create_effect_player(false, "UI")
+		nonpositional_count += 1
+	_runtime_players_prewarmed = true
+	resource_preload_progress.emit(1.0)
+
+
+func preload_sounds(sound_names: Array) -> void:
+	for sound_value in sound_names:
+		_get_streams(str(sound_value))
 
 
 func has_sound(sound: String) -> bool:
@@ -146,6 +186,12 @@ func _free_player(pos_aware: bool, bus: String) -> Node:
 		if is_instance_valid(p) and not p.playing and (p is AudioStreamPlayer2D) == pos_aware:
 			p.bus = bus
 			return p
+	if _runtime_players_prewarmed:
+		return null
+	return _create_effect_player(pos_aware, bus)
+
+
+func _create_effect_player(pos_aware: bool, bus: String) -> Node:
 	var np: Node
 	if pos_aware:
 		var p2 := AudioStreamPlayer2D.new()
@@ -178,6 +224,8 @@ func play(sound: String, pos: Vector2 = Vector2.INF, vol_db: float = 0.0, pitch_
 		return null
 	_last_ms[sound] = now
 	var p = _free_player(pos != Vector2.INF, bus)
+	if p == null:
+		return null
 	p.stream = _pick(sound, arr)
 	p.volume_db = vol_db
 	p.pitch_scale = 1.0 + _rng.randf_range(-pitch_var, pitch_var)

@@ -14,6 +14,16 @@ func _ready() -> void:
 
 
 func _verify_initial_deployment(game: Node) -> void:
+	var initialized := false
+	for _frame in 180:
+		if bool(game.get("initialization_complete")):
+			initialized = true
+			break
+		await get_tree().process_frame
+	if not initialized:
+		push_error("Game loading did not finish within the test timeout")
+		get_tree().quit(1)
+		return
 	if not get_tree().paused or not game.deployment_menu.visible \
 			or not str(game.phase_label.text).begins_with("Расстановка войск"):
 		push_error("Game must pause and open the deployment menu before the first wave")

@@ -170,9 +170,20 @@ func prepare_navigation() -> void:
 	_ensure_navigation_status()
 	wall_climb_cells()
 	tower_climb_cells()
-	for gate_open in [false, true]:
-		for allow_water in [false, true]:
-			_path_grid(gate_open, allow_water)
+	for nav_mode in range(4):
+		prepare_navigation_mode(nav_mode)
+
+
+func prepare_navigation_mode(nav_mode: int) -> void:
+	if nav_mode < 0 or nav_mode >= 4:
+		push_error("WorldMap: invalid navigation mode %d" % nav_mode)
+		return
+	_ensure_navigation_status()
+	wall_climb_cells()
+	tower_climb_cells()
+	var gate_open := nav_mode >= 2
+	var allow_water := nav_mode % 2 == 1
+	_path_grid(gate_open, allow_water)
 
 
 ## Запуск подсистем по порядку ТЗ. false — если ключевых нет, уходим в запасную.

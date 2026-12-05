@@ -5,7 +5,15 @@ func _ready() -> void:
 	var game_scene := load("res://scenes/main.tscn") as PackedScene
 	var game := game_scene.instantiate()
 	add_child(game)
-	await get_tree().process_frame
+	var initialized := false
+	for _frame in 180:
+		if bool(game.get("initialization_complete")):
+			initialized = true
+			break
+		await get_tree().process_frame
+	if not initialized:
+		_fail("Game loading did not finish within the test timeout")
+		return
 
 	var hud: GameHUD = game.hud
 	if hud.command_panel.visible or hud.squad_panel.visible \

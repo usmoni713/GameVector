@@ -382,6 +382,13 @@ func recruit(unit: BattleUnit) -> void:
 	_recruit(unit)
 
 
+func release_unit(unit: BattleUnit) -> void:
+	army.erase(unit)
+	raiders.erase(unit)
+	if banner == unit:
+		banner = null
+
+
 func _recruit(unit: BattleUnit) -> void:
 	if unit in army:
 		return

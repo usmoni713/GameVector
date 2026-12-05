@@ -206,6 +206,16 @@ func _run() -> void:
 	}
 	var game := GameScene.instantiate()
 	get_tree().root.add_child(game)
+	var initialized := false
+	for _frame in 180:
+		if bool(game.get("initialization_complete")):
+			initialized = true
+			break
+		await get_tree().process_frame
+	if not initialized:
+		_finish_test(save_manager, test_slot, null, game, 1,
+				"Game loading did not finish within the test timeout")
+		return
 	for attempt in range(20):
 		if save_manager.has_save(test_slot):
 			break
