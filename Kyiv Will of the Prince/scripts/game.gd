@@ -11,6 +11,7 @@ signal initialization_finished
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
+const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -208,25 +209,58 @@ func _create_loading_overlay() -> void:
 	loading_layer.add_child(background)
 
 	var center := CenterContainer.new()
+	center.name = "Center"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	loading_layer.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480.0, 136.0)
+	panel.name = "LoadingPanel"
+	panel.custom_minimum_size = Vector2(560.0, 188.0)
+	panel.theme = PixelThemeScript.create_theme()
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	panel.add_theme_stylebox_override("panel",
+			PixelThemeScript.panel_style(&"ui", "panel/minimap_frame"))
 	center.add_child(panel)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 14)
+	content.name = "Layout"
+	content.add_theme_constant_override("separation", 10)
 	panel.add_child(content)
+	var title := Label.new()
+	title.name = "Title"
+	title.text = "ПОДГОТОВКА К ОСАДЕ"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(0.98, 0.84, 0.5))
+	title.add_theme_color_override("font_outline_color", Color(0.18, 0.12, 0.08))
+	title.add_theme_constant_override("outline_size", 2)
+	content.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "Собираем дружину и укрепляем стены"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 16)
+	subtitle.add_theme_color_override("font_color", Color(0.78, 0.75, 0.66))
+	content.add_child(subtitle)
 	loading_label = Label.new()
+	loading_label.name = "Status"
 	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loading_label.add_theme_font_size_override("font_size", 20)
+	loading_label.add_theme_font_size_override("font_size", 18)
+	loading_label.add_theme_color_override("font_color", Color(0.94, 0.9, 0.8))
 	content.add_child(loading_label)
 	loading_bar = ProgressBar.new()
+	loading_bar.name = "Progress"
 	loading_bar.min_value = 0.0
 	loading_bar.max_value = 100.0
 	loading_bar.show_percentage = true
-	loading_bar.custom_minimum_size = Vector2(420.0, 24.0)
+	loading_bar.custom_minimum_size = Vector2(480.0, 34.0)
+	loading_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	loading_bar.add_theme_stylebox_override("background",
+			PixelThemeScript.panel_style(&"ui", "bar/frame"))
+	var fill_style := StyleBoxTexture.new()
+	fill_style.texture = PixelThemeScript.frame_texture(&"ui", "bar/fill_gold")
+	loading_bar.add_theme_stylebox_override("fill", fill_style)
+	loading_bar.add_theme_color_override("font_color", Color.WHITE)
+	loading_bar.add_theme_font_size_override("font_size", 16)
 	content.add_child(loading_bar)
 	_set_loading_progress(0.0, "Подготовка загрузки…")
 

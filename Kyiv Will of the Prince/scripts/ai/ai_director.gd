@@ -15,7 +15,7 @@ const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
-const ENEMY_WAVE_UNIT_LIMIT := 100
+const ENEMY_WAVE_UNIT_LIMIT := 50
 const ENEMY_SPAWNS_PER_FRAME := 16
 ## Множитель дальнего боя в цене (стрелок живёт дольше, чем успевает нанести).
 const RANGED_PRICE_MULT := 2.2

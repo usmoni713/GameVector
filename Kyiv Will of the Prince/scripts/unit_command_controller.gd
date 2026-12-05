@@ -5,8 +5,8 @@ signal reserve_changed(kind: StringName, remaining: int)
 
 var game
 var reserve_units: Dictionary = {
-	&"swordsman": 50,
-	&"archer": 50,
+	&"swordsman": 25,
+	&"archer": 25,
 }
 const DEPLOYMENT_SPACING := 22.0
 var selected_reserve_kind: StringName = &""
@@ -26,8 +26,8 @@ func setup(game_node: Node) -> void:
 
 func reset_deployment_reserve() -> void:
 	reserve_units = {
-		&"swordsman": 50,
-		&"archer": 50,
+		&"swordsman": 25,
+		&"archer": 25,
 	}
 	selected_reserve_kind = &""
 

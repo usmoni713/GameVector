@@ -88,9 +88,9 @@ func _verify_initial_deployment(game: Node) -> void:
 	if game.unit_commands.reserve_units.size() != 2 \
 			or not game.unit_commands.reserve_units.has(&"swordsman") \
 			or not game.unit_commands.reserve_units.has(&"archer") \
-			or game.unit_commands.get_reserve_count(&"swordsman") != 50 \
-			or game.unit_commands.get_reserve_count(&"archer") != 50:
-		push_error("Starting reserve must contain 50 swordsmen and 50 archers")
+			or game.unit_commands.get_reserve_count(&"swordsman") != 25 \
+			or game.unit_commands.get_reserve_count(&"archer") != 25:
+		push_error("Starting reserve must contain 25 swordsmen and 25 archers")
 		get_tree().quit(1)
 		return
 	if float(game.resources["food"]) < 1080.0:
@@ -137,7 +137,7 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("Preparation must remain blocked while archers remain in reserve")
 		get_tree().quit(1)
 		return
-	if game._count_kind(&"light_sword") != 50 \
+	if game._count_kind(&"light_sword") != 25 \
 			or game.unit_commands.get_reserve_count(&"swordsman") != 0 \
 			or not _has_square_formation(game, &"light_sword"):
 		push_error("One placement click must deploy all swordsmen in a square")
@@ -145,8 +145,8 @@ func _verify_initial_deployment(game: Node) -> void:
 		return
 	game.unit_commands.select_reserve_unit(&"archer")
 	game.unit_commands.place_selected_unit(game.world_map.castle_center_world())
-	if game._count_kind(&"light_sword") != 50 \
-			or game._count_kind(&"archer") != 50 \
+	if game._count_kind(&"light_sword") != 25 \
+			or game._count_kind(&"archer") != 25 \
 			or not _has_square_formation(game, &"archer") \
 			or game._count_kind(&"shield") != 0:
 		push_error("One placement click must deploy all archers in a square")
@@ -186,7 +186,7 @@ func _verify_initial_deployment(game: Node) -> void:
 	game.wave = 7
 	game.start_siege()
 	if not game.director.has_pending_wave_spawns() \
-			or game._count_faction(&"enemy") >= 100:
+			or game._count_faction(&"enemy") >= 50:
 		push_error("Enemy wave creation must be spread across frames")
 		get_tree().quit(1)
 		return
@@ -205,21 +205,21 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("Enemy wave spawning did not finish in time")
 		get_tree().quit(1)
 		return
-	if game._count_faction(&"enemy") != 100 or game.director.generals.size() != 2:
-		push_error("Enemy waves must field exactly 100 units across their commanders")
+	if game._count_faction(&"enemy") != 50 or game.director.generals.size() != 2:
+		push_error("Enemy waves must field exactly 50 units across their commanders")
 		get_tree().quit(1)
 		return
 	var total_general_army := 0
 	for general in game.director.generals:
 		var general_army_count := _count_general_troops(game, general)
-		if general_army_count != 49:
-			push_error("Enemy troops must be distributed across the commanders: %s has %d soldiers, expected 49" % [
+		if general_army_count != 24:
+			push_error("Enemy troops must be distributed across the commanders: %s has %d soldiers, expected 24" % [
 					general.display_name, general_army_count])
 			get_tree().quit(1)
 			return
 		total_general_army += general_army_count
-	if total_general_army != 98:
-		push_error("Enemy armies must exclude the two commanders from the 100-unit limit")
+	if total_general_army != 48:
+		push_error("Enemy armies must exclude the two commanders from the 50-unit limit")
 		get_tree().quit(1)
 		return
 	await get_tree().process_frame
@@ -232,7 +232,7 @@ func _verify_initial_deployment(game: Node) -> void:
 		push_error("Restarting map rendering must restore fog until deployment ends")
 		get_tree().quit(1)
 		return
-	print("Deployment, 100-enemy waves, campaign timing, and map reveal tests passed")
+	print("Deployment, 50-enemy waves, campaign timing, and map reveal tests passed")
 	get_tree().quit(0)
 
 
@@ -253,13 +253,13 @@ func _has_square_formation(game: Node, kind: StringName) -> bool:
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender" and unit.unit_kind == kind:
 			positions.append(unit.global_position)
-	if positions.size() != 50:
+	if positions.size() != 25:
 		return false
 	var bounds := Rect2(positions[0], Vector2.ZERO)
 	for position in positions:
 		bounds = bounds.expand(position)
-	return bounds.size.x >= 130.0 and bounds.size.x <= 160.0 \
-			and bounds.size.y >= 120.0 and bounds.size.y <= 160.0
+	return bounds.size.x >= 80.0 and bounds.size.x <= 110.0 \
+			and bounds.size.y >= 80.0 and bounds.size.y <= 110.0
 
 
 func _count_general_troops(game: Node, general: Node) -> int:

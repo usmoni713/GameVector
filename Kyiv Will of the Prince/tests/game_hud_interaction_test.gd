@@ -5,6 +5,20 @@ func _ready() -> void:
 	var game_scene := load("res://scenes/main.tscn") as PackedScene
 	var game := game_scene.instantiate()
 	add_child(game)
+	var loading_layer := game.get("loading_layer") as CanvasLayer
+	var loading_panel: PanelContainer
+	var loading_bar: ProgressBar
+	if loading_layer != null:
+		loading_panel = loading_layer.get_node_or_null(
+				"Center/LoadingPanel") as PanelContainer
+		loading_bar = loading_layer.get_node_or_null(
+				"Center/LoadingPanel/Layout/Progress") as ProgressBar
+	if loading_panel == null or loading_bar == null \
+			or not (loading_panel.get_theme_stylebox("panel") is StyleBoxTexture) \
+			or not (loading_bar.get_theme_stylebox("background") is StyleBoxTexture) \
+			or not (loading_bar.get_theme_stylebox("fill") is StyleBoxTexture):
+		_fail("The game loading screen must use the shared pixel-art frame and progress bar")
+		return
 	var initialized := false
 	for _frame in 180:
 		if bool(game.get("initialization_complete")):
