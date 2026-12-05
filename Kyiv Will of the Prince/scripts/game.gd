@@ -642,20 +642,29 @@ func start_siege() -> void:
 	if current_phase == &"siege":
 		status_label.text = "Осада уже идёт"
 		return
+	if course_manager != null and course_manager.has_pending_invasion() \
+			and course_manager.delayed_invasion_seconds > 0.0:
+		return
 	current_phase = &"siege"
 	wave += 1
 	build_time = 0.0
 	if course_manager != null:
 		course_manager.on_wave_started(wave)
 	var steppe_wave := campaign_mode and course_manager != null \
-			and course_manager.current_year >= 995 \
-			and course_manager.current_year <= 1008
+			and ((course_manager.current_year >= 995 \
+			and course_manager.current_year <= 1008) \
+			or course_manager.has_pending_invasion())
 	Sfx.music_for("siege", "", steppe_wave, wave, map_ambience)
 	Sfx.wave_start("pecheneg" if steppe_wave else "rus",
 			wave >= victory_wave_target)
 	status_label.text = "Волна %d началась!" % wave
 	if director != null:
-		director.launch_wave(wave)
+		var event_invasion: Dictionary = course_manager.take_pending_invasion() \
+				if course_manager != null else {}
+		if event_invasion.is_empty():
+			director.launch_wave(wave)
+		else:
+			director.launch_event_invasion(event_invasion.get("units", {}))
 	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
 	update_ui()
@@ -713,6 +722,10 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 		return null
 	unit.configure(faction, kind)
 	unit.game_ref = self
+	if faction == &"defender" and course_manager != null \
+			and course_manager.enabled and kind in [&"archer", &"crossbow", &"horse_archer"]:
+		unit.wall_archer_range_mult = course_manager.get_modifier(
+				"wall_archer_range_mult")
 	if faction == &"enemy" and course_manager != null and course_manager.enabled \
 			and kind in [&"enemy_cav", &"enemy_champion", &"enemy_general"]:
 		unit.course_speed_mult = course_manager.get_modifier("enemy_cavalry_speed_mult")
@@ -954,9 +967,13 @@ func apply_supply_buffs() -> void:
 	var marksmen_l := float(upgrade_levels.get("marksmen", 0))
 	var garrison_l := float(upgrade_levels.get("garrison", 0))
 	var spirit_l := float(upgrade_levels.get("spirit", 0))
+	var wall_archer_range := float(course_modifiers.get("wall_archer_range_mult", 1.0))
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if not unit is BattleUnit or not is_instance_valid(unit):
 			continue
+		unit.wall_archer_range_mult = wall_archer_range \
+				if unit.faction == &"defender" and unit.unit_kind in [
+					&"archer", &"crossbow", &"horse_archer"] else 1.0
 		unit.course_speed_mult = enemy_cavalry_speed \
 				if unit.faction == &"enemy" and unit.unit_kind in [
 					&"enemy_cav", &"enemy_champion", &"enemy_general"] else 1.0

@@ -75,6 +75,8 @@ var population_loss_days: float = 0.0
 var plague_duration_days: float = 0.0
 var poludye_check_timer: float = 675.0
 var poludye_triggered: bool = false
+var delayed_invasion_seconds: float = 0.0
+var pending_invasion: Dictionary = {}
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -94,8 +96,12 @@ var previous_pause_state := false
 func _process(delta: float) -> void:
 	if not enabled or game == null:
 		return
-	if bool(game.get("paused")) or bool(game.get("paused_by_menu")):
+	if get_tree().paused or bool(game.get("paused")) or bool(game.get("paused_by_menu")):
 		return
+	if not pending_invasion.is_empty():
+		delayed_invasion_seconds = maxf(0.0, delayed_invasion_seconds - delta)
+		if delayed_invasion_seconds <= 0.0 and game.current_phase == &"build":
+			game.start_siege()
 	drought_check_timer -= delta
 	if drought_check_timer <= 0.0:
 		drought_check_timer = 30.0
@@ -265,6 +271,8 @@ func begin_campaign() -> void:
 	plague_duration_days = 0.0
 	poludye_check_timer = 675.0
 	poludye_triggered = false
+	delayed_invasion_seconds = 0.0
+	pending_invasion.clear()
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -301,6 +309,8 @@ func get_save_data() -> Dictionary:
 		"population_loss_days": population_loss_days,
 		"plague_duration_days": plague_duration_days,
 		"poludye_triggered": poludye_triggered,
+		"delayed_invasion_seconds": delayed_invasion_seconds,
+		"pending_invasion": pending_invasion.duplicate(true),
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -334,6 +344,8 @@ func load_save_data(data: Dictionary) -> void:
 	population_loss_days = float(data.get("population_loss_days", 0.0))
 	plague_duration_days = float(data.get("plague_duration_days", 0.0))
 	poludye_triggered = bool(data.get("poludye_triggered", false))
+	delayed_invasion_seconds = float(data.get("delayed_invasion_seconds", 0.0))
+	pending_invasion = data.get("pending_invasion", {}).duplicate(true)
 	if bridge_repair_days > 0.0 and game.world_map != null:
 		game.world_map.set_temporary_bridges_closed(true)
 	event_queue = data.get("event_queue", []).duplicate(true)
@@ -584,6 +596,12 @@ func on_wave_cleared(wave_number: int) -> void:
 			current_year = next_year
 			flags["final_year"] = true
 		_queue_events_for_year(next_year)
+		if wave_number >= 2 and not bool(flags.get("steppe_raid_triggered", false)):
+			flags["steppe_raid_triggered"] = true
+			queue_event("steppe_raid")
+	if bool(flags.get("steppe_refugees_reward_pending", false)):
+		flags["steppe_refugees_reward_pending"] = false
+		_apply_effects([{"type":"modifier","id":"global_resource_mult","value":1.15}])
 	game.apply_supply_buffs()
 	game.update_ui()
 
@@ -905,6 +923,33 @@ func _apply_effects(effect_list: Array) -> void:
 			"add_loyalty":
 				flags["sons_loyalty"] = int(flags.get("sons_loyalty", 50)) \
 						+ int(effect.get("value", 0))
+			"loyalty":
+				flags["local_loyalty"] = clampi(
+						int(flags.get("local_loyalty", 100))
+						+ int(effect.get("value", 0)), 0, 100)
+			"garrison_archers_on_walls":
+				_garrison_archers_on_walls()
+			"set_gate":
+				var gate_should_be_open := bool(effect.get("open", true))
+				if bool(game.get("gate_open")) != gate_should_be_open:
+					game.toggle_gate()
+			"delayed_invasion":
+				if not pending_invasion.is_empty():
+					push_error("A political event invasion is already pending")
+					continue
+				var invasion_delay := float(effect.get("delay", 0.0))
+				var invasion_faction := str(effect.get("faction", ""))
+				var invasion_units: Dictionary = effect.get("units", {})
+				if invasion_delay <= 0.0 or invasion_faction != "pecheneg" \
+						or game.current_phase != &"build" \
+						or invasion_units.is_empty():
+					push_error("Invalid delayed invasion configuration or game phase")
+					continue
+				pending_invasion = {
+					"faction": invasion_faction,
+					"units": invasion_units.duplicate(true),
+				}
+				delayed_invasion_seconds = invasion_delay
 			"modifier":
 				var modifier_id := str(effect.get("id", ""))
 				if not modifier_id.is_empty():
@@ -962,6 +1007,31 @@ func _spawn_squad(unit_id: String, count: int) -> void:
 		var offset := Vector2(game.rng.randf_range(-48.0, 48.0),
 				game.rng.randf_range(-32.0, 32.0))
 		game.spawn_unit(StringName(unit_id), &"defender", center + offset)
+
+
+func _garrison_archers_on_walls() -> void:
+	var archers: Array[BattleUnit] = []
+	for unit in game.get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and is_instance_valid(unit) \
+				and unit.faction == &"defender" \
+				and unit.unit_kind in [&"archer", &"crossbow"]:
+			archers.append(unit)
+	var points := game.wall_garrison_points(archers.size())
+	for index in archers.size():
+		archers[index].issue_wall_order(points[index])
+
+
+func has_pending_invasion() -> bool:
+	return not pending_invasion.is_empty()
+
+
+func take_pending_invasion() -> Dictionary:
+	if delayed_invasion_seconds > 0.0 or pending_invasion.is_empty():
+		return {}
+	var invasion := pending_invasion
+	pending_invasion = {}
+	delayed_invasion_seconds = 0.0
+	return invasion
 
 
 func _add_modifier(target: Dictionary, modifier_id: String, value: float) -> void:

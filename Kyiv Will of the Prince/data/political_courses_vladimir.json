@@ -134,8 +134,8 @@
       "title":"Дым на горизонте: Набег степняков!","year":0,"icon":"icon/battle","image":"steppe_raid",
       "text":"Из степной пыли вырвалась конница с факелами и луками. Пригородные деревни в огне, беженцы бегут под защиту крепостных стен, а дозорный на башне уже трубит тревогу!",
       "options":[
-        {"id":"open_gates_refugees","label":"Открыть ворота для беженцев и принять бой","effects":[{"type":"temporary_modifier","id":"resource_gather_speed","value":1.15,"days":7},{"type":"delayed_invasion","delay":30.0,"faction":"pecheneg","units":{"pecheneg_raider":14,"pecheneg_horse_archer":8},"effects_after":[]}]},
-        {"id":"seal_gates_manning","label":"Запереть ворота и занять стены заранее","effects":[{"type":"loyalty","value":-5},{"type":"temporary_modifier","id":"wall_archer_range_mult","value":1.15,"days":1},{"type":"delayed_invasion","delay":30.0,"faction":"pecheneg","units":{"pecheneg_raider":14,"pecheneg_horse_archer":8},"effects_after":[{"type":"garrison_archers_on_walls"}]}]}
+        {"id":"open_gates_refugees","label":"Открыть ворота для беженцев и принять бой","effects":[{"type":"set_gate","open":true},{"type":"set_flag","id":"steppe_refugees_reward_pending","value":true},{"type":"delayed_invasion","delay":30.0,"faction":"pecheneg","units":{"pecheneg_raider":14,"pecheneg_horse_archer":8}}]},
+        {"id":"seal_gates_manning","label":"Запереть ворота и занять стены заранее","effects":[{"type":"set_gate","open":false},{"type":"loyalty","value":-5},{"type":"garrison_archers_on_walls"},{"type":"temporary_modifier","id":"wall_archer_range_mult","value":1.15,"days":7},{"type":"delayed_invasion","delay":30.0,"faction":"pecheneg","units":{"pecheneg_raider":14,"pecheneg_horse_archer":8}}]}
       ]
     },
     "berestovo": {

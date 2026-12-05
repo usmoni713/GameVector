@@ -163,6 +163,7 @@ var cached_separation := Vector2.ZERO
 var nearby_units_buffer: Array = []
 ## Модификатор скорости атаки (прокачка «Боевой дух»).
 var cooldown_mult := 1.0
+var wall_archer_range_mult := 1.0
 var target_scan_timer := 0.0
 ## ---------- Процедурная анимация (спрайты однослойные) ----------
 var anim_last_pos := Vector2.ZERO
@@ -268,6 +269,7 @@ func _reset_runtime_state() -> void:
 	morale_mult = 1.0
 	damage_mult = 1.0
 	extra_block = 0.0
+	wall_archer_range_mult = 1.0
 	is_general_banner = false
 	form_speed_mult = 1.0
 	course_speed_mult = 1.0
@@ -1334,7 +1336,10 @@ func _can_move_without_crossing(destination: Vector2) -> bool:
 
 
 func effective_range() -> float:
-	return attack_range * (1.3 if on_wall else 1.0)
+	var range_multiplier := 1.3 if on_wall else 1.0
+	if on_wall and faction == &"defender" and _is_ranged_kind(unit_kind):
+		range_multiplier *= wall_archer_range_mult
+	return attack_range * range_multiplier
 
 
 func _point_on_wall(point: Vector2) -> bool:

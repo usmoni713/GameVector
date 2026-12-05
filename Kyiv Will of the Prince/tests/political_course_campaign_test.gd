@@ -19,9 +19,23 @@ class FakePoliticalGame:
 	var world_map = null
 	var resources := {"gold": 300, "food": 400, "wood": 200}
 	var elapsed_time := 0.0
+	var siege_start_count := 0
+	var gate_open := true
 
 	func update_ui() -> void:
 		pass
+
+	func apply_supply_buffs() -> void:
+		pass
+
+	func start_siege() -> void:
+		siege_start_count += 1
+
+	func toggle_gate() -> void:
+		gate_open = not gate_open
+
+	func wall_garrison_points(_count: int) -> Array[Vector2]:
+		return []
 
 
 func _ready() -> void:
@@ -185,6 +199,25 @@ func _ready() -> void:
 		push_error("Poludye recruits historical event must be registered")
 		get_tree().quit(1)
 		return
+	if not manager.events.has("steppe_raid"):
+		push_error("The steppe raid historical event must be registered")
+		get_tree().quit(1)
+		return
+	manager.active_course_id = ""
+	manager._apply_effects(_effects_for(
+			manager, "steppe_raid", "open_gates_refugees"))
+	if not fake_game.gate_open:
+		push_error("Opening the gates must leave the gate open")
+		get_tree().quit(1)
+		return
+	manager.on_wave_cleared(2)
+	if not manager.event_queue.has("steppe_raid") \
+			or not bool(manager.flags.get("steppe_raid_triggered", false)) \
+			or bool(manager.flags.get("steppe_refugees_reward_pending", true)) \
+			or not is_equal_approx(manager.get_modifiers()["global_resource_mult"], 1.15):
+		push_error("The raid must trigger before the next wave and reward refugees after victory")
+		get_tree().quit(1)
+		return
 	manager.trigger_successful_excursion()
 	if not manager.poludye_triggered \
 			or not manager.event_queue.has("poludye_recruits"):
@@ -210,8 +243,42 @@ func _ready() -> void:
 		push_error("Starting a course must deduct one OPK and activate the selected focus")
 		get_tree().quit(1)
 		return
+	manager._apply_effects(_effects_for(
+			manager, "steppe_raid", "seal_gates_manning"))
+	if fake_game.gate_open or int(manager.flags.get("local_loyalty", 100)) != 95 \
+			or not is_equal_approx(manager.delayed_invasion_seconds, 30.0) \
+			or not is_equal_approx(manager.get_modifiers()["wall_archer_range_mult"], 1.15):
+		push_error("Steppe raid choice must lower loyalty, garrison walls and schedule an invasion")
+		get_tree().quit(1)
+		return
+	manager.drought_check_timer = 1000.0
+	manager.trade_check_timer = 1000.0
+	manager.plague_check_timer = 1000.0
+	manager.poludye_check_timer = 1000.0
+	get_tree().paused = true
+	manager._process(30.0)
+	get_tree().paused = false
+	if fake_game.siege_start_count != 0 \
+			or not is_equal_approx(manager.delayed_invasion_seconds, 30.0):
+		push_error("Steppe invasion delay must pause while the event window is open")
+		get_tree().quit(1)
+		return
+	manager._process(29.0)
+	if fake_game.siege_start_count != 0:
+		push_error("Steppe invasion must not launch before the 30-second delay")
+		get_tree().quit(1)
+		return
+	manager._process(1.0)
+	var pending_invasion := manager.take_pending_invasion()
+	var invasion_units: Dictionary = pending_invasion.get("units", {})
+	if fake_game.siege_start_count != 1 \
+			or int(invasion_units.get("pecheneg_raider", 0)) != 14 \
+			or int(invasion_units.get("pecheneg_horse_archer", 0)) != 8:
+		push_error("Steppe invasion must launch once with its configured unit composition")
+		get_tree().quit(1)
+		return
 
-	print("Political course event chain and morale modifiers passed")
+	print("Political course event chain, modifiers, and steppe invasion passed")
 	get_tree().quit(0)
 
 

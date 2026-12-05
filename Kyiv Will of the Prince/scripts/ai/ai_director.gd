@@ -235,6 +235,41 @@ func launch_wave(wave: int) -> void:
 
 	_spawn_wave_batch()
 
+
+func launch_event_invasion(units_by_id: Dictionary) -> void:
+	current_wave = game.wave
+	wave_active = true
+	wave_spawn_queue.clear()
+	wave_spawn_index = 0
+	var side := randi_range(0, 3)
+	var assault_point := _advance_point(side)
+	for unit_id in units_by_id:
+		var kind: StringName
+		match str(unit_id):
+			"pecheneg_raider":
+				kind = &"enemy_cav"
+			"pecheneg_horse_archer":
+				kind = &"horse_archer"
+			_:
+				push_error("Unknown political invasion unit: %s" % str(unit_id))
+				continue
+		var count := int(units_by_id[unit_id])
+		if count < 0:
+			push_error("Political invasion unit count cannot be negative")
+			continue
+		for _index in count:
+			wave_spawn_queue.append({
+				"general": null,
+				"kind": kind,
+				"position": _edge_point(side),
+				"rally_slot": assault_point,
+				"formation": "acies",
+				"veteran_mult": 1.0,
+				"assault_point": assault_point,
+			})
+	_spawn_wave_batch()
+
+
 func has_pending_wave_spawns() -> bool:
 	return wave_spawn_index < wave_spawn_queue.size()
 
@@ -245,15 +280,17 @@ func _spawn_wave_batch() -> void:
 		var spawn: Dictionary = wave_spawn_queue[wave_spawn_index]
 		wave_spawn_index += 1
 		spawned += 1
-		var general: AIGeneral = spawn["general"]
+		var general: AIGeneral = spawn.get("general") as AIGeneral
 		var unit: BattleUnit = game.spawn_unit(spawn["kind"], &"enemy", spawn["position"])
 		if unit == null:
 			continue
 		unit.max_hp *= float(spawn["veteran_mult"])
 		unit.hp = unit.max_hp
-		general.recruit(unit)
+		if general != null:
+			general.recruit(unit)
 		unit.ai_rally_point = spawn["rally_slot"]
 		unit.army_formation = str(spawn["formation"])
+		unit.ai_assault_point = spawn.get("assault_point", Vector2.ZERO)
 	if not has_pending_wave_spawns():
 		wave_spawn_queue.clear()
 		wave_spawn_index = 0
