@@ -43,6 +43,33 @@ const WAREHOUSE_SPRITES := [
 const WAREHOUSE_SIZE := Vector2i(5, 3)
 const WAREHOUSE_DOOR_X := 2
 const RESIDENTIAL_ROW_SPACING := 5
+## Ширина тропы — в клетках, отступ до домов — в мировых пикселях.
+const RESIDENTIAL_PATH_WIDTH_TILES := 2
+const RESIDENTIAL_PATH_MARGIN_PIXELS := 24.0
+const MIN_HOUSE_SPACING := 1
+const COMPOUND_HOUSE_CHANCE := 0.22
+## Вес определяет относительную частоту появления соответствующей крыши.
+const RESIDENTIAL_ROOF_WEIGHTS := {
+	"house_diamond_1x": 4,
+	"house_chamfer_1x": 3,
+	"house_diagonal_fwd_1x": 2,
+	"house_diagonal_back_1x": 2,
+}
+const RESIDENTIAL_ROOF_ADDONS := [
+	"L_corner_ES", "L_corner_NE", "L_corner_SW", "L_corner_WN",
+	"T_junction_open_E", "T_junction_open_N", "T_junction_open_S",
+	"T_junction_open_W", "cross_junction",
+]
+const RESIDENTIAL_ROOF_PROPS := [
+	"prop_chimney", "prop_dormer", "prop_vent_turret",
+]
+const RESIDENTIAL_SPRITE_SIZES := {
+	"house_diamond_1x": Vector2i(256, 256),
+	"house_chamfer_1x": Vector2i(448, 256),
+	"house_diagonal_fwd_1x": Vector2i(320, 320),
+	"house_diagonal_back_1x": Vector2i(320, 320),
+	"roof_modules_new_1x": Vector2i(256, 192),
+}
 const RESIDENTIAL_HOUSES := [
 	{"shape": "hut", "w": 2, "h": 2, "door_x": 1, "weight": 6},
 	{"shape": "house_3x2", "w": 3, "h": 2, "door_x": 1, "weight": 4},
@@ -347,18 +374,25 @@ func _wall_edge_inward_direction(map: WorldMap, edge_index: int) -> Vector2:
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,
 		occupied: Array[Rect2i], wall_clearance: Dictionary,
 		zones: Array[Dictionary]) -> void:
+	_generate_residential_paths(map, zones, wall_clearance)
 	var candidates_by_row: Dictionary = {}
 	for house in RESIDENTIAL_HOUSES:
 		var width: int = house["w"]
 		var height: int = house["h"]
 		for zone_data: Dictionary in zones:
 			var zone_bounds: Rect2i = zone_data["bounds"]
-			for y in range(zone_bounds.position.y, zone_bounds.end.y - height + 1):
-				for x in range(zone_bounds.position.x, zone_bounds.end.x - width + 1):
+			var inset := ceili(RESIDENTIAL_PATH_MARGIN_PIXELS / WorldMap.TILE_SIZE)
+			var building_area := Rect2i(
+					zone_bounds.position + Vector2i.ONE * inset,
+					zone_bounds.size - Vector2i.ONE * inset * 2)
+			for y in range(building_area.position.y,
+					building_area.end.y - height + 1):
+				for x in range(building_area.position.x,
+						building_area.end.x - width + 1):
 					var cell := Vector2i(x, y)
 					var footprint_bounds := Rect2i(cell, Vector2i(width, height))
 					var door := Vector2i(x + int(house["door_x"]), y + height)
-					if not zone_bounds.encloses(footprint_bounds) \
+					if not building_area.encloses(footprint_bounds) \
 							or not map.castle_contains_cell(door):
 						continue
 					var clear := true
@@ -437,7 +471,8 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 				var house: Dictionary = candidate["house"]
 				var width: int = house["w"]
 				var height: int = house["h"]
-				var reserved_footprint := Rect2i(cell, Vector2i(width, height)).grow(1)
+				var reserved_footprint := Rect2i(cell,
+						Vector2i(width, height)).grow(MIN_HOUSE_SPACING)
 				var overlaps := false
 				for reserved in occupied:
 					if reserved_footprint.intersects(reserved):
@@ -448,12 +483,61 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 				var kind := "house_a" if random.randf() < 0.5 else "house_b"
 				var roof: String = RESIDENTIAL_ROOFS[random.randi_range(
 						0, RESIDENTIAL_ROOFS.size() - 1)]
+				var compound := random.randf() < COMPOUND_HOUSE_CHANCE
+				var roof_sprite := "roof_modules_new_1x" if compound \
+						else _pick_residential_roof(random)
+				if not RESIDENTIAL_SPRITE_SIZES.has(roof_sprite):
+					push_error("CastleGenerator: unknown residential roof %s" % roof_sprite)
+					continue
+				var roof_module_index := random.randi_range(0, 2) if compound else -1
+				var roof_addon := RESIDENTIAL_ROOF_ADDONS[random.randi_range(
+						0, RESIDENTIAL_ROOF_ADDONS.size() - 1)] if compound else ""
+				var roof_addon_anchor := Vector2i(
+						random.randi_range(0, 1), random.randi_range(0, 1))
+				var roof_prop := RESIDENTIAL_ROOF_PROPS[random.randi_range(
+						0, RESIDENTIAL_ROOF_PROPS.size() - 1)] \
+						if random.randf() < 0.45 else ""
+				var roof_prop_anchor := Vector2i(
+						random.randi_range(0, 1), random.randi_range(0, 1))
+				var sprite_scale := random.randf_range(0.85, 1.25)
 				_add_house(map, cell, width, height, kind, roof,
-						door_cell, str(house["shape"]), str(candidate["zone_id"]))
+						door_cell, str(house["shape"]), str(candidate["zone_id"]),
+						roof_sprite, roof_module_index, roof_addon,
+						roof_addon_anchor, roof_prop, roof_prop_anchor, sprite_scale)
 				occupied.append(Rect2i(cell, Vector2i(width, height)))
-				next_allowed_x = cell.x + width + 1
+				next_allowed_x = cell.x + width + MIN_HOUSE_SPACING
 				placed += 1
 				break
+
+
+func _generate_residential_paths(map: WorldMap, zones: Array[Dictionary],
+		wall_clearance: Dictionary) -> void:
+	for zone_data: Dictionary in zones:
+		var bounds: Rect2i = zone_data["bounds"]
+		var path_bounds := bounds.grow(RESIDENTIAL_PATH_WIDTH_TILES)
+		for y in range(path_bounds.position.y, path_bounds.end.y):
+			for x in range(path_bounds.position.x, path_bounds.end.x):
+				var cell := Vector2i(x, y)
+				if bounds.has_point(cell) or wall_clearance.has(cell):
+					continue
+				if _set_castle_road(map, cell):
+					map.castle_road_cells[cell] = true
+
+
+func _pick_residential_roof(random: RandomNumberGenerator) -> String:
+	var total_weight := 0
+	for weight_value in RESIDENTIAL_ROOF_WEIGHTS.values():
+		total_weight += int(weight_value)
+	if total_weight <= 0:
+		push_error("CastleGenerator: residential roof weights must be positive")
+		return ""
+	var roll := random.randi_range(1, total_weight)
+	for sprite_key in RESIDENTIAL_ROOF_WEIGHTS:
+		roll -= int(RESIDENTIAL_ROOF_WEIGHTS[sprite_key])
+		if roll <= 0:
+			return str(sprite_key)
+	push_error("CastleGenerator: residential roof weights have no selectable sprite")
+	return ""
 
 
 func _connect_house_doors_to_roads(map: WorldMap,
@@ -718,10 +802,21 @@ func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 
 func _add_house(map: WorldMap, cell: Vector2i, width: int, height: int,
 		kind: String, roof: String, door_cell: Vector2i, sprite_shape: String,
-		zone_id: String) -> void:
+		zone_id: String, roof_sprite: String, roof_module_index: int,
+		roof_addon: String, roof_addon_anchor: Vector2i, roof_prop: String,
+		roof_prop_anchor: Vector2i, sprite_scale: float) -> void:
 	for dy in height:
 		for dx in width:
 			map.set_tile(cell.x + dx, cell.y + dy, WorldMap.Tile.BUILDING)
+	var footprint_size := Vector2(width, height) * WorldMap.TILE_SIZE
+	var source_size := Vector2(RESIDENTIAL_SPRITE_SIZES[roof_sprite])
+	var fit_scale := minf(footprint_size.x / source_size.x,
+			footprint_size.y / source_size.y)
+	var visual_size := source_size * fit_scale * sprite_scale
+	var visual_bounds := Rect2(
+			Vector2(cell) * WorldMap.TILE_SIZE
+					+ (footprint_size - visual_size) * 0.5,
+			visual_size)
 	var building := {
 		"kind": kind,
 		"cell": cell,
@@ -734,6 +829,14 @@ func _add_house(map: WorldMap, cell: Vector2i, width: int, height: int,
 		"residence": true,
 		"door_cell": door_cell,
 		"sprite_shape": sprite_shape,
+		"roof_sprite": roof_sprite,
+		"roof_module_index": roof_module_index,
+		"roof_addon": roof_addon,
+		"roof_addon_anchor": roof_addon_anchor,
+		"roof_prop": roof_prop,
+		"roof_prop_anchor": roof_prop_anchor,
+		"sprite_scale": sprite_scale,
+		"visual_bounds": visual_bounds,
 	}
 	map.buildings.append(building)
 

@@ -305,7 +305,12 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var warehouse_count := 0
 	var warehouse_sprites: Dictionary = {}
 	var houses_per_row: Dictionary = {}
+	var residential_zone_bounds: Dictionary = {}
 	var all_castle_walls: Array[Vector2i] = []
+	for district: Dictionary in map.castle_districts:
+		if str(district.get("kind", "")) == "residential":
+			residential_zone_bounds[str(district.get("id", ""))] = \
+					district.get("bounds", Rect2i())
 	for y in map.rows:
 		for x in map.columns:
 			if map.get_tile(x, y) == WorldMap.Tile.WALL:
@@ -345,28 +350,50 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			var house_row_cell: Vector2i = building["cell"]
 			var row_y: int = house_row_cell.y
 			houses_per_row[row_y] = int(houses_per_row.get(row_y, 0)) + 1
-			var sprite_key := "house/%s/%s" % [
-				str(building.get("sprite_shape", "")), str(building.get("roof", ""))]
-			if not atlas_frames.has(sprite_key):
-				push_error("Castle house has no matching building-atlas sprite: %s" % sprite_key)
+			var roof_sprite := str(building.get("roof_sprite", ""))
+			var roof_module_index := int(building.get("roof_module_index", -1))
+			var roof_path := "res://assets_improved/pixel_native/structures/houses/%s.png" \
+					% roof_sprite
+			var sprite_scale := float(building.get("sprite_scale", 0.0))
+			if not FileAccess.file_exists(roof_path):
+				push_error("Castle house has no matching residential roof texture: %s" % roof_path)
 				return false
-			var sprite_data: Dictionary = atlas_frames[sprite_key]
-			var sprite_size: Array = sprite_data.get("size_tiles", [])
-			if sprite_size.size() != 2 or int(sprite_size[0]) != int(building["w"]) \
-					or int(sprite_size[1]) != int(building["h"]):
-				push_error("Castle house footprint does not match atlas sprite %s" % sprite_key)
+			if sprite_scale < 0.85 or sprite_scale > 1.25 \
+					or (roof_module_index >= 0 and roof_module_index > 2) \
+					or (roof_sprite == "roof_modules_new_1x" \
+							and roof_module_index < 0) \
+					or (roof_sprite != "roof_modules_new_1x" \
+							and roof_module_index != -1):
+				push_error("Castle house has invalid roof scale or module selection")
 				return false
-			var entrance: Array = sprite_data.get("entrance", [])
-			if entrance.size() != 2:
-				push_error("Castle house atlas sprite has no valid entrance: %s" % sprite_key)
+			var roof_addon := str(building.get("roof_addon", ""))
+			var roof_prop := str(building.get("roof_prop", ""))
+			if (not roof_addon.is_empty() and not FileAccess.file_exists(
+					"res://assets_improved/pixel_native/structures/houses/roof_tileset/%s.png"
+							% roof_addon)) \
+					or (not roof_prop.is_empty() and not FileAccess.file_exists(
+					"res://assets_improved/pixel_native/structures/houses/roof_tileset/%s.png"
+							% roof_prop)):
+				push_error("Castle house uses a missing roof-tileset component")
 				return false
-			var door_x: int = int(sprite_data.get("door_x", int(entrance[0] / 16)))
 			var house_cell: Vector2i = building["cell"]
-			var expected_door: Vector2i = house_cell + Vector2i(
-					door_x, int(building["h"]))
+			var zone_id := str(building.get("zone_id", ""))
+			if not residential_zone_bounds.has(zone_id):
+				push_error("Castle house has no residential district")
+				return false
+			var zone_bounds: Rect2i = residential_zone_bounds[zone_id]
+			var buffer_bounds := Rect2i(
+					zone_bounds.position + Vector2i.ONE,
+					zone_bounds.size - Vector2i.ONE * 2)
+			if not buffer_bounds.encloses(Rect2i(house_cell,
+					Vector2i(int(building["w"]), int(building["h"])))):
+				push_error("Castle house does not preserve the path-side grass margin")
+				return false
 			var door_cell: Vector2i = building["door_cell"]
-			if door_cell != expected_door:
-				push_error("Castle house doorway does not match atlas sprite %s" % sprite_key)
+			if door_cell.y != house_cell.y + int(building["h"]) \
+					or door_cell.x < house_cell.x \
+					or door_cell.x >= house_cell.x + int(building["w"]):
+				push_error("Castle house doorway is outside its footprint")
 				return false
 			if not map.is_cell_passable(door_cell, true):
 				push_error("Castle house at %s has blocked doorway %s (tile %d)" % [
@@ -378,6 +405,11 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 				return false
 			if not _road_reaches_gate(map, door_cell):
 				push_error("Castle house entrance is disconnected from the gate roads")
+				return false
+			var house_nav_cell := map.navigation_grid(map.to_world(house_cell))
+			if map.navigation_status_at(house_nav_cell) \
+					!= WorldMap.NavigationStatus.STRUCTURE:
+				push_error("Castle house footprint is not blocked in navigation")
 				return false
 		else:
 			special_buildings += 1
@@ -442,6 +474,8 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	if largest_row < 4:
 		push_error("Castle houses are not arranged in visible rows")
 		return false
+	if not _residential_path_rings_are_valid(map):
+		return false
 	var inside := map.castle_center_world()
 	var outside := map.to_world(Vector2i(map.castle_position.x, bounds.end.y + 2))
 	if not map.find_path_world(inside, outside, true).size() \
@@ -455,6 +489,33 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			or map.find_path_world(map.to_world(gatehouse_cell),
 					map.to_world(inner_courtyard_cell), false).size():
 		push_error("Both gate sets must open and close the passage through the inner gate")
+		return false
+	return true
+
+
+func _residential_path_rings_are_valid(map: WorldMap) -> bool:
+	var residential_districts := 0
+	for district: Dictionary in map.castle_districts:
+		if str(district.get("kind", "")) != "residential":
+			continue
+		residential_districts += 1
+		var bounds: Rect2i = district["bounds"]
+		var path_bounds := bounds.grow(CastleGenerator.RESIDENTIAL_PATH_WIDTH_TILES)
+		var has_path := false
+		for y in range(path_bounds.position.y, path_bounds.end.y):
+			for x in range(path_bounds.position.x, path_bounds.end.x):
+				var cell := Vector2i(x, y)
+				if not bounds.has_point(cell) \
+						and map.get_tile(x, y) == WorldMap.Tile.ROAD:
+					has_path = true
+					break
+			if has_path:
+				break
+		if not has_path:
+			push_error("Residential district has no surrounding trail")
+			return false
+	if residential_districts == 0:
+		push_error("Castle has no residential district")
 		return false
 	return true
 

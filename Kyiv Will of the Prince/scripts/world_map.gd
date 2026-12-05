@@ -767,6 +767,12 @@ func _ensure_navigation_status() -> void:
 					var index := row_offset + sub_x
 					_navigation_status[index] = status
 					_navigation_weight[index] = weight
+	for building: Dictionary in buildings:
+		if not bool(building.get("residence", false)):
+			continue
+		var visual_bounds: Variant = building.get("visual_bounds", Rect2())
+		if typeof(visual_bounds) == TYPE_RECT2:
+			_mark_navigation_rect(visual_bounds, NavigationStatus.STRUCTURE, size)
 	_rasterize_fortification_geometry(size)
 	for bridge_cell: Vector2i in temporarily_blocked_bridge_cells:
 		var nav_x := bridge_cell.x * NAV_CELLS_PER_TILE

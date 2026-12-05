@@ -7,6 +7,22 @@ extends Node2D
 
 const TILE_SIZE := 32.0
 const KIT_ROOT := "res://assets_improved/pixel_kit_v3/atlases"
+const RESIDENTIAL_HOUSE_ROOT := \
+		"res://assets_improved/pixel_native/structures/houses"
+const RESIDENTIAL_ROOF_TILESET_ROOT := \
+		"res://assets_improved/pixel_native/structures/houses/roof_tileset"
+const RESIDENTIAL_HOUSE_SPRITES := [
+	"house_diamond_1x",
+	"house_chamfer_1x",
+	"house_diagonal_fwd_1x",
+	"house_diagonal_back_1x",
+]
+const RESIDENTIAL_ROOF_TILESET_SPRITES := [
+	"L_corner_ES", "L_corner_NE", "L_corner_SW", "L_corner_WN",
+	"T_junction_open_E", "T_junction_open_N", "T_junction_open_S",
+	"T_junction_open_W", "cross_junction",
+	"prop_chimney", "prop_dormer", "prop_vent_turret",
+]
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CELL := 16
@@ -41,6 +57,9 @@ var climb_occupants: Dictionary = {}
 
 var frames: Dictionary = {}          # ключ кадра -> Rect2 (по всем атласам)
 var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
+var residential_roof_images: Dictionary = {}
+var residential_roof_modules: Array[Image] = []
+var residential_roof_tileset_images: Dictionary = {}
 var blob_lookup: Array = []          # маска 256 -> индекс 0..46
 var water_cells: Array[Vector2i] = []
 var water_blob_indices: Array[int] = []
@@ -52,6 +71,7 @@ var navigation_debug_enabled := false
 var navigation_debug_revision := -1
 var navigation_debug_gate_open := true
 var siege_ladder_material: ShaderMaterial
+var residential_roof_assets_loaded := false
 
 
 func setup(p_width: int, p_height: int) -> void:
@@ -192,6 +212,7 @@ func _load_atlases() -> void:
 			var f: Dictionary = atlas_frames[key].get("frame", {})
 			frames[str(key)] = Rect2(float(f.get("x", 0)), float(f.get("y", 0)),
 					float(f.get("w", 0)), float(f.get("h", 0)))
+	_load_residential_roof_assets()
 	var terrain_json := "%s/terrain.json" % KIT_ROOT
 	if FileAccess.file_exists(terrain_json):
 		var file := FileAccess.open(terrain_json, FileAccess.READ)
@@ -199,6 +220,55 @@ func _load_atlases() -> void:
 		file.close()
 		if typeof(parsed) == TYPE_DICTIONARY:
 			blob_lookup = parsed.get("meta", {}).get("blob", {}).get("lookup_256_to_index", [])
+
+
+func _load_residential_roof_assets() -> void:
+	if residential_roof_assets_loaded:
+		return
+	for sprite_key in RESIDENTIAL_HOUSE_SPRITES:
+		var image := _load_residential_roof_image("%s/%s.png" % [
+				RESIDENTIAL_HOUSE_ROOT, sprite_key])
+		if image == null:
+			return
+		residential_roof_images[sprite_key] = image
+	var modules := _load_residential_roof_image(
+			"%s/roof_modules_new_1x.png" % RESIDENTIAL_HOUSE_ROOT)
+	if modules == null:
+		return
+	if modules.get_width() != 768 or modules.get_height() != 192:
+		push_error("MapRenderer: неожиданный размер roof_modules_new_1x.png")
+		return
+	for module_index in 3:
+		residential_roof_modules.append(modules.get_region(Rect2i(
+				module_index * 256, 0, 256, 192)))
+	residential_roof_images["roof_modules_new_1x"] = modules
+	for sprite_key in RESIDENTIAL_ROOF_TILESET_SPRITES:
+		var image := _load_residential_roof_image("%s/%s.png" % [
+				RESIDENTIAL_ROOF_TILESET_ROOT, sprite_key])
+		if image == null:
+			return
+		residential_roof_tileset_images[sprite_key] = image
+	residential_roof_assets_loaded = true
+
+
+func _load_residential_roof_image(path: String) -> Image:
+	if not ResourceLoader.exists(path):
+		push_error("MapRenderer: отсутствует текстура жилого дома %s" % path)
+		return null
+	var texture := load(path) as Texture2D
+	if texture == null:
+		push_error("MapRenderer: не удалось загрузить текстуру жилого дома %s" % path)
+		return null
+	var image := texture.get_image()
+	if image == null:
+		push_error("MapRenderer: текстура жилого дома не содержит Image: %s" % path)
+		return null
+	if image.is_compressed():
+		var error := image.decompress()
+		if error != OK:
+			push_error("MapRenderer: не удалось распаковать текстуру жилого дома %s" % path)
+			return null
+	return image
 
 
 func _render_static() -> void:
@@ -567,7 +637,7 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 			var gate_tile: int = world_map.get_tile(x, y)
 			if gate_tile == WorldMap.Tile.GATE and not player_gates.has(Vector2i(x, y)):
 				_blit_key(img, structures_img, "gate_palisade/open", Vector2i(x * CELL, y * CELL))
-	# Все замковые здания используют готовые спрайты атласа buildings.
+	# Особые здания берутся из buildings, крыши жилых домов — из pixel_native.
 	for building in world_map.buildings:
 		_blit_building_sprite(img, buildings_img, building)
 
@@ -583,21 +653,84 @@ func _tower_render_offset(cell: Vector2i, outer_wall_cells: Dictionary) -> Vecto
 
 func _blit_building_sprite(img: Image, buildings_img: Image,
 		building: Dictionary) -> void:
+	if bool(building.get("residence", false)):
+		_blit_residential_house(img, building)
+		return
 	if buildings_img == null:
 		push_error("MapRenderer: отсутствует атлас buildings")
 		return
 	var key := str(building.get("sprite_key", ""))
-	if key.is_empty() and bool(building.get("residence", false)):
-		key = "house/%s/%s" % [
-			str(building.get("sprite_shape", "")),
-			str(building.get("roof", "thatch")),
-		]
 	if not frames.has(key):
 		push_error("MapRenderer: в атласе buildings нет спрайта для здания %s: %s" % [
 				str(building.get("kind", "unknown")), key])
 		return
 	var cell: Vector2i = building["cell"]
 	_safe_blit(img, buildings_img, frames[key], Vector2i(cell.x * CELL, cell.y * CELL))
+
+
+func _blit_residential_house(img: Image, building: Dictionary) -> void:
+	var roof_sprite := str(building.get("roof_sprite", ""))
+	var module_index := int(building.get("roof_module_index", -1))
+	var source: Image
+	if module_index >= 0:
+		if module_index >= residential_roof_modules.size():
+			push_error("MapRenderer: неверный индекс модуля крыши: %d" % module_index)
+			return
+		source = residential_roof_modules[module_index]
+	else:
+		source = residential_roof_images.get(roof_sprite) as Image
+	if source == null:
+		push_error("MapRenderer: отсутствует текстура жилого дома %s" % roof_sprite)
+		return
+	var cell: Vector2i = building["cell"]
+	var footprint := Vector2i(int(building["w"]), int(building["h"])) * CELL
+	var sprite_scale := float(building.get("sprite_scale", 1.0))
+	if sprite_scale <= 0.0:
+		push_error("MapRenderer: неверный масштаб жилого дома %s" % roof_sprite)
+		return
+	var fit_scale := minf(footprint.x / float(source.get_width()),
+			footprint.y / float(source.get_height()))
+	var draw_size := Vector2i(
+			maxi(1, roundi(source.get_width() * fit_scale * sprite_scale)),
+			maxi(1, roundi(source.get_height() * fit_scale * sprite_scale)))
+	var destination := Vector2i(cell.x * CELL, cell.y * CELL) \
+			+ (footprint - draw_size) / 2
+	var resized := source.duplicate() as Image
+	resized.resize(draw_size.x, draw_size.y, Image.INTERPOLATE_NEAREST)
+	_safe_blit_image(img, resized, destination)
+	var addon_key := str(building.get("roof_addon", ""))
+	if not addon_key.is_empty():
+		var addon := residential_roof_tileset_images.get(addon_key) as Image
+		if addon == null:
+			push_error("MapRenderer: отсутствует модуль крыши %s" % addon_key)
+			return
+		var addon_size := mini(CELL, maxi(1,
+				floori(float(mini(draw_size.x, draw_size.y)) * 0.5)))
+		var resized_addon := addon.duplicate() as Image
+		resized_addon.resize(addon_size, addon_size, Image.INTERPOLATE_NEAREST)
+		var anchor: Vector2i = building.get("roof_addon_anchor", Vector2i.ZERO)
+		_safe_blit_image(img, resized_addon, _house_detail_position(
+				destination, draw_size, Vector2i(addon_size, addon_size), anchor))
+	var prop_key := str(building.get("roof_prop", ""))
+	if not prop_key.is_empty():
+		var prop := residential_roof_tileset_images.get(prop_key) as Image
+		if prop == null:
+			push_error("MapRenderer: отсутствует декор крыши %s" % prop_key)
+			return
+		var prop_size := maxi(4, roundi(CELL * 0.55))
+		var resized_prop := prop.duplicate() as Image
+		resized_prop.resize(prop_size, prop_size, Image.INTERPOLATE_NEAREST)
+		var prop_anchor: Vector2i = building.get("roof_prop_anchor", Vector2i.ZERO)
+		_safe_blit_image(img, resized_prop, _house_detail_position(
+				destination, draw_size, Vector2i(prop_size, prop_size), prop_anchor))
+
+
+func _house_detail_position(origin: Vector2i, roof_size: Vector2i,
+		detail_size: Vector2i, anchor: Vector2i) -> Vector2i:
+	var available := roof_size - detail_size
+	return origin + Vector2i(
+			roundi(available.x * (0.35 if anchor.x == 0 else 0.65)),
+			roundi(available.y * (0.35 if anchor.y == 0 else 0.65)))
 
 
 func _blit_props(img: Image, props_img: Image, city_props_img: Image) -> void:
@@ -713,6 +846,18 @@ func _safe_blit(img: Image, src: Image, rect: Rect2, dst: Vector2i) -> void:
 	var clipped := Rect2i(src_rect.position + Vector2i(left - dst.x, top - dst.y),
 			Vector2i(right - left, bottom - top))
 	img.blend_rect(src, clipped, Vector2i(left, top))
+
+
+func _safe_blit_image(img: Image, source: Image, dst: Vector2i) -> void:
+	var left := maxi(dst.x, 0)
+	var top := maxi(dst.y, 0)
+	var right := mini(dst.x + source.get_width(), img.get_width())
+	var bottom := mini(dst.y + source.get_height(), img.get_height())
+	if right <= left or bottom <= top:
+		return
+	var source_rect := Rect2i(Vector2i(left - dst.x, top - dst.y),
+			Vector2i(right - left, bottom - top))
+	img.blend_rect(source, source_rect, Vector2i(left, top))
 
 
 ## ---------- Анимация воды ----------
