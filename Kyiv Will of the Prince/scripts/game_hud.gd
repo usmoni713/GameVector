@@ -37,6 +37,13 @@ var weapons_value_label: Label
 var routes_button: Button
 var course_status_panel: PanelContainer
 var course_status_label: Label
+var ruler_panel: PanelContainer
+var ruler_portrait: TextureRect
+var ruler_emblem: TextureRect
+var ruler_name_label: Label
+var ruler_title_label: Label
+var ruler_opk_label: Label
+var political_course_button: Button
 var phase_panel: PanelContainer
 var command_panel: PanelContainer
 var squad_panel: PanelContainer
@@ -231,7 +238,10 @@ func _build() -> void:
 	var hud_root := get_node("HUDRoot") as Control
 	hud_root.theme = pixel_theme
 	hud_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
+	main_margin.add_theme_constant_override("margin_left", 220)
 	resource_label = get_node("HUDRoot/MainMargin/MainLayout/ResourceSummary") as Label
+	_build_ruler_panel(hud_root)
 	_build_resource_panel(get_node("HUDRoot/MainMargin/MainLayout/ResourcePanel") as Container)
 	var course_status_path := (
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/CourseStatusPanel")
@@ -271,6 +281,78 @@ func _build() -> void:
 	_build_wave_display()
 	get_viewport().size_changed.connect(_layout_overlays)
 	_layout_overlays()
+
+
+func _build_ruler_panel(hud_root: Control) -> void:
+	ruler_panel = PanelContainer.new()
+	ruler_panel.name = "RulerPanel"
+	ruler_panel.theme = pixel_theme
+	_apply_hud_panel_style(ruler_panel)
+	ruler_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	ruler_panel.position = Vector2(12, 12)
+	ruler_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud_root.add_child(ruler_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	ruler_panel.add_child(margin)
+
+	var layout := HBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	margin.add_child(layout)
+
+	var portrait_container := Control.new()
+	portrait_container.custom_minimum_size = Vector2(64, 64)
+	layout.add_child(portrait_container)
+	ruler_portrait = TextureRect.new()
+	ruler_portrait.texture = PixelThemeScript.frame_texture(
+			&"icons", "portrait/heavy_cavalry")
+	ruler_portrait.position = Vector2.ZERO
+	ruler_portrait.size = Vector2(64, 64)
+	ruler_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ruler_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ruler_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_container.add_child(ruler_portrait)
+	ruler_emblem = TextureRect.new()
+	ruler_emblem.texture = PixelThemeScript.frame_texture(&"icons", "icon/crown")
+	ruler_emblem.position = Vector2(46, 46)
+	ruler_emblem.size = Vector2(18, 18)
+	ruler_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ruler_emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	ruler_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_container.add_child(ruler_emblem)
+
+	var text_layout := VBoxContainer.new()
+	text_layout.add_theme_constant_override("separation", 2)
+	layout.add_child(text_layout)
+	ruler_name_label = Label.new()
+	ruler_name_label.text = "Владимир Святой"
+	ruler_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	text_layout.add_child(ruler_name_label)
+	ruler_title_label = Label.new()
+	ruler_title_label.text = "Великий князь Киевский"
+	text_layout.add_child(ruler_title_label)
+	ruler_opk_label = Label.new()
+	ruler_opk_label.text = "0.0 ОПК"
+	ruler_opk_label.tooltip_text = "+0.1 ОПК / день"
+	text_layout.add_child(ruler_opk_label)
+	political_course_button = Button.new()
+	political_course_button.text = "Политические курсы"
+	political_course_button.tooltip_text = "Открыть дерево политических курсов"
+	political_course_button.pressed.connect(_open_political_course_window)
+	text_layout.add_child(political_course_button)
+
+
+func _open_political_course_window() -> void:
+	if game == null:
+		return
+	if game.get("course_window") != null:
+		game.course_window.open()
+	elif game.course_manager != null:
+		game.course_manager.game.hud.add_warning("Окно политических курсов ещё не готово")
 
 
 func _build_resource_panel(parent: Container) -> void:
@@ -387,9 +469,15 @@ func update_course_display() -> void:
 	var campaign_enabled: bool = game.course_manager != null \
 			and game.course_manager.enabled
 	course_status_panel.visible = campaign_enabled
+	if ruler_panel != null:
+		ruler_panel.visible = campaign_enabled
+	if political_course_button != null:
+		political_course_button.visible = campaign_enabled
 	if not campaign_enabled:
 		return
 	var course: PoliticalCourseManager = game.course_manager
+	ruler_opk_label.text = course.get_opk_text()
+	ruler_opk_label.tooltip_text = "+%.1f ОПК / день" % course.political_points_per_day
 	course_status_label.text = "Воля: %d   ·   Дружина: %d\nЗемля: %d   ·   Церковь: %d" % [
 		course.will, int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
 		int(course.axes.get("c", 0))]

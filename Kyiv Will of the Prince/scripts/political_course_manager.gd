@@ -20,6 +20,10 @@ const FAITH_FOCUS := {
 	"latin": ["VL1"]
 }
 
+const POLITICAL_DAY_SECONDS_FALLBACK := 45.0
+const POLITICAL_POINTS_PER_DAY_FALLBACK := 0.1
+const POLITICAL_COURSE_COST_FALLBACK := 1.0
+
 var game
 var enabled := false
 var course_data: Dictionary = {}
@@ -27,6 +31,11 @@ var branches: Array = []
 var focus: Dictionary = {}
 var events: Dictionary = {}
 var will := 0
+var political_points := 0.0
+var political_points_per_day := 0.1
+var political_course_cost := 1.0
+var political_day_seconds := 45.0
+var political_day_accumulator := 0.0
 var axes := {"d": 50, "z": 50, "c": 20}
 var active_course_id := ""
 var waves_remaining := 0
@@ -50,10 +59,30 @@ var active_event_id := ""
 var previous_pause_state := false
 
 
+func _process(delta: float) -> void:
+	if not enabled or game == null:
+		return
+	if bool(game.get("paused")) or bool(game.get("paused_by_menu")):
+		return
+	political_day_accumulator += delta
+	if political_day_accumulator < political_day_seconds:
+		return
+	political_day_accumulator = fmod(political_day_accumulator, political_day_seconds)
+	political_points = minf(99.9, political_points + political_points_per_day)
+	if game.has_method("update_ui"):
+		game.update_ui()
+
+
 func setup(game_node) -> void:
 	game = game_node
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	enabled = bool(game.campaign_mode)
+	political_points_per_day = GameConfigScript.runtime_float(
+			"political/points_per_day", POLITICAL_POINTS_PER_DAY_FALLBACK)
+	political_course_cost = GameConfigScript.runtime_float(
+			"political/course_cost", POLITICAL_COURSE_COST_FALLBACK)
+	political_day_seconds = GameConfigScript.runtime_float(
+			"political/day_seconds", POLITICAL_DAY_SECONDS_FALLBACK)
 	if not _load_course_data():
 		enabled = false
 		game.campaign_mode = false
@@ -86,6 +115,8 @@ func begin_campaign() -> void:
 	if event_layer != null:
 		event_layer.visible = false
 	will = 3
+	political_points = 0.0
+	political_day_accumulator = 0.0
 	axes = {"d": 50, "z": 50, "c": 20}
 	active_course_id = ""
 	waves_remaining = 0
@@ -108,6 +139,8 @@ func get_save_data() -> Dictionary:
 	return {
 		"enabled": enabled,
 		"will": will,
+		"political_points": political_points,
+		"political_day_accumulator": political_day_accumulator,
 		"axes": axes.duplicate(true),
 		"active_course_id": active_course_id,
 		"waves_remaining": waves_remaining,
@@ -127,6 +160,8 @@ func load_save_data(data: Dictionary) -> void:
 	if not enabled:
 		return
 	will = int(data.get("will", 3))
+	political_points = float(data.get("political_points", 0.0))
+	political_day_accumulator = float(data.get("political_day_accumulator", 0.0))
 	axes = data.get("axes", {"d": 50, "z": 50, "c": 20}).duplicate(true)
 	active_course_id = str(data.get("active_course_id", ""))
 	waves_remaining = int(data.get("waves_remaining", 0))
@@ -201,6 +236,28 @@ func get_node_state(node_id: String) -> String:
 	if not active_course_id.is_empty() or will < int(focus[node_id].get("cost", 0)):
 		return "locked"
 	if game.current_phase != &"build":
+		return "locked"
+	return "available"
+
+
+func get_opk_node_state(node_id: String) -> String:
+	if completed_focus.has(node_id):
+		return "completed"
+	if excluded_focus.has(node_id):
+		return "excluded"
+	if active_course_id == node_id:
+		return "active"
+	if not focus.has(node_id):
+		return "locked"
+	if int(focus[node_id].get("year", 0)) > get_available_year():
+		return "locked"
+	if not active_course_id.is_empty():
+		return "locked"
+	if game.current_phase != &"build":
+		return "locked"
+	if not _requirements_met(node_id):
+		return "locked"
+	if political_points + 0.0001 < political_course_cost:
 		return "locked"
 	return "available"
 
@@ -290,6 +347,28 @@ func start_course(node_id: String) -> bool:
 	game.hud.add_warning("Начат политический курс: %s" % str(node_data.get("name", node_id)))
 	game.update_ui()
 	return true
+
+
+func start_course_with_opk(node_id: String) -> bool:
+	if not enabled or not focus.has(node_id):
+		return false
+	if get_node_state(node_id) != "available":
+		return false
+	if political_points + 0.0001 < political_course_cost:
+		return false
+	political_points = maxf(0.0, political_points - political_course_cost)
+	active_course_id = node_id
+	waves_remaining = maxi(1, int(focus[node_id].get("waves", 1)))
+	_add_chronicle("%d — начат курс «%s» за ОПК." % [
+		get_available_year(), str(focus[node_id].get("name", node_id))])
+	game.hud.add_warning("Начат политический курс: %s (−1 ОПК)" %
+			str(focus[node_id].get("name", node_id)))
+	game.update_ui()
+	return true
+
+
+func get_opk_text() -> String:
+	return "%.1f ОПК" % political_points
 
 
 func has_affordable_course() -> bool:
