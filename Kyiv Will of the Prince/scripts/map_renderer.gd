@@ -553,25 +553,7 @@ func _blit_building_sprite(img: Image, buildings_img: Image,
 				str(building.get("kind", "unknown")), key])
 		return
 	var cell: Vector2i = building["cell"]
-	var frame: Rect2 = frames[key]
-	var building_width := maxi(1, int(building.get("w", 1)))
-	var building_height := maxi(1, int(building.get("h", 1)))
-	var source := buildings_img.get_region(Rect2i(
-			int(frame.position.x), int(frame.position.y),
-			int(frame.size.x), int(frame.size.y)))
-	var target_width := building_width * CELL
-	var target_height := building_height * CELL
-	var scale := minf(
-			float(target_width) / float(maxi(1, source.get_width())),
-			float(target_height) / float(maxi(1, source.get_height())))
-	var scaled_width := maxi(1, roundi(source.get_width() * scale))
-	var scaled_height := maxi(1, roundi(source.get_height() * scale))
-	if scaled_width != source.get_width() or scaled_height != source.get_height():
-		source.resize(scaled_width, scaled_height, Image.INTERPOLATE_NEAREST)
-	var origin := Vector2i(
-			cell.x * CELL + int((target_width - scaled_width) * 0.5),
-			(cell.y + building_height) * CELL - scaled_height)
-	img.blend_rect(source, Rect2i(Vector2i.ZERO, source.get_size()), origin)
+	_safe_blit(img, buildings_img, frames[key], Vector2i(cell.x * CELL, cell.y * CELL))
 
 
 func _blit_props(img: Image, props_img: Image, city_props_img: Image) -> void:
