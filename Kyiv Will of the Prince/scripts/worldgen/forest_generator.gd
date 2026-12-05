@@ -7,7 +7,8 @@ extends RefCounted
 ## на свободных тайлах.
 
 const PROTECTED := [
-	WorldMap.Tile.WATER, WorldMap.Tile.WALL, WorldMap.Tile.GATE,
+	WorldMap.Tile.WATER, WorldMap.Tile.SHALLOW_WATER, WorldMap.Tile.DEEP_WATER,
+	WorldMap.Tile.WALL, WorldMap.Tile.GATE,
 	WorldMap.Tile.COURTYARD, WorldMap.Tile.KEEP, WorldMap.Tile.ROAD,
 	WorldMap.Tile.BUILDING, WorldMap.Tile.PALISADE, WorldMap.Tile.FIELD,
 	WorldMap.Tile.SAND,
@@ -93,7 +94,8 @@ func _shore_forest(map: WorldMap, random: RandomNumberGenerator) -> void:
 				continue
 			var near_water := false
 			for offset in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
-				if map.get_tile(x + offset.x, y + offset.y) == WorldMap.Tile.WATER:
+				if WorldMap.is_water_tile(
+						map.get_tile(x + offset.x, y + offset.y)):
 					near_water = true
 					break
 			if near_water:

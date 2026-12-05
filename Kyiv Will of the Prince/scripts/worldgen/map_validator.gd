@@ -6,7 +6,7 @@ extends RefCounted
 ## Результат — map.validation_log.
 
 const BLOCKED := [
-	WorldMap.Tile.WATER, WorldMap.Tile.WALL, WorldMap.Tile.KEEP,
+	WorldMap.Tile.WATER, WorldMap.Tile.DEEP_WATER, WorldMap.Tile.WALL, WorldMap.Tile.KEEP,
 	WorldMap.Tile.BUILDING, WorldMap.Tile.PALISADE, WorldMap.Tile.FOREST,
 ]
 
@@ -93,8 +93,10 @@ func _ensure_south_passage(map: WorldMap) -> void:
 		var x := target.x
 		for y in range(target.y + 1, map.rows):
 			var tile: int = map.get_tile(x, y)
-			if tile == WorldMap.Tile.WATER:
-				map.set_tile(x, y, WorldMap.Tile.BRIDGE)
+			if WorldMap.is_water_tile(tile):
+				map.set_tile(x, y,
+						WorldMap.Tile.ROAD if tile == WorldMap.Tile.SHALLOW_WATER \
+								else WorldMap.Tile.BRIDGE)
 			elif tile not in [WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
 				map.set_tile(x, y, WorldMap.Tile.ROAD)
 		map.validation_log.append("Путь от южного края отсутствовал — прорублена дорога")
@@ -103,26 +105,19 @@ func _ensure_south_passage(map: WorldMap) -> void:
 ## Мосты: у каждой реки должна быть переправа рядом с дорогой (или отмечаем).
 func _check_bridges(map: WorldMap) -> void:
 	var missing := 0
-	for river in map.rivers:
+	var road_script: GDScript = load("res://scripts/worldgen/road_generator.gd")
+	var road_generator = road_script.new()
+	for river_index in map.rivers.size():
+		if river_index < map.river_depths.size() \
+				and map.river_depths[river_index] != RiverGenerator.Depth.DEEP:
+			continue
+		var river: Array = map.rivers[river_index]
 		if (river as Array).size() < 2:
 			continue
-		var has_crossing := false
-		for cell: Vector2i in river:
-			for offset in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
-				var n: Vector2i = cell + offset
-				if map.get_tile(n.x, n.y) == WorldMap.Tile.BRIDGE:
-					has_crossing = true
-					break
-			if has_crossing:
-				break
-		if not has_crossing:
-			# Строим мост в самой узкой части (первая клетка русла после истока).
-			var mid_index := int((river as Array).size() / 2.0)
-			var crossing: Vector2i = river[mid_index]
-			map.set_tile(crossing.x, crossing.y, WorldMap.Tile.BRIDGE)
+		if not road_generator.river_has_required_bridges(map, river):
 			missing += 1
 	if missing > 0:
-		map.validation_log.append("Рек без переправ: %d — поставлены мосты" % missing)
+		map.validation_log.append("Глубоких рек без моста после генерации дорог: %d" % missing)
 
 
 ## Проверка «утопленных» дворов: клетки двора должны быть сухими.
@@ -131,7 +126,8 @@ func _check_drownings(map: WorldMap) -> void:
 	for y in range(bounds.position.y, bounds.end.y):
 		for x in range(bounds.position.x, bounds.end.x):
 			var cell := Vector2i(x, y)
-			if map.castle_contains_cell(cell) and map.get_tile(x, y) == WorldMap.Tile.WATER:
+			if map.castle_contains_cell(cell) \
+					and WorldMap.is_water_tile(map.get_tile(x, y)):
 				map.set_tile(x, y, WorldMap.Tile.COURTYARD)
 				map.validation_log.append("Осушена вода во дворе замка: %s" % str(cell))
 

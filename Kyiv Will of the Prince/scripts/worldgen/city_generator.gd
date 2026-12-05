@@ -59,7 +59,8 @@ func _site_clear(map: WorldMap, center: Vector2i, half: int, kind: String) -> bo
 			if castle_clearance.has(Vector2i(x, y)):
 				return false
 			var tile: int = map.get_tile(x, y)
-			if tile in [WorldMap.Tile.WATER, WorldMap.Tile.WALL, WorldMap.Tile.GATE,
+			if WorldMap.is_water_tile(tile) or tile in [
+					WorldMap.Tile.WALL, WorldMap.Tile.GATE,
 					WorldMap.Tile.KEEP, WorldMap.Tile.COURTYARD, WorldMap.Tile.BUILDING,
 					WorldMap.Tile.ROAD]:
 				return false

@@ -716,20 +716,90 @@ func _water_generation_is_compact(world_map: WorldMap) -> bool:
 	var total_water_cells := 0
 	for y in world_map.rows:
 		for x in world_map.columns:
-			if world_map.get_tile(x, y) == WorldMap.Tile.WATER:
+			if WorldMap.is_water_tile(world_map.get_tile(x, y)):
 				total_water_cells += 1
 	if float(total_water_cells) > float(map_area) * 0.18:
 		return false
 
-	for river: Array in world_map.rivers:
+	var river_script: GDScript = load("res://scripts/worldgen/river_generator.gd")
+	var river_generator = river_script.new()
+	var river_exclusion: Dictionary = river_generator._river_exclusion(world_map)
+	var road_script: GDScript = load("res://scripts/worldgen/road_generator.gd")
+	var road_generator = road_script.new()
+	for river_index in world_map.rivers.size():
+		var river: Array = world_map.rivers[river_index]
 		if river.size() < 8:
 			return false
+		var start: Vector2i = river[0]
+		var finish: Vector2i = river[river.size() - 1]
+		var start_edge := _map_edge(start, world_map)
+		var finish_edge := _map_edge(finish, world_map)
+		if start_edge < 0 or finish_edge < 0 \
+				or (absi(start_edge - finish_edge) != 1 \
+						and absi(start_edge - finish_edge) != 3):
+			return false
+		var visited: Dictionary = {start: true}
 		for index in range(1, river.size()):
 			var previous: Vector2i = river[index - 1]
 			var current: Vector2i = river[index]
 			if absi(previous.x - current.x) + absi(previous.y - current.y) != 1:
 				return false
+			if visited.has(current) or river_exclusion.has(current):
+				return false
+			visited[current] = true
+		if river_index < world_map.river_depths.size() \
+				and world_map.river_depths[river_index] == RiverGenerator.Depth.DEEP:
+			if not road_generator.river_has_required_bridges(world_map, river) \
+					or not _river_bridge_connects_to_gate_road(world_map, river):
+				return false
+	for y in world_map.rows:
+		for x in world_map.columns:
+			var tile := world_map.get_tile(x, y)
+			if tile in [WorldMap.Tile.DEEP_WATER, WorldMap.Tile.SHALLOW_WATER] \
+					and river_exclusion.has(Vector2i(x, y)):
+				return false
 	return true
+
+
+func _river_bridge_connects_to_gate_road(world_map: WorldMap,
+		river: Array) -> bool:
+	var queue: Array[Vector2i] = []
+	var visited: Dictionary = {}
+	for cell: Vector2i in river:
+		if world_map.get_tile(cell.x, cell.y) != WorldMap.Tile.BRIDGE:
+			continue
+		queue.append(cell)
+		visited[cell] = true
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if world_map.gate_cells.has(current):
+			return true
+		for offset in [Vector2i.UP, Vector2i.RIGHT,
+				Vector2i.DOWN, Vector2i.LEFT]:
+			var neighbor: Vector2i = current + offset
+			if visited.has(neighbor) or neighbor.x < 0 or neighbor.y < 0 \
+					or neighbor.x >= world_map.columns \
+					or neighbor.y >= world_map.rows:
+				continue
+			var tile := world_map.get_tile(neighbor.x, neighbor.y)
+			if tile not in [WorldMap.Tile.ROAD, WorldMap.Tile.BRIDGE,
+					WorldMap.Tile.GATE]:
+				continue
+			visited[neighbor] = true
+			queue.append(neighbor)
+	return false
+
+
+func _map_edge(cell: Vector2i, world_map: WorldMap) -> int:
+	if cell.y == 0:
+		return 0
+	if cell.x == world_map.columns - 1:
+		return 1
+	if cell.y == world_map.rows - 1:
+		return 2
+	if cell.x == 0:
+		return 3
+	return -1
 
 
 func _water_cells_are_connected(cells: Array) -> bool:
@@ -815,8 +885,8 @@ func _castle_clearance_has_no_nature_or_water(world_map: WorldMap) -> bool:
 		if cell.x < 0 or cell.y < 0 or cell.x >= world_map.columns \
 				or cell.y >= world_map.rows:
 			continue
-		if world_map.get_tile(cell.x, cell.y) in [WorldMap.Tile.WATER,
-				WorldMap.Tile.FOREST]:
+		if WorldMap.is_water_tile(world_map.get_tile(cell.x, cell.y)) \
+				or world_map.get_tile(cell.x, cell.y) == WorldMap.Tile.FOREST:
 			return false
 	for prop in world_map.props:
 		var kind := str(prop.get("kind", ""))

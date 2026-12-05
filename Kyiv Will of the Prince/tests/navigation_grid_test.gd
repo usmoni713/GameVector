@@ -134,6 +134,34 @@ func _initialize() -> void:
 		quit(1)
 		return
 
+	for y in range(river_map.rows):
+		river_map.set_tile(3, y, WorldMap.Tile.DEEP_WATER)
+	if not river_map.find_path_world(river_start, river_goal, true, true).is_empty():
+		push_error("Deep river water must block every ground unit, including enemies")
+		quit(1)
+		return
+	var deep_water_cell := river_map.navigation_grid(
+			river_map.to_world(Vector2i(3, 2)))
+	if river_map.navigation_status_at(deep_water_cell) \
+			!= WorldMap.NavigationStatus.DEEP_WATER:
+		push_error("Deep river cells need a distinct blocked navigation status")
+		quit(1)
+		return
+	river_map.set_tile(3, 2, WorldMap.Tile.BRIDGE)
+	if river_map.find_path_world(river_start, river_goal, true, true).is_empty():
+		push_error("A bridge must reconnect navigation across deep water")
+		quit(1)
+		return
+	for y in range(river_map.rows):
+		river_map.set_tile(3, y, WorldMap.Tile.SHALLOW_WATER)
+	var shallow_cell := river_map.navigation_grid(
+			river_map.to_world(Vector2i(3, 2)))
+	if river_map.navigation_status_at(shallow_cell) != WorldMap.NavigationStatus.FREE \
+			or river_map.find_path_world(river_start, river_goal, true).is_empty():
+		push_error("Shallow water must remain traversable without a bridge")
+		quit(1)
+		return
+
 	map.set_tile(6, 5, WorldMap.Tile.WALL)
 	map.set_tile(7, 5, WorldMap.Tile.WALL)
 	if map.navigation_status_at(gate_cell) != WorldMap.NavigationStatus.WALL \

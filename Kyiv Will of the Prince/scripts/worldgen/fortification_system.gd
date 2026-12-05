@@ -371,7 +371,8 @@ static func _gatehouse_fits(map: WorldMap, outer: Vector2, inner: Vector2,
 			if step > 0 and step < GATEHOUSE_DEPTH_CELLS \
 					and map.get_tile(cell.x, cell.y) in [
 						WorldMap.Tile.BUILDING, WorldMap.Tile.KEEP,
-						WorldMap.Tile.WATER, WorldMap.Tile.WALL]:
+						WorldMap.Tile.WATER, WorldMap.Tile.SHALLOW_WATER,
+						WorldMap.Tile.DEEP_WATER, WorldMap.Tile.WALL]:
 				return false
 	return map.castle_contains_cell(map.to_grid(inner + inward * WorldMap.TILE_SIZE))
 

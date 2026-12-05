@@ -12,6 +12,7 @@ const WALL_CLIMB_DELAY := 5.0
 const TOWER_CLIMB_DELAY := 1.5
 const ENEMY_WALL_CLIMB_DELAY := 1.0
 const CLIMB_ROUTE_LOAD_PENALTY := 12000.0
+const SHALLOW_WATER_SPEED_MULT := 0.75
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 
@@ -1239,13 +1240,21 @@ func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
 			wall_descent_ground_point = proposed_position
 			wall_descent_pending = true
 			return
-	if slow_for_river and faction == &"enemy" and game_ref != null \
+	if slow_for_river and game_ref != null \
 			and game_ref.get("world_map") != null:
 		var river_map: WorldMap = game_ref.world_map
 		var start_cell := river_map.to_grid(global_position)
 		var end_cell := river_map.to_grid(global_position + step)
-		if river_map.get_tile(start_cell.x, start_cell.y) == WorldMap.Tile.WATER \
-				or river_map.get_tile(end_cell.x, end_cell.y) == WorldMap.Tile.WATER:
+		var start_tile := river_map.get_tile(start_cell.x, start_cell.y)
+		var end_tile := river_map.get_tile(end_cell.x, end_cell.y)
+		var crosses_shallow := start_tile == WorldMap.Tile.SHALLOW_WATER \
+				or end_tile == WorldMap.Tile.SHALLOW_WATER
+		var enemy_crosses_legacy_water := faction == &"enemy" \
+				and (start_tile == WorldMap.Tile.WATER \
+						or end_tile == WorldMap.Tile.WATER)
+		if crosses_shallow:
+			step *= SHALLOW_WATER_SPEED_MULT
+		elif enemy_crosses_legacy_water:
 			step *= RIVER_CROSSING_SPEED_MULT
 	var next := global_position + step
 	if _tile_passable(next) and _can_move_without_crossing(next):

@@ -394,6 +394,17 @@ func _run() -> void:
 		push_error("Enemies must cross water at a reduced movement speed")
 		_finish_test(1, game, unit, target)
 		return
+	river_map.set_tile(1, 0, WorldMap.Tile.SHALLOW_WATER)
+	unit.faction = &"defender"
+	unit.position = river_map.to_world(Vector2i.ZERO)
+	position_before_river_step = unit.global_position
+	unit._try_step(Vector2(32.0, 0.0))
+	var shallow_step_distance := unit.global_position.distance_to(
+			position_before_river_step)
+	if shallow_step_distance <= 0.0 or shallow_step_distance >= 32.0:
+		push_error("Friendly units must wade through shallow water at reduced speed")
+		_finish_test(1, game, unit, target)
+		return
 
 	print("Enemy ladder deployment and wall climb test passed")
 	_finish_test(0, game, unit, target)

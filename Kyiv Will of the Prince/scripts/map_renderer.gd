@@ -309,7 +309,8 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 	var trampled_key := "ground/grass_trampled/%d" % ground_variant
 	if not frames.has(trampled_key):
 		trampled_key = grass_key
-	if inside_castle and tile not in [WorldMap.Tile.WATER, WorldMap.Tile.BRIDGE]:
+	if inside_castle and not WorldMap.is_water_tile(tile) \
+			and tile != WorldMap.Tile.BRIDGE:
 		if tile in [WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
 			_blit_ground_key(img, terrain_img, details_img, trampled_key, dst)
 			_blit_blob(img, terrain_img, "auto/dirt_on_grass", &"dirt", x, y, dst)
@@ -360,7 +361,7 @@ func _blit_cell(img: Image, terrain_img: Image, details_img: Image,
 			# Ограда города: трава-земля, сами колья — в structures-проходе.
 			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			_blit_decal(img, terrain_img, rng, dst)
-		WorldMap.Tile.WATER:
+		WorldMap.Tile.WATER, WorldMap.Tile.SHALLOW_WATER, WorldMap.Tile.DEEP_WATER:
 			_blit_ground_key(img, terrain_img, details_img, grass_key, dst)
 			water_cells.append(Vector2i(x, y))
 		_:
@@ -425,10 +426,10 @@ func _bridge_key_for_cell(x: int, y: int) -> String:
 			WorldMap.Tile.ROAD, WorldMap.Tile.GATE]
 	if vertical_road:
 		return "bridge/1"
-	var vertical_water := int(world_map.get_tile(x, y - 1) == WorldMap.Tile.WATER) \
-			+ int(world_map.get_tile(x, y + 1) == WorldMap.Tile.WATER)
-	var horizontal_water := int(world_map.get_tile(x - 1, y) == WorldMap.Tile.WATER) \
-			+ int(world_map.get_tile(x + 1, y) == WorldMap.Tile.WATER)
+	var vertical_water := int(WorldMap.is_water_tile(world_map.get_tile(x, y - 1))) \
+			+ int(WorldMap.is_water_tile(world_map.get_tile(x, y + 1)))
+	var horizontal_water := int(WorldMap.is_water_tile(world_map.get_tile(x - 1, y))) \
+			+ int(WorldMap.is_water_tile(world_map.get_tile(x + 1, y)))
 	return "bridge/0" if vertical_water >= horizontal_water else "bridge/1"
 
 
@@ -443,13 +444,13 @@ func _blit_water_edge_reeds(img: Image, flora_img: Image,
 	for y in map_height:
 		for x in map_width:
 			var tile: int = world_map.get_tile(x, y)
-			if tile == WorldMap.Tile.WATER or tile in blocked_tiles \
+			if WorldMap.is_water_tile(tile) or tile in blocked_tiles \
 					or world_map.castle_contains_cell(Vector2i(x, y)):
 				continue
-			var touches_water := world_map.get_tile(x - 1, y) == WorldMap.Tile.WATER \
-					or world_map.get_tile(x + 1, y) == WorldMap.Tile.WATER \
-					or world_map.get_tile(x, y - 1) == WorldMap.Tile.WATER \
-					or world_map.get_tile(x, y + 1) == WorldMap.Tile.WATER
+			var touches_water := WorldMap.is_water_tile(world_map.get_tile(x - 1, y)) \
+					or WorldMap.is_water_tile(world_map.get_tile(x + 1, y)) \
+					or WorldMap.is_water_tile(world_map.get_tile(x, y - 1)) \
+					or WorldMap.is_water_tile(world_map.get_tile(x, y + 1))
 			if not touches_water or rng.randf() >= 0.22:
 				continue
 			var key := "reeds/%d" % rng.randi_range(0, 1)
@@ -648,7 +649,7 @@ func _in_group(cell: Vector2i, group: StringName) -> bool:
 	var tile := world_map.get_tile(cell.x, cell.y)
 	match group:
 		&"water":
-			return tile == WorldMap.Tile.WATER
+			return WorldMap.is_water_tile(tile)
 		&"dirt":
 			return tile == WorldMap.Tile.DIRT or tile == WorldMap.Tile.ROAD \
 					or tile == WorldMap.Tile.GATE

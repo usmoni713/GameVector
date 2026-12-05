@@ -41,7 +41,9 @@ enum Tile {
 	BRIDGE,
 	BUILDING,
 	PALISADE,
-	FIELD
+	FIELD,
+	SHALLOW_WATER,
+	DEEP_WATER,
 }
 
 enum NavigationStatus {
@@ -50,7 +52,8 @@ enum NavigationStatus {
 	WATER,
 	GATE,
 	STRUCTURE,
-	OUTSIDE
+	OUTSIDE,
+	DEEP_WATER,
 }
 
 var columns: int
@@ -104,6 +107,8 @@ var rivers: Array = []
 var lakes: Array = []
 ## Все клетки воды (реки + озёра) для быстрого доступа.
 var river_cells: Array[Vector2i] = []
+## Глубина каждого русла соответствует индексу в rivers.
+var river_depths: Array[int] = []
 ## Возвышенности (elevation > 0.7) — хвойный лес, камни, вид валидатора.
 var highland_cells: Array[Vector2i] = []
 ## Город замка: {name, cell, layout, shape, area}.
@@ -145,6 +150,7 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	fortification_gatehouses.clear()
 	fortification_level = 1
 	rivers.clear()
+	river_depths.clear()
 	lakes.clear()
 	river_cells.clear()
 	highland_cells.clear()
@@ -297,7 +303,7 @@ func _clear_water_near_castle() -> void:
 	for cell: Vector2i in castle_wall_buffer_cells():
 		if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 			continue
-		if get_tile(cell.x, cell.y) == Tile.WATER:
+		if is_water_tile(get_tile(cell.x, cell.y)):
 			set_tile(cell.x, cell.y, Tile.GRASS)
 			cleared += 1
 	if cleared > 0:
@@ -539,6 +545,10 @@ func get_tile(x: int, y: int) -> int:
 	return tiles[y][x]
 
 
+static func is_water_tile(tile: int) -> bool:
+	return tile in [Tile.WATER, Tile.SHALLOW_WATER, Tile.DEEP_WATER]
+
+
 func set_tile(x: int, y: int, tile: int) -> void:
 	if x >= 0 and y >= 0 and x < columns and y < rows:
 		if tiles[y][x] != tile:
@@ -686,6 +696,8 @@ func _navigation_status_is_passable(status: int, p_gate_open: bool,
 			return true
 		NavigationStatus.WATER:
 			return allow_water
+		NavigationStatus.DEEP_WATER:
+			return false
 		NavigationStatus.GATE:
 			return p_gate_open or allow_walls
 		NavigationStatus.WALL:
@@ -721,6 +733,10 @@ func _ensure_navigation_status() -> void:
 				Tile.WATER:
 					status = NavigationStatus.WATER
 					weight = 2.5
+				Tile.DEEP_WATER:
+					status = NavigationStatus.DEEP_WATER
+				Tile.SHALLOW_WATER:
+					weight = 1.5
 				Tile.GATE:
 					status = NavigationStatus.GATE
 				Tile.KEEP, Tile.BUILDING, Tile.PALISADE:
@@ -1269,7 +1285,7 @@ func is_cell_passable(cell: Vector2i, p_gate_open: bool = true) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 		return false
 	var tile: int = tiles[cell.y][cell.x]
-	if tile == Tile.WATER or tile == Tile.KEEP or tile == Tile.BUILDING \
+	if tile in [Tile.WATER, Tile.DEEP_WATER, Tile.KEEP, Tile.BUILDING] \
 			or tile == Tile.PALISADE or tile == Tile.WALL:
 		return false
 	if tile == Tile.GATE:

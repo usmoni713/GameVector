@@ -209,7 +209,13 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	map.reserved_rects.append(bounds)
 	for y in range(gate_y + 1, map.rows):
 		for gate_cell in map.gate_cells:
-			map.set_tile(gate_cell.x, y, WorldMap.Tile.ROAD)
+			var tile := map.get_tile(gate_cell.x, y)
+			if WorldMap.is_water_tile(tile):
+				map.set_tile(gate_cell.x, y,
+						WorldMap.Tile.ROAD if tile == WorldMap.Tile.SHALLOW_WATER \
+								else WorldMap.Tile.BRIDGE)
+			else:
+				map.set_tile(gate_cell.x, y, WorldMap.Tile.ROAD)
 
 
 func _gate_left_cell_candidates(map: WorldMap) -> Array[Vector2i]:
