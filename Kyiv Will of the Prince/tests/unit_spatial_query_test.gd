@@ -43,6 +43,18 @@ func _run() -> void:
 		_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 1)
 		return
 
+	nearby_enemy.position = Vector2(140.0, 20.0)
+	distant_enemy.position = Vector2(230.0, 20.0)
+	distant_enemy.v2_dying = 0.1
+	var spatial_index := UnitSpatialIndex.new()
+	spatial_index.rebuild([defender, nearby_enemy, distant_enemy])
+	var rebuilt_results: Array = []
+	spatial_index.query_into(Vector2(130.0, 20.0), 30.0, rebuilt_results, &"enemy")
+	if rebuilt_results.size() != 1 or rebuilt_results[0] != nearby_enemy:
+		push_error("Rebuilt spatial buckets must filter across cell boundaries and skip dying units")
+		_finish_test(game, [defender, nearby_enemy, distant_enemy, no_target_unit], 1)
+		return
+
 	no_target_unit.target_scan_timer = 0.25
 	no_target_unit._acquire_target()
 	if not is_equal_approx(no_target_unit.target_scan_timer, 0.25):

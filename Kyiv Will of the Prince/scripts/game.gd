@@ -22,7 +22,6 @@ const MAP_SIZES := [
 	Vector2i(144, 102),
 	Vector2i(192, 132),
 ]
-const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 4
 const UI_REFRESH_INTERVAL := 0.2
@@ -104,7 +103,12 @@ var starving := false
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
 var ui_refresh_timer := 0.0
-var unit_spatial_hash: Dictionary = {}
+var unit_spatial_index := UnitSpatialIndex.new()
+var unit_spatial_hash: Dictionary:
+	get:
+		return unit_spatial_index.cells
+	set(value):
+		unit_spatial_index.cells = value
 var unit_path_requests: Array[int] = []
 var unit_path_request_head := 0
 var queued_unit_path_units: Dictionary = {}
@@ -430,41 +434,13 @@ func get_units_near(position: Vector2, radius: float,
 
 func get_units_near_into(position: Vector2, radius: float, results: Array,
 		faction: StringName = &"") -> void:
-	results.clear()
-	if unit_spatial_hash.is_empty():
+	if unit_spatial_index.is_empty():
 		_refresh_unit_spatial_hash()
-	var min_cell := Vector2i(
-			floori((position.x - radius) / UNIT_SPATIAL_CELL_SIZE),
-			floori((position.y - radius) / UNIT_SPATIAL_CELL_SIZE))
-	var max_cell := Vector2i(
-			floori((position.x + radius) / UNIT_SPATIAL_CELL_SIZE),
-			floori((position.y + radius) / UNIT_SPATIAL_CELL_SIZE))
-	var radius_squared := radius * radius
-	for cell_y in range(min_cell.y, max_cell.y + 1):
-		for cell_x in range(min_cell.x, max_cell.x + 1):
-			var cell_units: Variant = unit_spatial_hash.get(Vector2i(cell_x, cell_y))
-			if typeof(cell_units) != TYPE_ARRAY:
-				continue
-			for unit in cell_units:
-				if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
-					continue
-				if faction != &"" and unit.faction != faction:
-					continue
-				if position.distance_squared_to(unit.global_position) <= radius_squared:
-					results.append(unit)
+	unit_spatial_index.query_into(position, radius, results, faction)
 
 
 func _refresh_unit_spatial_hash() -> void:
-	unit_spatial_hash.clear()
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if not unit is BattleUnit or not is_instance_valid(unit) or unit.v2_dying >= 0.0:
-			continue
-		var cell := Vector2i(
-				floori(unit.global_position.x / UNIT_SPATIAL_CELL_SIZE),
-				floori(unit.global_position.y / UNIT_SPATIAL_CELL_SIZE))
-		var cell_units: Array = unit_spatial_hash.get(cell, [])
-		cell_units.append(unit)
-		unit_spatial_hash[cell] = cell_units
+	unit_spatial_index.rebuild(get_tree().get_nodes_in_group("battle_units"))
 
 
 func on_wagon_arrived(food: float) -> void:
