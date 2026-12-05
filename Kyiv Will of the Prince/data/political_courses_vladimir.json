@@ -114,6 +114,14 @@
         {"id":"arm_druzhina","label":"Выкупить снаряжение для дружины","effects":[{"type":"add_gold","value":80},{"type":"temporary_modifier","id":"trade_attack_mult","value":1.10,"days":7},{"type":"temporary_modifier","id":"trade_armor_mult","value":1.10,"days":7}]}
       ]
     },
+    "plague": {
+      "title":"Моровое поветрие в посадских слободах","year":0,"icon":"icon/food","image":"plague",
+      "text":"От застоявшейся воды у старого колодца пошла дурная хворь. На дверях изб белеют меловые кресты, улицы пустеют, а лекари и священники спешат в поражённые кварталы.",
+      "options":[
+        {"id":"quarantine","label":"Оцепить квартал и оплатить работу лекарей","effects":[{"type":"add_gold","value":-100},{"type":"set_flag","id":"plague_quarantined","value":true},{"type":"plague_duration","days":3}]},
+        {"id":"prayer_herbs","label":"Положиться на молитвы и травы","effects":[{"type":"temporary_population_loss","percent":0.25,"days":6},{"type":"temporary_modifier","id":"worker_population_mult","value":0.75,"days":6},{"type":"temporary_modifier","id":"construction_speed_mult","value":0.75,"days":6},{"type":"set_flag","id":"plague_risk","value":true}]}
+      ]
+    },
     "berestovo": {
       "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
       "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",

@@ -25,7 +25,8 @@ const MULTIPLICATIVE_MODIFIERS := [
 	"bulgar_conflict_mult", "khazar_control_mult", "pecheneg_damage_mult",
 	"bridge_move_speed_mult", "road_move_speed_mult", "global_resource_mult",
 	"ration_movement_speed", "ration_damage", "revolt_risk_mult",
-	"trade_attack_mult", "trade_armor_mult"
+	"trade_attack_mult", "trade_armor_mult",
+	"worker_population_mult", "construction_speed_mult"
 ]
 const FAITH_FOCUS := {
 	"pagan": ["VP1", "VP2"],
@@ -66,6 +67,12 @@ var bridge_repair_days: float = 0.0
 var flood_triggered: bool = false
 var trade_check_timer: float = 45.0
 var trade_guests_triggered: bool = false
+var plague_check_timer: float = 40.0
+var plague_triggered: bool = false
+var prolonged_siege_days: float = 0.0
+var temporary_population_restore: int = 0
+var population_loss_days: float = 0.0
+var plague_duration_days: float = 0.0
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -122,6 +129,22 @@ func _process(delta: float) -> void:
 			if (peaceful or course_completed) and randf() < 0.08:
 				trade_guests_triggered = true
 				queue_event("trade_guests")
+	plague_check_timer -= delta
+	if plague_check_timer <= 0.0:
+		plague_check_timer = 40.0
+		if game.current_phase == &"siege":
+			prolonged_siege_days += float(delta) / political_day_seconds
+		else:
+			prolonged_siege_days = 0.0
+		var high_density := false
+		if game.world_map != null:
+			high_density = game.world_map.buildings.size() >= 80
+		if game.resources.has("population"):
+			high_density = high_density or int(game.resources["population"]) >= 45
+		if not plague_triggered and (
+				high_density or prolonged_siege_days >= 3.0) and randf() < 0.02:
+			plague_triggered = true
+			queue_event("plague")
 	political_day_accumulator += delta
 	if political_day_accumulator < political_day_seconds:
 		return
@@ -132,6 +155,17 @@ func _process(delta: float) -> void:
 				temporary_modifier_days - float(elapsed_days))
 		if temporary_modifier_days <= 0.0:
 			temporary_modifiers.clear()
+	if population_loss_days > 0.0:
+		population_loss_days = maxf(0.0,
+				population_loss_days - float(elapsed_days))
+		if population_loss_days <= 0.0 and temporary_population_restore > 0:
+			if game.resources.has("population"):
+				game.resources["population"] = int(game.resources["population"]) \
+						+ temporary_population_restore
+			temporary_population_restore = 0
+	if plague_duration_days > 0.0:
+		plague_duration_days = maxf(0.0,
+				plague_duration_days - float(elapsed_days))
 	if bridge_repair_days > 0.0:
 		bridge_repair_days = maxf(0.0,
 				bridge_repair_days - float(elapsed_days))
@@ -214,6 +248,12 @@ func begin_campaign() -> void:
 	flood_triggered = false
 	trade_check_timer = 45.0
 	trade_guests_triggered = false
+	plague_check_timer = 40.0
+	plague_triggered = false
+	prolonged_siege_days = 0.0
+	temporary_population_restore = 0
+	population_loss_days = 0.0
+	plague_duration_days = 0.0
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -244,6 +284,11 @@ func get_save_data() -> Dictionary:
 		"bridge_repair_days": bridge_repair_days,
 		"flood_triggered": flood_triggered,
 		"trade_guests_triggered": trade_guests_triggered,
+		"plague_triggered": plague_triggered,
+		"prolonged_siege_days": prolonged_siege_days,
+		"temporary_population_restore": temporary_population_restore,
+		"population_loss_days": population_loss_days,
+		"plague_duration_days": plague_duration_days,
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -271,6 +316,11 @@ func load_save_data(data: Dictionary) -> void:
 	bridge_repair_days = float(data.get("bridge_repair_days", 0.0))
 	flood_triggered = bool(data.get("flood_triggered", false))
 	trade_guests_triggered = bool(data.get("trade_guests_triggered", false))
+	plague_triggered = bool(data.get("plague_triggered", false))
+	prolonged_siege_days = float(data.get("prolonged_siege_days", 0.0))
+	temporary_population_restore = int(data.get("temporary_population_restore", 0))
+	population_loss_days = float(data.get("population_loss_days", 0.0))
+	plague_duration_days = float(data.get("plague_duration_days", 0.0))
 	if bridge_repair_days > 0.0 and game.world_map != null:
 		game.world_map.set_temporary_bridges_closed(true)
 	event_queue = data.get("event_queue", []).duplicate(true)
@@ -649,7 +699,9 @@ func get_modifiers() -> Dictionary:
 		"ration_movement_speed": 1.0,
 		"ration_damage": 1.0,
 		"trade_attack_mult": 1.0,
-		"trade_armor_mult": 1.0
+		"trade_armor_mult": 1.0,
+		"worker_population_mult": 1.0,
+		"construction_speed_mult": 1.0
 	}
 	var removed_courses: Array = flags.get("removed_modifier_courses", [])
 	for node_id in completed_focus:
@@ -856,6 +908,17 @@ func _apply_effects(effect_list: Array) -> void:
 					temporary_modifiers[temporary_id] = float(effect.get("value", 1.0))
 					temporary_modifier_days = maxf(
 							temporary_modifier_days, float(effect.get("days", 5)))
+			"temporary_population_loss":
+				var percent := clampf(float(effect.get("percent", 0.25)), 0.0, 0.9)
+				var current_population := int(game.resources.get("population", 0))
+				var lost_population := maxi(1, int(round(float(current_population) * percent)))
+				game.resources["population"] = maxi(0, current_population - lost_population)
+				temporary_population_restore = lost_population
+				population_loss_days = float(effect.get("days", 6))
+				temporary_modifier_days = maxf(
+						temporary_modifier_days, population_loss_days)
+			"plague_duration":
+				plague_duration_days = float(effect.get("days", 3))
 			"bridge_repair":
 				bridge_repair_days = float(effect.get("days", 2))
 				if game.world_map != null:

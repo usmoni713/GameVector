@@ -158,6 +158,29 @@ func _ready() -> void:
 		push_error("Trade choice must apply seven-day attack and armor bonuses")
 		get_tree().quit(1)
 		return
+	if not manager.events.has("plague"):
+		push_error("Plague historical event must be registered")
+		get_tree().quit(1)
+		return
+	manager._apply_effects([
+		{"type":"add_gold","value":-100},
+		{"type":"plague_duration","days":3},
+	])
+	if not is_equal_approx(manager.plague_duration_days, 3.0):
+		push_error("Quarantine choice must stop the plague after three days")
+		get_tree().quit(1)
+		return
+	manager._apply_effects([
+		{"type":"temporary_population_loss","percent":0.25,"days":6},
+		{"type":"temporary_modifier","id":"worker_population_mult","value":0.75,"days":6},
+		{"type":"temporary_modifier","id":"construction_speed_mult","value":0.75,"days":6},
+	])
+	if not is_equal_approx(manager.get_modifiers()["worker_population_mult"], 0.75) \
+			or not is_equal_approx(manager.get_modifiers()["construction_speed_mult"], 0.75) \
+			or not is_equal_approx(manager.population_loss_days, 6.0):
+		push_error("Prayer and herbs choice must reduce workers and construction for six days")
+		get_tree().quit(1)
+		return
 	manager.completed_focus = ["root"]
 	manager.political_points = 0.0
 	manager.political_points_per_day = 0.1
