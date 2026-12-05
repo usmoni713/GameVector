@@ -11,6 +11,7 @@ const RIVER_CROSSING_SPEED_MULT := 0.45
 const WALL_CLIMB_DELAY := 5.0
 const TOWER_CLIMB_DELAY := 1.5
 const ENEMY_WALL_CLIMB_DELAY := 1.0
+const CLIMB_ROUTE_LOAD_PENALTY := 12000.0
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 
@@ -130,6 +131,7 @@ var wall_descent_pending := false
 var wall_descent_ground_point := Vector2.ZERO
 var wall_exit_after_climb := false
 var wall_dismount_target := Vector2.ZERO
+var wall_route_retry_timer := 0.0
 var wall_state_map: WorldMap
 var wall_state_cell := Vector2i(-1, -1)
 var wall_state_revision := -1
@@ -279,6 +281,7 @@ func _reset_runtime_state() -> void:
 	wall_descent_ground_point = Vector2.ZERO
 	wall_exit_after_climb = false
 	wall_dismount_target = Vector2.ZERO
+	wall_route_retry_timer = 0.0
 	wall_state_map = null
 	wall_state_cell = Vector2i(-1, -1)
 	wall_state_revision = -1
@@ -813,22 +816,28 @@ func _recycle_or_free() -> void:
 
 func _step_toward(point: Vector2, delta: float) -> void:
 	path_cooldown = maxf(0.0, path_cooldown - delta)
-	# Прямая видимость — шагаем напрямик со скольжением.
-	if _line_passable(global_position, point):
-		_drop_path()
-		_try_step(_separated_direction(point - global_position, delta)
-				* speed * form_speed_mult * course_speed_mult * delta)
+	if path_request_pending:
+		if path_goal.distance_squared_to(point) > 56.0 * 56.0:
+			path_goal = point
 		return
 	var wm: WorldMap = game_ref.world_map if game_ref != null else null
 	var gate_open := bool(game_ref.get("gate_open")) if game_ref != null else true
 	var allow_water := faction == &"enemy"
-	if path_failed and wm != null and path_goal.distance_to(point) <= 56.0 \
+	if path_failed and wm != null and path_goal.distance_squared_to(point) <= 56.0 * 56.0 \
 			and path_failed_gate_open == gate_open \
 			and path_failed_allow_water == allow_water \
 			and path_failed_revision == wm.navigation_revision:
 		return
-	# Перестраиваем маршрут, когда цель сместилась или путь исчерпан.
-	if path_waypoints.is_empty() or path_goal.distance_to(point) > 56.0:
+	var route_is_current := not path_waypoints.is_empty() \
+			and path_goal.distance_squared_to(point) <= 56.0 * 56.0
+	if not route_is_current:
+		# Проверяем прямую видимость только при создании/смене маршрута,
+		# а не повторяем дорогой проход по всей сетке каждый кадр.
+		if _line_passable(global_position, point):
+			_drop_path()
+			_try_step(_separated_direction(point - global_position, delta)
+					* speed * form_speed_mult * course_speed_mult * delta)
+			return
 		if path_cooldown <= 0.0:
 			_request_path(point)
 	if path_waypoints.is_empty():
@@ -837,15 +846,11 @@ func _step_toward(point: Vector2, delta: float) -> void:
 			and global_position.distance_to(path_waypoints[path_index]) < 10.0:
 		path_index += 1
 	if path_index >= path_waypoints.size():
+		if global_position.distance_squared_to(point) <= 12.0 * 12.0:
+			return
 		if path_cooldown <= 0.0:
 			_request_path(point)
 		return
-	# Убираем лишние повороты, если до более дальней точки есть прямая видимость.
-	for index in range(path_index + 1, path_waypoints.size()):
-		if _line_passable(global_position, path_waypoints[index]):
-			path_index = index
-		else:
-			break
 	var waypoint := path_waypoints[path_index]
 	_try_step(_separated_direction(waypoint - global_position, delta)
 			* speed * form_speed_mult * course_speed_mult * delta)
@@ -1107,6 +1112,9 @@ func navigation_collision_radius() -> float:
 
 ## Маршрут по сетке от текущей клетки к цели.
 func _request_path(point: Vector2) -> void:
+	if path_request_pending:
+		path_goal = point
+		return
 	path_cooldown = 0.4
 	path_goal = point
 	path_waypoints = PackedVector2Array()
@@ -1123,6 +1131,7 @@ func issue_wall_order(point: Vector2) -> void:
 	garrison_point = point
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
+	wall_route_retry_timer = 0.0
 	move_destination_active = false
 	wall_descent_pending = false
 	wall_exit_after_climb = false
@@ -1132,6 +1141,9 @@ func issue_wall_order(point: Vector2) -> void:
 
 
 func issue_ground_order(point: Vector2) -> void:
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
+	wall_route_retry_timer = 0.0
 	if on_wall:
 		wall_descent_ground_point = point
 		wall_descent_pending = true
@@ -1176,11 +1188,30 @@ func resolve_path_request() -> void:
 	var found := wm.find_path_world(global_position, path_goal,
 			path_failed_gate_open, path_failed_allow_water)
 	if not found.is_empty():
-		path_waypoints = found
+		path_waypoints = _compress_path(found, global_position)
 		path_index = 0
 		path_failed = false
 	else:
 		path_failed = true
+
+
+func _compress_path(points: PackedVector2Array, origin: Vector2) -> PackedVector2Array:
+	if points.size() <= 2:
+		return points
+	var compressed := PackedVector2Array()
+	compressed.append(points[0])
+	var previous_direction := Vector2(
+			sign(points[0].x - origin.x), sign(points[0].y - origin.y))
+	for index in range(1, points.size()):
+		var step := points[index] - points[index - 1]
+		var direction := Vector2(sign(step.x), sign(step.y))
+		if direction != previous_direction \
+				and compressed[compressed.size() - 1] != points[index - 1]:
+			compressed.append(points[index - 1])
+		previous_direction = direction
+	if compressed[compressed.size() - 1] != points[points.size() - 1]:
+		compressed.append(points[points.size() - 1])
+	return compressed
 
 
 func _drop_path() -> void:
@@ -1433,8 +1464,11 @@ func _tick_garrison(delta: float) -> void:
 		order_mode = &"hold"
 		return
 	if not on_wall:
+		wall_route_retry_timer = maxf(0.0, wall_route_retry_timer - delta)
 		vertical_state = VerticalState.APPROACHING_TOWER
 		if wall_entry_point == Vector2.ZERO or wall_approach_point == Vector2.ZERO:
+			if wall_route_retry_timer > 0.0:
+				return
 			var route := nearest_climb_route(global_position)
 			if route.is_empty():
 				order_mode = &"hold"
@@ -1444,7 +1478,17 @@ func _tick_garrison(delta: float) -> void:
 		if global_position.distance_to(wall_approach_point) > 12.0:
 			_step_toward(wall_approach_point, delta)
 			return
+		if wall_route_retry_timer > 0.0:
+			return
 		if not _climb_onto_wall(wall_entry_point):
+			var wm: WorldMap = game_ref.world_map
+			var renderer := game_ref.get("map_renderer") as MapRenderer
+			if renderer != null and renderer.is_climb_cell_busy(
+					wm.to_grid(wall_entry_point), self):
+				wall_entry_point = Vector2.ZERO
+				wall_approach_point = Vector2.ZERO
+				_drop_path()
+			wall_route_retry_timer = 0.3
 			return
 		if climbing_wall:
 			return
@@ -1469,8 +1513,20 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	var best_available_climb := Vector2.ZERO
 	var best_available_approach := Vector2.ZERO
 	var best_available_distance := INF
+	var assigned_routes: Dictionary = {}
+	if is_inside_tree():
+		for other in get_tree().get_nodes_in_group("battle_units"):
+			if not other is BattleUnit or other == self \
+					or other.on_wall or other.climbing_wall \
+					or other.wall_entry_point == Vector2.ZERO:
+				continue
+			var assigned_cell: Vector2i = wm.to_grid(other.wall_entry_point)
+			assigned_routes[assigned_cell] = int(
+					assigned_routes.get(assigned_cell, 0)) + 1
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
+		var route_penalty := float(assigned_routes.get(climb_cell, 0)) \
+				* CLIMB_ROUTE_LOAD_PENALTY
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
 		var is_tower := wm.is_tower_climb_cell(climb_cell)
 		if tile != WorldMap.Tile.WALL \
@@ -1484,7 +1540,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 					inside_castle, navigation_collision_radius())
 			if approach == Vector2.ZERO or not _tile_passable(approach):
 				continue
-			var distance := from_point.distance_squared_to(approach)
+			var distance := from_point.distance_squared_to(approach) + route_penalty
 			if map_renderer != null \
 					and map_renderer.is_climb_cell_busy(climb_cell, self):
 				if distance < best_distance:
@@ -1508,7 +1564,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 			var approach := wm.to_world(approach_cell)
 			if not _tile_passable(approach):
 				continue
-			var distance := from_point.distance_squared_to(approach)
+			var distance := from_point.distance_squared_to(approach) + route_penalty
 			if map_renderer != null \
 					and map_renderer.is_climb_cell_busy(climb_cell, self):
 				if distance < best_distance:
