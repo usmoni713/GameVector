@@ -13,10 +13,28 @@ func _initialize() -> void:
 		row.fill(0)
 		map.tiles[y] = row
 	for y in range(map.rows):
-		map.set_tile(6, y, 8)
+		map.set_tile(6, y, WorldMap.Tile.WALL)
+		map.set_tile(7, y, WorldMap.Tile.WALL)
 	map.set_tile(6, 5, 9)
+	map.set_tile(7, 5, WorldMap.Tile.GATE)
 	map.set_tile(3, 3, 4)
 	map.set_tile(3, 5, 4)
+	map.set_tile(9, 8, WorldMap.Tile.BUILDING)
+	var tower_center: Vector2 = map.to_world(Vector2i(2, 7))
+	map.towers.append({
+		"cell": Vector2i(2, 7),
+		"world_position": tower_center,
+		"kind": "round_wood",
+		"collision_radius": 20.0,
+	})
+	map.wall_segments.append({
+		"start": Vector2(8 * WorldMap.TILE_SIZE + 16,
+				2 * WorldMap.TILE_SIZE + 16),
+		"finish": Vector2(8 * WorldMap.TILE_SIZE + 16,
+				4 * WorldMap.TILE_SIZE + 16),
+		"thickness": 16.0,
+	})
+	map.refresh_navigation_obstacles()
 	var nav_size = map.navigation_size()
 	map.prepare_navigation()
 	if map._path_grids.size() != 4 \
@@ -28,10 +46,18 @@ func _initialize() -> void:
 	var gate_cell = map.navigation_grid(map.to_world(Vector2i(6, 5)))
 	var water_cell = map.navigation_grid(map.to_world(Vector2i(3, 3)))
 	var wall_cell = map.navigation_grid(map.to_world(Vector2i(6, 4)))
-	if nav_size != Vector2i(24, 20) \
+	var tower_nav_cell = map.navigation_grid(tower_center)
+	var building_edge := Vector2(9 * WorldMap.TILE_SIZE,
+			8 * WorldMap.TILE_SIZE + WorldMap.TILE_SIZE * 0.5)
+	if nav_size != Vector2i(48, 40) or WorldMap.NAV_CELL_SIZE != 8 \
 			or map.navigation_status_at(gate_cell) != 3 \
 			or map.navigation_status_at(water_cell) != 2 \
-			or map.navigation_status_at(wall_cell) != 1:
+			or map.navigation_status_at(wall_cell) != 1 \
+			or map.navigation_status_at(tower_nav_cell) != WorldMap.NavigationStatus.WALL \
+			or not map.is_navigation_position_passable(
+					building_edge - Vector2(12.0, 0.0), 12.0) \
+			or map.is_navigation_position_passable(
+					building_edge - Vector2(10.0, 0.0), 12.0):
 		push_error("Fine navigation grid statuses are incorrect")
 		quit(1)
 		return
@@ -56,6 +82,15 @@ func _initialize() -> void:
 		push_error("A* did not use the wall opening")
 		quit(1)
 		return
+	var gate_revision := map.navigation_revision
+	map.set_gate_open(false)
+	if map.navigation_revision == gate_revision \
+			or map.is_navigation_position_passable(
+					map.to_world(Vector2i(6, 5)), 0.0, false):
+		push_error("Closing the gate must update navigation passability immediately")
+		quit(1)
+		return
+	map.set_gate_open(true)
 
 	var river_map = map_script.new()
 	river_map.columns = 7
@@ -84,8 +119,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	map.set_tile(6, 5, 8)
-	if map.navigation_status_at(gate_cell) != 1 \
+	map.set_tile(6, 5, WorldMap.Tile.WALL)
+	map.set_tile(7, 5, WorldMap.Tile.WALL)
+	if map.navigation_status_at(gate_cell) != WorldMap.NavigationStatus.WALL \
 			or not map.find_path_world(start, goal, true).is_empty():
 		push_error("Changing a gate must refresh occupancy and A* caches")
 		quit(1)

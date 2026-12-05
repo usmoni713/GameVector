@@ -4,6 +4,8 @@ extends Node2D
 const TARGET_RESCAN_INTERVAL := 0.5
 const UNIT_SEPARATION_RADIUS := 30.0
 const MIN_UNIT_CENTER_DISTANCE := 12.0
+const INFANTRY_NAVIGATION_RADIUS := 10.0
+const LARGE_UNIT_NAVIGATION_RADIUS := 12.0
 const SEPARATION_REFRESH_INTERVAL := 0.12
 const RIVER_CROSSING_SPEED_MULT := 0.45
 const WALL_CLIMB_DELAY := 5.0
@@ -150,6 +152,7 @@ var siege_ignores_armor := true
 @export var sprite_texture_override: Texture2D
 @export_range(0.1, 3.0, 0.1) var sprite_scale_override := 1.0
 @export var sprite_offset_override := Vector2.ZERO
+@export_range(0.0, LARGE_UNIT_NAVIGATION_RADIUS, 0.5) var navigation_radius_override := 0.0
 
 
 func configure(p_faction: StringName, p_kind: StringName) -> void:
@@ -919,16 +922,22 @@ func _line_passable(from: Vector2, to: Vector2) -> bool:
 	var gate_open := bool(game_ref.get("gate_open"))
 	var allow_walls := on_wall
 	var allow_water := faction == &"enemy"
-	var distance := from.distance_to(to)
-	if distance < 1.0:
-		return true
-	var steps := ceili(distance / 8.0)
-	for i in steps + 1:
-		var point := from.lerp(to, float(i) / float(steps))
-		if not wm.is_navigation_cell_passable(wm.navigation_grid(point),
-				gate_open, allow_walls, allow_water):
-			return false
-	return true
+	return wm.navigation_segment_passable(from, to,
+			navigation_collision_radius(), gate_open, allow_walls, allow_water)
+
+
+func navigation_collision_radius() -> float:
+	if navigation_radius_override > 0.0:
+		return navigation_radius_override
+	var mounted_or_siege := unit_kind in [
+		&"horse_archer", &"light_cavalry", &"heavy_cavalry", &"enemy_cav",
+		&"enemy_general", &"enemy_champion", &"bogatyr",
+		&"enemy_catapult", &"enemy_trebuchet",
+	]
+	var base_radius := LARGE_UNIT_NAVIGATION_RADIUS \
+			if mounted_or_siege else INFANTRY_NAVIGATION_RADIUS
+	return minf(LARGE_UNIT_NAVIGATION_RADIUS,
+			base_radius * maxf(1.0, sprite_scale_override))
 
 
 ## Маршрут по сетке от текущей клетки к цели.
@@ -974,8 +983,9 @@ func _tile_passable(point: Vector2) -> bool:
 	if game_ref == null or game_ref.get("world_map") == null:
 		return true
 	var wm: WorldMap = game_ref.world_map
-	return wm.is_navigation_cell_passable(wm.navigation_grid(point),
-			bool(game_ref.get("gate_open")), on_wall, faction == &"enemy")
+	return wm.is_navigation_position_passable(point,
+			navigation_collision_radius(), bool(game_ref.get("gate_open")),
+			on_wall or climbing_wall, faction == &"enemy")
 
 
 ## Шаг со скольжением вдоль препятствия: если прямо нельзя,
@@ -1001,19 +1011,31 @@ func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
 
 
 func _can_move_without_crossing(destination: Vector2) -> bool:
-	if game_ref == null or (not game_ref.has_method("get_units_near_into")
-			and not game_ref.has_method("get_units_near")):
+	if game_ref == null:
 		return true
 	var movement := destination - global_position
 	if movement.length_squared() < 0.001:
 		return true
+	var wm: WorldMap = game_ref.world_map if game_ref.get("world_map") != null else null
+	if wm != null and not wm.navigation_segment_passable(global_position,
+			destination, navigation_collision_radius(),
+			bool(game_ref.get("gate_open")), on_wall or climbing_wall,
+			faction == &"enemy"):
+		return false
+	if not game_ref.has_method("get_units_near_into") \
+			and not game_ref.has_method("get_units_near"):
+		return true
 	var midpoint := (global_position + destination) * 0.5
-	var search_radius := MIN_UNIT_CENTER_DISTANCE + movement.length() * 0.5
-	var min_distance_squared := MIN_UNIT_CENTER_DISTANCE * MIN_UNIT_CENTER_DISTANCE
+	var own_radius := navigation_collision_radius()
+	var search_radius := own_radius + LARGE_UNIT_NAVIGATION_RADIUS \
+			+ movement.length() * 0.5
 	for other in _get_nearby_units(midpoint, search_radius):
 		if not is_instance_valid(other) or other == self or not other is BattleUnit \
 				or other.v2_dying >= 0.0:
 			continue
+		var min_center_distance := maxf(MIN_UNIT_CENTER_DISTANCE,
+				own_radius + other.navigation_collision_radius())
+		var min_distance_squared := min_center_distance * min_center_distance
 		var current_distance_squared := global_position.distance_squared_to(
 				other.global_position)
 		var along_movement := clampf(

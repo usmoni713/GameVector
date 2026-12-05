@@ -566,6 +566,8 @@ func toggle_gate() -> void:
 	gate_open = not gate_open
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
+	elif world_map != null:
+		world_map.set_gate_open(gate_open)
 	var text := "Ворота закрыты — враг не пройдёт" if not gate_open else "Ворота открыты"
 	status_label.text = text
 	hud.add_warning("🚪 " + text)

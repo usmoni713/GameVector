@@ -20,6 +20,7 @@ var map_sprite: Sprite2D
 var water_overlay_sprite: Sprite2D
 var gate_overlay: Sprite2D
 var inner_gate_overlay: Sprite2D
+var navigation_debug_overlay: Sprite2D
 var fortification_layer: Node2D
 var siege_ladder_layer: Node2D
 var fog_overlay: Sprite2D
@@ -39,6 +40,9 @@ var water_frame := 0
 var anim_timer := 0.0
 var map_width := 0
 var map_height := 0
+var navigation_debug_enabled := false
+var navigation_debug_revision := -1
+var navigation_debug_gate_open := true
 
 
 func setup(p_width: int, p_height: int) -> void:
@@ -51,6 +55,8 @@ func setup(p_width: int, p_height: int) -> void:
 	inner_gate_overlay = get_node("InnerGateOverlay") as Sprite2D
 	fortification_layer = get_node("FortificationLayer") as Node2D
 	siege_ladder_layer = get_node("SiegeLadders") as Node2D
+	_ensure_navigation_debug_overlay()
+	set_process_unhandled_key_input(true)
 	for ladder in siege_ladder_layer.get_children():
 		ladder.free()
 	siege_ladders.clear()
@@ -69,6 +75,7 @@ func setup(p_width: int, p_height: int) -> void:
 	anim_timer = 0.0
 	_render_static()
 	_render_fog_of_war()
+	_update_navigation_debug_overlay(true)
 
 
 func add_siege_ladder(cell: Vector2i,
@@ -195,6 +202,7 @@ func refresh_fortifications() -> void:
 	if world_map == null:
 		return
 	_render_static()
+	_update_navigation_debug_overlay(true)
 
 
 func _render_fog_of_war() -> void:
@@ -659,13 +667,14 @@ func _safe_blit(img: Image, src: Image, rect: Rect2, dst: Vector2i) -> void:
 ## ---------- Анимация воды ----------
 
 func _process(delta: float) -> void:
-	if water_cells.is_empty():
-		return
-	anim_timer += delta
-	if anim_timer >= 0.28:
-		anim_timer = 0.0
-		water_frame = (water_frame + 1) % 4
-		_update_water_overlay()
+	if not water_cells.is_empty():
+		anim_timer += delta
+		if anim_timer >= 0.28:
+			anim_timer = 0.0
+			water_frame = (water_frame + 1) % 4
+			_update_water_overlay()
+	if navigation_debug_enabled:
+		_update_navigation_debug_overlay()
 
 
 func _update_water_overlay() -> void:
@@ -708,6 +717,57 @@ func set_gate_closed(closed: bool) -> void:
 	inner_gate_overlay.visible = false
 	if fortification_layer != null:
 		fortification_layer.call("refresh")
+	_update_navigation_debug_overlay(true)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo \
+			or event.keycode != KEY_F8:
+		return
+	navigation_debug_enabled = not navigation_debug_enabled
+	if navigation_debug_overlay != null:
+		navigation_debug_overlay.visible = navigation_debug_enabled
+	_update_navigation_debug_overlay(true)
+	get_viewport().set_input_as_handled()
+
+
+func _ensure_navigation_debug_overlay() -> void:
+	if navigation_debug_overlay != null:
+		return
+	navigation_debug_overlay = Sprite2D.new()
+	navigation_debug_overlay.name = "NavigationDebug"
+	navigation_debug_overlay.centered = false
+	navigation_debug_overlay.z_index = 110
+	navigation_debug_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	navigation_debug_overlay.visible = false
+	add_child(navigation_debug_overlay)
+
+
+func _update_navigation_debug_overlay(force: bool = false) -> void:
+	if not navigation_debug_enabled or world_map == null \
+			or navigation_debug_overlay == null:
+		return
+	if not force and navigation_debug_revision == world_map.navigation_revision \
+			and navigation_debug_gate_open == world_map.gates_open:
+		return
+	var size := world_map.navigation_size()
+	var image := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	for y in range(size.y):
+		for x in range(size.x):
+			var cell := Vector2i(x, y)
+			var walkable := world_map.is_navigation_position_passable(
+					world_map.navigation_world(cell),
+					WorldMap.NAVIGATION_PATH_CLEARANCE_RADIUS,
+					world_map.gates_open)
+			var color := Color(0.12, 0.85, 0.2, 0.48) if walkable \
+					else Color(0.95, 0.12, 0.1, 0.58)
+			image.set_pixel(x, y, color)
+	navigation_debug_overlay.texture = ImageTexture.create_from_image(image)
+	navigation_debug_overlay.position = Vector2.ZERO
+	navigation_debug_overlay.scale = Vector2.ONE * WorldMap.NAV_CELL_SIZE
+	navigation_debug_overlay.visible = true
+	navigation_debug_revision = world_map.navigation_revision
+	navigation_debug_gate_open = world_map.gates_open
 
 
 ## ---------- Осадные машины / бывшие здания ----------

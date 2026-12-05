@@ -53,6 +53,7 @@ static func initialize(map: WorldMap) -> void:
 		"tangent": tangent,
 		"inward": _inward_normal(map, gate_edge),
 		"width": GATE_WIDTH,
+		"thickness": WALL_THICKNESS,
 		"level": WOOD_LEVEL,
 		"hp": GATE_WOOD_HP,
 		"max_hp": GATE_WOOD_HP,
@@ -164,6 +165,7 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 		"tangent": tangent,
 		"inward": inward,
 		"width": GATE_WIDTH,
+		"thickness": WALL_THICKNESS,
 		"level": level,
 		"hp": gate_hp,
 		"max_hp": gate_hp,
@@ -191,6 +193,7 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 static func set_gates_open(map: WorldMap, open: bool) -> void:
 	for gatehouse: Dictionary in map.fortification_gatehouses:
 		gatehouse["open"] = open
+	map.set_gate_open(open)
 
 
 static func save_state(map: WorldMap) -> Dictionary:
@@ -233,6 +236,7 @@ static func _add_wall_segment(map: WorldMap, edge_index: int,
 		"kind": kind,
 		"start": start,
 		"finish": finish,
+		"thickness": WALL_THICKNESS,
 		"level": map.fortification_level,
 		"hp": hp,
 		"max_hp": hp,
@@ -273,6 +277,7 @@ static func _add_gatehouse_support_towers(map: WorldMap,
 				"cell": map.to_grid(position),
 				"world_position": position,
 				"kind": "gate_support_round",
+				"collision_radius": GATE_SUPPORT_DIAMETER * 0.5,
 				"edge_index": int(gatehouse["edge_index"]),
 				"size": "gate_support",
 				"level": level,

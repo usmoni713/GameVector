@@ -8,8 +8,11 @@ extends RefCounted
 ## процедурный замок игрока с воротами на юге, wall-функции, to_grid/to_world.
 
 const TILE_SIZE := 32
-const NAV_CELL_SIZE := 16
-const NAV_CELLS_PER_TILE := 2
+const NAV_CELL_SIZE := 8
+const NAV_CELLS_PER_TILE := 4
+const NAVIGATION_PATH_CLEARANCE_RADIUS := 12.0
+const NAVIGATION_DEFAULT_WALL_THICKNESS := TILE_SIZE * 0.75
+const NAVIGATION_DEFAULT_TOWER_RADIUS := TILE_SIZE * 1.6
 
 ## Ограничения размеров замка в клетках; фактическая форма и площадь меняются.
 const CASTLE_MIN_AREA_CELLS := 2300
@@ -82,6 +85,7 @@ var castle_districts: Array[Dictionary] = []
 var gate_cells: Array[Vector2i] = []
 ## Клетки внутренних ворот основного gatehouse.
 var inner_gate_cells: Array[Vector2i] = []
+var gates_open := true
 ## Здания используют sprite_key атласа; жилые дополнительно хранят roof и sprite_shape.
 var buildings: Array[Dictionary] = []
 ## Башни: cell для клеточной навигации, world_position для точного рендера.
@@ -131,6 +135,7 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	castle_districts.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
+	gates_open = true
 	buildings.clear()
 	towers.clear()
 	wall_segments.clear()
@@ -570,7 +575,68 @@ func navigation_status_at(cell: Vector2i) -> int:
 
 func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
 		allow_walls: bool = false, allow_water: bool = false) -> bool:
-	match navigation_status_at(cell):
+	return _navigation_status_is_passable(navigation_status_at(cell),
+			p_gate_open, allow_walls, allow_water)
+
+
+func is_navigation_position_passable(world_position: Vector2,
+		collision_radius: float = 0.0, p_gate_open: bool = true,
+		allow_walls: bool = false, allow_water: bool = false) -> bool:
+	if collision_radius < 0.0:
+		return false
+	_ensure_navigation_status()
+	var radius_offset := Vector2.ONE * collision_radius
+	var first := navigation_grid(world_position - radius_offset)
+	var last := navigation_grid(world_position + radius_offset)
+	var size := navigation_size()
+	var radius_squared := collision_radius * collision_radius
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			var status := NavigationStatus.OUTSIDE
+			if x >= 0 and y >= 0 and x < size.x and y < size.y:
+				status = int(_navigation_status[y * size.x + x])
+			if _navigation_status_is_passable(
+					status, p_gate_open, allow_walls, allow_water):
+				continue
+			if collision_radius == 0.0:
+				return false
+			var cell_min := Vector2(cell) * NAV_CELL_SIZE
+			var closest := world_position.clamp(
+					cell_min, cell_min + Vector2.ONE * NAV_CELL_SIZE)
+			if world_position.distance_squared_to(closest) < radius_squared:
+				return false
+	return true
+
+
+func navigation_segment_passable(start: Vector2, finish: Vector2,
+		collision_radius: float = 0.0, p_gate_open: bool = true,
+		allow_walls: bool = false, allow_water: bool = false) -> bool:
+	var distance := start.distance_to(finish)
+	var steps := maxi(1, ceili(distance / (NAV_CELL_SIZE * 0.5)))
+	for step in range(steps + 1):
+		var point := start.lerp(finish, float(step) / float(steps))
+		if not is_navigation_position_passable(point, collision_radius,
+				p_gate_open, allow_walls, allow_water):
+			return false
+	return true
+
+
+func set_gate_open(open: bool) -> void:
+	if gates_open == open:
+		return
+	gates_open = open
+	navigation_revision += 1
+
+
+## Вызывать после изменения массивов wall_segments, towers или buildings.
+func refresh_navigation_obstacles() -> void:
+	_invalidate_navigation()
+
+
+func _navigation_status_is_passable(status: int, p_gate_open: bool,
+		allow_walls: bool, allow_water: bool) -> bool:
+	match status:
 		NavigationStatus.FREE:
 			return true
 		NavigationStatus.WATER:
@@ -628,6 +694,117 @@ func _ensure_navigation_status() -> void:
 					var index := row_offset + sub_x
 					_navigation_status[index] = status
 					_navigation_weight[index] = weight
+	_rasterize_fortification_geometry(size)
+
+
+func _rasterize_fortification_geometry(size: Vector2i) -> void:
+	for segment: Dictionary in wall_segments:
+		var start: Vector2 = segment.get("start", Vector2.ZERO)
+		var finish: Vector2 = segment.get("finish", start)
+		var thickness := float(segment.get(
+				"thickness", NAVIGATION_DEFAULT_WALL_THICKNESS))
+		_mark_navigation_segment(start, finish, thickness * 0.5, size)
+
+	for gatehouse: Dictionary in fortification_gatehouses:
+		var width := float(gatehouse.get("width", TILE_SIZE * 1.5))
+		var thickness := float(gatehouse.get(
+				"thickness", NAVIGATION_DEFAULT_WALL_THICKNESS))
+		var tangent: Vector2 = gatehouse.get("tangent", Vector2.RIGHT)
+		for center_key in ["outer_center", "inner_center"]:
+			if gatehouse.has(center_key):
+				_mark_navigation_oriented_rect(gatehouse[center_key],
+						tangent, width, thickness, NavigationStatus.GATE, size)
+
+	for tower: Dictionary in towers:
+		var center: Vector2 = tower.get("world_position",
+				to_world(tower.get("cell", Vector2i.ZERO)))
+		var kind := str(tower.get("kind", ""))
+		if kind.begins_with("square"):
+			var tower_size := float(tower.get("collision_size",
+					NAVIGATION_DEFAULT_TOWER_RADIUS * 2.0))
+			_mark_navigation_rect(Rect2(center - Vector2.ONE * tower_size * 0.5,
+					Vector2.ONE * tower_size), NavigationStatus.WALL, size)
+		else:
+			var radius := float(tower.get("collision_radius",
+					NAVIGATION_DEFAULT_TOWER_RADIUS))
+			_mark_navigation_circle(center, radius, NavigationStatus.WALL, size)
+
+
+func _mark_navigation_cell(cell: Vector2i, status: int, size: Vector2i) -> void:
+	if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+		return
+	_navigation_status[cell.y * size.x + cell.x] = status
+
+
+func _mark_navigation_rect(rect: Rect2, status: int, size: Vector2i) -> void:
+	var first := navigation_grid(rect.position)
+	var last := navigation_grid(rect.end)
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell_rect := Rect2(Vector2(x, y) * NAV_CELL_SIZE,
+					Vector2.ONE * NAV_CELL_SIZE)
+			if cell_rect.intersects(rect) or rect.has_point(cell_rect.get_center()):
+				_mark_navigation_cell(Vector2i(x, y), status, size)
+
+
+func _mark_navigation_circle(center: Vector2, radius: float,
+		status: int, size: Vector2i) -> void:
+	var extent := Vector2.ONE * radius
+	var first := navigation_grid(center - extent)
+	var last := navigation_grid(center + extent)
+	var radius_squared := radius * radius
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell_min := Vector2(x, y) * NAV_CELL_SIZE
+			var closest := center.clamp(
+					cell_min, cell_min + Vector2.ONE * NAV_CELL_SIZE)
+			if center.distance_squared_to(closest) <= radius_squared:
+				_mark_navigation_cell(Vector2i(x, y), status, size)
+
+
+func _mark_navigation_segment(start: Vector2, finish: Vector2,
+		half_thickness: float, size: Vector2i) -> void:
+	var margin := half_thickness + NAV_CELL_SIZE * 0.707107
+	var first := navigation_grid(Vector2(
+			minf(start.x, finish.x) - margin,
+			minf(start.y, finish.y) - margin))
+	var last := navigation_grid(Vector2(
+			maxf(start.x, finish.x) + margin,
+			maxf(start.y, finish.y) + margin))
+	var edge := finish - start
+	var length_squared := edge.length_squared()
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell := Vector2i(x, y)
+			var center := navigation_world(cell)
+			var ratio := 0.0
+			if length_squared > 0.0:
+				ratio = clampf((center - start).dot(edge) / length_squared, 0.0, 1.0)
+			var closest := start + edge * ratio
+			if center.distance_squared_to(closest) <= margin * margin:
+				_mark_navigation_cell(cell, NavigationStatus.WALL, size)
+
+
+func _mark_navigation_oriented_rect(center: Vector2, tangent: Vector2,
+		width: float, height: float, status: int, size: Vector2i) -> void:
+	var direction := tangent.normalized()
+	if direction == Vector2.ZERO:
+		direction = Vector2.RIGHT
+	var normal := direction.rotated(PI * 0.5)
+	var margin := NAV_CELL_SIZE * 0.707107
+	var extent_x := absf(direction.x) * width * 0.5 \
+			+ absf(normal.x) * height * 0.5 + margin
+	var extent_y := absf(direction.y) * width * 0.5 \
+			+ absf(normal.y) * height * 0.5 + margin
+	var first := navigation_grid(center - Vector2(extent_x, extent_y))
+	var last := navigation_grid(center + Vector2(extent_x, extent_y))
+	for y in range(first.y, last.y + 1):
+		for x in range(first.x, last.x + 1):
+			var cell_center := navigation_world(Vector2i(x, y))
+			var offset := cell_center - center
+			if absf(offset.dot(direction)) <= width * 0.5 + margin \
+					and absf(offset.dot(normal)) <= height * 0.5 + margin:
+				_mark_navigation_cell(Vector2i(x, y), status, size)
 
 
 func is_buildable(grid_position: Vector2i) -> bool:
@@ -957,6 +1134,8 @@ func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
 	if _path_grids.has(cache_key):
 		return _path_grids[cache_key]
 	var size := navigation_size()
+	var clearance_mask := _navigation_clearance_mask(
+			p_gate_open, allow_water, NAVIGATION_PATH_CLEARANCE_RADIUS)
 	var grid := AStarGrid2D.new()
 	grid.region = Rect2i(0, 0, size.x, size.y)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
@@ -967,10 +1146,7 @@ func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
 		for x in range(size.x):
 			var cell := Vector2i(x, y)
 			var index := y * size.x + x
-			var status := int(_navigation_status[index])
-			if status == NavigationStatus.WALL or status == NavigationStatus.STRUCTURE \
-					or (status == NavigationStatus.GATE and not p_gate_open) \
-					or (status == NavigationStatus.WATER and not allow_water):
+			if clearance_mask[index] != 0:
 				grid.set_point_solid(cell, true)
 			else:
 				var weight := _navigation_weight[index]
@@ -980,24 +1156,69 @@ func _path_grid(p_gate_open: bool, allow_water: bool = false) -> AStarGrid2D:
 	return grid
 
 
-## Оптимальный A* путь по клеткам (исключая старт, включая цель).
+func _navigation_clearance_mask(p_gate_open: bool, allow_water: bool,
+		collision_radius: float) -> PackedByteArray:
+	var size := navigation_size()
+	var mask := PackedByteArray()
+	mask.resize(size.x * size.y)
+	mask.fill(0)
+	var radius_cells := ceili(collision_radius / NAV_CELL_SIZE + 0.5)
+	var radius_squared := collision_radius * collision_radius
+	for y in size.y:
+		for x in size.x:
+			var source_index := y * size.x + x
+			if _navigation_status_is_passable(
+					int(_navigation_status[source_index]),
+					p_gate_open, false, allow_water):
+				continue
+			for dy in range(-radius_cells, radius_cells + 1):
+				var nearest_y := maxf(0.0,
+						absf(float(dy)) * NAV_CELL_SIZE - NAV_CELL_SIZE * 0.5)
+				for dx in range(-radius_cells, radius_cells + 1):
+					var nearest_x := maxf(0.0,
+							absf(float(dx)) * NAV_CELL_SIZE - NAV_CELL_SIZE * 0.5)
+					if nearest_x * nearest_x + nearest_y * nearest_y \
+							>= radius_squared:
+						continue
+					var candidate_x := x + dx
+					var candidate_y := y + dy
+					if candidate_x < 0 or candidate_y < 0 \
+							or candidate_x >= size.x or candidate_y >= size.y:
+						continue
+					mask[candidate_y * size.x + candidate_x] = 1
+
+	for y in size.y:
+		for x in size.x:
+			var center := navigation_world(Vector2i(x, y))
+			if center.x < collision_radius or center.y < collision_radius \
+					or center.x > columns * TILE_SIZE - collision_radius \
+					or center.y > rows * TILE_SIZE - collision_radius:
+				mask[y * size.x + x] = 1
+	return mask
+
+
+## Оптимальный A* путь по сетке 8×8 с зазором под юнит.
 func find_path(from_cell: Vector2i, to_cell: Vector2i, p_gate_open: bool = true,
 		allow_water: bool = false) -> PackedVector2Array:
 	return find_path_world(to_world(from_cell), to_world(to_cell), p_gate_open,
 			allow_water)
 
 
-## A* по навигационным клеткам 16×16; воду можно разрешить с повышенной ценой.
+## A* по навигационным клеткам 8×8; воду можно разрешить с повышенной ценой.
 func find_path_world(from_world: Vector2, to_world: Vector2,
 		p_gate_open: bool = true, allow_water: bool = false) -> PackedVector2Array:
 	var path := PackedVector2Array()
 	var start := navigation_grid(from_world)
-	if not is_navigation_cell_passable(start, p_gate_open, false, allow_water):
+	if not is_navigation_position_passable(from_world,
+			NAVIGATION_PATH_CLEARANCE_RADIUS,
+			p_gate_open, false, allow_water):
 		start = _nearest_passable_navigation_cell(start, p_gate_open, allow_water)
 		if start.x < 0:
 			return path
 	var goal := navigation_grid(to_world)
-	if not is_navigation_cell_passable(goal, p_gate_open, false, allow_water):
+	if not is_navigation_position_passable(to_world,
+			NAVIGATION_PATH_CLEARANCE_RADIUS,
+			p_gate_open, false, allow_water):
 		goal = _nearest_passable_navigation_cell(goal, p_gate_open, allow_water)
 		if goal.x < 0:
 			return path
@@ -1022,8 +1243,10 @@ func _nearest_passable_navigation_cell(cell: Vector2i,
 				var candidate := cell + Vector2i(dx, dy)
 				if candidate.x < 0 or candidate.y < 0 \
 						or candidate.x >= size.x or candidate.y >= size.y \
-						or not is_navigation_cell_passable(
-								candidate, p_gate_open, false, allow_water):
+						or not is_navigation_position_passable(
+								navigation_world(candidate),
+								NAVIGATION_PATH_CLEARANCE_RADIUS,
+								p_gate_open, false, allow_water):
 					continue
 				var distance := float(dx * dx + dy * dy)
 				if distance < best_distance:
