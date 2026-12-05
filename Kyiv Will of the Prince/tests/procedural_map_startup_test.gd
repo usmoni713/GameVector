@@ -28,6 +28,10 @@ func _run_test() -> void:
 		push_error("Navigation data must be ready before units enter the map")
 		get_tree().quit(1)
 		return
+	if not _water_generation_is_compact(world_map):
+		push_error("Water must contain compact lakes and one or two connected rivers")
+		get_tree().quit(1)
+		return
 	if world_map.castle_wall_size().x < 49:
 		push_error("Castle walls must be wide enough to keep corner towers spaced apart")
 		get_tree().quit(1)
@@ -492,6 +496,10 @@ func _castle_sections_survive_map_sizes() -> bool:
 			push_error("Generated terrain grid contains empty or invalid cells for seed %d" % [
 					test_case["seed"]])
 			return false
+		if not _water_generation_is_compact(test_map):
+			push_error("Water generation failed compactness checks for seed %d" % [
+					test_case["seed"]])
+			return false
 		if not _castle_sections_are_distinct(test_map):
 			push_error("Castle sections failed for shape %s and seed %d" % [
 					test_map.castle_shape, test_case["seed"]])
@@ -506,6 +514,55 @@ func _castle_sections_survive_map_sizes() -> bool:
 				push_error("Largest supported map did not prepare navigation data")
 				return false
 	return true
+
+
+func _water_generation_is_compact(world_map: WorldMap) -> bool:
+	if world_map.lakes.is_empty() or world_map.lakes.size() > 3 \
+			or world_map.rivers.is_empty() or world_map.rivers.size() > 2:
+		return false
+
+	var lake_cell_count := 0
+	for lake: Array in world_map.lakes:
+		if lake.is_empty() or not _water_cells_are_connected(lake):
+			return false
+		lake_cell_count += lake.size()
+	var map_area := world_map.columns * world_map.rows
+	if float(lake_cell_count) > float(map_area) * 0.15:
+		return false
+
+	var total_water_cells := 0
+	for y in world_map.rows:
+		for x in world_map.columns:
+			if world_map.get_tile(x, y) == WorldMap.Tile.WATER:
+				total_water_cells += 1
+	if float(total_water_cells) > float(map_area) * 0.18:
+		return false
+
+	for river: Array in world_map.rivers:
+		if river.size() < 8:
+			return false
+		for index in range(1, river.size()):
+			var previous: Vector2i = river[index - 1]
+			var current: Vector2i = river[index]
+			if absi(previous.x - current.x) + absi(previous.y - current.y) != 1:
+				return false
+	return true
+
+
+func _water_cells_are_connected(cells: Array) -> bool:
+	var cell_set: Dictionary = {}
+	for cell: Vector2i in cells:
+		cell_set[cell] = true
+	var pending: Array[Vector2i] = [cells[0]]
+	var visited: Dictionary = {cells[0]: true}
+	while not pending.is_empty():
+		var cell: Vector2i = pending.pop_back()
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var neighbor: Vector2i = cell + offset
+			if cell_set.has(neighbor) and not visited.has(neighbor):
+				visited[neighbor] = true
+				pending.append(neighbor)
+	return visited.size() == cell_set.size()
 
 
 func _castle_midpoint_towers_are_present(world_map: WorldMap) -> bool:

@@ -83,6 +83,8 @@ var buildings: Array[Dictionary] = []
 var towers: Array[Dictionary] = []
 ## Реки: массив рек, каждая — Array[Vector2i] клеток русла по течению.
 var rivers: Array = []
+## Компоненты озёр, каждая — Array[Vector2i].
+var lakes: Array = []
 ## Все клетки воды (реки + озёра) для быстрого доступа.
 var river_cells: Array[Vector2i] = []
 ## Возвышенности (elevation > 0.7) — хвойный лес, камни, вид валидатора.
@@ -118,6 +120,7 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	buildings.clear()
 	towers.clear()
 	rivers.clear()
+	lakes.clear()
 	river_cells.clear()
 	highland_cells.clear()
 	cities.clear()
