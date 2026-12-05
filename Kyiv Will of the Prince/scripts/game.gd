@@ -25,6 +25,7 @@ const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 8
 const UI_REFRESH_INTERVAL := 0.2
+const CAMERA_PAN_SPEED := 600.0
 const UNIT_POOL_CAPACITY := 256
 const PROJECTILE_POOL_CAPACITY := 128
 const POOL_PREWARM_BATCH_SIZE := 8
@@ -501,14 +502,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle_supply_routes()
 		elif event.is_action_pressed("game_toggle_gate"):
 			toggle_gate()
-		else:
-			var direction := Vector2.ZERO
-			if event.is_action_pressed("camera_move_up"): direction.y -= 1
-			elif event.is_action_pressed("camera_move_down"): direction.y += 1
-			elif event.is_action_pressed("camera_move_left"): direction.x -= 1
-			elif event.is_action_pressed("camera_move_right"): direction.x += 1
-			if direction != Vector2.ZERO:
-				camera.position += direction * 55.0
 
 
 ## ---------- DEV-режим (проверка нововведений без ожидания) ----------
@@ -962,6 +955,7 @@ func get_defender_unit_counts() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	_update_camera_pan(delta)
 	_process_unit_path_requests()
 	elapsed_time += delta
 	unit_spatial_timer -= delta
@@ -983,6 +977,23 @@ func _process(delta: float) -> void:
 	if ui_refresh_timer <= 0.0:
 		ui_refresh_timer = UI_REFRESH_INTERVAL
 		update_ui()
+
+
+func _update_camera_pan(delta: float) -> void:
+	var direction := Vector2.ZERO
+	if Input.is_action_pressed("camera_move_up"):
+		direction.y -= 1.0
+	if Input.is_action_pressed("camera_move_down"):
+		direction.y += 1.0
+	if Input.is_action_pressed("camera_move_left"):
+		direction.x -= 1.0
+	if Input.is_action_pressed("camera_move_right"):
+		direction.x += 1.0
+	if direction == Vector2.ZERO:
+		return
+	camera.position += direction.normalized() * CAMERA_PAN_SPEED * delta \
+			/ maxf(camera.zoom.x, 0.001)
+	camera.force_update_scroll()
 
 
 func _update_course_auras() -> void:

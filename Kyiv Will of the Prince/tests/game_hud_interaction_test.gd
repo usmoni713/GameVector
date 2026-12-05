@@ -15,6 +15,17 @@ func _ready() -> void:
 		_fail("Game loading did not finish within the test timeout")
 		return
 
+	var camera_position_before_pan: Vector2 = game.camera.position
+	Input.action_press("camera_move_right")
+	game._update_camera_pan(0.1)
+	game._update_camera_pan(0.1)
+	Input.action_release("camera_move_right")
+	if game.camera.position.x - camera_position_before_pan.x < 100.0:
+		game.camera.position = camera_position_before_pan
+		_fail("Holding a camera movement key must move continuously")
+		return
+	game.camera.position = camera_position_before_pan
+
 	var hud: GameHUD = game.hud
 	if hud.command_panel.visible or hud.squad_panel.visible \
 			or hud.right_action_panel.visible or hud.speed_panel.visible:
