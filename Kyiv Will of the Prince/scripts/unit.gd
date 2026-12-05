@@ -787,6 +787,11 @@ func take_damage(amount: float, source: Vector2, damage_kind: StringName = &"mel
 	# Стоящий на стене недосягаем для ближнего боя с земли.
 	if on_wall and damage_kind == &"melee" and not _point_on_wall(source):
 		block = maxf(block, 0.45)
+	if faction == &"defender" and game_ref != null \
+			and game_ref.get("course_manager") != null:
+		var course_modifiers: Dictionary = game_ref.course_manager.get_modifiers()
+		if float(course_modifiers.get("trade_armor_mult", 1.0)) > 1.0:
+			block = minf(0.85, block + 0.10)
 	# Броня из припасов добавляется к классу брони (потолок 85%).
 	block = clampf(block + extra_block, 0.0, 0.85)
 	var effective_block := block * (1.0 - pierce)
@@ -911,6 +916,8 @@ func _attack_target(victim: BattleUnit) -> void:
 	if game_ref != null and game_ref.get("course_manager") != null:
 		var course_modifiers: Dictionary = game_ref.course_manager.get_modifiers()
 		outgoing *= float(course_modifiers.get("ration_damage", 1.0))
+		if faction == &"defender":
+			outgoing *= float(course_modifiers.get("trade_attack_mult", 1.0))
 	if unit_kind in [&"pikeman", &"enemy_spear"] \
 			and victim.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav"]:
 		outgoing *= vs_cavalry_mult

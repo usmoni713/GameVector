@@ -106,6 +106,14 @@
         {"id":"wait_flood","label":"Ждать спада воды и пустить лодки","effects":[{"type":"bridge_repair","days":6},{"type":"temporary_modifier","id":"caravan_income_mult","value":0.60,"days":6},{"type":"set_flag","id":"spring_flood_wait","value":true}]}
       ]
     },
+    "trade_guests": {
+      "title":"Гости из-за моря («Путь из Варяг в Греки»)","year":0,"icon":"icon/trade","image":"trade_guests",
+      "text":"К городским пристаням причалили гружёные ладьи с полосатыми парусами. На торгу зазвенело серебро, потекли заморские ткани, пряности и клинки — казначей едва успевает принимать сундуки.",
+      "options":[
+        {"id":"trade_tariff","label":"Взять торговую пошлину в казну","effects":[{"type":"add_gold","value":200},{"type":"add_opk","value":0.2}]},
+        {"id":"arm_druzhina","label":"Выкупить снаряжение для дружины","effects":[{"type":"add_gold","value":80},{"type":"temporary_modifier","id":"trade_attack_mult","value":1.10,"days":7},{"type":"temporary_modifier","id":"trade_armor_mult","value":1.10,"days":7}]}
+      ]
+    },
     "berestovo": {
       "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
       "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",

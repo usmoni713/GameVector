@@ -147,6 +147,17 @@ func _ready() -> void:
 		push_error("Flood waiting choice must block the bridge for six days and reduce caravan income")
 		get_tree().quit(1)
 		return
+	manager._apply_effects([
+		{"type":"add_gold","value":80},
+		{"type":"temporary_modifier","id":"trade_attack_mult","value":1.10,"days":7},
+		{"type":"temporary_modifier","id":"trade_armor_mult","value":1.10,"days":7},
+	])
+	if not is_equal_approx(manager.get_modifiers()["trade_attack_mult"], 1.10) \
+			or not is_equal_approx(manager.get_modifiers()["trade_armor_mult"], 1.10) \
+			or not is_equal_approx(manager.temporary_modifier_days, 7.0):
+		push_error("Trade choice must apply seven-day attack and armor bonuses")
+		get_tree().quit(1)
+		return
 	manager.completed_focus = ["root"]
 	manager.political_points = 0.0
 	manager.political_points_per_day = 0.1

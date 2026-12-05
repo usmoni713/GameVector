@@ -24,7 +24,8 @@ const MULTIPLICATIVE_MODIFIERS := [
 	"wall_archer_damage_mult", "wall_archer_range_mult", "caravan_income_mult",
 	"bulgar_conflict_mult", "khazar_control_mult", "pecheneg_damage_mult",
 	"bridge_move_speed_mult", "road_move_speed_mult", "global_resource_mult",
-	"ration_movement_speed", "ration_damage", "revolt_risk_mult"
+	"ration_movement_speed", "ration_damage", "revolt_risk_mult",
+	"trade_attack_mult", "trade_armor_mult"
 ]
 const FAITH_FOCUS := {
 	"pagan": ["VP1", "VP2"],
@@ -63,6 +64,8 @@ var drought_check_timer: float = 30.0
 var drought_triggered: bool = false
 var bridge_repair_days: float = 0.0
 var flood_triggered: bool = false
+var trade_check_timer: float = 45.0
+var trade_guests_triggered: bool = false
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -110,6 +113,15 @@ func _process(delta: float) -> void:
 			if (is_spring or has_deep_river_bridge) and randf() < 0.01:
 				flood_triggered = true
 				queue_event("spring_flood")
+	trade_check_timer -= delta
+	if trade_check_timer <= 0.0:
+		trade_check_timer = 45.0
+		if not trade_guests_triggered:
+			var peaceful := game.current_phase != &"siege"
+			var course_completed := completed_focus.has("P31")
+			if (peaceful or course_completed) and randf() < 0.08:
+				trade_guests_triggered = true
+				queue_event("trade_guests")
 	political_day_accumulator += delta
 	if political_day_accumulator < political_day_seconds:
 		return
@@ -200,6 +212,8 @@ func begin_campaign() -> void:
 	drought_triggered = false
 	bridge_repair_days = 0.0
 	flood_triggered = false
+	trade_check_timer = 45.0
+	trade_guests_triggered = false
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -229,6 +243,7 @@ func get_save_data() -> Dictionary:
 		"drought_triggered": drought_triggered,
 		"bridge_repair_days": bridge_repair_days,
 		"flood_triggered": flood_triggered,
+		"trade_guests_triggered": trade_guests_triggered,
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -255,6 +270,7 @@ func load_save_data(data: Dictionary) -> void:
 	drought_triggered = bool(data.get("drought_triggered", false))
 	bridge_repair_days = float(data.get("bridge_repair_days", 0.0))
 	flood_triggered = bool(data.get("flood_triggered", false))
+	trade_guests_triggered = bool(data.get("trade_guests_triggered", false))
 	if bridge_repair_days > 0.0 and game.world_map != null:
 		game.world_map.set_temporary_bridges_closed(true)
 	event_queue = data.get("event_queue", []).duplicate(true)
@@ -631,7 +647,9 @@ func get_modifiers() -> Dictionary:
 		"road_move_speed_mult": 1.0,
 		"global_resource_mult": 1.0,
 		"ration_movement_speed": 1.0,
-		"ration_damage": 1.0
+		"ration_damage": 1.0,
+		"trade_attack_mult": 1.0,
+		"trade_armor_mult": 1.0
 	}
 	var removed_courses: Array = flags.get("removed_modifier_courses", [])
 	for node_id in completed_focus:
