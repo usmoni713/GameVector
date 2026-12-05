@@ -98,6 +98,14 @@
         {"id":"ration","label":"Ввести жёсткий паёк","effects":[{"type":"temporary_modifier","id":"ration_movement_speed","value":0.85,"days":5},{"type":"temporary_modifier","id":"ration_damage","value":0.85,"days":5},{"type":"set_flag","id":"drought_revolt_risk","value":true},{"type":"modifier","id":"revolt_risk_mult","value":1.10}]}
       ]
     },
+    "spring_flood": {
+      "title":"Весеннее половодье на Днепре","year":0,"icon":"icon/road","image":"spring_flood",
+      "text":"Снега в верховьях сошли разом, и вздувшийся Днепр сокрушил деревянные опоры переправы. Вода затопила низинные огороды, а купеческие обозы застряли на противоположном берегу.",
+      "options":[
+        {"id":"repair_bridge","label":"Немедленно бросить плотников на починку","effects":[{"type":"add_wood","value":-80},{"type":"add_gold","value":-40},{"type":"bridge_repair","days":2},{"type":"temporary_modifier","id":"caravan_income_mult","value":1.0,"days":2}]},
+        {"id":"wait_flood","label":"Ждать спада воды и пустить лодки","effects":[{"type":"bridge_repair","days":6},{"type":"temporary_modifier","id":"caravan_income_mult","value":0.60,"days":6},{"type":"set_flag","id":"spring_flood_wait","value":true}]}
+      ]
+    },
     "berestovo": {
       "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
       "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",

@@ -16,6 +16,9 @@ class FakePoliticalGame:
 	var wave := 1
 	var victory_wave_target := 10
 	var hud: FakePoliticalHud = FakePoliticalHud.new()
+	var world_map = null
+	var resources := {"gold": 300, "food": 400, "wood": 200}
+	var elapsed_time := 0.0
 
 	func update_ui() -> void:
 		pass
@@ -122,6 +125,28 @@ func _ready() -> void:
 	add_child(fake_game)
 	manager.game = fake_game
 	manager.enabled = true
+	if not manager.events.has("spring_flood"):
+		push_error("Spring flood historical event must be registered")
+		get_tree().quit(1)
+		return
+	manager._apply_effects([
+		{"type":"add_wood","value":-80},
+		{"type":"add_gold","value":-40},
+		{"type":"bridge_repair","days":2},
+	])
+	if not is_equal_approx(manager.bridge_repair_days, 2.0):
+		push_error("Bridge repair choice must set a two-day repair period")
+		get_tree().quit(1)
+		return
+	manager._apply_effects([
+		{"type":"bridge_repair","days":6},
+		{"type":"temporary_modifier","id":"caravan_income_mult","value":0.60,"days":6},
+	])
+	if not is_equal_approx(manager.bridge_repair_days, 6.0) \
+			or not is_equal_approx(manager.get_modifiers()["caravan_income_mult"], 0.60):
+		push_error("Flood waiting choice must block the bridge for six days and reduce caravan income")
+		get_tree().quit(1)
+		return
 	manager.completed_focus = ["root"]
 	manager.political_points = 0.0
 	manager.political_points_per_day = 0.1

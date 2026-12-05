@@ -71,6 +71,7 @@ var _path_grids: Dictionary = {}
 var _navigation_status := PackedByteArray()
 var _navigation_weight := PackedFloat32Array()
 var navigation_revision := 0
+var temporarily_blocked_bridge_cells: Dictionary = {}
 var _wall_climb_cells: Array[Vector2i] = []
 var _wall_climb_cells_cached := false
 var _tower_climb_cells: Array[Vector2i] = []
@@ -127,6 +128,7 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	rows = p_rows
 	seed_value = p_seed if p_seed != 0 else randi()
 	_invalidate_navigation()
+	temporarily_blocked_bridge_cells.clear()
 	castle_position = Vector2i(columns / 2, rows / 2)
 	_castle_vertices.clear()
 	_castle_contains_cache.clear()
@@ -684,6 +686,16 @@ func set_gate_open(open: bool) -> void:
 	_invalidate_navigation()
 
 
+func set_temporary_bridges_closed(closed: bool) -> void:
+	temporarily_blocked_bridge_cells.clear()
+	if closed:
+		for y in rows:
+			for x in columns:
+				if get_tile(x, y) == Tile.BRIDGE:
+					temporarily_blocked_bridge_cells[Vector2i(x, y)] = true
+	_invalidate_navigation()
+
+
 ## Вызывать после изменения массивов wall_segments, towers или buildings.
 func refresh_navigation_obstacles() -> void:
 	_invalidate_navigation()
@@ -756,6 +768,13 @@ func _ensure_navigation_status() -> void:
 					_navigation_status[index] = status
 					_navigation_weight[index] = weight
 	_rasterize_fortification_geometry(size)
+	for bridge_cell: Vector2i in temporarily_blocked_bridge_cells:
+		var nav_x := bridge_cell.x * NAV_CELLS_PER_TILE
+		var nav_y := bridge_cell.y * NAV_CELLS_PER_TILE
+		for sub_y in NAV_CELLS_PER_TILE:
+			var row_offset := (nav_y + sub_y) * size.x + nav_x
+			for sub_x in NAV_CELLS_PER_TILE:
+				_navigation_status[row_offset + sub_x] = NavigationStatus.DEEP_WATER
 
 
 func _rasterize_fortification_geometry(size: Vector2i) -> void:

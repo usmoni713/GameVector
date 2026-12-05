@@ -61,6 +61,8 @@ var temporary_modifiers: Dictionary = {}
 var temporary_modifier_days: float = 0.0
 var drought_check_timer: float = 30.0
 var drought_triggered: bool = false
+var bridge_repair_days: float = 0.0
+var flood_triggered: bool = false
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -82,21 +84,6 @@ func _process(delta: float) -> void:
 		return
 	if bool(game.get("paused")) or bool(game.get("paused_by_menu")):
 		return
-	political_day_accumulator += delta
-	if political_day_accumulator < political_day_seconds:
-		return
-	var elapsed_days := floori(political_day_accumulator / political_day_seconds)
-	political_day_accumulator -= float(elapsed_days) * political_day_seconds
-	if temporary_modifier_days > 0.0:
-		temporary_modifier_days = maxf(0.0,
-				temporary_modifier_days - float(elapsed_days))
-		if temporary_modifier_days <= 0.0:
-			temporary_modifiers.clear()
-	var opk_per_day := political_points_per_day
-	if enabled:
-		opk_per_day += float(get_modifier("opk_per_day_add"))
-	political_points = minf(99.9,
-			political_points + opk_per_day * float(elapsed_days))
 	drought_check_timer -= delta
 	if drought_check_timer <= 0.0:
 		drought_check_timer = 30.0
@@ -107,6 +94,42 @@ func _process(delta: float) -> void:
 			if (is_summer and low_food) or randf() < 0.01:
 				drought_triggered = true
 				queue_event("drought")
+		if not flood_triggered:
+			var game_day := int(game.elapsed_time / political_day_seconds)
+			var is_spring := game_day % 4 == 1
+			var has_deep_river_bridge := false
+			if game.world_map != null:
+				for y in game.world_map.rows:
+					for x in game.world_map.columns:
+						if game.world_map.get_tile(x, y) == WorldMap.Tile.BRIDGE \
+								and game.world_map.river_depths.size() > 0:
+							has_deep_river_bridge = true
+							break
+					if has_deep_river_bridge:
+						break
+			if (is_spring or has_deep_river_bridge) and randf() < 0.01:
+				flood_triggered = true
+				queue_event("spring_flood")
+	political_day_accumulator += delta
+	if political_day_accumulator < political_day_seconds:
+		return
+	var elapsed_days := floori(political_day_accumulator / political_day_seconds)
+	political_day_accumulator -= float(elapsed_days) * political_day_seconds
+	if temporary_modifier_days > 0.0:
+		temporary_modifier_days = maxf(0.0,
+				temporary_modifier_days - float(elapsed_days))
+		if temporary_modifier_days <= 0.0:
+			temporary_modifiers.clear()
+	if bridge_repair_days > 0.0:
+		bridge_repair_days = maxf(0.0,
+				bridge_repair_days - float(elapsed_days))
+		if bridge_repair_days <= 0.0 and game.world_map != null:
+			game.world_map.set_temporary_bridges_closed(false)
+	var opk_per_day := political_points_per_day
+	if enabled:
+		opk_per_day += float(get_modifier("opk_per_day_add"))
+	political_points = minf(99.9,
+			political_points + opk_per_day * float(elapsed_days))
 	if game.has_method("update_ui"):
 		game.update_ui()
 
@@ -175,6 +198,8 @@ func begin_campaign() -> void:
 	temporary_modifier_days = 0.0
 	drought_check_timer = 30.0
 	drought_triggered = false
+	bridge_repair_days = 0.0
+	flood_triggered = false
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -202,6 +227,8 @@ func get_save_data() -> Dictionary:
 		"temporary_modifiers": temporary_modifiers.duplicate(true),
 		"temporary_modifier_days": temporary_modifier_days,
 		"drought_triggered": drought_triggered,
+		"bridge_repair_days": bridge_repair_days,
+		"flood_triggered": flood_triggered,
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -226,6 +253,10 @@ func load_save_data(data: Dictionary) -> void:
 	temporary_modifiers = data.get("temporary_modifiers", {}).duplicate(true)
 	temporary_modifier_days = float(data.get("temporary_modifier_days", 0.0))
 	drought_triggered = bool(data.get("drought_triggered", false))
+	bridge_repair_days = float(data.get("bridge_repair_days", 0.0))
+	flood_triggered = bool(data.get("flood_triggered", false))
+	if bridge_repair_days > 0.0 and game.world_map != null:
+		game.world_map.set_temporary_bridges_closed(true)
 	event_queue = data.get("event_queue", []).duplicate(true)
 	resolved_events = data.get("resolved_events", []).duplicate(true)
 	chronicle = data.get("chronicle", []).duplicate(true)
@@ -760,6 +791,9 @@ func _apply_effects(effect_list: Array) -> void:
 			"add_gold":
 				game.resources["gold"] = maxi(0, int(game.resources["gold"]) \
 						+ int(effect.get("value", 0)))
+			"add_wood":
+				game.resources["wood"] = maxi(0, int(game.resources["wood"]) \
+						+ int(effect.get("value", 0)))
 			"add_food":
 				game.resources["food"] = maxf(0.0, float(game.resources["food"]) \
 						+ float(effect.get("value", 0)))
@@ -804,6 +838,10 @@ func _apply_effects(effect_list: Array) -> void:
 					temporary_modifiers[temporary_id] = float(effect.get("value", 1.0))
 					temporary_modifier_days = maxf(
 							temporary_modifier_days, float(effect.get("days", 5)))
+			"bridge_repair":
+				bridge_repair_days = float(effect.get("days", 2))
+				if game.world_map != null:
+					game.world_map.set_temporary_bridges_closed(true)
 			_:
 				push_error("Unknown political-course effect: %s" % effect_type)
 
