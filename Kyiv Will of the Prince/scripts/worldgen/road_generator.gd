@@ -318,8 +318,8 @@ func _bridge_across_river(map: WorldMap, center: Vector2i,
 		across: Vector2i) -> void:
 	if WorldMap.is_water_tile(map.get_tile(center.x, center.y)):
 		map.set_tile(center.x, center.y, WorldMap.Tile.BRIDGE)
-	for direction in [-1, 1]:
-		var current := center + across * direction
+	for direction: int in [-1, 1]:
+		var current: Vector2i = center + across * direction
 		var span := 0
 		while span < BRIDGE_MAX_SPAN_TILES \
 				and current.x >= 0 and current.y >= 0 \
