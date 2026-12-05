@@ -173,8 +173,8 @@ func _apply_setup_bitmap_text() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT)
 	var check_buttons := [tutorial_check, fast_resources_check, campaign_check]
 	for check_button in check_buttons:
-		_add_bitmap_text_overlay(check_button, check_button.text, "sm_light/",
-				HORIZONTAL_ALIGNMENT_LEFT, 12.0, 1.15)
+		_add_bitmap_text_overlay(check_button, _bitmap_text_source(check_button),
+				"sm_light/", HORIZONTAL_ALIGNMENT_LEFT, 12.0, 1.15)
 	for option_button in [difficulty_button, size_button, waves_check]:
 		var selected: int = option_button.selected
 		var text: String = option_button.get_item_text(selected) \
@@ -211,6 +211,17 @@ func _add_bitmap_text_overlay(control: Control, text: String, style: String,
 			glyph_scale)
 	control.add_child(bitmap_label)
 	return bitmap_label
+
+
+func _bitmap_text_source(control: Control) -> String:
+	var metadata_text := str(control.get_meta("bitmap_text_source", ""))
+	if not metadata_text.is_empty():
+		return metadata_text
+	if control is Button:
+		return (control as Button).text
+	if control is Label:
+		return (control as Label).text
+	return ""
 
 
 func _set_bitmap_text_overlay(control: Control, text: String, style: String,
@@ -510,7 +521,7 @@ func _apply_colored_button_skin(button: Control, skin: String) -> void:
 
 
 func _apply_bitmap_button_font(button: Button) -> void:
-	_add_bitmap_text_overlay(button, button.text, "sm_light/",
+	_add_bitmap_text_overlay(button, _bitmap_text_source(button), "sm_light/",
 			HORIZONTAL_ALIGNMENT_CENTER, 0.0, 1.15)
 
 

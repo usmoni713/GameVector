@@ -54,7 +54,9 @@ func _run() -> void:
 			if bitmap_label.get("font_style") != "sm_light/" \
 					or float(bitmap_label.get("glyph_scale")) < 1.15 \
 					or not button.text.is_empty() \
-					or str(button.get_meta("bitmap_text_source", "")) == "":
+					or str(button.get_meta("bitmap_text_source", "")) == "" \
+					or str(bitmap_label.get("label_text")) \
+							!= str(button.get_meta("bitmap_text_source", "")):
 				_finish_test(save_manager, test_slot, menu, null, 1,
 						"Bitmap button labels must be the only rendered button text")
 				return
@@ -71,6 +73,19 @@ func _run() -> void:
 		if plus_label.get_theme_color("font_color") != Color.WHITE:
 			_finish_test(save_manager, test_slot, menu, null, 1,
 					"Slot card labels must be white")
+			return
+	for control_path in [
+		"SetupPanel/Margin/Layout/OptionsScroll/Options/Tutorial",
+		"SetupPanel/Margin/Layout/OptionsScroll/Options/FastResources",
+		"SetupPanel/Margin/Layout/OptionsScroll/Options/Campaign",
+	]:
+		var control := menu.get_node(control_path) as Control
+		var bitmap_label := control.get_node_or_null("BitmapText") as Control
+		if bitmap_label == null \
+				or str(bitmap_label.get("label_text")) \
+						!= str(control.get_meta("bitmap_text_source", "")):
+			_finish_test(save_manager, test_slot, menu, null, 1,
+					"Setup option buttons must render their saved bitmap labels")
 			return
 
 	menu.call("start_new_game")
