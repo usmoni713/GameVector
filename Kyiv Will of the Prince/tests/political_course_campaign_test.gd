@@ -181,6 +181,16 @@ func _ready() -> void:
 		push_error("Prayer and herbs choice must reduce workers and construction for six days")
 		get_tree().quit(1)
 		return
+	if not manager.events.has("poludye_recruits"):
+		push_error("Poludye recruits historical event must be registered")
+		get_tree().quit(1)
+		return
+	manager.trigger_successful_excursion()
+	if not manager.poludye_triggered \
+			or not manager.event_queue.has("poludye_recruits"):
+		push_error("A successful excursion must trigger the poludye recruits event")
+		get_tree().quit(1)
+		return
 	manager.completed_focus = ["root"]
 	manager.political_points = 0.0
 	manager.political_points_per_day = 0.1

@@ -122,6 +122,14 @@
         {"id":"prayer_herbs","label":"Положиться на молитвы и травы","effects":[{"type":"temporary_population_loss","percent":0.25,"days":6},{"type":"temporary_modifier","id":"worker_population_mult","value":0.75,"days":6},{"type":"temporary_modifier","id":"construction_speed_mult","value":0.75,"days":6},{"type":"set_flag","id":"plague_risk","value":true}]}
       ]
     },
+    "poludye_recruits": {
+      "title":"Княжеское полюдье и пополнение дружины","year":0,"icon":"icon/crown","image":"poludye_recruits",
+      "text":"Дружина вернулась из объезда подвластных земель с полными возами мехов, мёда и зерна. Вместе с обозом в город пришли молодые ратники, готовые встать под княжеские стяги.",
+      "options":[
+        {"id":"join_garrison","label":"Зачислить новобранцев в гарнизон","effects":[{"type":"spawn_squad","unit":"spearman","count":4},{"type":"spawn_squad","unit":"archer","count":2},{"type":"add_food","value":100},{"type":"add_gold","value":80}]},
+        {"id":"dismiss_for_ransom","label":"Распустить лишних ратников по дворам за выкуп","effects":[{"type":"add_gold","value":220},{"type":"add_wood","value":150}]}
+      ]
+    },
     "berestovo": {
       "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
       "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",

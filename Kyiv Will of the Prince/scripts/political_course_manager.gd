@@ -73,6 +73,8 @@ var prolonged_siege_days: float = 0.0
 var temporary_population_restore: int = 0
 var population_loss_days: float = 0.0
 var plague_duration_days: float = 0.0
+var poludye_check_timer: float = 675.0
+var poludye_triggered: bool = false
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -145,6 +147,13 @@ func _process(delta: float) -> void:
 				high_density or prolonged_siege_days >= 3.0) and randf() < 0.02:
 			plague_triggered = true
 			queue_event("plague")
+	poludye_check_timer -= delta
+	if poludye_check_timer <= 0.0:
+		poludye_check_timer = randf_range(675.0, 900.0)
+		if not poludye_triggered and game.current_phase != &"siege" \
+				and randf() < 0.55:
+			poludye_triggered = true
+			queue_event("poludye_recruits")
 	political_day_accumulator += delta
 	if political_day_accumulator < political_day_seconds:
 		return
@@ -254,6 +263,8 @@ func begin_campaign() -> void:
 	temporary_population_restore = 0
 	population_loss_days = 0.0
 	plague_duration_days = 0.0
+	poludye_check_timer = 675.0
+	poludye_triggered = false
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -289,6 +300,7 @@ func get_save_data() -> Dictionary:
 		"temporary_population_restore": temporary_population_restore,
 		"population_loss_days": population_loss_days,
 		"plague_duration_days": plague_duration_days,
+		"poludye_triggered": poludye_triggered,
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -321,6 +333,7 @@ func load_save_data(data: Dictionary) -> void:
 	temporary_population_restore = int(data.get("temporary_population_restore", 0))
 	population_loss_days = float(data.get("population_loss_days", 0.0))
 	plague_duration_days = float(data.get("plague_duration_days", 0.0))
+	poludye_triggered = bool(data.get("poludye_triggered", false))
 	if bridge_repair_days > 0.0 and game.world_map != null:
 		game.world_map.set_temporary_bridges_closed(true)
 	event_queue = data.get("event_queue", []).duplicate(true)
@@ -964,6 +977,13 @@ func add_will(amount: int) -> void:
 	if current_year >= 1015:
 		return
 	will = maxi(0, will + amount)
+
+
+func trigger_successful_excursion() -> void:
+	if not enabled or poludye_triggered:
+		return
+	poludye_triggered = true
+	queue_event("poludye_recruits")
 
 
 func _add_chronicle(entry: String) -> void:
