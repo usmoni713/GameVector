@@ -591,7 +591,7 @@ func _process(delta: float) -> void:
 			elif on_wall:
 				_tick_scale_wall(delta)
 			elif ai_assault_point != Vector2.ZERO:
-				if global_position.distance_to(ai_assault_point) > 48.0:
+				if global_position.distance_squared_to(ai_assault_point) > 2304.0:
 					_step_toward(ai_assault_point, delta)
 				else:
 					_tick_scale_wall(delta)
@@ -754,7 +754,8 @@ func _tick_ranged_engagement(victim: BattleUnit, delta: float) -> void:
 	if distance_squared <= attack_distance * attack_distance:
 		if cooldown <= 0.0:
 			_attack_target(victim)
-		if not _is_ranged_kind(victim.unit_kind) and distance < attack_distance * 0.48:
+		if not _is_ranged_kind(victim.unit_kind) \
+				and distance_squared < (attack_distance * 0.48) ** 2:
 			var away := (global_position - victim.global_position).normalized()
 			if away == Vector2.ZERO:
 				away = Vector2.RIGHT.rotated(float(get_instance_id() % 360) * TAU / 360.0)
@@ -851,7 +852,7 @@ func _step_toward(point: Vector2, delta: float) -> void:
 	if path_waypoints.is_empty():
 		return
 	while path_index < path_waypoints.size() \
-			and global_position.distance_to(path_waypoints[path_index]) < 10.0:
+			and global_position.distance_squared_to(path_waypoints[path_index]) < 100.0:
 		path_index += 1
 	if path_index >= path_waypoints.size():
 		if global_position.distance_squared_to(point) <= 12.0 * 12.0:
@@ -975,7 +976,7 @@ func _play_attack_sound(victim: BattleUnit, damage_kind: StringName) -> void:
 func _tick_rally(delta: float) -> void:
 	# Во время сбора и перестроения не вступаем в бой.
 	var rally := ai_rally_point if ai_rally_point != Vector2.ZERO else global_position
-	if global_position.distance_to(rally) > 8.0:
+	if global_position.distance_squared_to(rally) > 64.0:
 		_step_toward(rally, delta)
 
 
@@ -985,7 +986,7 @@ func _tick_raid(delta: float) -> void:
 	if wagon == null:
 		order_mode = &"search"
 		return
-	if global_position.distance_to(wagon.global_position) <= 30.0:
+	if global_position.distance_squared_to(wagon.global_position) <= 900.0:
 		if cooldown <= 0.0:
 			wagon.take_damage(damage * morale_mult, global_position)
 			cooldown = attack_cooldown * cooldown_mult
@@ -997,12 +998,12 @@ func _nearest_wagon() -> Node:
 	if game_ref == null:
 		return null
 	var best: Node = null
-	var best_distance := INF
+	var best_distance_squared := INF
 	for wagon in game_ref.get_wagons():
 		if is_instance_valid(wagon):
-			var distance := global_position.distance_to(wagon.global_position)
-			if distance < best_distance:
-				best_distance = distance
+			var distance_squared := global_position.distance_squared_to(wagon.global_position)
+			if distance_squared < best_distance_squared:
+				best_distance_squared = distance_squared
 				best = wagon
 	return best
 
@@ -1010,7 +1011,8 @@ func _nearest_wagon() -> Node:
 func _tick_retreat(delta: float) -> void:
 	# Отходим, отбиваясь на ходу.
 	target = _acquire_target()
-	if target != null and global_position.distance_to(target.global_position) <= effective_range() \
+	if target != null and global_position.distance_squared_to(target.global_position) \
+			<= effective_range() ** 2 \
 			and cooldown <= 0.0:
 		_attack_target(target)
 	var point := retreat_point if retreat_point != Vector2.ZERO else ai_rally_point
@@ -1026,14 +1028,14 @@ func _tick_harass(delta: float) -> void:
 		return
 	target = _acquire_target()
 	if target == null:
-		if global_position.distance_to(harass_anchor) > 10.0:
+		if global_position.distance_squared_to(harass_anchor) > 100.0:
 			_step_toward(harass_anchor, delta)
 		return
-	var distance := global_position.distance_to(target.global_position)
-	if distance < 70.0:
+	var distance_squared := global_position.distance_squared_to(target.global_position)
+	if distance_squared < 4900.0:
 		var away := (global_position - target.global_position).normalized()
 		_try_step(away * speed * form_speed_mult * course_speed_mult * delta)
-	elif distance <= effective_range():
+	elif distance_squared <= effective_range() ** 2:
 		if cooldown <= 0.0:
 			_attack_target(target)
 	else:
@@ -1046,14 +1048,15 @@ func _tick_bombard(delta: float) -> void:
 		return
 	target = _acquire_target()
 	if target != null:
-		var distance := global_position.distance_to(target.global_position)
-		if distance <= attack_range:
+		var distance_squared := global_position.distance_squared_to(target.global_position)
+		if distance_squared <= attack_range * attack_range:
 			if cooldown <= 0.0:
 				_attack_target(target)
 			return
 	var position := ai_rally_point if ai_rally_point != Vector2.ZERO \
 			else ai_assault_point
-	if position != Vector2.ZERO and global_position.distance_to(position) > 16.0:
+	if position != Vector2.ZERO \
+			and global_position.distance_squared_to(position) > 256.0:
 		_step_toward(position, delta)
 
 
@@ -1462,12 +1465,12 @@ func _tick_stand_range(delta: float) -> void:
 	target = _acquire_target()
 	if target == null:
 		return
-	var dist := global_position.distance_to(target.global_position)
+	var distance_squared := global_position.distance_squared_to(target.global_position)
 	var ideal := effective_range() * 0.8
-	if dist < ideal:
+	if distance_squared < ideal * ideal:
 		_try_step((global_position - target.global_position).normalized()
 				* speed * form_speed_mult * course_speed_mult * delta)
-	elif dist > effective_range():
+	elif distance_squared > effective_range() ** 2:
 		_try_step((target.global_position - global_position).normalized()
 				* speed * form_speed_mult * course_speed_mult * delta)
 	elif cooldown <= 0.0:
@@ -1491,7 +1494,7 @@ func _tick_garrison(delta: float) -> void:
 				return
 			wall_entry_point = route["climb"]
 			wall_approach_point = route["approach"]
-		if global_position.distance_to(wall_approach_point) > 12.0:
+		if global_position.distance_squared_to(wall_approach_point) > 144.0:
 			_step_toward(wall_approach_point, delta)
 			return
 		if wall_route_retry_timer > 0.0:
@@ -1510,7 +1513,8 @@ func _tick_garrison(delta: float) -> void:
 			return
 	_walk_wall_toward(delta, garrison_point)
 	target = _acquire_target()
-	if target != null and global_position.distance_to(target.global_position) <= effective_range() \
+	if target != null and global_position.distance_squared_to(target.global_position) \
+			<= effective_range() ** 2 \
 			and cooldown <= 0.0:
 		_attack_target(target)
 
@@ -1638,9 +1642,11 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 		var approach_inside := wm.is_tower_inner_side(cell, global_position)
 		var doorway := wm.tower_entry_point(cell, approach_inside,
 				navigation_collision_radius())
+		var doorway_limit := navigation_collision_radius() \
+				+ WorldMap.NAV_CELL_SIZE * 2.0
 		if doorway == Vector2.ZERO \
-				or global_position.distance_to(doorway) > navigation_collision_radius() \
-						+ WorldMap.NAV_CELL_SIZE * 2.0:
+				or global_position.distance_squared_to(doorway) \
+						> doorway_limit * doorway_limit:
 			return false
 	if not _tile_passable(global_position):
 		return false
@@ -1777,7 +1783,7 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 				return
 			wall_entry_point = route["climb"]
 			wall_approach_point = route["approach"]
-		if global_position.distance_to(wall_approach_point) > 12.0:
+		if global_position.distance_squared_to(wall_approach_point) > 144.0:
 			_step_toward(wall_approach_point, delta)
 			return
 		var climb_multiplier := 1.0
@@ -1793,7 +1799,8 @@ func _tick_scale_wall(delta: float, target: BattleUnit = null) -> void:
 	# На стене: цель на стене — идём по периметру и бьём; иначе слезаем к цели.
 	if target != null and target.on_wall:
 		_walk_wall_toward(delta, target.global_position)
-		if global_position.distance_to(target.global_position) <= effective_range() \
+		if global_position.distance_squared_to(target.global_position) \
+				<= effective_range() ** 2 \
 				and cooldown <= 0.0:
 			_attack_target(target)
 		return
@@ -1843,7 +1850,7 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 		best_position = tower_position
 	if best_tower.x < 0:
 		return
-	if global_position.distance_to(best_position) > 10.0:
+	if global_position.distance_squared_to(best_position) > 100.0:
 		_walk_wall_toward(delta, best_position)
 		_release_climb_claim_if_clear()
 		return
@@ -1913,5 +1920,5 @@ func _release_climb_claim_if_clear() -> void:
 	if map_renderer == null:
 		return
 	var wm: WorldMap = game_ref.world_map
-	if global_position.distance_to(wm.to_world(wall_climb_cell)) > 16.0:
+	if global_position.distance_squared_to(wm.to_world(wall_climb_cell)) > 256.0:
 		map_renderer.release_climb_cell(wall_climb_cell, self)
