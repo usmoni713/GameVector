@@ -55,6 +55,7 @@ func _verify_initial_deployment(game: Node) -> void:
 		return
 	if hud.command_panel.visible or hud.squad_panel.visible \
 			or hud.right_action_panel.visible or hud.save_bar.visible \
+			or hud.top_bar.visible \
 			or hud.speed_panel.visible or not game.deployment_menu.swordsman_button.visible \
 			or not game.deployment_menu.archer_button.visible \
 			or not game.deployment_menu.start_button.visible:
@@ -62,12 +63,13 @@ func _verify_initial_deployment(game: Node) -> void:
 		get_tree().quit(1)
 		return
 	var deployment_panel := game.deployment_menu.get_node("Screen/Panel") as PanelContainer
+	var deployment_rect := deployment_panel.get_global_rect()
 	if not (deployment_panel.get_theme_stylebox("panel") is StyleBoxTexture) \
+			or deployment_rect.size.x < 260.0 or deployment_rect.size.x > 300.0 \
+			or get_viewport().get_visible_rect().end.x - deployment_rect.end.x > 20.0 \
 			or not (game.deployment_menu.swordsman_button.get_theme_stylebox("normal")
 					is StyleBoxTexture) \
-			or not (hud.get_node(
-					"HUDRoot/MainMargin/MainLayout/ResourcePanel")
-					.get_theme_stylebox("panel") is StyleBoxTexture):
+			or not (hud.resource_panel.get_theme_stylebox("panel") is StyleBoxTexture):
 		push_error("Gameplay panels and deployment buttons must use the shared pixel-art theme")
 		get_tree().quit(1)
 		return

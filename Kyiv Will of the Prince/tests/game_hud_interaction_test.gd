@@ -46,24 +46,24 @@ func _ready() -> void:
 		_fail("Only troop-placement controls should be visible during initial deployment")
 		return
 	hud.set_initial_deployment_mode(false)
-	var resource_row := hud.get_node(
-			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
+	var resource_row := hud.resource_panel.get_node("ResourceRow") as HBoxContainer
 	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
-		_fail("Resources must stack vertically and the squad buttons must be boxed")
+		_fail("Resources must stay in one horizontal row and squad buttons must be boxed")
 		return
 	if hud.status_label.visible or hud.message_inbox_button.get_parent() != hud.right_action_dock:
 		_fail("The resource caption must be hidden and the message inbox must be on the right")
 		return
 	var action_dock_rect := hud.right_action_panel.get_global_rect()
-	var speed_panel_rect := hud.speed_panel.get_global_rect()
-	if speed_panel_rect.end.y >= action_dock_rect.position.y \
-			or action_dock_rect.end.y < get_viewport().get_visible_rect().end.y - 20.0 \
-			or hud.right_action_panel.get_global_rect().end.x \
-					!= hud.speed_panel.get_global_rect().end.x:
-		_fail("The right-side action buttons must align to the bottom below speed controls")
+	var viewport_rect := get_viewport().get_visible_rect()
+	var top_bar_rect := hud.top_bar.get_global_rect()
+	if top_bar_rect.size.y < 36.0 or top_bar_rect.size.y > 48.0 \
+			or top_bar_rect.position.y < 0.0 \
+			or not hud.top_bar_row.is_ancestor_of(hud.speed_panel) \
+			or action_dock_rect.end.y < viewport_rect.end.y - 20.0 \
+			or action_dock_rect.end.x < viewport_rect.end.x - 20.0:
+		_fail("The top bar must remain compact while the action dock stays bottom-right")
 		return
-	var resource_panel := hud.get_node(
-			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
+	var resource_panel := hud.resource_panel
 	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxTexture
 	for panel in [
 		hud.phase_panel, hud.command_panel, hud.squad_panel, hud.speed_panel,
@@ -98,21 +98,17 @@ func _ready() -> void:
 		_fail("The boxed squad buttons must appear below the command buttons")
 		return
 	var wave_rect := hud.wave_status_panel.get_global_rect()
-	var phase_rect := hud.phase_panel.get_global_rect()
 	var resource_rect := resource_panel.get_global_rect()
-	if not is_equal_approx(wave_rect.position.x, phase_rect.position.x) \
-			or not is_equal_approx(wave_rect.position.x, resource_rect.position.x) \
-			or not is_equal_approx(wave_rect.size.x, phase_rect.size.x) \
-			or not is_equal_approx(wave_rect.size.x, resource_rect.size.x) \
-			or wave_rect.size.x > 280.0 \
-			or wave_rect.position.y < resource_rect.end.y \
-			or phase_rect.position.y < wave_rect.end.y:
-		_fail("Wave and phase panels must match the resource box width below it")
+	if hud.phase_panel.visible or wave_rect.position.y < top_bar_rect.position.y \
+			or wave_rect.end.y > top_bar_rect.end.y \
+			or resource_rect.end.y > top_bar_rect.end.y:
+		_fail("Wave and resource panels must share the compact top row without a phase column")
 		return
 	var speed_panel_minimum := hud.speed_panel.get_combined_minimum_size()
 	if hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
-			or not is_equal_approx(hud.speed_panel.size.y, speed_panel_minimum.y) \
-			or hud.speed_panel.size.y >= 172.0 \
+			or hud.game_time_label.visible \
+			or hud.speed_panel.size.y > 48.0 \
+			or speed_panel_minimum.y > 48.0 \
 			or hud.saved_messages_panel.get_parent() != hud.get_node("HUDRoot") \
 			or hud.saved_messages_panel.visible \
 			or hud.speed_panel.find_child("SavedMessagesList", true, false) != null \
@@ -121,16 +117,17 @@ func _ready() -> void:
 			or hud.speed_panel.get_global_rect().end.y > get_viewport().get_visible_rect().end.y:
 		_fail("Elapsed time must fit below speed controls, with no castle health or inline messages")
 		return
-	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
-		_fail("The command buttons must be visibly larger")
+	if not is_equal_approx(hud.command_bar.get_node(
+			"HoldCommand/Button").custom_minimum_size.x, 48.0):
+		_fail("Command buttons must use the compact square size")
 		return
 
 	game.spawn_unit(&"shield", &"defender", game.castle_center())
 	game.spawn_unit(&"shield", &"defender", game.castle_center())
 	game.spawn_unit(&"archer", &"defender", game.castle_center())
 	hud.update_unit_counts()
-	if hud.unit_buttons[&"shield"].text != "2" \
-			or hud.unit_buttons[&"archer"].text != "1":
+	if hud.unit_count_labels[&"shield"].text != "2" \
+			or hud.unit_count_labels[&"archer"].text != "1":
 		_fail("The squad HUD must display aggregated defender counts")
 		return
 
@@ -187,14 +184,13 @@ func _ready() -> void:
 	var message_id := int(hud.message_history.back()["id"])
 	var toast: Button = hud._warning_labels.back()
 	var toast_label := toast.get_child(0) as Label
-	var warning_bottom := hud.warning_panel.get_global_rect().end.y
-	var game_time_top := hud.game_time_label.get_global_rect().position.y
+	var warning_top := hud.warning_panel.get_global_rect().position.y
 	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxTexture
 	if toast.custom_minimum_size.y > 36.0 \
 			or toast_label.text.length() > 43 \
-			or warning_bottom > game_time_top \
+			or warning_top < top_bar_rect.end.y \
 			or toast_style == null or toast_style.texture == null:
-		_fail("Notifications must use compact menu-styled buttons above game time")
+		_fail("Notifications must stay compact and below the top bar")
 		return
 	if not hud.message_inbox_button.visible:
 		_fail("The right-side inbox button must remain available")

@@ -36,6 +36,8 @@ func setup(game_node: Node2D, controller: UnitCommandController) -> void:
 	archer_button = get_node("Screen/Panel/Margin/Layout/ArcherButton") as Button
 	PixelThemeScript.apply_button_skin(swordsman_button, "green")
 	PixelThemeScript.apply_button_skin(archer_button, "wood")
+	swordsman_button.add_theme_font_size_override("font_size", 16)
+	archer_button.add_theme_font_size_override("font_size", 16)
 	swordsman_button.toggle_mode = true
 	archer_button.toggle_mode = true
 	selected_label = get_node("Screen/Panel/Margin/Layout/SelectedLabel") as Label
@@ -43,6 +45,7 @@ func setup(game_node: Node2D, controller: UnitCommandController) -> void:
 	status_label = get_node("Screen/Panel/Margin/Layout/StatusLabel") as Label
 	start_button = get_node("Screen/Panel/Margin/Layout/StartButton") as Button
 	PixelThemeScript.apply_button_skin(start_button, "green")
+	start_button.add_theme_font_size_override("font_size", 16)
 	swordsman_button.pressed.connect(_select_reserve.bind(&"swordsman"))
 	archer_button.pressed.connect(_select_reserve.bind(&"archer"))
 	start_button.pressed.connect(finish_deployment)
@@ -203,8 +206,11 @@ func _fit_panel() -> void:
 	if panel == null:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
-	var half_height := minf(224.0, maxf(160.0, viewport_size.y * 0.42))
-	panel.offset_top = -half_height
-	panel.offset_bottom = half_height
-	panel.offset_left = -360.0
+	var panel_width := minf(288.0, maxf(0.0, viewport_size.x - 32.0))
+	var panel_height := minf(408.0, maxf(0.0, viewport_size.y - 88.0))
+	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	panel.custom_minimum_size = Vector2(panel_width, 0.0)
+	panel.offset_left = -panel_width - 16.0
+	panel.offset_top = 64.0
 	panel.offset_right = -16.0
+	panel.offset_bottom = 64.0 + panel_height

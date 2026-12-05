@@ -25,8 +25,8 @@ func _run_test() -> void:
 		push_error("Main scene did not generate and assign its procedural map")
 		get_tree().quit(1)
 		return
-	if not _course_status_panel_uses_resource_panel(game):
-		push_error("Historical course resources must stay in the top-left resource panel")
+	if not _political_points_use_compact_resource_stat(game):
+		push_error("Political points must use a compact non-wrapping resource stat")
 		get_tree().quit(1)
 		return
 	if not _navigation_data_is_prepared(world_map):
@@ -474,28 +474,23 @@ func _castle_plaza_renders_as_flagstone(renderer: MapRenderer,
 	return false
 
 
-func _course_status_panel_uses_resource_panel(game: Node) -> bool:
-	var resource_row := game.get_node(
-			"UI/GameHUD/HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow")
-	var course_panel_path := (
-			"UI/GameHUD/HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/CourseStatusPanel")
-	var course_panel := game.get_node_or_null(course_panel_path) as PanelContainer
-	if course_panel == null or course_panel.get_parent() != resource_row:
-		return false
+func _political_points_use_compact_resource_stat(game: Node) -> bool:
 	var hud := game.get_node("UI/GameHUD") as GameHUD
-	var course_manager := game.get_node("PoliticalCourseManager") as PoliticalCourseManager
-	var course_label := course_panel.get_node("CourseStatusLabel") as Label
+	var course_manager := game.get_node(
+			"PoliticalCourseManager") as PoliticalCourseManager
+	var resource_row := hud.resource_panel.get_node("ResourceRow") as HBoxContainer
+	var course_panel := resource_row.get_node("CourseStatusPanel") as PanelContainer
+	var previous_enabled := course_manager.enabled
 	course_manager.enabled = true
 	hud.update_course_display()
-	var shown_in_campaign := course_panel.visible \
-			and course_label.text.contains("Воля:") \
-			and course_label.text.contains("Дружина:") \
-			and course_label.text.contains("Земля:") \
-			and course_label.text.contains("Церковь:")
-	course_manager.enabled = false
+	var opk_value := hud.opk_value_label
+	var compact_stat_is_ready := opk_value.get_parent().get_parent() == resource_row \
+			and opk_value.text == course_manager.get_opk_text().replace(" ОПК", "") \
+			and opk_value.tooltip_text.contains("ОПК") \
+			and not course_panel.visible
+	course_manager.enabled = previous_enabled
 	hud.update_course_display()
-	return shown_in_campaign and not course_panel.visible \
-			and course_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT
+	return compact_stat_is_ready
 
 
 func _castle_outer_plaza_renders_as_grass(renderer: MapRenderer,
