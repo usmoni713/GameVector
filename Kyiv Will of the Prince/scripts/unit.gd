@@ -709,9 +709,9 @@ func _castle_position_for_targeting() -> Vector2:
 
 
 func _target_score(candidate: BattleUnit, castle_position: Vector2) -> float:
-	var distance := global_position.distance_to(candidate.global_position)
+	var distance_squared := global_position.distance_squared_to(candidate.global_position)
 	var health_ratio := clampf(candidate.hp / maxf(1.0, candidate.max_hp), 0.0, 1.0)
-	var score := distance * (0.88 + health_ratio * 0.24)
+	var score := distance_squared * (0.88 + health_ratio * 0.24)
 	if candidate.target == self:
 		score *= 0.84
 	if faction == &"defender":
@@ -726,8 +726,9 @@ func _target_score(candidate: BattleUnit, castle_position: Vector2) -> float:
 		elif _is_cavalry_kind(unit_kind) and _is_ranged_kind(candidate.unit_kind):
 			score *= 0.78
 		if castle_position != Vector2.ZERO:
-			var castle_distance := candidate.global_position.distance_to(castle_position)
-			score *= lerpf(0.68, 1.0, clampf(castle_distance / 650.0, 0.0, 1.0))
+			var castle_distance_squared := candidate.global_position.distance_squared_to(castle_position)
+			score *= lerpf(0.68, 1.0, clampf(
+					castle_distance_squared / (650.0 * 650.0), 0.0, 1.0))
 		if not on_wall and candidate.on_wall and not _is_ranged_kind(unit_kind):
 			score *= 1.18
 	else:
@@ -748,9 +749,9 @@ func _is_cavalry_kind(kind: StringName) -> bool:
 
 
 func _tick_ranged_engagement(victim: BattleUnit, delta: float) -> void:
-	var distance := global_position.distance_to(victim.global_position)
 	var attack_distance := effective_range()
-	if distance <= attack_distance:
+	var distance_squared := global_position.distance_squared_to(victim.global_position)
+	if distance_squared <= attack_distance * attack_distance:
 		if cooldown <= 0.0:
 			_attack_target(victim)
 		if not _is_ranged_kind(victim.unit_kind) and distance < attack_distance * 0.48:
