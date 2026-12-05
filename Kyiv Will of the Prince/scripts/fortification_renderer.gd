@@ -6,6 +6,12 @@ const FortificationRenderLayerScript = preload(
 		"res://scripts/fortification_render_layer.gd")
 const WOOD_TOWER_TEXTURE: Texture2D = preload(
 		"res://assets_improved/pixel_native/structures/tower_wood.png")
+const STONE_TOWER_TEXTURE: Texture2D = preload(
+		"res://assets_improved/pixel_native/structures/tower.png")
+const WOOD_GATE_TEXTURE: Texture2D = preload(
+		"res://assets_improved/pixel_native/structures/gate_wood.png")
+const STONE_GATE_TEXTURE: Texture2D = preload(
+		"res://assets_improved/pixel_native/structures/gate_reinforced.png")
 
 const FORTIFICATION_Z_INDEX := -8
 const WALLS_Z_INDEX := 0
@@ -34,8 +40,9 @@ func configure(p_map: WorldMap, p_texture: Texture2D,
 	_ensure_render_layers()
 	for index in render_layers.size():
 		render_layers[index].call("configure", world_map, structures_texture,
-				frames, WOOD_TOWER_TEXTURE, LAYER_PARTS[index],
-				LAYER_Z_INDICES[index])
+				frames, WOOD_TOWER_TEXTURE, STONE_TOWER_TEXTURE,
+				WOOD_GATE_TEXTURE, STONE_GATE_TEXTURE,
+				LAYER_PARTS[index], LAYER_Z_INDICES[index])
 
 
 func refresh() -> void:

@@ -23,6 +23,13 @@ func _run() -> void:
 		push_error("Unaffordable upgrade modified resources")
 		get_tree().quit(1)
 		return
+	for structure: Dictionary in map.wall_segments + map.towers \
+			+ map.fortification_gatehouses:
+		if int(structure.get("material_tier", -1)) \
+				!= FortificationSystem.MaterialTier.WOOD:
+			push_error("Generated fortifications are not consistently wooden")
+			get_tree().quit(1)
+			return
 	var selectable_segment: Dictionary = map.wall_segments[0]
 	var selectable_point: Vector2 = (
 			selectable_segment["start"] + selectable_segment["finish"]) * 0.5
@@ -42,6 +49,13 @@ func _run() -> void:
 		push_error("Upgrade did not debit resources, raise level, or preserve geometry")
 		get_tree().quit(1)
 		return
+	for structure: Dictionary in map.wall_segments + map.towers \
+			+ map.fortification_gatehouses:
+		if int(structure.get("material_tier", -1)) \
+				!= FortificationSystem.MaterialTier.STONE:
+			push_error("Fortification upgrade left mixed material tiers")
+			get_tree().quit(1)
+			return
 	var no_upgrade_resources := resources.duplicate(true)
 	if FortificationSystem.upgrade_to_stone(map, resources) \
 			or resources != no_upgrade_resources:
@@ -92,6 +106,13 @@ func _run() -> void:
 		push_error("Fortification upgrade and gatehouse were not save-compatible")
 		get_tree().quit(1)
 		return
+	for structure: Dictionary in restored_map.wall_segments + restored_map.towers \
+			+ restored_map.fortification_gatehouses:
+		if int(structure.get("material_tier", -1)) \
+				!= FortificationSystem.MaterialTier.STONE:
+			push_error("Restored fortifications have mixed material tiers")
+			get_tree().quit(1)
+			return
 	print("Fortification system tests passed")
 	get_tree().quit(0)
 

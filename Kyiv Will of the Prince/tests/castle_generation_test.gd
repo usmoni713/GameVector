@@ -48,38 +48,31 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		push_error("Buildings atlas metadata is invalid")
 		return false
 	var atlas_frames: Dictionary = atlas_json.get("frames", {})
-	var structures_file := FileAccess.open("res://assets_improved/pixel_kit_v3/atlases/structures.json",
-			FileAccess.READ)
-	if structures_file == null:
-		push_error("Structures atlas metadata is missing")
-		return false
-	var structures_json: Variant = JSON.parse_string(structures_file.get_as_text())
-	structures_file.close()
-	if typeof(structures_json) != TYPE_DICTIONARY:
-		push_error("Structures atlas metadata is invalid")
-		return false
-	var structure_frames: Dictionary = structures_json.get("frames", {})
-	var standard_tower_data: Dictionary = structure_frames.get("tower_std/round", {})
-	var expanded_tower_data: Dictionary = structure_frames.get("tower_exp/round", {})
-	var standard_tower_frame: Dictionary = standard_tower_data.get("frame", {})
-	var expanded_tower_frame: Dictionary = expanded_tower_data.get("frame", {})
-	var gate_data: Dictionary = structure_frames.get("gate_std/wood_open", {})
-	var gate_cells: Array = gate_data.get("cells", [])
-	if gate_cells.size() != 2 or int(gate_cells[0]) != 2 \
-			or int(gate_cells[1]) != 1:
-		push_error("Gate sprite must fit its two-cell opening without stretching")
-		return false
-	if int(expanded_tower_frame.get("w", 0)) <= int(standard_tower_frame.get("w", 0)) \
-			or int(expanded_tower_frame.get("h", 0)) <= int(standard_tower_frame.get("h", 0)):
-		push_error("Expanded castle tower sprite must be larger than the standard one")
-		return false
 	var tower_wall_ratio := FortificationSystem.ROUND_TOWER_DIAMETER \
 			/ FortificationSystem.WALL_THICKNESS
-	if tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8 \
-			or not FileAccess.file_exists(
-					"res://assets_improved/pixel_native/structures/tower_wood.png"):
+	var fortification_assets := [
+		"res://assets_improved/pixel_native/structures/gate_wood.png",
+		"res://assets_improved/pixel_native/structures/gate_reinforced.png",
+		"res://assets_improved/pixel_native/structures/tower_wood.png",
+		"res://assets_improved/pixel_native/structures/tower.png",
+	]
+	for asset_path in fortification_assets:
+		if not FileAccess.file_exists(asset_path):
+			push_error("Fortification texture is missing: %s" % asset_path)
+			return false
+	if tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8:
 		push_error("Wooden towers must match the configured wall proportions")
 		return false
+	for wall: Dictionary in map.wall_segments:
+		if int(wall.get("material_tier", -1)) \
+				!= FortificationSystem.MaterialTier.WOOD:
+			push_error("Generated walls must start with the wood material tier")
+			return false
+	for tower: Dictionary in map.towers:
+		if int(tower.get("material_tier", -1)) \
+				!= FortificationSystem.MaterialTier.WOOD:
+			push_error("Generated towers must start with the wood material tier")
+			return false
 	var wall_thickness_in_tiles := FortificationSystem.WALL_THICKNESS \
 			/ WorldMap.TILE_SIZE
 	var gate_width_in_tiles := FortificationSystem.GATE_WIDTH \

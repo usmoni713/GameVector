@@ -2,8 +2,9 @@ class_name FortificationSystem
 extends RefCounted
 ## Геометрия укреплений, строительство углублённого gatehouse и улучшение стен.
 
-const WOOD_LEVEL := 1
-const STONE_LEVEL := 2
+enum MaterialTier { WOOD = 1, STONE = 2 }
+const WOOD_LEVEL := MaterialTier.WOOD
+const STONE_LEVEL := MaterialTier.STONE
 const WALL_WOOD_HP := 320.0
 const WALL_STONE_HP := 720.0
 const TOWER_WOOD_HP := 520.0
@@ -32,7 +33,7 @@ const GATEHOUSE_COST := {"wood": 70, "stone": 20, "gold": 40}
 
 
 static func initialize(map: WorldMap) -> void:
-	map.fortification_level = WOOD_LEVEL
+	map.fortification_level = MaterialTier.WOOD
 	map.fortification_gatehouses.clear()
 	map.wall_segments.clear()
 	var vertices := map.castle_wall_vertices()
@@ -54,7 +55,8 @@ static func initialize(map: WorldMap) -> void:
 		"inward": _inward_normal(map, gate_edge),
 		"width": GATE_WIDTH,
 		"thickness": WALL_THICKNESS,
-		"level": WOOD_LEVEL,
+		"level": MaterialTier.WOOD,
+		"material_tier": MaterialTier.WOOD,
 		"hp": GATE_WOOD_HP,
 		"max_hp": GATE_WOOD_HP,
 		"armor": WOOD_ARMOR,
@@ -127,7 +129,8 @@ static func _add_wall_range_with_towers(map: WorldMap, edge_index: int,
 
 
 static func upgrade_to_stone(map: WorldMap, resources: Dictionary) -> bool:
-	if map.fortification_level >= STONE_LEVEL or not _can_afford(resources, UPGRADE_COST):
+	if map.fortification_level >= MaterialTier.STONE \
+			or not _can_afford(resources, UPGRADE_COST):
 		return false
 	_spend(resources, UPGRADE_COST)
 	_apply_stone_level(map)
@@ -156,8 +159,9 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 	var inner_center := center + inward * GATEHOUSE_DEPTH_CELLS * WorldMap.TILE_SIZE
 	if not _gatehouse_fits(map, center, inner_center, tangent, inward):
 		return false
-	var level := STONE_LEVEL if map.fortification_level >= STONE_LEVEL else WOOD_LEVEL
-	var gate_hp := GATE_STONE_HP if level >= STONE_LEVEL else GATE_WOOD_HP
+	var material_tier := tier_for_level(map.fortification_level)
+	var gate_hp := GATE_STONE_HP if material_tier == MaterialTier.STONE \
+			else GATE_WOOD_HP
 	var gatehouse := {
 		"edge_index": edge_index,
 		"outer_center": center,
@@ -166,10 +170,11 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 		"inward": inward,
 		"width": GATE_WIDTH,
 		"thickness": WALL_THICKNESS,
-		"level": level,
+		"level": material_tier,
+		"material_tier": material_tier,
 		"hp": gate_hp,
 		"max_hp": gate_hp,
-		"armor": STONE_ARMOR if level >= STONE_LEVEL else WOOD_ARMOR,
+		"armor": STONE_ARMOR if material_tier == MaterialTier.STONE else WOOD_ARMOR,
 		"open": true,
 		"generated": false,
 		"outer_cells": [],
@@ -229,7 +234,8 @@ static func apply_damage(structure: Dictionary, damage: float) -> float:
 
 static func _add_wall_segment(map: WorldMap, edge_index: int,
 		start: Vector2, finish: Vector2, kind: String = "gatehouse") -> void:
-	var hp := WALL_STONE_HP if map.fortification_level >= STONE_LEVEL \
+	var material_tier := tier_for_level(map.fortification_level)
+	var hp := WALL_STONE_HP if material_tier == MaterialTier.STONE \
 			else WALL_WOOD_HP
 	map.wall_segments.append({
 		"edge_index": edge_index,
@@ -237,10 +243,11 @@ static func _add_wall_segment(map: WorldMap, edge_index: int,
 		"start": start,
 		"finish": finish,
 		"thickness": WALL_THICKNESS,
-		"level": map.fortification_level,
+		"level": material_tier,
+		"material_tier": material_tier,
 		"hp": hp,
 		"max_hp": hp,
-		"armor": STONE_ARMOR if map.fortification_level >= STONE_LEVEL else WOOD_ARMOR,
+		"armor": STONE_ARMOR if material_tier == MaterialTier.STONE else WOOD_ARMOR,
 	})
 
 
@@ -265,8 +272,10 @@ static func _add_gatehouse_wall_segments(map: WorldMap,
 
 static func _add_gatehouse_support_towers(map: WorldMap,
 		gatehouse: Dictionary) -> void:
-	var level := int(gatehouse.get("level", WOOD_LEVEL))
-	var hp := TOWER_STONE_HP if level >= STONE_LEVEL else TOWER_WOOD_HP
+	var material_tier := int(gatehouse.get("material_tier",
+			tier_for_level(int(gatehouse.get("level", WOOD_LEVEL)))))
+	var hp := TOWER_STONE_HP if material_tier == MaterialTier.STONE \
+			else TOWER_WOOD_HP
 	var tangent: Vector2 = gatehouse["tangent"]
 	var side_offset := float(gatehouse["width"]) * 0.5 + WALL_THICKNESS * 0.5
 	for center_key in ["outer_center", "inner_center"]:
@@ -280,10 +289,12 @@ static func _add_gatehouse_support_towers(map: WorldMap,
 				"collision_radius": GATE_SUPPORT_DIAMETER * 0.5,
 				"edge_index": int(gatehouse["edge_index"]),
 				"size": "gate_support",
-				"level": level,
+				"level": material_tier,
+				"material_tier": material_tier,
 				"hp": hp,
 				"max_hp": hp,
-				"armor": STONE_ARMOR if level >= STONE_LEVEL else WOOD_ARMOR,
+				"armor": STONE_ARMOR if material_tier == MaterialTier.STONE \
+						else WOOD_ARMOR,
 			})
 
 
@@ -294,16 +305,23 @@ static func _set_durability(structure: Dictionary, hp: float, armor: float) -> v
 
 
 static func _apply_stone_level(map: WorldMap) -> void:
-	map.fortification_level = STONE_LEVEL
+	map.fortification_level = MaterialTier.STONE
 	for segment: Dictionary in map.wall_segments:
-		segment["level"] = STONE_LEVEL
+		segment["level"] = MaterialTier.STONE
+		segment["material_tier"] = MaterialTier.STONE
 		_set_durability(segment, WALL_STONE_HP, STONE_ARMOR)
 	for tower: Dictionary in map.towers:
-		tower["level"] = STONE_LEVEL
+		tower["level"] = MaterialTier.STONE
+		tower["material_tier"] = MaterialTier.STONE
 		_set_durability(tower, TOWER_STONE_HP, STONE_ARMOR)
 	for gatehouse: Dictionary in map.fortification_gatehouses:
-		gatehouse["level"] = STONE_LEVEL
+		gatehouse["level"] = MaterialTier.STONE
+		gatehouse["material_tier"] = MaterialTier.STONE
 		_set_durability(gatehouse, GATE_STONE_HP, STONE_ARMOR)
+
+
+static func tier_for_level(level: int) -> int:
+	return MaterialTier.STONE if level >= MaterialTier.STONE else MaterialTier.WOOD
 
 
 static func _can_afford(resources: Dictionary, cost: Dictionary) -> bool:

@@ -347,7 +347,13 @@ func _legacy_castle() -> void:
 		for gate_cell in gate_cells:
 			set_tile(gate_cell.x, y, Tile.ROAD)
 	for corner in castle_wall_vertices():
-		towers.append({"cell": corner, "kind": "round_stone", "size": "large"})
+		towers.append({
+			"cell": corner,
+			"kind": "round_stone",
+			"size": "large",
+			"level": 2,
+			"material_tier": 2,
+		})
 
 
 func _legacy_props(random: RandomNumberGenerator) -> void:
