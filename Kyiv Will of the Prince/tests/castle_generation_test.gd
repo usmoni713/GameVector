@@ -2,7 +2,7 @@ extends Node
 
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const GATEHOUSE_DEPTH := FortificationSystem.GATEHOUSE_DEPTH_CELLS
-const CASTLE_WALL_BUILDING_CLEARANCE := 4
+const CASTLE_WALL_BUILDING_CLEARANCE := 3
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 
 

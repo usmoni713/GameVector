@@ -73,6 +73,11 @@ var props: Array[Dictionary] = []
 var castle_plaza_cells: Dictionary = {}
 ## Каменная часть площади вокруг фонтана; остальная площадь — утоптанная земля.
 var castle_plaza_paved_cells: Dictionary = {}
+## Клетки кольцевой и внутренних городских дорог.
+var castle_road_cells: Dictionary = {}
+var castle_ring_road_cells: Dictionary = {}
+## Районы замка: {id, kind, bounds: Rect2i}.
+var castle_districts: Array[Dictionary] = []
 ## Клетки главных ворот — сохранены для старых игровых систем и навигации.
 var gate_cells: Array[Vector2i] = []
 ## Клетки внутренних ворот основного gatehouse.
@@ -121,6 +126,9 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	props.clear()
 	castle_plaza_cells.clear()
 	castle_plaza_paved_cells.clear()
+	castle_road_cells.clear()
+	castle_ring_road_cells.clear()
+	castle_districts.clear()
 	gate_cells.clear()
 	inner_gate_cells.clear()
 	buildings.clear()

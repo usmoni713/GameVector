@@ -2,7 +2,7 @@ extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
-const CASTLE_WALL_BUILDING_CLEARANCE := 4
+const CASTLE_WALL_BUILDING_CLEARANCE := 3
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 
 
@@ -247,6 +247,9 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 		return false
 	if world_map.castle_plaza_paved_cells.size() != 25:
 		return false
+	if not _castle_districts_are_valid(world_map) \
+			or not _castle_ring_road_reaches_gate(world_map):
+		return false
 	for paved_cell in world_map.castle_plaza_paved_cells:
 		if not world_map.castle_plaza_cells.has(paved_cell):
 			return false
@@ -275,7 +278,7 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 		return false
 	for i in range(warehouse_rects.size()):
 		for j in range(i + 1, warehouse_rects.size()):
-			if warehouse_rects[i].grow(3).intersects(warehouse_rects[j]):
+			if warehouse_rects[i].grow(1).intersects(warehouse_rects[j]):
 				return false
 
 	var found_fountain := false
@@ -297,6 +300,92 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 				return false
 			flower_box_count += 1
 	return found_fountain and bench_count == 4 and flower_box_count == 4
+
+
+func _castle_districts_are_valid(world_map: WorldMap) -> bool:
+	var district_bounds: Dictionary = {}
+	var district_kinds: Dictionary = {}
+	var footprints: Array[Rect2i] = []
+	for district: Dictionary in world_map.castle_districts:
+		var district_id := str(district.get("id", ""))
+		var bounds: Rect2i = district.get("bounds", Rect2i())
+		if district_id.is_empty() or bounds.size.x <= 0 or bounds.size.y <= 0 \
+				or district_bounds.has(district_id):
+			return false
+		district_bounds[district_id] = bounds
+		district_kinds[district_id] = str(district.get("kind", ""))
+	for index in world_map.castle_districts.size():
+		var first: Rect2i = world_map.castle_districts[index]["bounds"]
+		for other_index in range(index + 1, world_map.castle_districts.size()):
+			var second: Rect2i = world_map.castle_districts[other_index]["bounds"]
+			if first.intersects(second):
+				return false
+	for building: Dictionary in world_map.buildings:
+		var district_id := str(building.get("zone_id", ""))
+		if not district_bounds.has(district_id):
+			return false
+		var expected_kind := "special"
+		if bool(building.get("residence", false)):
+			expected_kind = "residential"
+		elif str(building.get("kind", "")) == "warehouse":
+			expected_kind = "warehouse"
+		if district_kinds[district_id] != expected_kind:
+			return false
+		var bounds: Rect2i = district_bounds[district_id]
+		var footprint := Rect2i(building["cell"], Vector2i(
+				int(building.get("w", 1)), int(building.get("h", 1))))
+		if not bounds.encloses(footprint):
+			return false
+		for other: Rect2i in footprints:
+			if footprint.grow(1).intersects(other):
+				return false
+		footprints.append(footprint)
+		for y in range(footprint.position.y, footprint.end.y):
+			for x in range(footprint.position.x, footprint.end.x):
+				var cell := Vector2i(x, y)
+				if world_map.castle_road_cells.has(cell) \
+						or world_map.castle_ring_road_cells.has(cell):
+					return false
+	return true
+
+
+func _castle_ring_road_reaches_gate(world_map: WorldMap) -> bool:
+	if world_map.castle_ring_road_cells.is_empty():
+		return false
+	var pending: Array[Vector2i] = []
+	var visited: Dictionary = {}
+	for cell: Vector2i in world_map.castle_ring_road_cells:
+		pending.append(cell)
+		visited[cell] = true
+		break
+	var gates := world_map.gate_cells.duplicate()
+	gates.append_array(world_map.inner_gate_cells)
+	var reached_gate := false
+	while not pending.is_empty():
+		var current: Vector2i = pending.pop_front()
+		if gates.has(current):
+			reached_gate = true
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var neighbor: Vector2i = current + offset
+			if visited.has(neighbor) or not world_map.castle_road_cells.has(neighbor):
+				continue
+			visited[neighbor] = true
+			pending.append(neighbor)
+	if not reached_gate:
+		for gate_cell in gates:
+			for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+				if visited.has(gate_cell + offset):
+					reached_gate = true
+					break
+			if reached_gate:
+				break
+	if not reached_gate:
+		return false
+	for ring_cell: Vector2i in world_map.castle_ring_road_cells:
+		if not visited.has(ring_cell) \
+				or world_map.get_tile(ring_cell.x, ring_cell.y) != WorldMap.Tile.ROAD:
+			return false
+	return true
 
 
 func _random_rocks_and_pits_are_removed(renderer: MapRenderer,

@@ -5,17 +5,27 @@ extends RefCounted
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const KIND_ROUND_WOOD := "round_wood"
 const KIND_SQUARE_WOOD := "square_wood"
-const CASTLE_WALL_CLEARANCE := 4
+## Настройки города указаны в тайлах; складской квартал расположен у южных ворот.
+const CITY_WALL_SETBACK_TILES := 3
+const PERIMETER_TRAIL_WIDTH_TILES := 1
+const INTERNAL_TRAIL_WIDTH_TILES := 1
+const CITY_REGION_MARGIN_TILES := CITY_WALL_SETBACK_TILES \
+		+ PERIMETER_TRAIL_WIDTH_TILES + 1
+const CASTLE_WALL_CLEARANCE := CITY_WALL_SETBACK_TILES
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 const MIN_WALL_TOWER_SPAN_CELLS := 24.0
 const MIN_WALL_TOWER_SPAN := MIN_WALL_TOWER_SPAN_CELLS * WorldMap.TILE_SIZE
 const CASTLE_BUILDING_SPACING := 1
-const WAREHOUSE_BUILDING_SPACING := 2
 const GATEHOUSE_DEPTH := FortificationSystem.GATEHOUSE_DEPTH_CELLS
 const PLAZA_HALF_SIZE := Vector2i(6, 5)
 const SPECIAL_SECTION_HALF_WIDTH := 5
-const WAREHOUSE_SECTION_OFFSET := 11
-const WAREHOUSE_SECTION_WIDTH := 6
+const WAREHOUSE_SECTION_OFFSET := PLAZA_HALF_SIZE.x + 1 + INTERNAL_TRAIL_WIDTH_TILES
+const WAREHOUSE_SECTION_TOP_OFFSET := PLAZA_HALF_SIZE.y + 1 + INTERNAL_TRAIL_WIDTH_TILES
+const MIN_DISTRICT_SIZE := Vector2i(8, 8)
+const WAREHOUSE_DISTRICT_RATIO := 0.28
+const RESIDENTIAL_DENSITY := 0.85
+const RESIDENTIAL_MIN_HOUSES := 32
+const RESIDENTIAL_MAX_HOUSES := 40
 const CHAPEL_SPRITE := "civic/chapel/slate"
 const CHAPEL_SIZE := Vector2i(4, 4)
 const CHAPEL_DOOR_X := 1
@@ -32,7 +42,7 @@ const WAREHOUSE_SPRITES := [
 ]
 const WAREHOUSE_SIZE := Vector2i(5, 3)
 const WAREHOUSE_DOOR_X := 2
-const RESIDENTIAL_ROW_SPACING := 4
+const RESIDENTIAL_ROW_SPACING := 5
 const RESIDENTIAL_HOUSES := [
 	{"shape": "hut", "w": 2, "h": 2, "door_x": 1, "weight": 6},
 	{"shape": "house_3x2", "w": 3, "h": 2, "door_x": 1, "weight": 4},
@@ -94,7 +104,15 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	var wall_clearance := _wall_clearance_cells(clearance_walls)
 	var plaza_rect := Rect2i(center - PLAZA_HALF_SIZE, PLAZA_HALF_SIZE * 2 + Vector2i.ONE)
 	var special_zone := _special_buildings_zone(center, plaza_rect)
-	var warehouse_zone := _warehouse_zone(bounds, center, plaza_rect)
+	var inner_bounds := _inner_city_bounds(bounds)
+	var warehouse_zone := _warehouse_zone(inner_bounds, center)
+	var warehouse_zone_bounds: Rect2i = warehouse_zone["bounds"]
+	var residential_zones := _residential_zones(inner_bounds, center, warehouse_zone)
+	_add_district(map, "plaza", "plaza", plaza_rect)
+	_add_district(map, "special_north", "special", special_zone)
+	_add_district(map, str(warehouse_zone["id"]), "warehouse", warehouse_zone_bounds)
+	for zone_data: Dictionary in residential_zones:
+		_add_district(map, str(zone_data["id"]), "residential", zone_data["bounds"])
 	for y in range(plaza_rect.position.y, plaza_rect.end.y):
 		for x in range(plaza_rect.position.x, plaza_rect.end.x):
 			var plaza_cell := Vector2i(x, y)
@@ -109,7 +127,8 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			for dx in range(-GATE_TOWER_BUILDING_CLEARANCE,
 					GATE_TOWER_BUILDING_CLEARANCE + 1):
 				wall_clearance[tower_cell + Vector2i(dx, dy)] = true
-	_generate_castle_roads(map, random, gate_y, bounds)
+	_generate_perimeter_trail(map, clearance_walls)
+	_generate_castle_roads(map, gate_y, bounds, inner_bounds)
 	var occupied: Array[Rect2i] = []
 	var chapel_cell := _find_building_cell(map, random, CHAPEL_SIZE, CHAPEL_DOOR_X,
 			CHAPEL_FOOTPRINT, wall_clearance, occupied, special_zone)
@@ -117,7 +136,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		push_error("CastleGenerator: cannot place atlas chapel inside castle")
 		return
 	_add_atlas_building(map, chapel_cell, "chapel", CHAPEL_SPRITE, CHAPEL_SIZE,
-			CHAPEL_DOOR_X, CHAPEL_FOOTPRINT, "special")
+			CHAPEL_DOOR_X, CHAPEL_FOOTPRINT, "special", "special_north")
 	occupied.append(Rect2i(chapel_cell, CHAPEL_SIZE).grow(CASTLE_BUILDING_SPACING))
 
 	var warehouse_footprint := _rect_cells(WAREHOUSE_SIZE)
@@ -125,20 +144,21 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	for warehouse_sprite_value in WAREHOUSE_SPRITES:
 		var warehouse_sprite: String = str(warehouse_sprite_value)
 		var warehouse_cell := _find_building_cell(map, random, WAREHOUSE_SIZE,
-				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance, warehouse_occupied,
-				warehouse_zone, true)
+				WAREHOUSE_DOOR_X, warehouse_footprint, wall_clearance,
+				warehouse_occupied, warehouse_zone_bounds, true)
 		if warehouse_cell == Vector2i(-1, -1):
 			push_error("CastleGenerator: cannot place required atlas warehouse %s inside castle" \
 					% warehouse_sprite)
 			return
 		_add_atlas_building(map, warehouse_cell, "warehouse", warehouse_sprite,
-				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint, "warehouse")
+				WAREHOUSE_SIZE, WAREHOUSE_DOOR_X, warehouse_footprint, "warehouse",
+				str(warehouse_zone["id"]))
 		var warehouse_rect := Rect2i(warehouse_cell, WAREHOUSE_SIZE)
-		warehouse_occupied.append(warehouse_rect.grow(WAREHOUSE_BUILDING_SPACING))
+		warehouse_occupied.append(warehouse_rect)
 		occupied.append(warehouse_rect.grow(CASTLE_BUILDING_SPACING))
 
 	_generate_residential_district(map, random, occupied, wall_clearance,
-			[plaza_rect, special_zone])
+			residential_zones)
 	_connect_house_doors_to_roads(map, random)
 	map.props.append({"kind": "street/fountain", "cell": center, "variant": 0})
 	for offset in [Vector2i(-5, 0), Vector2i(5, 0),
@@ -301,62 +321,66 @@ func _vertex_world(_map: WorldMap, vertex: Vector2i) -> Vector2:
 
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,
 		occupied: Array[Rect2i], wall_clearance: Dictionary,
-		restricted_zones: Array[Rect2i]) -> void:
+		zones: Array[Dictionary]) -> void:
 	var candidates_by_row: Dictionary = {}
-	var bounds := map.castle_cell_bounds()
 	for house in RESIDENTIAL_HOUSES:
 		var width: int = house["w"]
 		var height: int = house["h"]
-		for y in range(bounds.position.y + 1, bounds.end.y - height + 1):
-			for x in range(bounds.position.x + 1, bounds.end.x - width + 1):
-				var cell := Vector2i(x, y)
-				var door := Vector2i(x + int(house["door_x"]), y + height)
-				if _building_intersects_zones(cell, Vector2i(width, height), door,
-						restricted_zones):
-					continue
-				if not map.castle_contains_cell(door):
-					continue
-				var clear := true
-				for dy in height:
-					for dx in width:
-						var footprint := Vector2i(x + dx, y + dy)
-						if not map.castle_contains_cell(footprint) \
-								or wall_clearance.has(footprint) \
-								or map.get_tile(footprint.x, footprint.y) != WorldMap.Tile.COURTYARD:
-							clear = false
+		for zone_data: Dictionary in zones:
+			var zone_bounds: Rect2i = zone_data["bounds"]
+			for y in range(zone_bounds.position.y, zone_bounds.end.y - height + 1):
+				for x in range(zone_bounds.position.x, zone_bounds.end.x - width + 1):
+					var cell := Vector2i(x, y)
+					var footprint_bounds := Rect2i(cell, Vector2i(width, height))
+					var door := Vector2i(x + int(house["door_x"]), y + height)
+					if not zone_bounds.encloses(footprint_bounds) \
+							or not map.castle_contains_cell(door):
+						continue
+					var clear := true
+					for dy in height:
+						for dx in width:
+							var footprint := cell + Vector2i(dx, dy)
+							if not map.castle_contains_cell(footprint) \
+									or wall_clearance.has(footprint) \
+									or map.get_tile(footprint.x, footprint.y) \
+											!= WorldMap.Tile.COURTYARD:
+								clear = false
+								break
+						if not clear:
 							break
-					if not clear:
-						break
-				if wall_clearance.has(door):
-					continue
-				if not clear or map.get_tile(door.x, door.y) \
-						not in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
-					continue
-				if not candidates_by_row.has(y):
-					candidates_by_row[y] = []
-				var row_candidates: Array = candidates_by_row[y]
-				for weight in int(house["weight"]):
-					row_candidates.append({
-						"cell": cell,
-						"door_cell": door,
-						"house": house,
-					})
+					if wall_clearance.has(door):
+						continue
+					if not clear or map.get_tile(door.x, door.y) \
+							not in [WorldMap.Tile.COURTYARD, WorldMap.Tile.ROAD]:
+						continue
+					if not candidates_by_row.has(y):
+						candidates_by_row[y] = []
+					var row_candidates: Array = candidates_by_row[y]
+					for _weight in int(house["weight"]):
+						row_candidates.append({
+							"cell": cell,
+							"door_cell": door,
+							"house": house,
+							"zone_id": zone_data["id"],
+						})
 
 	var candidate_rows: Array[int] = []
 	for row_y in candidates_by_row.keys():
 		candidate_rows.append(int(row_y))
-	candidate_rows.shuffle()
+	candidate_rows.sort()
 	var residential_rows: Array[int] = []
+	var next_residential_row := -1000000
 	for row_y in candidate_rows:
-		var has_neighboring_row := false
-		for selected_row_y in residential_rows:
-			if absi(row_y - selected_row_y) < RESIDENTIAL_ROW_SPACING:
-				has_neighboring_row = true
-				break
-		if not has_neighboring_row:
+		if row_y >= next_residential_row:
 			residential_rows.append(row_y)
+			next_residential_row = row_y + RESIDENTIAL_ROW_SPACING
 
-	var house_count := random.randi_range(32, 40)
+	var density := clampf(RESIDENTIAL_DENSITY, 0.0, 1.0)
+	var minimum_house_count := clampi(
+			roundi(RESIDENTIAL_MAX_HOUSES * density),
+			RESIDENTIAL_MIN_HOUSES, RESIDENTIAL_MAX_HOUSES)
+	var house_count := random.randi_range(
+			minimum_house_count, RESIDENTIAL_MAX_HOUSES)
 	var placed := 0
 	for row_y in residential_rows:
 		if placed >= house_count:
@@ -367,7 +391,7 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 			var cell_b: Vector2i = b["cell"]
 			return cell_a.x < cell_b.x
 		)
-		var next_allowed_x := bounds.position.x + 1
+		var next_allowed_x := map.castle_cell_bounds().position.x + 1
 		var candidate_index := 0
 		while candidate_index < row_candidates.size() and placed < house_count:
 			var candidate_cell: Vector2i = row_candidates[candidate_index]["cell"]
@@ -400,9 +424,9 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 				var roof: String = RESIDENTIAL_ROOFS[random.randi_range(
 						0, RESIDENTIAL_ROOFS.size() - 1)]
 				_add_house(map, cell, width, height, kind, roof,
-						door_cell, str(house["shape"]))
-				occupied.append(reserved_footprint)
-				next_allowed_x = cell.x + width + 2
+						door_cell, str(house["shape"]), str(candidate["zone_id"]))
+				occupied.append(Rect2i(cell, Vector2i(width, height)))
+				next_allowed_x = cell.x + width + 1
 				placed += 1
 				break
 
@@ -410,19 +434,19 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 func _connect_house_doors_to_roads(map: WorldMap,
 		random: RandomNumberGenerator) -> void:
 	for building in map.buildings:
-		if not bool(building.get("residence", false)):
-			continue
 		var door_cell: Vector2i = building["door_cell"]
 		if map.get_tile(door_cell.x, door_cell.y) == WorldMap.Tile.ROAD:
+			map.castle_road_cells[door_cell] = true
 			continue
 		var path := _find_path_to_castle_road(map, random, door_cell)
 		if path.is_empty():
-			push_error("CastleGenerator: cannot connect house at %s to a road" % str(
+			push_error("CastleGenerator: cannot connect building at %s to a road" % str(
 					building["cell"]))
 			continue
 		for cell in path:
 			if map.get_tile(cell.x, cell.y) == WorldMap.Tile.COURTYARD:
 				map.set_tile(cell.x, cell.y, WorldMap.Tile.ROAD)
+				map.castle_road_cells[cell] = true
 
 
 func _find_path_to_castle_road(map: WorldMap, random: RandomNumberGenerator,
@@ -505,59 +529,66 @@ func _build_gatehouse(map: WorldMap) -> Array[Vector2i]:
 	return gatehouse_walls
 
 
-func _generate_castle_roads(map: WorldMap, random: RandomNumberGenerator,
-		gate_y: int, bounds: Rect2i) -> void:
+func _generate_perimeter_trail(map: WorldMap, wall_cells: Array[Vector2i]) -> void:
+	var distance_by_cell: Dictionary = {}
+	var queue: Array[Vector2i] = []
+	for wall_cell in wall_cells:
+		distance_by_cell[wall_cell] = 0
+		queue.append(wall_cell)
+	var directions: Array[Vector2i] = [
+		Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT,
+	]
+	var max_distance := CITY_WALL_SETBACK_TILES \
+			+ PERIMETER_TRAIL_WIDTH_TILES - 1
+	var head := 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		var distance := int(distance_by_cell[cell])
+		if distance >= max_distance:
+			continue
+		for offset in directions:
+			var neighbor := cell + offset
+			if distance_by_cell.has(neighbor) or not map.castle_contains_cell(neighbor):
+				continue
+			distance_by_cell[neighbor] = distance + 1
+			queue.append(neighbor)
+	for cell: Vector2i in distance_by_cell:
+		var distance := int(distance_by_cell[cell])
+		if distance < CITY_WALL_SETBACK_TILES \
+				or distance > max_distance:
+			continue
+		if _set_castle_road(map, cell):
+			map.castle_ring_road_cells[cell] = true
+
+
+func _generate_castle_roads(map: WorldMap, gate_y: int, bounds: Rect2i,
+		inner_bounds: Rect2i) -> void:
 	var center := map.castle_position
-	var main_road_cells: Array[Vector2i] = []
 	var road_x: int = map.gate_cells[0].x
 	for y in range(gate_y - 1, bounds.position.y + 1, -1):
 		for lane in 2:
-			var main_cell := Vector2i(road_x + lane, y)
-			if _set_castle_road(map, main_cell):
-				main_road_cells.append(main_cell)
-		if y < gate_y - GATEHOUSE_DEPTH and y > bounds.position.y + 5 \
-				and random.randf() < 0.18:
-			var next_x := clampi(road_x + random.randi_range(-1, 1),
-					center.x - 2, center.x + 1)
-			if next_x != road_x and map.castle_contains_cell(
-					Vector2i(next_x + 1, y - 1)):
-				var step := 1 if next_x > road_x else -1
-				var connector_x := road_x
-				while connector_x != next_x:
-					connector_x += step
-					for lane in 2:
-						var connector := Vector2i(connector_x + lane, y)
-						if _set_castle_road(map, connector):
-							main_road_cells.append(connector)
-				road_x = next_x
+			_set_castle_road(map, Vector2i(road_x + lane, y))
 
-	var cross_y := center.y + random.randi_range(-4, 4)
-	var cross_half_width := random.randi_range(7, maxi(8, bounds.size.x / 4))
-	for x in range(center.x - cross_half_width, center.x + cross_half_width + 1):
-		_set_castle_road(map, Vector2i(x, cross_y))
+	var left_divider_x := center.x - PLAZA_HALF_SIZE.x - 1
+	var right_divider_x := center.x + PLAZA_HALF_SIZE.x + 1
+	for y in range(bounds.position.y + 1, bounds.end.y - 1):
+		for lane in INTERNAL_TRAIL_WIDTH_TILES:
+			_set_castle_road(map, Vector2i(left_divider_x + lane, y))
+			_set_castle_road(map, Vector2i(right_divider_x + lane, y))
 
-	var branch_origins: Array[Vector2i] = []
-	for road_cell in main_road_cells:
-		if absi(road_cell.y - center.y) <= 10:
-			branch_origins.append(road_cell)
-	if branch_origins.is_empty():
-		return
-	for branch in random.randi_range(2, 4):
-		var start: Vector2i = branch_origins[
-				random.randi_range(0, branch_origins.size() - 1)]
-		var direction := Vector2i.LEFT if random.randf() < 0.5 else Vector2i.RIGHT
-		var current := start
-		for step in random.randi_range(7, 14):
-			if step > 0 and step % 3 == 0 and random.randf() < 0.65:
-				var vertical_step := Vector2i.UP if random.randf() < 0.5 else Vector2i.DOWN
-				var side_cell := current + vertical_step
-				if not _set_castle_road(map, side_cell):
-					break
-				current = side_cell
-			var next_cell := current + direction
-			if not _set_castle_road(map, next_cell):
-				break
-			current = next_cell
+	for horizontal_offset: int in [
+			-PLAZA_HALF_SIZE.y - INTERNAL_TRAIL_WIDTH_TILES,
+			PLAZA_HALF_SIZE.y + 1,
+	]:
+		var road_y: int = center.y + horizontal_offset
+		for x in range(inner_bounds.position.x, inner_bounds.end.x):
+			for lane in INTERNAL_TRAIL_WIDTH_TILES:
+				_set_castle_road(map, Vector2i(x, road_y + lane))
+
+	for cell: Vector2i in map.castle_ring_road_cells:
+		if map.get_tile(cell.x, cell.y) == WorldMap.Tile.ROAD:
+			map.castle_road_cells[cell] = true
 
 
 func _set_castle_road(map: WorldMap, cell: Vector2i) -> bool:
@@ -566,8 +597,12 @@ func _set_castle_road(map: WorldMap, cell: Vector2i) -> bool:
 	var tile := map.get_tile(cell.x, cell.y)
 	if tile == WorldMap.Tile.COURTYARD:
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.ROAD)
+		map.castle_road_cells[cell] = true
 		return true
-	return tile == WorldMap.Tile.ROAD
+	if tile == WorldMap.Tile.ROAD:
+		map.castle_road_cells[cell] = true
+		return true
+	return false
 
 
 func _find_building_cell(map: WorldMap, random: RandomNumberGenerator, size: Vector2i,
@@ -581,7 +616,7 @@ func _find_building_cell(map: WorldMap, random: RandomNumberGenerator, size: Vec
 			var door := cell + Vector2i(door_x, size.y)
 			if cell.x < zone.position.x or cell.y < zone.position.y \
 					or cell.x + size.x > zone.end.x \
-					or cell.y + size.y >= zone.end.y:
+					or cell.y + size.y > zone.end.y:
 				continue
 			if not map.castle_contains_cell(door) or wall_clearance.has(door):
 				continue
@@ -639,7 +674,7 @@ func _rect_cells(size: Vector2i) -> Array[Vector2i]:
 
 func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 		sprite_key: String, size: Vector2i, door_x: int,
-		footprint: Array[Vector2i], section: String) -> void:
+		footprint: Array[Vector2i], section: String, zone_id: String) -> void:
 	for offset in footprint:
 		map.set_tile(cell.x + offset.x, cell.y + offset.y, WorldMap.Tile.BUILDING)
 	var building := {
@@ -649,6 +684,7 @@ func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 		"h": size.y,
 		"district": "castle",
 		"section": section,
+		"zone_id": zone_id,
 		"sprite_key": sprite_key,
 		"door_cell": cell + Vector2i(door_x, size.y),
 	}
@@ -656,7 +692,8 @@ func _add_atlas_building(map: WorldMap, cell: Vector2i, kind: String,
 
 
 func _add_house(map: WorldMap, cell: Vector2i, width: int, height: int,
-		kind: String, roof: String, door_cell: Vector2i, sprite_shape: String) -> void:
+		kind: String, roof: String, door_cell: Vector2i, sprite_shape: String,
+		zone_id: String) -> void:
 	for dy in height:
 		for dx in width:
 			map.set_tile(cell.x + dx, cell.y + dy, WorldMap.Tile.BUILDING)
@@ -668,6 +705,7 @@ func _add_house(map: WorldMap, cell: Vector2i, width: int, height: int,
 		"roof": roof,
 		"district": "castle",
 		"section": "residential",
+		"zone_id": zone_id,
 		"residence": true,
 		"door_cell": door_cell,
 		"sprite_shape": sprite_shape,
@@ -682,18 +720,63 @@ func _special_buildings_zone(center: Vector2i, plaza: Rect2i) -> Rect2i:
 			Vector2i(SPECIAL_SECTION_HALF_WIDTH * 2 + 1, maxi(0, bottom - top)))
 
 
-func _warehouse_zone(bounds: Rect2i, center: Vector2i,
-		plaza: Rect2i) -> Rect2i:
-	var top := plaza.position.y
-	var bottom := bounds.end.y - CASTLE_WALL_CLEARANCE - 1
-	return Rect2i(Vector2i(center.x + WAREHOUSE_SECTION_OFFSET, top),
-			Vector2i(WAREHOUSE_SECTION_WIDTH, maxi(0, bottom - top)))
+func _inner_city_bounds(bounds: Rect2i) -> Rect2i:
+	var margin := CITY_REGION_MARGIN_TILES
+	return Rect2i(
+			bounds.position + Vector2i.ONE * margin,
+			Vector2i(
+					maxi(0, bounds.size.x - margin * 2),
+					maxi(0, bounds.size.y - margin * 2)))
 
 
-func _building_intersects_zones(cell: Vector2i, size: Vector2i, door: Vector2i,
-		zones: Array[Rect2i]) -> bool:
-	var footprint := Rect2i(cell, size)
-	for zone in zones:
-		if zone.intersects(footprint) or zone.has_point(door):
-			return true
-	return false
+func _warehouse_zone(inner_bounds: Rect2i, center: Vector2i) -> Dictionary:
+	var position := Vector2i(
+			center.x + WAREHOUSE_SECTION_OFFSET,
+			center.y + WAREHOUSE_SECTION_TOP_OFFSET)
+	var available := inner_bounds.end - position
+	var minimum_size := Vector2i(
+			maxi(MIN_DISTRICT_SIZE.x, WAREHOUSE_SIZE.x * 2 + 1),
+			maxi(MIN_DISTRICT_SIZE.y, WAREHOUSE_SIZE.y * 2 + 1))
+	var target_size := Vector2i(
+			maxi(minimum_size.x, roundi(inner_bounds.size.x * WAREHOUSE_DISTRICT_RATIO)),
+			maxi(minimum_size.y, roundi(inner_bounds.size.y * WAREHOUSE_DISTRICT_RATIO)))
+	var bounds := Rect2i(position, Vector2i(
+			mini(maxi(0, available.x), target_size.x),
+			mini(maxi(0, available.y), target_size.y)))
+	return {"id": "warehouse_southeast", "bounds": bounds}
+
+
+func _residential_zones(inner_bounds: Rect2i, center: Vector2i,
+		warehouse_zone: Dictionary) -> Array[Dictionary]:
+	var zones: Array[Dictionary] = []
+	var west_end_x := center.x - PLAZA_HALF_SIZE.x - 1
+	var east_start_x := center.x + PLAZA_HALF_SIZE.x + 1 \
+			+ INTERNAL_TRAIL_WIDTH_TILES
+	var warehouse_bounds: Rect2i = warehouse_zone["bounds"]
+	var warehouse_top := warehouse_bounds.position.y
+	var west_bounds := Rect2i(
+			inner_bounds.position,
+			Vector2i(maxi(0, west_end_x - inner_bounds.position.x),
+					inner_bounds.size.y))
+	var east_bounds := Rect2i(
+			Vector2i(east_start_x, inner_bounds.position.y),
+			Vector2i(maxi(0, inner_bounds.end.x - east_start_x),
+					maxi(0, warehouse_top - inner_bounds.position.y)))
+	if west_bounds.size.x >= MIN_DISTRICT_SIZE.x \
+			and west_bounds.size.y >= MIN_DISTRICT_SIZE.y:
+		zones.append({"id": "residential_west", "bounds": west_bounds})
+	if east_bounds.size.x >= MIN_DISTRICT_SIZE.x \
+			and east_bounds.size.y >= MIN_DISTRICT_SIZE.y:
+		zones.append({"id": "residential_east", "bounds": east_bounds})
+	return zones
+
+
+func _add_district(map: WorldMap, district_id: String, kind: String,
+		bounds: Rect2i) -> void:
+	if bounds.size.x <= 0 or bounds.size.y <= 0:
+		return
+	map.castle_districts.append({
+		"id": district_id,
+		"kind": kind,
+		"bounds": bounds,
+	})
