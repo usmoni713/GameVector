@@ -27,6 +27,8 @@ const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 4
 const UI_REFRESH_INTERVAL := 0.2
 const CAMERA_PAN_SPEED := 600.0
+const COURSE_AURA_UPDATE_INTERVAL := 0.25
+const COURSE_AURA_RADIUS_SQUARED := 120.0 * 120.0
 const UNIT_POOL_CAPACITY := 256
 const PROJECTILE_POOL_CAPACITY := 128
 const POOL_PREWARM_BATCH_SIZE := 8
@@ -997,7 +999,7 @@ func _process(delta: float) -> void:
 		_refresh_unit_spatial_hash()
 		unit_spatial_timer = UNIT_SPATIAL_REFRESH_INTERVAL
 	course_aura_timer += delta
-	if course_aura_timer >= 0.25:
+	if course_aura_timer >= COURSE_AURA_UPDATE_INTERVAL:
 		course_aura_timer = 0.0
 		_update_course_auras()
 	if current_phase == &"build":
@@ -1044,7 +1046,7 @@ func _update_course_auras() -> void:
 	for hero: BattleUnit in heroes:
 		for ally: BattleUnit in defenders:
 			if ally != hero and ally.global_position.distance_squared_to(
-					hero.global_position) <= 14400.0:
+					hero.global_position) <= COURSE_AURA_RADIUS_SQUARED:
 				ally.aura_damage_mult = 1.1
 
 
