@@ -108,7 +108,7 @@ func _get_streams(sound: String) -> Array:
 	var arr: Array = []
 	var info: Dictionary = _m.get("sounds", {}).get(sound, {})
 	for file in info.get("files", []):
-		var path := AUDIO_ROOT + file
+		var path: String = AUDIO_ROOT + str(file)
 		var s = load(path)
 		if s == null:
 			push_error("Sfx: cannot load audio resource: %s" % path)
