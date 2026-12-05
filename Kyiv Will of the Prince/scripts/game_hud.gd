@@ -479,7 +479,9 @@ func update_course_display() -> void:
 		return
 	var course: PoliticalCourseManager = game.course_manager
 	ruler_opk_label.text = course.get_opk_text()
-	ruler_opk_label.tooltip_text = "+%.1f ОПК / день" % course.political_points_per_day
+	var opk_per_day := course.political_points_per_day \
+			+ float(course.get_modifier("opk_per_day_add"))
+	ruler_opk_label.tooltip_text = "+%.2f ОПК / день" % opk_per_day
 	course_status_label.text = "Воля: %d   ·   Дружина: %d\nЗемля: %d   ·   Церковь: %d" % [
 		course.will, int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
 		int(course.axes.get("c", 0))]

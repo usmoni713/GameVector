@@ -4,6 +4,7 @@ extends RefCounted
 const UNIT_BALANCE_PATH := "res://data/unit_balance.json"
 const AI_GENERALS_PATH := "res://data/ai_generals.json"
 const POLITICAL_COURSE_PATH := "res://data/political_course.json"
+const VLADIMIR_COURSES_PATH := "res://data/political_courses_vladimir.json"
 const RUNTIME_CONFIG_PATH := "res://data/game_runtime.json"
 
 static var _cache: Dictionary = {}
@@ -35,6 +36,10 @@ static func ai_generals() -> Dictionary:
 
 static func political_course() -> Dictionary:
 	return load_dictionary(POLITICAL_COURSE_PATH)
+
+
+static func vladimir_courses() -> Dictionary:
+	return load_dictionary(VLADIMIR_COURSES_PATH)
 
 
 static func runtime_config() -> Dictionary:

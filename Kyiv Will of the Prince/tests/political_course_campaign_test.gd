@@ -28,6 +28,19 @@ func _ready() -> void:
 	if not manager._load_course_data():
 		get_tree().quit(1)
 		return
+	var vladimir_nodes := 0
+	for node_id in manager.focus:
+		if str(node_id).begins_with("P"):
+			vladimir_nodes += 1
+	if vladimir_nodes != 40:
+		push_error("Exactly 40 Vladimir political courses must be registered")
+		get_tree().quit(1)
+		return
+	for node_number in range(1, 41):
+		if not manager.focus.has("P%02d" % node_number):
+			push_error("Missing Vladimir political course P%02d" % node_number)
+			get_tree().quit(1)
+			return
 	manager.enabled = true
 	manager.events_held = true
 	manager.flags["faith"] = "christian"

@@ -1,0 +1,102 @@
+{
+  "branches": [
+    {"id": "state_vladimir", "name": "Внутренняя держава", "icon": "throne"},
+    {"id": "faith_vladimir", "name": "Вера и культура", "icon": "pagan_pantheon"},
+    {"id": "defense_vladimir", "name": "Оборона рубежей", "icon": "rampart_line"},
+    {"id": "frontier_vladimir", "name": "Внешняя политика", "icon": "greek_route"}
+  ],
+  "focus": {
+    "P01": {"name":"Утверждение на Киевском столе","year":980,"branch":"state_vladimir","description":"Князь укрепляет законное право на великий стол.","cost":1,"opk_cost":1,"waves":1,"requires":[],"icon":"crown","modifiers":{"stability_mult":1.10}},
+    "P02": {"name":"Устав Земляной","year":981,"branch":"state_vladimir","description":"Единые правила сбора налогов и содержания гарнизона.","cost":1,"opk_cost":1,"waves":1,"requires":["P01"],"icon":"pravda","modifiers":{"garrison_cost_mult":0.85}},
+    "P03": {"name":"Уроки Белгородского киселя","year":982,"branch":"state_vladimir","description":"Запасы и осадная оборона Белгорода становятся образцом.","cost":1,"opk_cost":1,"waves":1,"requires":["P02"],"icon":"grain","event":"belgorod_kissel","modifiers":{"siege_defense_mult":1.20,"warehouse_capacity_mult":1.20}},
+    "P04": {"name":"Посадники в удельные грады","year":983,"branch":"state_vladimir","description":"Надёжные наместники собирают дань из всех городов.","cost":1,"opk_cost":1,"waves":1,"requires":["P03"],"icon":"posadniks","modifiers":{"tax_income_mult":1.15}},
+    "P05": {"name":"Спор с Ярославом","year":986,"branch":"state_vladimir","description":"Новгородский вопрос решается силой или договором.","cost":1,"opk_cost":1,"waves":1,"requires":["P04"],"icon":"succession","event":"yaroslav_dispute","modifiers":{"tax_income_mult":1.05},"effects":[{"type":"set_flag","id":"yaroslav_question","value":true}]},
+    "P06": {"name":"Расширение Подола","year":988,"branch":"state_vladimir","description":"Кварталы ремесленников и складов получают приоритет строительства.","cost":1,"opk_cost":1,"waves":1,"requires":["P05"],"icon":"craft","modifiers":{"civil_construction_speed_mult":1.20}},
+    "P07": {"name":"Десятина на каменное зодчество","year":989,"branch":"state_vladimir","description":"Десятая доля дохода поддерживает каменное строительство.","cost":1,"opk_cost":1,"waves":1,"requires":["P06"],"icon":"church_build","modifiers":{"fortification_upgrade_cost_mult":0.75}},
+    "P08": {"name":"Единая серебряная монета","year":991,"branch":"state_vladimir","description":"Златники и сребреники упрощают торговлю и дань.","cost":1,"opk_cost":1,"waves":1,"requires":["P07"],"icon":"mint","modifiers":{"trade_income_mult":1.25}},
+    "P09": {"name":"Княжеский суд и Русская Правда","year":994,"branch":"state_vladimir","description":"Первые своды княжеских решений ускоряют управление.","cost":1,"opk_cost":1,"waves":1,"requires":["P08"],"icon":"pravda","modifiers":{"opk_per_day_add":0.05}},
+    "P10": {"name":"Самодержавный Великий князь","year":997,"branch":"state_vladimir","description":"Великий князь связывает внутренние ветви единой властью.","cost":1,"opk_cost":1,"waves":2,"requires":["P09"],"icon":"throne","modifiers":{"stability_mult":1.10},"effects":[{"type":"set_flag","id":"high_courses_access","value":true}]},
+
+    "P11": {"name":"Языческий пантеон","year":980,"branch":"faith_vladimir","description":"Пантеон Перуна, Стрибога и Мокоши объединяет дружину.","cost":1,"opk_cost":1,"waves":1,"requires":[],"icon":"pagan_pantheon","modifiers":{"morale_mult":1.10}},
+    "P12": {"name":"Испытание четырёх вер","year":986,"branch":"faith_vladimir","description":"Послы и жрецы представляют князю пути веры.","cost":1,"opk_cost":1,"waves":1,"requires":["P11"],"icon":"toleration","event":"four_faiths","effects":[{"type":"set_flag","id":"faith_choice_open","value":true}]},
+    "P13": {"name":"Крещение в Корсуни","year":988,"branch":"faith_vladimir","description":"Князь принимает крещение и укрепляет союз с Византией.","cost":1,"opk_cost":1,"waves":2,"requires":["P12"],"excludes":["P14"],"icon":"baptism","event":"korsun","modifiers":{"stability_mult":1.10,"byzantine_relations_mult":1.20},"effects":[{"type":"set_flag","id":"faith_christian","value":true}]},
+    "P14": {"name":"Реформа древнего язычества","year":988,"branch":"faith_vladimir","description":"Реформированная вера усиливает пехоту ценой отношений с Византией.","cost":1,"opk_cost":1,"waves":1,"requires":["P12"],"excludes":["P13"],"icon":"pagan_pantheon","modifiers":{"melee_damage_mult":1.20,"byzantine_relations_mult":0.80},"effects":[{"type":"set_flag","id":"faith_pagan","value":true}]},
+    "P15": {"name":"Строительство Десятинной церкви","year":989,"branch":"faith_vladimir","description":"Десятина поддерживает каменный храм и лояльность жителей.","cost":1,"opk_cost":1,"waves":1,"requires":["P13"],"icon":"church_build","modifiers":{"stability_mult":1.20,"loyalty_mult":1.20}},
+    "P16": {"name":"Капища и волхвы в землях вятичей","year":989,"branch":"faith_vladimir","description":"Святые рощи и жрецы поддерживают прирост народа.","cost":1,"opk_cost":1,"waves":1,"requires":["P14"],"icon":"pagan_pantheon","modifiers":{"population_growth_mult":1.15,"militia_recruit_mult":1.15}},
+    "P17": {"name":"Книжное учение","year":992,"branch":"faith_vladimir","description":"Бояре и юноши получают грамоту и учёных наставников.","cost":1,"opk_cost":1,"waves":1,"requires":[],"requires_any":["P13","P14"],"icon":"books","modifiers":{"upgrade_speed_mult":1.15,"research_speed_mult":1.15}},
+    "P18": {"name":"Церковный устав князя Владимира","year":995,"branch":"faith_vladimir","description":"Церковные правила снижают риск внутренних мятежей.","cost":1,"opk_cost":1,"waves":1,"requires":["P15"],"icon":"clergy","modifiers":{"revolt_risk_mult":0.80}},
+    "P19": {"name":"Священный щит предков","year":995,"branch":"faith_vladimir","description":"Дух предков укрепляет оборону от кочевых набегов.","cost":1,"opk_cost":1,"waves":1,"requires":["P16"],"icon":"tithe","modifiers":{"nomad_defense_mult":1.15}},
+    "P20": {"name":"Духовное единство Руси","year":998,"branch":"faith_vladimir","description":"Разные веры и культуры получают общий духовный фундамент.","cost":1,"opk_cost":1,"waves":2,"requires":["P17","P18","P19"],"requires_any":["P17","P18","P19"],"icon":"unite_tribes","modifiers":{"opk_per_day_add":0.05,"stability_mult":1.10}},
+
+    "P21": {"name":"Варяжские наёмники","year":980,"branch":"defense_vladimir","description":"Варяжские гридни переходят на службу великому князю.","cost":1,"opk_cost":1,"waves":1,"requires":[],"icon":"varangian_hire","effects":[{"type":"unlock_unit","id":"varangian"}]},
+    "P22": {"name":"Выкуп варягам","year":988,"branch":"defense_vladimir","description":"Лишние отряды отпускаются мирно, ресурсы идут на свои войска.","cost":1,"opk_cost":1,"waves":1,"requires":["P21"],"icon":"mint","event":"ransom_varangians","modifiers":{"army_upkeep_mult":0.85}},
+    "P23": {"name":"Богатырская застава","year":988,"branch":"defense_vladimir","description":"Добрыня Никитич принимает командование дружиной.","cost":1,"opk_cost":1,"waves":1,"requires":["P21"],"icon":"bogatyrs","modifiers":{"melee_damage_mult":1.15},"effects":[{"type":"unlock_hero","id":"dobrynya"}]},
+    "P24": {"name":"Змиевы валы","year":990,"branch":"defense_vladimir","description":"Земляные валы и крепости закрывают степные подходы.","cost":1,"opk_cost":1,"waves":1,"requires":["P22","P23"],"requires_any":["P22","P23"],"icon":"rampart_line","modifiers":{"wall_hp_mult":1.25,"tower_hp_mult":1.25}},
+    "P25": {"name":"Сигнальные башни","year":991,"branch":"defense_vladimir","description":"Башни и дозорные поддерживают раннее предупреждение.","cost":1,"opk_cost":1,"waves":1,"requires":["P24"],"icon":"watchtowers","modifiers":{"tower_vision_mult":1.30,"scout_vision_mult":1.30}},
+    "P26": {"name":"Реформа пешего ополчения","year":992,"branch":"defense_vladimir","description":"Ополченцы и копейщики получают современную расстановку.","cost":1,"opk_cost":1,"waves":1,"requires":["P24"],"icon":"militia_levy","modifiers":{"militia_hp_mult":1.15,"spearman_hp_mult":1.15,"spearman_damage_mult":1.10}},
+    "P27": {"name":"Тяжёлая княжеская дружина","year":994,"branch":"defense_vladimir","description":"Мечники и тяжёлая конница становятся ударным ядром.","cost":1,"opk_cost":1,"waves":1,"requires":["P23","P26"],"icon":"cavalry_reform","modifiers":{"swordsman_damage_mult":1.15,"heavy_cavalry_damage_mult":1.15}},
+    "P28": {"name":"Осадные мастера","year":995,"branch":"defense_vladimir","description":"Инженеры осаждают крепости стенобитными орудиями.","cost":1,"opk_cost":1,"waves":1,"requires":["P25","P27"],"requires_any":["P25","P27"],"icon":"siege_craft","modifiers":{"siege_damage_mult":1.20}},
+    "P29": {"name":"Обозное снабжение армии","year":997,"branch":"defense_vladimir","description":"Повозки доставляют провиант быстрее и дальше.","cost":1,"opk_cost":1,"waves":1,"requires":["P26","P28"],"requires_any":["P26","P28"],"icon":"tribute","effects":[{"type":"unlock_unit","id":"supply_cart"}],"modifiers":{"supply_cart_speed_mult":1.20}},
+    "P30": {"name":"Неприступный щит Руси","year":998,"branch":"defense_vladimir","description":"Стрелки на стенах получают приоритет огня.","cost":1,"opk_cost":1,"waves":2,"requires":["P27","P28","P29"],"icon":"fortress_towns","modifiers":{"wall_archer_damage_mult":1.25,"wall_archer_range_mult":1.25}},
+
+    "P31": {"name":"Путь из Варяг в Греки","year":980,"branch":"frontier_vladimir","description":"Речной торговый путь приносит стабильный доход.","cost":1,"opk_cost":1,"waves":1,"requires":[],"icon":"greek_route","modifiers":{"caravan_income_mult":1.20}},
+    "P32": {"name":"Посольство в Царьград","year":986,"branch":"frontier_vladimir","description":"Византийские мастера обучают отряды катапрактов и лучников.","cost":1,"opk_cost":1,"waves":1,"requires":["P31"],"icon":"embassy","modifiers":{"byzantine_relations_mult":1.20},"effects":[{"type":"unlock_unit","id":"byzantine_skutatos"},{"type":"unlock_unit","id":"byzantine_toxotes"}]},
+    "P33": {"name":"Династический брак с Анной","year":988,"branch":"frontier_vladimir","description":"Брак с Анной привлекает византийскую тяжёлую кавалерию.","cost":1,"opk_cost":1,"waves":1,"requires":["P13","P32"],"icon":"marriage","modifiers":{"byzantine_relations_mult":1.15},"effects":[{"type":"unlock_unit","id":"byzantine_kataphract"}]},
+    "P34": {"name":"Поход на Волжскую Булгарию","year":989,"branch":"frontier_vladimir","description":"Поход против булгарской дружины приносит дань и золотом.","cost":1,"opk_cost":1,"waves":2,"requires":["P31"],"icon":"caravans","modifiers":{"bulgar_conflict_mult":1.10},"effects":[{"type":"add_gold","value":150}]},
+    "P35": {"name":"Усмирение остатков Хазарии","year":991,"branch":"frontier_vladimir","description":"Русские заставы получают контроль над южными реками.","cost":1,"opk_cost":1,"waves":1,"requires":["P34"],"icon":"river_trade","modifiers":{"khazar_control_mult":1.20},"effects":[{"type":"add_tax","value":20}]},
+    "P36": {"name":"Отражение печенежских набегов","year":992,"branch":"frontier_vladimir","description":"Дружина готовится к рейдам степной конницы.","cost":1,"opk_cost":1,"waves":1,"requires":["P31","P25"],"requires_any":["P31","P25"],"icon":"cavalry_reform","modifiers":{"pecheneg_damage_mult":1.20}},
+    "P37": {"name":"Конные лучники пограничья","year":994,"branch":"frontier_vladimir","description":"Пограничные дружины создают собственных конных стрелков.","cost":1,"opk_cost":1,"waves":1,"requires":["P36"],"icon":"horse_archers","effects":[{"type":"unlock_unit","id":"horse_archer"}]},
+    "P38": {"name":"Перемирие в Берестове","year":995,"branch":"frontier_vladimir","description":"Временный мир со степью открывает торговые караванные дни.","cost":1,"opk_cost":1,"waves":1,"requires":["P36"],"icon":"feast","event":"berestovo","modifiers":{"trade_income_mult":1.15}},
+    "P39": {"name":"Контроль над речными переправами","year":997,"branch":"frontier_vladimir","description":"Мосты и дороги становятся единой маршрутной сетью.","cost":1,"opk_cost":1,"waves":1,"requires":["P35","P38"],"requires_any":["P35","P38"],"icon":"roads","modifiers":{"bridge_move_speed_mult":1.20,"road_move_speed_mult":1.20}},
+    "P40": {"name":"Владыка Восточной Европы","year":998,"branch":"frontier_vladimir","description":"Завершение двух ветвей открывает эру великого князя.","cost":1,"opk_cost":1,"waves":2,"requires":[],"minimum_completed_branches":2,"icon":"crown","modifiers":{"global_resource_mult":1.10,"morale_mult":1.15}}
+  },
+  "events": {
+    "belgorod_kissel": {
+      "title":"Уроки Белгорода","year":982,"icon":"icon/food","image":"belgorod_kissel",
+      "text":"Город осаждён печенегами. Приказать выдать горожанам кисель и медовые квасы для обманного выхода?",
+      "options":[
+        {"id":"prepare","label":"Снарядить колодцы и обмануть осаждающих","effects":[{"type":"modifier","id":"siege_defense_mult","value":1.05},{"type":"add_food","value":30}]},
+        {"id":"wait","label":"Переждать осаду гарнизоном","effects":[{"type":"add_food","value":-15},{"type":"axes","d":5}]}
+      ]
+    },
+    "yaroslav_dispute": {
+      "title":"Новгородский вопрос","year":986,"icon":"icon/crown","image":"yaroslav_dispute",
+      "text":"Ярослав задерживает дань Новгорода. Великий князь выбирает силу или договор.",
+      "options":[
+        {"id":"force","label":"Усмирить Новгород дружиной","effects":[{"type":"modifier","id":"tax_income_mult","value":1.10},{"type":"axes","d":10,"z":-5}]},
+        {"id":"agreement","label":"Заключить договор","effects":[{"type":"add_will","value":1},{"type":"axes","d":-5,"z":10}]}
+      ]
+    },
+    "four_faiths": {
+      "title":"Испытание четырёх вер","year":986,"icon":"icon/flag","image":"four_faiths",
+      "text":"Послы исламских, иудейских и латинских князей вместе с греческим философом предлагают свои пути.",
+      "options":[
+        {"id":"continue","label":"Продолжить выбор веры","effects":[{"type":"axes","c":5}]}
+      ]
+    },
+    "korsun": {
+      "title":"Корсунь и христианский союз","year":988,"icon":"icon/shield","image":"korsun",
+      "text":"Корсунь открыт для переговоров. Князь может принять крещение и договор с Византией.",
+      "options":[
+        {"id":"baptize","label":"Принять крещение","effects":[{"type":"choose_faith","value":"christian"},{"type":"modifier","id":"byzantine_relations_mult","value":1.10}]},
+        {"id":"pagan","label":"Отказаться ради древней веры","effects":[{"type":"choose_faith","value":"pagan"},{"type":"axes","d":10,"c":-10}]}
+      ]
+    },
+    "ransom_varangians": {
+      "title":"Выкуп варягам","year":988,"icon":"icon/sword","image":"ransom_varangians",
+      "text":"Варяги требуют выкупа за мирный отход и роспуск лишних отрядов.",
+      "options":[
+        {"id":"pay","label":"Заплатить и сохранить статус своих войск","effects":[{"type":"add_gold","value":-80},{"type":"modifier","id":"army_upkeep_mult","value":0.90}]},
+        {"id":"dismiss","label":"Роспустить лишние отряды","effects":[{"type":"add_will","value":1},{"type":"modifier","id":"army_upkeep_mult","value":0.85}]}
+      ]
+    },
+    "berestovo": {
+      "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
+      "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",
+      "options":[
+        {"id":"truce","label":"Заключить перемирие","effects":[{"type":"modifier","id":"trade_income_mult","value":1.15},{"type":"set_flag","id":"steppe_truce","value":true}]},
+        {"id":"raid","label":"Перехватить караван","effects":[{"type":"add_gold","value":100},{"type":"axes","d":10,"z":-10}]}
+      ]
+    }
+  }
+}

@@ -6,6 +6,16 @@ const ROOT := "res://assets_improved/pixel_kit/campaign"
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
 static var _loaded: Dictionary = {}
+static var _event_textures: Dictionary = {}
+
+
+static func event_texture(image_name: String) -> Texture2D:
+	if _event_textures.has(image_name):
+		return _event_textures[image_name]
+	var texture := load(ROOT + "/events/" + image_name + ".png") as Texture2D
+	if texture != null:
+		_event_textures[image_name] = texture
+	return texture
 
 
 static func frame_texture(atlas_name: String, key: String) -> Texture2D:

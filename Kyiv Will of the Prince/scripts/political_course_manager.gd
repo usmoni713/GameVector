@@ -3,6 +3,7 @@ extends Node
 ## Campaign rules, political focus progression, historical events and save state.
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
 const EventOptionScene = preload("res://scenes/ui/political_event_option.tscn")
 const GameConfigScript = preload("res://scripts/game_config.gd")
 const MULTIPLICATIVE_MODIFIERS := [
@@ -10,7 +11,19 @@ const MULTIPLICATIVE_MODIFIERS := [
 	"wave_gold_mult", "hunger_mult", "morale_mult",
 	"enemy_cavalry_speed_mult", "wagon_food_mult", "wagon_interval_mult",
 	"hire_cost_mult", "cavalry_cost_mult", "march_time_mult",
-	"crossbow_cost_mult", "western_general_weight", "enemy_budget_mult"
+	"crossbow_cost_mult", "western_general_weight", "enemy_budget_mult",
+	"stability_mult", "garrison_cost_mult", "siege_defense_mult",
+	"warehouse_capacity_mult", "tax_income_mult", "civil_construction_speed_mult",
+	"fortification_upgrade_cost_mult", "trade_income_mult", "byzantine_relations_mult",
+	"loyalty_mult", "population_growth_mult", "militia_recruit_mult",
+	"upgrade_speed_mult", "research_speed_mult", "revolt_risk_mult",
+	"nomad_defense_mult", "army_upkeep_mult", "wall_hp_mult", "tower_hp_mult",
+	"tower_vision_mult", "scout_vision_mult", "militia_hp_mult",
+	"spearman_hp_mult", "spearman_damage_mult", "swordsman_damage_mult",
+	"heavy_cavalry_damage_mult", "siege_damage_mult", "supply_cart_speed_mult",
+	"wall_archer_damage_mult", "wall_archer_range_mult", "caravan_income_mult",
+	"bulgar_conflict_mult", "khazar_control_mult", "pecheneg_damage_mult",
+	"bridge_move_speed_mult", "road_move_speed_mult", "global_resource_mult"
 ]
 const FAITH_FOCUS := {
 	"pagan": ["VP1", "VP2"],
@@ -69,8 +82,11 @@ func _process(delta: float) -> void:
 		return
 	var elapsed_days := floori(political_day_accumulator / political_day_seconds)
 	political_day_accumulator -= float(elapsed_days) * political_day_seconds
+	var opk_per_day := political_points_per_day
+	if enabled:
+		opk_per_day += float(get_modifier("opk_per_day_add"))
 	political_points = minf(99.9,
-			political_points + political_points_per_day * float(elapsed_days))
+			political_points + opk_per_day * float(elapsed_days))
 	if game.has_method("update_ui"):
 		game.update_ui()
 
@@ -103,6 +119,15 @@ func _load_course_data() -> bool:
 	branches = course_data.get("branches", [])
 	focus = course_data.get("focus", {})
 	events = course_data.get("events", {})
+	var vladimir_courses := GameConfigScript.vladimir_courses()
+	if not vladimir_courses.is_empty():
+		for branch in vladimir_courses.get("branches", []):
+			if not branches.has(branch):
+				branches.append(branch)
+		for node_id in vladimir_courses.get("focus", {}):
+			focus[str(node_id)] = vladimir_courses["focus"][node_id]
+		for event_id in vladimir_courses.get("events", {}):
+			events[str(event_id)] = vladimir_courses["events"][event_id]
 	if focus.is_empty() or events.is_empty():
 		push_error("Political course data is missing focus nodes or events")
 		return false
@@ -312,6 +337,17 @@ func _requirements_met(node_id: String) -> bool:
 	if not focus.has(node_id):
 		return false
 	var node_data: Dictionary = focus[node_id]
+	var minimum_completed_branches := int(
+			node_data.get("minimum_completed_branches", 0))
+	if minimum_completed_branches > 0:
+		var completed_branches: Dictionary = {}
+		for completed_id in completed_focus:
+			var completed_data: Dictionary = focus.get(str(completed_id), {})
+			var completed_branch := str(completed_data.get("branch", ""))
+			if not completed_branch.is_empty():
+				completed_branches[completed_branch] = true
+		if completed_branches.size() < minimum_completed_branches:
+			return false
 	for prerequisite in node_data.get("requires", []):
 		if not completed_focus.has(prerequisite):
 			return false
@@ -494,7 +530,45 @@ func get_modifiers() -> Dictionary:
 		"enemy_budget_mult": 1.0,
 		"build_time_add": 0.0,
 		"militia_after_wave": 0.0,
-		"enemy_general_count_add": 0.0
+		"enemy_general_count_add": 0.0,
+		"stability_mult": 1.0,
+		"garrison_cost_mult": 1.0,
+		"siege_defense_mult": 1.0,
+		"warehouse_capacity_mult": 1.0,
+		"tax_income_mult": 1.0,
+		"civil_construction_speed_mult": 1.0,
+		"fortification_upgrade_cost_mult": 1.0,
+		"trade_income_mult": 1.0,
+		"opk_per_day_add": 0.0,
+		"byzantine_relations_mult": 1.0,
+		"loyalty_mult": 1.0,
+		"population_growth_mult": 1.0,
+		"militia_recruit_mult": 1.0,
+		"upgrade_speed_mult": 1.0,
+		"research_speed_mult": 1.0,
+		"revolt_risk_mult": 1.0,
+		"nomad_defense_mult": 1.0,
+		"army_upkeep_mult": 1.0,
+		"wall_hp_mult": 1.0,
+		"tower_hp_mult": 1.0,
+		"tower_vision_mult": 1.0,
+		"scout_vision_mult": 1.0,
+		"militia_hp_mult": 1.0,
+		"spearman_hp_mult": 1.0,
+		"spearman_damage_mult": 1.0,
+		"swordsman_damage_mult": 1.0,
+		"heavy_cavalry_damage_mult": 1.0,
+		"siege_damage_mult": 1.0,
+		"supply_cart_speed_mult": 1.0,
+		"wall_archer_damage_mult": 1.0,
+		"wall_archer_range_mult": 1.0,
+		"caravan_income_mult": 1.0,
+		"bulgar_conflict_mult": 1.0,
+		"khazar_control_mult": 1.0,
+		"pecheneg_damage_mult": 1.0,
+		"bridge_move_speed_mult": 1.0,
+		"road_move_speed_mult": 1.0,
+		"global_resource_mult": 1.0
 	}
 	var removed_courses: Array = flags.get("removed_modifier_courses", [])
 	for node_id in completed_focus:
@@ -564,8 +638,12 @@ func _show_next_event() -> void:
 	event_title.text = str(event_data.get("title", "Историческое событие"))
 	event_year.text = "Летопись · %d год" % int(event_data.get("year", current_year))
 	event_text.text = str(event_data.get("text", ""))
-	event_icon.texture = PixelThemeScript.frame_texture(&"icons",
-			str(event_data.get("icon", "icon/flag")))
+	var event_image := str(event_data.get("image", ""))
+	if not event_image.is_empty():
+		event_icon.texture = CampaignAtlasScript.event_texture(event_image)
+	else:
+		event_icon.texture = PixelThemeScript.frame_texture(&"icons",
+				str(event_data.get("icon", "icon/flag")))
 	for child in event_options.get_children():
 		child.queue_free()
 	for option: Dictionary in event_data.get("options", []):

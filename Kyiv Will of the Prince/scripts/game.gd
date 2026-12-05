@@ -1146,12 +1146,18 @@ func _check_siege_status() -> void:
 	if course_manager != null and course_manager.enabled:
 		course_modifiers = course_manager.get_modifiers()
 	build_time = 45.0 + float(course_modifiers.get("build_time_add", 0.0))
+	var economic_resource_mult := float(course_modifiers.get("global_resource_mult", 1.0)) \
+			* float(course_modifiers.get("tax_income_mult", 1.0)) \
+			* float(course_modifiers.get("trade_income_mult", 1.0))
 	resources["gold"] = int(resources["gold"]) + int(round(
 			45.0 * float(course_modifiers.get("wave_gold_mult", 1.0))
-			+ float(course_modifiers.get("wave_gold_add", 0.0))))
+			* economic_resource_mult
+			+ float(course_modifiers.get("wave_gold_add", 0.0))
+			* economic_resource_mult))
 	resources["food"] = float(resources["food"]) + 60.0 \
 			+ 30.0 * float(upgrade_levels.get("granary", 0)) \
-			+ float(course_modifiers.get("wave_food_add", 0.0))
+			+ float(course_modifiers.get("wave_food_add", 0.0)) \
+					* float(course_modifiers.get("global_resource_mult", 1.0))
 	var between_wave_healing := float(course_modifiers.get("between_wave_healing", 0.0))
 	if between_wave_healing > 0.0:
 		for unit in get_tree().get_nodes_in_group("battle_units"):
