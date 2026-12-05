@@ -6,6 +6,7 @@ const AI_GENERALS_PATH := "res://data/ai_generals.json"
 const POLITICAL_COURSE_PATH := "res://data/political_course.json"
 const VLADIMIR_COURSES_PATH := "res://data/political_courses_vladimir.json"
 const DIPLOMATIC_DIALOGUES_PATH := "res://data/diplomatic_dialogues.json"
+const HISTORICAL_EVENTS_PATH := "res://data/historical_events.json"
 const RUNTIME_CONFIG_PATH := "res://data/game_runtime.json"
 
 static var _cache: Dictionary = {}
@@ -45,6 +46,10 @@ static func vladimir_courses() -> Dictionary:
 
 static func diplomatic_dialogues() -> Dictionary:
 	return load_dictionary(DIPLOMATIC_DIALOGUES_PATH)
+
+
+static func historical_events() -> Dictionary:
+	return load_dictionary(HISTORICAL_EVENTS_PATH)
 
 
 static func runtime_config() -> Dictionary:

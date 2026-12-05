@@ -48,7 +48,8 @@
     "P37": {"name":"Конные лучники пограничья","year":994,"branch":"frontier_vladimir","description":"Пограничные дружины создают собственных конных стрелков.","cost":1,"opk_cost":1,"waves":1,"requires":["P36"],"icon":"horse_archers","effects":[{"type":"unlock_unit","id":"horse_archer"}]},
     "P38": {"name":"Перемирие в Берестове","year":995,"branch":"frontier_vladimir","description":"Временный мир со степью открывает торговые караванные дни.","cost":1,"opk_cost":1,"waves":1,"requires":["P36"],"icon":"feast","event":"berestovo","modifiers":{"trade_income_mult":1.15}},
     "P39": {"name":"Контроль над речными переправами","year":997,"branch":"frontier_vladimir","description":"Мосты и дороги становятся единой маршрутной сетью.","cost":1,"opk_cost":1,"waves":1,"requires":["P35","P38"],"requires_any":["P35","P38"],"icon":"roads","modifiers":{"bridge_move_speed_mult":1.20,"road_move_speed_mult":1.20}},
-    "P40": {"name":"Владыка Восточной Европы","year":998,"branch":"frontier_vladimir","description":"Завершение двух ветвей открывает эру великого князя.","cost":1,"opk_cost":1,"waves":2,"requires":[],"minimum_completed_branches":2,"icon":"crown","modifiers":{"global_resource_mult":1.10,"morale_mult":1.15}}
+    "P40": {"name":"Владыка Восточной Европы","year":998,"branch":"frontier_vladimir","description":"Завершение двух ветвей открывает эру великого князя.","cost":1,"opk_cost":1,"waves":2,"requires":[],"minimum_completed_branches":2,"icon":"crown","modifiers":{"global_resource_mult":1.10,"morale_mult":1.15}},
+    "P41": {"name":"Торговый союз с вятичами","year":981,"branch":"frontier_vladimir","description":"Местные князья сохраняют самоуправление, а торговые пути связывают земли с Киевом.","cost":1,"opk_cost":1,"waves":1,"requires":["P31"],"icon":"caravans","modifiers":{"trade_income_mult":1.10,"stability_mult":1.05}}
   },
   "events": {
     "belgorod_kissel": {

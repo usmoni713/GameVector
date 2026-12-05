@@ -19,6 +19,7 @@ const GameConfigScript = preload("res://scripts/game_config.gd")
 const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
 const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
 const CampaignUIControllerScript = preload("res://scripts/campaign_ui_controller.gd")
+const HistoricalEventManagerScript = preload("res://scripts/historical_event_manager.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -69,6 +70,7 @@ var council: ReinforcementCouncil
 var supply_routes_menu: SupplyRoutesMenu
 var deployment_menu: InitialDeploymentMenu
 var course_manager: PoliticalCourseManager
+var historical_event_manager: HistoricalEventManager
 var course_window
 var diplomatic_manager
 var diplomatic_window
@@ -234,6 +236,10 @@ func _ready() -> void:
 	director.warning.connect(hud.add_warning)
 	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
 	course_manager.setup(self)
+	historical_event_manager = HistoricalEventManagerScript.new()
+	historical_event_manager.name = "HistoricalEventManager"
+	add_child(historical_event_manager)
+	historical_event_manager.setup(self, course_manager)
 	course_window = get_node("UI/PoliticalCourseWindow")
 	course_window.setup(course_manager)
 	diplomatic_manager = DiplomaticManagerScript.new()
@@ -252,6 +258,7 @@ func _ready() -> void:
 	_spawn_town_residents()
 	apply_supply_buffs()
 	if campaign_mode and course_manager.enabled:
+		historical_event_manager.begin_campaign()
 		course_manager.begin_campaign()
 		course_manager.events_held = true
 	current_phase = &"build"
@@ -1348,6 +1355,8 @@ func restart_current_game() -> void:
 		council.reset_run()
 	apply_supply_buffs()
 	if course_manager != null and campaign_mode:
+		if historical_event_manager != null:
+			historical_event_manager.begin_campaign()
 		course_manager.begin_campaign()
 		course_manager.events_held = campaign_mode and course_manager.enabled
 	deployment_menu.begin_deployment()
@@ -1391,6 +1400,8 @@ func save_slot(slot: int) -> void:
 		"upgrades": upgrade_levels.duplicate(true),
 		"council": council.get_save_data() if council != null else {},
 		"course": course_manager.get_save_data() if course_manager != null else {},
+		"historical_events": historical_event_manager.get_save_data() \
+				if historical_event_manager != null else {},
 		"diplomacy": diplomatic_manager.get_save_data() \
 				if diplomatic_manager != null else {},
 		"supply_routes": supply_routes_menu.get_save_data()
@@ -1443,6 +1454,8 @@ func load_slot(slot: int) -> void:
 	campaign_mode = bool(data.get("campaign_mode", false))
 	if course_manager != null:
 		course_manager.load_save_data(data.get("course", {}))
+	if historical_event_manager != null:
+		historical_event_manager.load_save_data(data.get("historical_events", {}))
 	if diplomatic_manager != null:
 		diplomatic_manager.load_save_data(data.get("diplomacy", {}))
 	if council != null:

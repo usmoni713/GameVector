@@ -17,10 +17,11 @@ class FakePoliticalGame:
 	var victory_wave_target := 10
 	var hud: FakePoliticalHud = FakePoliticalHud.new()
 	var world_map = null
-	var resources := {"gold": 300, "food": 400, "wood": 200}
+	var resources := {"gold": 300, "food": 400, "wood": 200, "stone": 180}
 	var elapsed_time := 0.0
 	var siege_start_count := 0
 	var gate_open := true
+	var historical_event_manager = null
 
 	func update_ui() -> void:
 		pass
@@ -66,11 +67,11 @@ func _ready() -> void:
 	for node_id in manager.focus:
 		if str(node_id).begins_with("P"):
 			vladimir_nodes += 1
-	if vladimir_nodes != 40:
-		push_error("Exactly 40 Vladimir political courses must be registered")
+	if vladimir_nodes != 41:
+		push_error("Exactly 41 Vladimir political courses must be registered")
 		get_tree().quit(1)
 		return
-	for node_number in range(1, 41):
+	for node_number in range(1, 42):
 		if not manager.focus.has("P%02d" % node_number):
 			push_error("Missing Vladimir political course P%02d" % node_number)
 			get_tree().quit(1)
@@ -139,6 +140,38 @@ func _ready() -> void:
 	add_child(fake_game)
 	manager.game = fake_game
 	manager.enabled = true
+	var historical_manager = load("res://scripts/historical_event_manager.gd").new()
+	add_child(historical_manager)
+	manager.enabled = false
+	if not historical_manager.setup(fake_game, manager):
+		push_error("Historical event manager must load its configuration")
+		get_tree().quit(1)
+		return
+	manager.enabled = true
+	if historical_manager.event_data.size() != 10 \
+			or not manager.events.has("ransom_varangians") \
+			or not manager.events.has("pereyaslav_duel") \
+			or not manager.focus.has("P41"):
+		push_error("All ten historical events and the linked course must register")
+		get_tree().quit(1)
+		return
+	if not manager.has_available_event_option("zmiev_ramparts"):
+		push_error("A resource-affordable historical option must be available")
+		get_tree().quit(1)
+		return
+	manager.political_points = 1.0
+	manager._apply_effects([{"type":"unlock_focus","id":"P41"}])
+	if manager.get_opk_node_state("P41") != "available" \
+			or not manager.get_save_data()["event_unlocked_focus"].has("P41"):
+		push_error("Historical decisions must unlock and save their linked political course")
+		get_tree().quit(1)
+		return
+	fake_game.resources = {"gold": 0, "food": 0, "wood": 0, "stone": 0}
+	if manager.has_available_event_option("zmiev_ramparts"):
+		push_error("Historical choices must not open when every option is unaffordable")
+		get_tree().quit(1)
+		return
+	fake_game.resources = {"gold": 300, "food": 400, "wood": 200, "stone": 180}
 	if not manager.events.has("spring_flood"):
 		push_error("Spring flood historical event must be registered")
 		get_tree().quit(1)

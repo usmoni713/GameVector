@@ -2,6 +2,8 @@ class_name PoliticalCourseManager
 extends Node
 ## Campaign rules, political focus progression, historical events and save state.
 
+signal event_resolved(event_id: String, option_id: String)
+
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
 const EventOptionScene = preload("res://scenes/ui/political_event_option.tscn")
@@ -57,9 +59,11 @@ var active_course_id := ""
 var waves_remaining := 0
 var completed_focus: Array = []
 var excluded_focus: Array = []
+var event_unlocked_focus: Array[String] = []
 var flags: Dictionary = {}
 var bonus_modifiers: Dictionary = {}
 var temporary_modifiers: Dictionary = {}
+var temporary_modifier_expiries: Dictionary = {}
 var temporary_modifier_days: float = 0.0
 var drought_check_timer: float = 30.0
 var drought_triggered: bool = false
@@ -85,12 +89,14 @@ var events_held := false
 
 var event_layer: CanvasLayer
 var event_icon: TextureRect
+var event_illustration: TextureRect
 var event_title: Label
 var event_year: Label
 var event_text: Label
 var event_options: VBoxContainer
 var active_event_id := ""
 var previous_pause_state := false
+var previous_game_pause_state := false
 
 
 func _process(delta: float) -> void:
@@ -168,8 +174,17 @@ func _process(delta: float) -> void:
 	if temporary_modifier_days > 0.0:
 		temporary_modifier_days = maxf(0.0,
 				temporary_modifier_days - float(elapsed_days))
-		if temporary_modifier_days <= 0.0:
-			temporary_modifiers.clear()
+	for modifier_id in temporary_modifier_expiries.keys():
+		var remaining_days := float(temporary_modifier_expiries[modifier_id]) \
+				- float(elapsed_days)
+		if remaining_days <= 0.0:
+			temporary_modifier_expiries.erase(modifier_id)
+			temporary_modifiers.erase(modifier_id)
+		else:
+			temporary_modifier_expiries[modifier_id] = remaining_days
+	if temporary_modifier_days <= 0.0 \
+			and temporary_modifier_expiries.is_empty():
+		temporary_modifiers.clear()
 	if population_loss_days > 0.0:
 		population_loss_days = maxf(0.0,
 				population_loss_days - float(elapsed_days))
@@ -253,9 +268,11 @@ func begin_campaign() -> void:
 	waves_remaining = 0
 	completed_focus = ["root"]
 	excluded_focus.clear()
+	event_unlocked_focus.clear()
 	flags.clear()
 	bonus_modifiers.clear()
 	temporary_modifiers.clear()
+	temporary_modifier_expiries.clear()
 	temporary_modifier_days = 0.0
 	drought_check_timer = 30.0
 	drought_triggered = false
@@ -295,9 +312,11 @@ func get_save_data() -> Dictionary:
 		"waves_remaining": waves_remaining,
 		"completed_focus": completed_focus.duplicate(true),
 		"excluded_focus": excluded_focus.duplicate(true),
+		"event_unlocked_focus": event_unlocked_focus.duplicate(true),
 		"flags": flags.duplicate(true),
 		"bonus_modifiers": bonus_modifiers.duplicate(true),
 		"temporary_modifiers": temporary_modifiers.duplicate(true),
+		"temporary_modifier_expiries": temporary_modifier_expiries.duplicate(true),
 		"temporary_modifier_days": temporary_modifier_days,
 		"drought_triggered": drought_triggered,
 		"bridge_repair_days": bridge_repair_days,
@@ -330,10 +349,18 @@ func load_save_data(data: Dictionary) -> void:
 	waves_remaining = int(data.get("waves_remaining", 0))
 	completed_focus = data.get("completed_focus", ["root"]).duplicate(true)
 	excluded_focus = data.get("excluded_focus", []).duplicate(true)
+	event_unlocked_focus.clear()
+	for focus_id in data.get("event_unlocked_focus", []):
+		event_unlocked_focus.append(str(focus_id))
 	flags = data.get("flags", {}).duplicate(true)
 	bonus_modifiers = data.get("bonus_modifiers", {}).duplicate(true)
 	temporary_modifiers = data.get("temporary_modifiers", {}).duplicate(true)
 	temporary_modifier_days = float(data.get("temporary_modifier_days", 0.0))
+	temporary_modifier_expiries = data.get(
+			"temporary_modifier_expiries", {}).duplicate(true)
+	if temporary_modifier_expiries.is_empty() and temporary_modifier_days > 0.0:
+		for modifier_id in temporary_modifiers:
+			temporary_modifier_expiries[modifier_id] = temporary_modifier_days
 	drought_triggered = bool(data.get("drought_triggered", false))
 	bridge_repair_days = float(data.get("bridge_repair_days", 0.0))
 	flood_triggered = bool(data.get("flood_triggered", false))
@@ -348,8 +375,21 @@ func load_save_data(data: Dictionary) -> void:
 	pending_invasion = data.get("pending_invasion", {}).duplicate(true)
 	if bridge_repair_days > 0.0 and game.world_map != null:
 		game.world_map.set_temporary_bridges_closed(true)
-	event_queue = data.get("event_queue", []).duplicate(true)
-	resolved_events = data.get("resolved_events", []).duplicate(true)
+	var historical_manager = game.get("historical_event_manager")
+	event_queue = []
+	resolved_events = []
+	for raw_event_id in data.get("event_queue", []):
+		var event_id := str(raw_event_id)
+		if historical_manager != null:
+			event_id = historical_manager.canonical_event_id(event_id)
+		if not event_queue.has(event_id):
+			event_queue.append(event_id)
+	for raw_event_id in data.get("resolved_events", []):
+		var event_id := str(raw_event_id)
+		if historical_manager != null:
+			event_id = historical_manager.canonical_event_id(event_id)
+		if not resolved_events.has(event_id):
+			resolved_events.append(event_id)
 	chronicle = data.get("chronicle", []).duplicate(true)
 	current_year = int(data.get("current_year", year_for_wave(game.wave + 1)))
 	events_held = false
@@ -404,13 +444,15 @@ func get_node_state(node_id: String) -> String:
 		return "excluded"
 	if active_course_id == node_id:
 		return "active"
+	var event_unlocked := event_unlocked_focus.has(node_id)
 	if bool(flags.get("final_year", false)):
 		return "locked"
 	if not focus.has(node_id):
 		return "locked"
-	if int(focus[node_id].get("year", 0)) > get_available_year():
+	if not event_unlocked \
+			and int(focus[node_id].get("year", 0)) > get_available_year():
 		return "locked"
-	if not _requirements_met(node_id):
+	if not event_unlocked and not _requirements_met(node_id):
 		return "locked"
 	if not active_course_id.is_empty() or will < int(focus[node_id].get("cost", 0)):
 		return "locked"
@@ -428,13 +470,15 @@ func get_opk_node_state(node_id: String) -> String:
 		return "active"
 	if not focus.has(node_id):
 		return "locked"
-	if int(focus[node_id].get("year", 0)) > get_available_year():
+	var event_unlocked := event_unlocked_focus.has(node_id)
+	if not event_unlocked \
+			and int(focus[node_id].get("year", 0)) > get_available_year():
 		return "locked"
 	if not active_course_id.is_empty():
 		return "locked"
 	if game.current_phase != &"build":
 		return "locked"
-	if not _requirements_met(node_id):
+	if not event_unlocked and not _requirements_met(node_id):
 		return "locked"
 	if political_points + 0.0001 < political_course_cost:
 		return "locked"
@@ -758,15 +802,37 @@ func get_chronicle() -> Array:
 
 
 func queue_event(event_id: String) -> void:
+	var historical_manager = game.get("historical_event_manager") \
+			if game != null else null
+	if historical_manager != null \
+			and historical_manager.manages_event(event_id):
+		event_id = historical_manager.canonical_event_id(event_id)
+		if historical_manager.defer_external_event(event_id):
+			return
 	if not enabled or not events.has(event_id):
 		if enabled:
 			push_error("Unknown political event: %s" % event_id)
 		return
-	if resolved_events.has(event_id) or event_queue.has(event_id) or active_event_id == event_id:
+	if resolved_events.has(event_id) or event_queue.has(event_id) \
+			or active_event_id == event_id:
+		return
+	if historical_manager != null \
+			and historical_manager.is_event_resolved(event_id, resolved_events):
 		return
 	event_queue.append(event_id)
 	if not events_held:
 		call_deferred("_show_next_event")
+
+
+func has_available_event_option(event_id: String) -> bool:
+	if not events.has(event_id):
+		return false
+	var event_data: Dictionary = events[event_id]
+	for option: Dictionary in event_data.get("options", []):
+		if _event_option_has_courses(option) \
+				and _event_option_has_resources(option):
+			return true
+	return false
 
 
 func _build_event_popup() -> void:
@@ -778,6 +844,8 @@ func _build_event_popup() -> void:
 	panel.theme = PixelThemeScript.create_theme()
 	event_icon = event_layer.get_node(
 			"EventRoot/Center/Panel/Margin/Layout/Heading/EventIcon") as TextureRect
+	event_illustration = event_layer.get_node(
+			"EventRoot/Center/Panel/Margin/Layout/EventIllustration") as TextureRect
 	event_title = event_layer.get_node(
 			"EventRoot/Center/Panel/Margin/Layout/Heading/EventTitle") as Label
 	event_year = event_layer.get_node(
@@ -807,19 +875,50 @@ func _show_next_event() -> void:
 	var event_image := str(event_data.get("image", ""))
 	if not event_image.is_empty():
 		var prefer_x3 := get_viewport().get_visible_rect().size.x >= 1600
-		event_icon.texture = CampaignAtlasScript.event_texture(event_image, prefer_x3)
+		event_illustration.texture = CampaignAtlasScript.event_texture(
+				event_image, prefer_x3)
+		event_illustration.visible = event_illustration.texture != null
+		event_icon.visible = false
 	else:
+		event_illustration.texture = null
+		event_illustration.visible = false
+		event_icon.visible = true
 		event_icon.texture = PixelThemeScript.frame_texture(&"icons",
 				str(event_data.get("icon", "icon/flag")))
 	for child in event_options.get_children():
 		child.queue_free()
+	var available_option_count := 0
 	for option: Dictionary in event_data.get("options", []):
+		if not _event_option_has_courses(option):
+			continue
+		available_option_count += 1
+		var option_row := VBoxContainer.new()
+		option_row.add_theme_constant_override("separation", 2)
 		var button := EventOptionScene.instantiate() as Button
 		button.text = str(option.get("label", "Продолжить"))
 		button.pressed.connect(_resolve_event_choice.bind(
 				active_event_id, str(option.get("id", ""))))
-		event_options.add_child(button)
+		button.disabled = not _event_option_has_resources(option)
+		option_row.add_child(button)
+		var preview_text := str(option.get("preview", ""))
+		if not preview_text.is_empty():
+			var preview := Label.new()
+			preview.text = preview_text
+			preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			preview.add_theme_font_size_override("font_size", 14)
+			preview.add_theme_color_override("font_color",
+					Color(0.86, 0.81, 0.67, 1.0))
+			option_row.add_child(preview)
+		event_options.add_child(option_row)
+	if available_option_count == 0:
+		push_error("Political event has no available options: %s" % active_event_id)
+		active_event_id = ""
+		call_deferred("_show_next_event")
+		return
 	previous_pause_state = get_tree().paused
+	previous_game_pause_state = bool(game.get("paused"))
+	game.set("paused", true)
 	get_tree().paused = true
 	event_layer.visible = true
 	Sfx.event_opened(active_event_id)
@@ -836,6 +935,11 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 			break
 	if selected_option.is_empty():
 		push_error("Unknown option '%s' for political event '%s'" % [option_id, event_id])
+		return
+	if not _event_option_has_courses(selected_option) \
+			or not _event_option_has_resources(selected_option):
+		push_warning("Political event option is no longer available: %s/%s" %
+				[event_id, option_id])
 		return
 	Sfx.course_engine("event_choice")
 	var outcome := "effect"
@@ -859,6 +963,7 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 	if event_id == "berestovo":
 		flags["final_year"] = true
 	resolved_events.append(event_id)
+	event_resolved.emit(event_id, option_id)
 	_add_chronicle("%d — %s: %s (%s)." % [
 		int(event_data.get("year", current_year)),
 		str(event_data.get("title", event_id)),
@@ -867,11 +972,14 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 		str(event_data.get("title", event_id)), str(selected_option.get("label", option_id))])
 	active_event_id = ""
 	event_layer.visible = false
+	game.set("paused", previous_game_pause_state)
 	get_tree().paused = previous_pause_state
 	game.apply_supply_buffs()
 	game.update_ui()
 	if game.get("diplomatic_window") != null:
 		var dialogue_id := event_id
+		if event_id == "ransom":
+			dialogue_id = "ransom_varangians"
 		if event_id == "berestovo":
 			dialogue_id = "yaroslav_berestovo"
 		if dialogue_id in ["belgorod_kissel", "yaroslav_dispute",
@@ -879,6 +987,25 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 				"yaroslav_berestovo"]:
 			game.diplomatic_window.open_dialogue(dialogue_id)
 	call_deferred("_show_next_event")
+
+
+func _event_option_has_courses(option: Dictionary) -> bool:
+	var required: Variant = option.get("requires_course", "")
+	if typeof(required) == TYPE_ARRAY:
+		for course_id in required:
+			if not completed_focus.has(str(course_id)):
+				return false
+		return true
+	var course_id := str(required)
+	return course_id.is_empty() or completed_focus.has(course_id)
+
+
+func _event_option_has_resources(option: Dictionary) -> bool:
+	var required: Dictionary = option.get("requires_resources", {})
+	for resource_id in required:
+		if int(game.resources.get(resource_id, 0)) < int(required[resource_id]):
+			return false
+	return true
 
 
 func is_event_open() -> bool:
@@ -895,6 +1022,9 @@ func _apply_effects(effect_list: Array) -> void:
 			"add_wood":
 				game.resources["wood"] = maxi(0, int(game.resources["wood"]) \
 						+ int(effect.get("value", 0)))
+			"add_stone":
+				game.resources["stone"] = maxi(0, int(game.resources.get("stone", 0)) \
+						+ int(effect.get("value", 0)))
 			"add_food":
 				game.resources["food"] = maxf(0.0, float(game.resources["food"]) \
 						+ float(effect.get("value", 0)))
@@ -903,6 +1033,16 @@ func _apply_effects(effect_list: Array) -> void:
 						+ int(effect.get("value", 0)))
 			"add_will":
 				add_will(int(effect.get("value", 0)))
+			"add_political_points":
+				political_points = clampf(political_points
+						+ float(effect.get("value", 0.0)), 0.0, 99.9)
+			"unlock_focus":
+				var focus_id := str(effect.get("id", ""))
+				if not focus.has(focus_id):
+					push_error("Cannot unlock unknown political focus: %s" % focus_id)
+					continue
+				if not event_unlocked_focus.has(focus_id):
+					event_unlocked_focus.append(focus_id)
 			"axes":
 				for axis_id in ["d", "z", "c"]:
 					axes[axis_id] = clampi(int(axes.get(axis_id, 0)) \
@@ -964,8 +1104,11 @@ func _apply_effects(effect_list: Array) -> void:
 				var temporary_id := str(effect.get("id", ""))
 				if not temporary_id.is_empty():
 					temporary_modifiers[temporary_id] = float(effect.get("value", 1.0))
-					temporary_modifier_days = maxf(
-							temporary_modifier_days, float(effect.get("days", 5)))
+					var days := maxf(0.0, float(effect.get("days", 5)))
+					temporary_modifier_days = maxf(temporary_modifier_days, days)
+					temporary_modifier_expiries[temporary_id] = maxf(
+							float(temporary_modifier_expiries.get(temporary_id, 0.0)),
+							days)
 			"temporary_population_loss":
 				var percent := clampf(float(effect.get("percent", 0.25)), 0.0, 0.9)
 				var current_population := int(game.resources.get("population", 0))
