@@ -315,7 +315,8 @@ func _build_ruler_panel(hud_root: Control) -> void:
 	ruler_portrait.size = Vector2(64, 64)
 	ruler_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ruler_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ruler_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ruler_portrait.mouse_filter = Control.MOUSE_FILTER_STOP
+	ruler_portrait.gui_input.connect(_on_ruler_portrait_input)
 	portrait_container.add_child(ruler_portrait)
 	ruler_emblem = TextureRect.new()
 	ruler_emblem.texture = CampaignAtlasScript.frame_texture(
@@ -355,6 +356,14 @@ func _open_political_course_window() -> void:
 		game.course_window.open()
 	elif game.course_manager != null:
 		game.course_manager.game.hud.add_warning("Окно политических курсов ещё не готово")
+
+
+func _on_ruler_portrait_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT and mouse_event.pressed:
+			if game != null and game.get("diplomatic_window") != null:
+				game.diplomatic_window.open()
 
 
 func _build_resource_panel(parent: Container) -> void:

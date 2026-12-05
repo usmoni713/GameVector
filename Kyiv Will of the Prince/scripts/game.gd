@@ -16,6 +16,7 @@ const UnitSpatialIndexScript = preload("res://scripts/unit_spatial_index.gd")
 const UnitPathRequestQueueScript = preload("res://scripts/unit_path_request_queue.gd")
 const ObjectPoolScript = preload("res://scripts/object_pool.gd")
 const GameConfigScript = preload("res://scripts/game_config.gd")
+const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -67,6 +68,8 @@ var supply_routes_menu: SupplyRoutesMenu
 var deployment_menu: InitialDeploymentMenu
 var course_manager: PoliticalCourseManager
 var course_window
+var diplomatic_manager
+var diplomatic_window
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -230,6 +233,10 @@ func _ready() -> void:
 	course_manager.setup(self)
 	course_window = get_node("UI/PoliticalCourseWindow")
 	course_window.setup(course_manager)
+	diplomatic_manager = DiplomaticManagerScript.new()
+	diplomatic_manager.setup(self, course_manager)
+	diplomatic_window = get_node("UI/DiplomaticWindow")
+	diplomatic_window.setup(diplomatic_manager, course_manager)
 	council = get_node("UI/ReinforcementCouncil") as ReinforcementCouncil
 	council.setup(self)
 	supply_routes_menu = get_node("UI/SupplyRoutesMenu") as SupplyRoutesMenu
@@ -1357,6 +1364,8 @@ func save_slot(slot: int) -> void:
 		"upgrades": upgrade_levels.duplicate(true),
 		"council": council.get_save_data() if council != null else {},
 		"course": course_manager.get_save_data() if course_manager != null else {},
+		"diplomacy": diplomatic_manager.get_save_data() \
+				if diplomatic_manager != null else {},
 		"supply_routes": supply_routes_menu.get_save_data()
 				if supply_routes_menu != null else {},
 		"units": units_data
@@ -1407,6 +1416,8 @@ func load_slot(slot: int) -> void:
 	campaign_mode = bool(data.get("campaign_mode", false))
 	if course_manager != null:
 		course_manager.load_save_data(data.get("course", {}))
+	if diplomatic_manager != null:
+		diplomatic_manager.load_save_data(data.get("diplomacy", {}))
 	if council != null:
 		council.refresh_campaign_tab()
 	for unit in get_tree().get_nodes_in_group("battle_units"):

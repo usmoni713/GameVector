@@ -9,12 +9,14 @@ static var _loaded: Dictionary = {}
 static var _event_textures: Dictionary = {}
 
 
-static func event_texture(image_name: String) -> Texture2D:
-	if _event_textures.has(image_name):
-		return _event_textures[image_name]
-	var texture := load(ROOT + "/events/" + image_name + ".png") as Texture2D
+static func event_texture(image_name: String, prefer_x3: bool = false) -> Texture2D:
+	var variant := image_name + "_x3" if prefer_x3 else image_name
+	if _event_textures.has(variant):
+		return _event_textures[variant]
+	var file_name := variant + ".png"
+	var texture := load(ROOT + "/events/" + file_name) as Texture2D
 	if texture != null:
-		_event_textures[image_name] = texture
+		_event_textures[variant] = texture
 	return texture
 
 

@@ -640,7 +640,8 @@ func _show_next_event() -> void:
 	event_text.text = str(event_data.get("text", ""))
 	var event_image := str(event_data.get("image", ""))
 	if not event_image.is_empty():
-		event_icon.texture = CampaignAtlasScript.event_texture(event_image)
+		var prefer_x3 := get_viewport().get_visible_rect().size.x >= 1600
+		event_icon.texture = CampaignAtlasScript.event_texture(event_image, prefer_x3)
 	else:
 		event_icon.texture = PixelThemeScript.frame_texture(&"icons",
 				str(event_data.get("icon", "icon/flag")))
@@ -703,6 +704,14 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 	get_tree().paused = previous_pause_state
 	game.apply_supply_buffs()
 	game.update_ui()
+	if game.get("diplomatic_window") != null:
+		var dialogue_id := event_id
+		if event_id == "berestovo":
+			dialogue_id = "yaroslav_berestovo"
+		if dialogue_id in ["belgorod_kissel", "yaroslav_dispute",
+				"four_faiths", "korsun", "ransom_varangians",
+				"yaroslav_berestovo"]:
+			game.diplomatic_window.open_dialogue(dialogue_id)
 	call_deferred("_show_next_event")
 
 
