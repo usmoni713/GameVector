@@ -12,6 +12,9 @@ const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const UnitSpatialIndexScript = preload("res://scripts/unit_spatial_index.gd")
+const UnitPathRequestQueueScript = preload("res://scripts/unit_path_request_queue.gd")
+const ObjectPoolScript = preload("res://scripts/object_pool.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -103,18 +106,45 @@ var starving := false
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
 var ui_refresh_timer := 0.0
-var unit_spatial_index := UnitSpatialIndex.new()
+var unit_spatial_index := UnitSpatialIndexScript.new()
+var unit_path_request_queue := UnitPathRequestQueueScript.new()
 var unit_spatial_hash: Dictionary:
 	get:
 		return unit_spatial_index.cells
 	set(value):
 		unit_spatial_index.cells = value
-var unit_path_requests: Array[int] = []
-var unit_path_request_head := 0
-var queued_unit_path_units: Dictionary = {}
-var battle_unit_pool: Array[BattleUnit] = []
-var ranged_projectile_pool: Array[ArrowProjectile] = []
-var battle_unit_pool_ready := false
+var unit_path_requests: Array[int]:
+	get:
+		return unit_path_request_queue.pending_ids
+	set(value):
+		unit_path_request_queue.pending_ids = value
+var unit_path_request_head:
+	get:
+		return unit_path_request_queue.head
+	set(value):
+		unit_path_request_queue.head = value
+var queued_unit_path_units: Dictionary:
+	get:
+		return unit_path_request_queue.pending_units
+	set(value):
+		unit_path_request_queue.pending_units = value
+var battle_unit_pool_store := ObjectPoolScript.new()
+var ranged_projectile_pool_store := ObjectPoolScript.new()
+var battle_unit_pool: Array[BattleUnit]:
+	get:
+		return battle_unit_pool_store.items
+	set(value):
+		battle_unit_pool_store.items = value
+var ranged_projectile_pool: Array[ArrowProjectile]:
+	get:
+		return ranged_projectile_pool_store.items
+	set(value):
+		ranged_projectile_pool_store.items = value
+var battle_unit_pool_ready:
+	get:
+		return battle_unit_pool_store.ready
+	set(value):
+		battle_unit_pool_store.ready = value
 var initialization_complete := false
 var camera: Camera2D
 var ui: CanvasLayer
@@ -135,8 +165,16 @@ var loading_bar: ProgressBar
 var gate_open := true
 
 
+func _ensure_object_pools() -> void:
+	if battle_unit_pool_store.capacity != UNIT_POOL_CAPACITY:
+		battle_unit_pool_store.configure(UNIT_POOL_CAPACITY)
+	if ranged_projectile_pool_store.capacity != PROJECTILE_POOL_CAPACITY:
+		ranged_projectile_pool_store.configure(PROJECTILE_POOL_CAPACITY)
+
+
 func _ready() -> void:
 	set_process(false)
+	_ensure_object_pools()
 	_create_loading_overlay()
 	await _yield_loading_frame()
 	rng.randomize()
@@ -631,12 +669,11 @@ func _spawn_town_residents() -> void:
 
 
 func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> BattleUnit:
-	var unit: BattleUnit
-	if not battle_unit_pool.is_empty():
-		unit = battle_unit_pool.pop_back()
-	elif not battle_unit_pool_ready:
+	_ensure_object_pools()
+	var unit: BattleUnit = battle_unit_pool_store.acquire() as BattleUnit
+	if unit == null and not battle_unit_pool_ready:
 		unit = BattleUnitScene.instantiate() as BattleUnit
-	else:
+	elif unit == null:
 		push_error("Battle unit pool exhausted; increase UNIT_POOL_CAPACITY")
 		return null
 	unit.configure(faction, kind)
@@ -657,64 +694,36 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 
 
 func recycle_battle_unit(unit: BattleUnit) -> void:
+	_ensure_object_pools()
 	if not is_instance_valid(unit) or unit.in_object_pool:
 		return
 	if not battle_unit_pool_ready:
 		unit.queue_free()
 		return
-	queued_unit_path_units.erase(unit.get_instance_id())
+	unit_path_request_queue.forget(unit)
 	if unit_commands != null:
 		unit_commands.forget_unit(unit)
 	unit.prepare_for_pool()
-	if battle_unit_pool.size() >= UNIT_POOL_CAPACITY:
+	if not battle_unit_pool_store.recycle(unit):
 		unit.queue_free()
 		return
-	battle_unit_pool.append(unit)
 	unit_spatial_timer = 0.0
 	unit_spatial_hash.clear()
 
 
 func queue_unit_path_request(unit: BattleUnit) -> void:
-	if not is_instance_valid(unit) or not unit.path_request_pending:
-		return
-	var unit_id := unit.get_instance_id()
-	if queued_unit_path_units.has(unit_id):
-		return
-	queued_unit_path_units[unit_id] = unit
-	unit_path_requests.append(unit_id)
+	unit_path_request_queue.queue(unit)
 
 
 func _process_unit_path_requests() -> void:
-	var handled := 0
-	while unit_path_request_head < unit_path_requests.size() \
-			and handled < MAX_UNIT_PATH_REQUESTS_PER_FRAME:
-		var unit_id := unit_path_requests[unit_path_request_head]
-		unit_path_request_head += 1
-		handled += 1
-		var unit := queued_unit_path_units.get(unit_id) as BattleUnit
-		queued_unit_path_units.erase(unit_id)
-		if not is_instance_valid(unit):
-			continue
-		if not unit.path_request_pending:
-			continue
-		unit.resolve_path_request()
-	if unit_path_request_head >= unit_path_requests.size():
-		unit_path_requests.clear()
-		unit_path_request_head = 0
-		queued_unit_path_units.clear()
-	elif unit_path_request_head >= 64:
-		var pending: Array[int] = []
-		for index in range(unit_path_request_head, unit_path_requests.size()):
-			pending.append(unit_path_requests[index])
-		unit_path_requests = pending
-		unit_path_request_head = 0
+	unit_path_request_queue.process(MAX_UNIT_PATH_REQUESTS_PER_FRAME)
 
 
 func acquire_ranged_projectile() -> ArrowProjectile:
-	while not ranged_projectile_pool.is_empty():
-		var projectile: ArrowProjectile = ranged_projectile_pool.pop_back()
-		if is_instance_valid(projectile):
-			return projectile
+	_ensure_object_pools()
+	var pooled_projectile := ranged_projectile_pool_store.acquire()
+	if is_instance_valid(pooled_projectile):
+		return pooled_projectile as ArrowProjectile
 	if not battle_unit_pool_ready:
 		var new_projectile := ArrowProjectileScene.instantiate() as ArrowProjectile
 		add_child(new_projectile)
@@ -724,9 +733,11 @@ func acquire_ranged_projectile() -> ArrowProjectile:
 
 
 func recycle_ranged_projectile(projectile: ArrowProjectile) -> void:
+	_ensure_object_pools()
 	if not is_instance_valid(projectile) or not projectile.deactivate():
 		return
-	ranged_projectile_pool.append(projectile)
+	if not ranged_projectile_pool_store.recycle(projectile):
+		projectile.queue_free()
 
 
 ## ---------- Ворота и стены ----------

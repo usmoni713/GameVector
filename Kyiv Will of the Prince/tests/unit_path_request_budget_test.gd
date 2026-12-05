@@ -27,6 +27,19 @@ func _run_tests() -> void:
 		quit(1)
 		return
 
+	var standalone_queue := UnitPathRequestQueue.new()
+	if not standalone_queue.queue(units[0]) or standalone_queue.queue(units[0]):
+		push_error("Standalone path queue must deduplicate units")
+		_cleanup(game, units)
+		quit(1)
+		return
+	standalone_queue.forget(units[0])
+	if standalone_queue.pending_units.has(units[0].get_instance_id()):
+		push_error("Forgetting a pooled unit must remove its pending path")
+		_cleanup(game, units)
+		quit(1)
+		return
+
 	game._process_unit_path_requests()
 	var resolved := 0
 	for unit in units:
