@@ -776,7 +776,7 @@ func _process_unit_path_requests() -> void:
 
 func acquire_ranged_projectile() -> ArrowProjectile:
 	_ensure_object_pools()
-	var pooled_projectile := ranged_projectile_pool_store.acquire()
+	var pooled_projectile: Variant = ranged_projectile_pool_store.acquire()
 	if is_instance_valid(pooled_projectile):
 		return pooled_projectile as ArrowProjectile
 	if not battle_unit_pool_ready:

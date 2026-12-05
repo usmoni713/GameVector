@@ -578,7 +578,7 @@ func _build_top_bar(hud_root: Control) -> void:
 	for panel in [ruler_panel, resource_panel, phase_panel, wave_status_panel]:
 		if panel == null:
 			continue
-		var old_parent := panel.get_parent()
+		var old_parent: Node = panel.get_parent()
 		if old_parent != null:
 			old_parent.remove_child(panel)
 		top_bar_row.add_child(panel)
@@ -904,9 +904,9 @@ func update_unit_counts() -> void:
 		if button == null:
 			continue
 		var count: int = int(counts.get(kind, 0))
-		var is_unlocked := game.course_manager == null \
+		var is_unlocked: bool = game.course_manager == null \
 				or game.course_manager.is_unit_unlocked(str(kind))
-		var should_be_visible := count > 0 and is_unlocked
+		var should_be_visible: bool = count > 0 and is_unlocked
 		if button.visible != should_be_visible:
 			button.visible = should_be_visible
 			layout_changed = true
@@ -914,7 +914,7 @@ func update_unit_counts() -> void:
 		if button.text != count_text:
 			button.text = count_text
 			layout_changed = true
-	var gate_disabled := game.world_map.fortification_gatehouses.is_empty()
+	var gate_disabled: bool = game.world_map.fortification_gatehouses.is_empty()
 	if gate_select_button.disabled != gate_disabled:
 		gate_select_button.disabled = gate_disabled
 	if layout_changed:

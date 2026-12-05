@@ -138,7 +138,7 @@ func _process(delta: float) -> void:
 	if trade_check_timer <= 0.0:
 		trade_check_timer = 45.0
 		if not trade_guests_triggered:
-			var peaceful := game.current_phase != &"siege"
+			var peaceful: bool = game.current_phase != &"siege"
 			var course_completed := completed_focus.has("P31")
 			if (peaceful or course_completed) and randf() < 0.08:
 				trade_guests_triggered = true
@@ -1159,7 +1159,7 @@ func _garrison_archers_on_walls() -> void:
 				and unit.faction == &"defender" \
 				and unit.unit_kind in [&"archer", &"crossbow"]:
 			archers.append(unit)
-	var points := game.wall_garrison_points(archers.size())
+	var points: Array[Vector2] = game.wall_garrison_points(archers.size())
 	for index in archers.size():
 		archers[index].issue_wall_order(points[index])
 

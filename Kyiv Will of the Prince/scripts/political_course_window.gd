@@ -210,7 +210,7 @@ func _add_focus_button(node_id: String, node_data: Dictionary, position: Vector2
 
 
 func _focus_texture(node_id: String, node_data: Dictionary) -> Texture2D:
-	var state := course_manager.get_opk_node_state(node_id)
+	var state: String = course_manager.get_opk_node_state(node_id)
 	var icon_id := _focus_icon_id(node_id, node_data)
 	var icon_state := "locked"
 	if state == "completed":
@@ -284,7 +284,7 @@ func _start_opk_focus(node_id: String) -> void:
 
 
 func _show_focus_tooltip(node_id: String, node_data: Dictionary) -> void:
-	var state := course_manager.get_opk_node_state(node_id)
+	var state: String = course_manager.get_opk_node_state(node_id)
 	var requirements := "Нет особых требований"
 	var requires: Array = node_data.get("requires", [])
 	if not requires.is_empty():
@@ -307,9 +307,10 @@ func _show_focus_tooltip(node_id: String, node_data: Dictionary) -> void:
 			text += "\n• %s: %s" % [str(effect.get("type", "")), str(effect)]
 	tooltip_label.text = text
 	tooltip_panel.visible = true
+	var mouse_position: Vector2 = map_view.get_local_mouse_position()
 	tooltip_panel.position = Vector2(
-			clampf(get_local_mouse_position().x + 24, 20, map_view.size.x - 300),
-			clampf(get_local_mouse_position().y + 24, 20, map_view.size.y - 220))
+			clampf(mouse_position.x + 24, 20, map_view.size.x - 300),
+			clampf(mouse_position.y + 24, 20, map_view.size.y - 220))
 
 
 func _hide_focus_tooltip() -> void:
@@ -355,8 +356,8 @@ func _on_map_input(event: InputEvent) -> void:
 		elif event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE,
 				MOUSE_BUTTON_RIGHT]:
 			dragging = event.pressed
-			drag_position = get_local_mouse_position()
+			drag_position = map_view.get_local_mouse_position()
 	elif event is InputEventMouseMotion and dragging:
-		var current := get_local_mouse_position()
+		var current: Vector2 = map_view.get_local_mouse_position()
 		map_canvas.position += current - drag_position
 		drag_position = current
