@@ -73,14 +73,20 @@ var props: Array[Dictionary] = []
 var castle_plaza_cells: Dictionary = {}
 ## Каменная часть площади вокруг фонтана; остальная площадь — утоптанная земля.
 var castle_plaza_paved_cells: Dictionary = {}
-## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
+## Клетки главных ворот — сохранены для старых игровых систем и навигации.
 var gate_cells: Array[Vector2i] = []
-## Внутренние ворота в конце gatehouse, также горизонтальная пара клеток.
+## Клетки внутренних ворот основного gatehouse.
 var inner_gate_cells: Array[Vector2i] = []
 ## Здания используют sprite_key атласа; жилые дополнительно хранят roof и sprite_shape.
 var buildings: Array[Dictionary] = []
-## Башни: {cell: Vector2i (лево-верх), kind: "round_stone"/"square_wood"}
+## Башни: cell для клеточной навигации, world_position для точного рендера.
 var towers: Array[Dictionary] = []
+## Геометрические отрезки стен в мировых координатах.
+var wall_segments: Array[Dictionary] = []
+var wall_geometry_cells: Dictionary = {}
+## Gatehouse-проёмы; содержат мировые позиции, клетки навигации, уровень и HP.
+var fortification_gatehouses: Array[Dictionary] = []
+var fortification_level := 1
 ## Реки: массив рек, каждая — Array[Vector2i] клеток русла по течению.
 var rivers: Array = []
 ## Компоненты озёр, каждая — Array[Vector2i].
@@ -119,6 +125,10 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	inner_gate_cells.clear()
 	buildings.clear()
 	towers.clear()
+	wall_segments.clear()
+	wall_geometry_cells.clear()
+	fortification_gatehouses.clear()
+	fortification_level = 1
 	rivers.clear()
 	lakes.clear()
 	river_cells.clear()
@@ -646,6 +656,26 @@ func castle_cell_bounds() -> Rect2i:
 
 func castle_wall_vertices() -> Array[Vector2i]:
 	return _castle_vertices.duplicate()
+
+
+## Возвращает исходный пролёт периметра под курсором или -1, если далеко от стены.
+func wall_segment_index_at(world_point: Vector2,
+		max_distance: float = TILE_SIZE * 0.75) -> int:
+	var best_edge := -1
+	var best_distance_squared := max_distance * max_distance
+	for segment: Dictionary in wall_segments:
+		if str(segment.get("kind", "perimeter")) != "perimeter":
+			continue
+		var start: Vector2 = segment["start"]
+		var finish: Vector2 = segment["finish"]
+		var edge := finish - start
+		var ratio := clampf((world_point - start).dot(edge) / edge.length_squared(),
+				0.0, 1.0)
+		var distance_squared := world_point.distance_squared_to(start + edge * ratio)
+		if distance_squared <= best_distance_squared:
+			best_distance_squared = distance_squared
+			best_edge = int(segment["edge_index"])
+	return best_edge
 
 
 func castle_contains_cell(cell: Vector2i) -> bool:

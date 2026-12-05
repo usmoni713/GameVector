@@ -76,6 +76,38 @@ layout_mode = 2
 text = "Еда: 0"
 mouse_filter = 2
 
+[node name="WoodStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WoodStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WoodStat"]
+layout_mode = 2
+text = "Древесина: 0"
+mouse_filter = 2
+
+[node name="StoneStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/StoneStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/StoneStat"]
+layout_mode = 2
+text = "Камень: 0"
+mouse_filter = 2
+
 [node name="PopulationStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
 layout_mode = 2
 theme_override_constants/separation = 4

@@ -1,6 +1,7 @@
 extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CASTLE_WALL_BUILDING_CLEARANCE := 4
 const GATE_TOWER_BUILDING_CLEARANCE := 6
 
@@ -26,6 +27,10 @@ func _run_test() -> void:
 		return
 	if not _navigation_data_is_prepared(world_map):
 		push_error("Navigation data must be ready before units enter the map")
+		get_tree().quit(1)
+		return
+	if not _fortification_geometry_is_valid(world_map):
+		push_error("Castle walls and midpoint towers must use straight geometric segments")
 		get_tree().quit(1)
 		return
 	if not _water_generation_is_compact(world_map):
@@ -508,11 +513,58 @@ func _castle_sections_survive_map_sizes() -> bool:
 			push_error("Castle wall midpoint towers failed for shape %s and seed %d" % [
 					test_map.castle_shape, test_case["seed"]])
 			return false
+		if not _fortification_geometry_is_valid(test_map):
+			push_error("Fortification geometry failed for seed %d" % test_case["seed"])
+			return false
 		if int(test_case["width"]) == 192:
 			test_map.prepare_navigation()
 			if not _navigation_data_is_prepared(test_map):
 				push_error("Largest supported map did not prepare navigation data")
 				return false
+	return true
+
+
+func _fortification_geometry_is_valid(world_map: WorldMap) -> bool:
+	var vertices := world_map.castle_wall_vertices()
+	if world_map.fortification_level != FortificationSystem.WOOD_LEVEL \
+			or world_map.wall_segments.is_empty() \
+			or world_map.fortification_gatehouses.size() != 1:
+		return false
+	for index in vertices.size():
+		if str(world_map.towers[index].get("kind", "")) != "round_wood":
+			return false
+		if not world_map.towers[index].has("world_position"):
+			return false
+	for segment: Dictionary in world_map.wall_segments:
+		var start: Vector2 = segment["start"]
+		var finish: Vector2 = segment["finish"]
+		var edge_length := start.distance_to(finish)
+		if edge_length < 1.0 or int(segment.get("level", 0)) != 1 \
+				or float(segment.get("armor", -1.0)) != FortificationSystem.WOOD_ARMOR:
+			return false
+		if str(segment.get("kind", "")) != "perimeter":
+			continue
+		var edge_index := int(segment["edge_index"])
+		var edge_start := world_map.to_world(vertices[edge_index])
+		var edge_finish := world_map.to_world(
+				vertices[(edge_index + 1) % vertices.size()])
+		var edge := edge_finish - edge_start
+		var offset_a := start - edge_start
+		var offset_b := finish - edge_start
+		if absf(offset_a.cross(edge.normalized())) > 0.01 \
+				or absf(offset_b.cross(edge.normalized())) > 0.01:
+			return false
+	for tower in world_map.towers:
+		if str(tower.get("kind", "")) != "square_wood":
+			continue
+		var position: Vector2 = tower["world_position"]
+		var found_midpoint := false
+		for segment: Dictionary in world_map.wall_segments:
+			if position.distance_to((segment["start"] + segment["finish"]) * 0.5) <= 0.01:
+				found_midpoint = true
+				break
+		if not found_midpoint:
+			return false
 	return true
 
 

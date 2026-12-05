@@ -65,9 +65,9 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var expanded_tower_frame: Dictionary = expanded_tower_data.get("frame", {})
 	var wall_frame: Dictionary = wall_frame_data.get("frame", {})
 	var gate_data: Dictionary = structure_frames.get("gate_std/wood_open", {})
-	var gate_frame: Dictionary = gate_data.get("frame", {})
-	if int(gate_frame.get("w", 0)) != 2 * MapRenderer.CELL \
-			or int(gate_frame.get("h", 0)) != MapRenderer.CELL:
+	var gate_cells: Array = gate_data.get("cells", [])
+	if gate_cells.size() != 2 or int(gate_cells[0]) != 2 \
+			or int(gate_cells[1]) != 1:
 		push_error("Gate sprite must fit its two-cell opening without stretching")
 		return false
 	if int(expanded_tower_frame.get("w", 0)) <= int(standard_tower_frame.get("w", 0)) \
@@ -484,5 +484,3 @@ func _wall_loop_is_connected(wall_cells: Array[Vector2i]) -> bool:
 				remaining.erase(neighbor)
 				queue.append(neighbor)
 	return remaining.is_empty()
-
-

@@ -8,6 +8,7 @@ extends Node2D
 
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -60,7 +61,13 @@ const UPGRADE_CATALOG := [
 ]
 var rng := RandomNumberGenerator.new()
 
-var resources := {"gold": 120, "food": STARTING_FOOD, "population": 30}
+var resources := {
+	"gold": 120,
+	"food": STARTING_FOOD,
+	"population": 30,
+	"wood": 300,
+	"stone": 180,
+}
 
 var wave := 0
 var build_time := 45.0
@@ -564,6 +571,40 @@ func toggle_gate() -> void:
 	hud.add_warning("🚪 " + text)
 
 
+func upgrade_castle_to_stone() -> bool:
+	if not FortificationSystem.upgrade_to_stone(world_map, resources):
+		status_label.text = "Не хватает ресурсов или замок уже каменный"
+		return false
+	map_renderer.refresh_fortifications()
+	if hud != null:
+		hud.update_resource_display()
+	status_label.text = "Стены, башни и ворота улучшены до камня"
+	return true
+
+
+func build_castle_gatehouse(edge_index: int) -> bool:
+	if current_phase != &"build":
+		status_label.text = "Ворота можно строить только между волнами"
+		return false
+	if not FortificationSystem.build_gatehouse(world_map, edge_index, resources):
+		status_label.text = "Нельзя построить gatehouse на этом участке или не хватает ресурсов"
+		return false
+	FortificationSystem.set_gates_open(world_map, gate_open)
+	map_renderer.refresh_fortifications()
+	if hud != null:
+		hud.update_resource_display()
+	status_label.text = "На участке %d построены углублённые ворота" % (edge_index + 1)
+	return true
+
+
+func build_castle_gatehouse_at(world_position: Vector2) -> bool:
+	var edge_index := world_map.wall_segment_index_at(world_position)
+	if edge_index < 0:
+		status_label.text = "Выберите точку на стене"
+		return false
+	return build_castle_gatehouse(edge_index)
+
+
 ## ---------- Военный совет: прокачка, наём, припасы ----------
 
 func toggle_council() -> void:
@@ -1017,7 +1058,13 @@ func restart_current_game() -> void:
 		supply_routes_menu.reset_routes()
 	gate_open = true
 	map_renderer.set_gate_closed(false)
-	resources = {"gold": 120, "food": STARTING_FOOD, "population": 30}
+	resources = {
+		"gold": 120,
+		"food": STARTING_FOOD,
+		"population": 30,
+		"wood": 300,
+		"stone": 180,
+	}
 	supply_stocks = {"arrows": 0, "armor": 0, "weapons": 0}
 	upgrade_levels = {"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0}
 	wave = 0
@@ -1075,6 +1122,8 @@ func save_slot(slot: int) -> void:
 		"build_time": build_time,
 		"siege_ladders": _siege_ladder_save_data(),
 		"resources": resources,
+		"fortifications": FortificationSystem.save_state(world_map),
+		"gates_open": gate_open,
 		"supplies": supply_stocks.duplicate(true),
 		"upgrades": upgrade_levels.duplicate(true),
 		"council": council.get_save_data() if council != null else {},
@@ -1096,6 +1145,9 @@ func load_slot(slot: int) -> void:
 	game_map_size = int(data.get("map_size", 1))
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
+	var fortifications: Variant = data.get("fortifications", {})
+	if fortifications is Dictionary:
+		FortificationSystem.restore_state(world_map, fortifications)
 	world_map.prepare_navigation()
 	map_renderer.setup(world_map.columns, world_map.rows)
 	for ladder_data in data.get("siege_ladders", []):
@@ -1105,9 +1157,11 @@ func load_slot(slot: int) -> void:
 					int(ladder_data.get("y", -1))))
 	if supply_routes_menu != null:
 		supply_routes_menu.rebuild_routes(data.get("supply_routes", {}))
-	gate_open = true
-	map_renderer.set_gate_closed(false)
+	gate_open = bool(data.get("gates_open", true))
+	map_renderer.set_gate_closed(not gate_open)
 	resources = data["resources"].duplicate(true)
+	resources["wood"] = int(resources.get("wood", 300))
+	resources["stone"] = int(resources.get("stone", 180))
 	if data.has("supplies"):
 		supply_stocks = data["supplies"].duplicate(true)
 	if data.has("upgrades"):

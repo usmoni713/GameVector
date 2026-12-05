@@ -29,6 +29,8 @@ var help_scroll: ScrollContainer
 var gold_value_label: Label
 var food_value_label: Label
 var population_value_label: Label
+var wood_value_label: Label
+var stone_value_label: Label
 var arrows_value_label: Label
 var armor_value_label: Label
 var weapons_value_label: Label
@@ -279,6 +281,8 @@ func _build_resource_panel(parent: Container) -> void:
 	panel.custom_minimum_size.x = 150.0
 	gold_value_label = _configure_resource_stat(panel, "GoldStat", "icon/gold", "Золото")
 	food_value_label = _configure_resource_stat(panel, "FoodStat", "icon/food", "Еда")
+	wood_value_label = _configure_resource_stat(panel, "WoodStat", "icon/wood", "Древесина")
+	stone_value_label = _configure_resource_stat(panel, "StoneStat", "icon/stone", "Камень")
 	population_value_label = _configure_resource_stat(
 			panel, "PopulationStat", "icon/population", "Жители")
 	arrows_value_label = _configure_resource_stat(panel, "ArrowsStat", "icon/arrows", "Стрелы")
@@ -301,6 +305,8 @@ func _configure_resource_stat(parent: Node, stat_name: String,
 func update_resource_display() -> void:
 	gold_value_label.text = str(int(game.resources["gold"]))
 	food_value_label.text = str(int(game.resources["food"]))
+	wood_value_label.text = str(int(game.resources.get("wood", 0)))
+	stone_value_label.text = str(int(game.resources.get("stone", 0)))
 	population_value_label.text = str(int(game.resources["population"]))
 	arrows_value_label.text = str(int(game.supply_stocks["arrows"]))
 	armor_value_label.text = str(int(game.supply_stocks["armor"]))

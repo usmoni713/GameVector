@@ -1,0 +1,140 @@
+extends Node
+
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
+const TEST_SEED := 62026
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var map := WorldMap.new()
+	map.generate(144, 102, TEST_SEED)
+	if not _geometry_is_straight_and_towers_are_centered(map):
+		push_error("Fortification geometry or tower hierarchy is invalid")
+		get_tree().quit(1)
+		return
+
+	var resources := {"wood": 1000, "stone": 1000, "gold": 1000}
+	var poor_resources := {"wood": 0, "stone": 0, "gold": 0}
+	if FortificationSystem.upgrade_to_stone(map, poor_resources) \
+			or poor_resources != {"wood": 0, "stone": 0, "gold": 0}:
+		push_error("Unaffordable upgrade modified resources")
+		get_tree().quit(1)
+		return
+	var selectable_segment: Dictionary = map.wall_segments[0]
+	var selectable_point: Vector2 = (
+			selectable_segment["start"] + selectable_segment["finish"]) * 0.5
+	if map.wall_segment_index_at(selectable_point) \
+			!= int(selectable_segment["edge_index"]):
+		push_error("Wall segment selection did not identify its edge")
+		get_tree().quit(1)
+		return
+	var original_segments: Array = map.wall_segments.duplicate(true)
+	if not FortificationSystem.upgrade_to_stone(map, resources):
+		push_error("Funded wooden fortification could not be upgraded")
+		get_tree().quit(1)
+		return
+	if resources != {"wood": 880, "stone": 920, "gold": 940} \
+			or map.fortification_level != FortificationSystem.STONE_LEVEL \
+			or not _geometry_was_preserved(original_segments, map.wall_segments):
+		push_error("Upgrade did not debit resources, raise level, or preserve geometry")
+		get_tree().quit(1)
+		return
+	var no_upgrade_resources := resources.duplicate(true)
+	if FortificationSystem.upgrade_to_stone(map, resources) \
+			or resources != no_upgrade_resources:
+		push_error("A completed upgrade was charged twice")
+		get_tree().quit(1)
+		return
+
+	var built_edge := -1
+	for edge_index in map.castle_wall_vertices().size():
+		if FortificationSystem.build_gatehouse(map, edge_index, resources):
+			built_edge = edge_index
+			break
+	if built_edge < 0 or map.fortification_gatehouses.size() != 2:
+		push_error("No clear wall section accepted a recessed gatehouse")
+		get_tree().quit(1)
+		return
+	var gatehouse: Dictionary = map.fortification_gatehouses.back()
+	if int(gatehouse["level"]) != FortificationSystem.STONE_LEVEL \
+			or gatehouse["outer_cells"].is_empty() \
+			or gatehouse["inner_cells"].is_empty():
+		push_error("The gatehouse did not inherit the stone upgrade or create openings")
+		get_tree().quit(1)
+		return
+	for cell: Vector2i in gatehouse["outer_cells"] + gatehouse["inner_cells"]:
+		if map.get_tile(cell.x, cell.y) != WorldMap.Tile.GATE \
+				or not map.is_cell_passable(cell):
+			push_error("Gate cells are not represented in navigation")
+			get_tree().quit(1)
+			return
+	FortificationSystem.set_gates_open(map, false)
+	for gate: Dictionary in map.fortification_gatehouses:
+		if bool(gate["open"]):
+			push_error("Closing the gates did not update every gatehouse")
+			get_tree().quit(1)
+			return
+	for cell: Vector2i in gatehouse["outer_cells"] + gatehouse["inner_cells"]:
+		if map.is_cell_passable(cell, false):
+			push_error("Closed gate cells remained passable")
+			get_tree().quit(1)
+			return
+	var restored_map := WorldMap.new()
+	restored_map.generate(144, 102, TEST_SEED)
+	FortificationSystem.restore_state(restored_map,
+			FortificationSystem.save_state(map))
+	if restored_map.fortification_level != map.fortification_level \
+			or restored_map.fortification_gatehouses.size() \
+					!= map.fortification_gatehouses.size():
+		push_error("Fortification upgrade and gatehouse were not save-compatible")
+		get_tree().quit(1)
+		return
+	print("Fortification system tests passed")
+	get_tree().quit(0)
+
+
+func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
+	var vertices := map.castle_wall_vertices()
+	if map.wall_segments.is_empty() or map.fortification_gatehouses.size() != 1:
+		return false
+	for index in vertices.size():
+		if str(map.towers[index].get("kind", "")) != "round_wood":
+			return false
+	for segment: Dictionary in map.wall_segments:
+		var edge_index := int(segment["edge_index"])
+		var edge_start := map.to_world(vertices[edge_index])
+		var edge_end := map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		var direction := (edge_end - edge_start).normalized()
+		var start: Vector2 = segment["start"]
+		var finish: Vector2 = segment["finish"]
+		if str(segment.get("kind", "")) == "perimeter" \
+				and (absf((start - edge_start).cross(direction)) > 0.01 \
+						or absf((finish - edge_start).cross(direction)) > 0.01):
+			return false
+	for tower in map.towers:
+		if str(tower.get("kind", "")) != "square_wood":
+			continue
+		var center: Vector2 = tower["world_position"]
+		var centered := false
+		for segment: Dictionary in map.wall_segments:
+			if center.distance_to((segment["start"] + segment["finish"]) * 0.5) <= 0.01:
+				centered = true
+				break
+		if not centered:
+			return false
+	return true
+
+
+func _geometry_was_preserved(before: Array, after: Array) -> bool:
+	if before.size() != after.size():
+		return false
+	for index in before.size():
+		if before[index]["start"] != after[index]["start"] \
+				or before[index]["finish"] != after[index]["finish"] \
+				or float(after[index]["hp"]) <= float(before[index]["hp"]) \
+				or float(after[index]["armor"]) <= float(before[index]["armor"]):
+			return false
+	return true
