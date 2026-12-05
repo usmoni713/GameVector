@@ -492,11 +492,11 @@ func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator
 					push_error("CastleGenerator: unknown residential roof %s" % roof_sprite)
 					continue
 				var roof_module_index := random.randi_range(0, 2) if compound else -1
-				var roof_addon := RESIDENTIAL_ROOF_ADDONS[random.randi_range(
+				var roof_addon: String = RESIDENTIAL_ROOF_ADDONS[random.randi_range(
 						0, RESIDENTIAL_ROOF_ADDONS.size() - 1)] if compound else ""
 				var roof_addon_anchor := Vector2i(
 						random.randi_range(0, 1), random.randi_range(0, 1))
-				var roof_prop := RESIDENTIAL_ROOF_PROPS[random.randi_range(
+				var roof_prop: String = RESIDENTIAL_ROOF_PROPS[random.randi_range(
 						0, RESIDENTIAL_ROOF_PROPS.size() - 1)] \
 						if random.randf() < 0.45 else ""
 				var roof_prop_anchor := Vector2i(
