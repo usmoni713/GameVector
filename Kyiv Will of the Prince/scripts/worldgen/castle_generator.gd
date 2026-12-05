@@ -6,7 +6,7 @@ const FortificationSystem = preload("res://scripts/worldgen/fortification_system
 const KIND_ROUND_WOOD := "round_wood"
 const KIND_SQUARE_WOOD := "square_wood"
 ## Настройки города указаны в тайлах; складской квартал расположен у южных ворот.
-const CITY_WALL_SETBACK_TILES := 3
+const CITY_WALL_SETBACK_TILES := 5
 const PERIMETER_TRAIL_WIDTH_TILES := 1
 const INTERNAL_TRAIL_WIDTH_TILES := 1
 const CITY_REGION_MARGIN_TILES := CITY_WALL_SETBACK_TILES \
@@ -243,10 +243,10 @@ func _gatehouse_tower_cells(map: WorldMap) -> Array[Vector2i]:
 	var gate_y: int = map.gate_cells[0].y
 	var inner_gate_y: int = map.inner_gate_cells[0].y
 	return [
-		Vector2i(map.gate_cells[0].x - 1, gate_y),
-		Vector2i(map.gate_cells[1].x + 1, gate_y),
-		Vector2i(map.inner_gate_cells[0].x - 1, inner_gate_y),
-		Vector2i(map.inner_gate_cells[1].x + 1, inner_gate_y),
+		Vector2i(map.gate_cells[0].x - 2, gate_y),
+		Vector2i(map.gate_cells[1].x + 2, gate_y),
+		Vector2i(map.inner_gate_cells[0].x - 2, inner_gate_y),
+		Vector2i(map.inner_gate_cells[1].x + 2, inner_gate_y),
 	]
 
 
@@ -501,7 +501,7 @@ func _build_gatehouse(map: WorldMap) -> Array[Vector2i]:
 	if map.gate_cells.size() != 2:
 		return gatehouse_walls
 	var gate_y: int = map.gate_cells[0].y
-	var side_x := [map.gate_cells[0].x - 1, map.gate_cells[1].x + 1]
+	var side_x := [map.gate_cells[0].x - 2, map.gate_cells[1].x + 2]
 	for depth in range(1, GATEHOUSE_DEPTH + 1):
 		for x in side_x:
 			var wall_cell := Vector2i(int(x), gate_y - depth)

@@ -2,8 +2,8 @@ extends Node
 
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const GATEHOUSE_DEPTH := FortificationSystem.GATEHOUSE_DEPTH_CELLS
-const CASTLE_WALL_BUILDING_CLEARANCE := 3
-const GATE_TOWER_BUILDING_CLEARANCE := 3
+const CASTLE_WALL_BUILDING_CLEARANCE := CastleGenerator.CITY_WALL_SETBACK_TILES
+const GATE_TOWER_BUILDING_CLEARANCE := CastleGenerator.GATE_TOWER_BUILDING_CLEARANCE
 
 
 func _ready() -> void:
@@ -79,6 +79,17 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			or not FileAccess.file_exists(
 					"res://assets_improved/pixel_native/structures/tower_wood.png"):
 		push_error("Wooden towers must match the configured wall proportions")
+		return false
+	var wall_thickness_in_tiles := FortificationSystem.WALL_THICKNESS \
+			/ WorldMap.TILE_SIZE
+	var gate_width_in_tiles := FortificationSystem.GATE_WIDTH \
+			/ WorldMap.TILE_SIZE
+	if wall_thickness_in_tiles < 1.875 \
+			or FortificationSystem.FORTIFICATION_SCALE < 2.5 \
+			or gate_width_in_tiles < 3.0 or gate_width_in_tiles > 4.0 \
+			or FortificationSystem.GATE_SUPPORT_DIAMETER \
+					< FortificationSystem.WALL_THICKNESS:
+		push_error("Castle fortifications must use the enlarged wall, tower, and gate scale")
 		return false
 	var bounds := map.castle_cell_bounds()
 	var castle_wall_buffer: Dictionary = map.castle_wall_buffer_cells()
@@ -207,9 +218,9 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var gate_tower_cells := []
 	for depth in [0, GATEHOUSE_DEPTH]:
 		gate_tower_cells.append(Vector2i(
-				map.gate_cells[0].x - 1, map.gate_cells[0].y - depth))
+				map.gate_cells[0].x - 2, map.gate_cells[0].y - depth))
 		gate_tower_cells.append(Vector2i(
-				map.gate_cells[1].x + 1, map.gate_cells[1].y - depth))
+				map.gate_cells[1].x + 2, map.gate_cells[1].y - depth))
 	for tower_cell in gate_tower_cells:
 		var found_tower := false
 		for tower in map.towers:
@@ -254,8 +265,8 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	renderer.free()
 	for depth in range(1, GATEHOUSE_DEPTH + 1):
 		var wall_y: int = map.gate_cells[0].y - depth
-		if map.get_tile(map.gate_cells[0].x - 1, wall_y) != WorldMap.Tile.WALL \
-				or map.get_tile(map.gate_cells[1].x + 1, wall_y) != WorldMap.Tile.WALL:
+		if map.get_tile(map.gate_cells[0].x - 2, wall_y) != WorldMap.Tile.WALL \
+				or map.get_tile(map.gate_cells[1].x + 2, wall_y) != WorldMap.Tile.WALL:
 			push_error("Castle gatehouse side walls are incomplete")
 			return false
 		if depth < GATEHOUSE_DEPTH \
