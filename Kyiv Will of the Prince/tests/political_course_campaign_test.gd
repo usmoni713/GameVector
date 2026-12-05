@@ -1,6 +1,26 @@
 extends Node
 
 
+class FakePoliticalHud:
+	extends Node
+
+	func add_warning(_text: String) -> void:
+		pass
+
+
+class FakePoliticalGame:
+	extends Node
+	var paused := false
+	var paused_by_menu := false
+	var current_phase := &"build"
+	var wave := 1
+	var victory_wave_target := 10
+	var hud: FakePoliticalHud = FakePoliticalHud.new()
+
+	func update_ui() -> void:
+		pass
+
+
 func _ready() -> void:
 	var manager := (load("res://scripts/political_course_manager.gd") as GDScript) \
 			.new() as PoliticalCourseManager
@@ -65,6 +85,30 @@ func _ready() -> void:
 	other_faith._queue_events_for_year(991)
 	if not other_faith.event_queue.is_empty():
 		push_error("Christian historical events must not trigger for another faith")
+		get_tree().quit(1)
+		return
+
+	var fake_game := FakePoliticalGame.new()
+	add_child(fake_game)
+	manager.game = fake_game
+	manager.enabled = true
+	manager.completed_focus = ["root"]
+	manager.political_points = 0.0
+	manager.political_points_per_day = 0.1
+	manager.political_day_seconds = 45.0
+	manager.political_day_accumulator = 0.0
+	manager._process(450.0)
+	if not is_equal_approx(manager.political_points, 1.0):
+		push_error("Ten game days must accumulate exactly 1.0 political course point")
+		get_tree().quit(1)
+		return
+	if not manager.start_course_with_opk("V1"):
+		push_error("A political course must start for exactly 1.0 political course point")
+		get_tree().quit(1)
+		return
+	if not is_equal_approx(manager.political_points, 0.0) \
+			or manager.active_course_id != "V1":
+		push_error("Starting a course must deduct one OPK and activate the selected focus")
 		get_tree().quit(1)
 		return
 

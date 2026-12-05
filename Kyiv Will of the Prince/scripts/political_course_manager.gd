@@ -67,8 +67,10 @@ func _process(delta: float) -> void:
 	political_day_accumulator += delta
 	if political_day_accumulator < political_day_seconds:
 		return
-	political_day_accumulator = fmod(political_day_accumulator, political_day_seconds)
-	political_points = minf(99.9, political_points + political_points_per_day)
+	var elapsed_days := floori(political_day_accumulator / political_day_seconds)
+	political_day_accumulator -= float(elapsed_days) * political_day_seconds
+	political_points = minf(99.9,
+			political_points + political_points_per_day * float(elapsed_days))
 	if game.has_method("update_ui"):
 		game.update_ui()
 
@@ -352,7 +354,7 @@ func start_course(node_id: String) -> bool:
 func start_course_with_opk(node_id: String) -> bool:
 	if not enabled or not focus.has(node_id):
 		return false
-	if get_node_state(node_id) != "available":
+	if get_opk_node_state(node_id) != "available":
 		return false
 	if political_points + 0.0001 < political_course_cost:
 		return false

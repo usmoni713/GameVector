@@ -5,6 +5,7 @@ extends CanvasLayer
 ## DEV: F3 — панель отладки, F1 — справка по горячим клавишам.
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
 const WarningLineScene = preload("res://scenes/ui/hud_warning_line.tscn")
 const EXPANDED_NOTIFICATION_DURATION := 5.0
 const WAVE_START_NOTIFICATION_DURATION := 5.0
@@ -308,8 +309,8 @@ func _build_ruler_panel(hud_root: Control) -> void:
 	portrait_container.custom_minimum_size = Vector2(64, 64)
 	layout.add_child(portrait_container)
 	ruler_portrait = TextureRect.new()
-	ruler_portrait.texture = PixelThemeScript.frame_texture(
-			&"icons", "portrait/heavy_cavalry")
+	ruler_portrait.texture = CampaignAtlasScript.frame_texture(
+			"portraits", "portrait/vladimir")
 	ruler_portrait.position = Vector2.ZERO
 	ruler_portrait.size = Vector2(64, 64)
 	ruler_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -317,7 +318,8 @@ func _build_ruler_panel(hud_root: Control) -> void:
 	ruler_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_container.add_child(ruler_portrait)
 	ruler_emblem = TextureRect.new()
-	ruler_emblem.texture = PixelThemeScript.frame_texture(&"icons", "icon/crown")
+	ruler_emblem.texture = CampaignAtlasScript.frame_texture(
+			"emblems", "banner/rus/0")
 	ruler_emblem.position = Vector2(46, 46)
 	ruler_emblem.size = Vector2(18, 18)
 	ruler_emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

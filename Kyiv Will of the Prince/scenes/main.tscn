@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/systems/political_course_manager.tscn" id="8_course"]
 [ext_resource type="PackedScene" path="res://scenes/ui/political_event_popup.tscn" id="9_political_event"]
 [ext_resource type="PackedScene" path="res://scenes/ui/deployment_menu.tscn" id="10_deployment"]
+[ext_resource type="PackedScene" path="res://scenes/ui/political_course_window.tscn" id="11_course_window"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_game")
@@ -35,6 +36,8 @@ visible = false
 visible = false
 
 [node name="PoliticalEventPopup" parent="UI" instance=ExtResource("9_political_event")]
+
+[node name="PoliticalCourseWindow" parent="UI" instance=ExtResource("11_course_window")]
 
 [node name="DeploymentMenu" parent="UI" instance=ExtResource("10_deployment")]
 visible = false

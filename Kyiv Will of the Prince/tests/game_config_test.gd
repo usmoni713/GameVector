@@ -31,6 +31,12 @@ func _run() -> void:
 		push_error("Runtime unit movement defaults changed unexpectedly")
 		quit(1)
 		return
+	if GameConfigScript.runtime_float("political/points_per_day", 0.0) != 0.1 \
+			or GameConfigScript.runtime_float("political/course_cost", 0.0) != 1.0 \
+			or GameConfigScript.runtime_float("political/day_seconds", 0.0) != 45.0:
+		push_error("Political OPK defaults changed unexpectedly")
+		quit(1)
+		return
 	if GameConfigScript.runtime_float("missing/setting", 12.5) != 12.5:
 		push_error("Runtime configuration fallback must return the supplied value")
 		quit(1)

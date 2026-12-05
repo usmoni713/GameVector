@@ -1,0 +1,2557 @@
+{
+ "meta": {
+  "image": "focus_icons.png",
+  "size": {
+   "w": 1024,
+   "h": 219
+  },
+  "scale": 1,
+  "states": [
+   "normal",
+   "available",
+   "done",
+   "locked"
+  ],
+  "categories": {
+   "military": "\u0432\u043e\u0435\u043d\u043d\u044b\u0435",
+   "politics": "\u043f\u043e\u043b\u0438\u0442\u0438\u043a\u0430",
+   "religion": "\u0440\u0435\u043b\u0438\u0433\u0438\u044f",
+   "economy": "\u044d\u043a\u043e\u043d\u043e\u043c\u0438\u043a\u0430",
+   "culture": "\u043a\u0443\u043b\u044c\u0442\u0443\u0440\u0430"
+  },
+  "titles": {
+   "druzhina": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "varangian_hire": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "horse_archers": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "bogatyrs": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "rampart_line": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "watchtowers": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "siege_craft": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "militia_levy": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "armory": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "cavalry_reform": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "unite_tribes": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "vassals": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "veche": "\u0412\u0435\u0447\u0435",
+   "pravda": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "tribute": "\u0414\u0430\u043d\u044c",
+   "succession": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "marriage": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "embassy": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "mint": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "throne": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "posadniks": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "crown": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "pagan_pantheon": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "baptism": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "church_build": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "monastery": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "tithe": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "icons": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "clergy": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "toleration": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "river_trade": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "market": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "furs": "\u041c\u0435\u0445\u0430",
+   "honey_wax": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "grain": "\u0417\u0435\u0440\u043d\u043e",
+   "amber": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "salt": "\u0421\u043e\u043b\u044c",
+   "craft": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "roads": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "greek_route": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "caravans": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "fortress_towns": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "books": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "chronicle": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "gusli": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "feast": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b"
+  }
+ },
+ "frames": {
+  "focus/druzhina/normal": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/druzhina/available": {
+   "frame": {
+    "x": 33,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/druzhina/done": {
+   "frame": {
+    "x": 66,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/druzhina/locked": {
+   "frame": {
+    "x": 99,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/druzhina": {
+   "frame": {
+    "x": 957,
+    "y": 165,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0435\u0441\u043a\u0430\u044f \u0434\u0440\u0443\u0436\u0438\u043d\u0430",
+   "category": "military"
+  },
+  "focus/varangian_hire/normal": {
+   "frame": {
+    "x": 132,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/varangian_hire/available": {
+   "frame": {
+    "x": 165,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/varangian_hire/done": {
+   "frame": {
+    "x": 198,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/varangian_hire/locked": {
+   "frame": {
+    "x": 231,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/varangian_hire": {
+   "frame": {
+    "x": 978,
+    "y": 165,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041d\u0430\u0451\u043c \u0432\u0430\u0440\u044f\u0433\u043e\u0432",
+   "category": "military"
+  },
+  "focus/horse_archers/normal": {
+   "frame": {
+    "x": 264,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/horse_archers/available": {
+   "frame": {
+    "x": 297,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/horse_archers/done": {
+   "frame": {
+    "x": 330,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/horse_archers/locked": {
+   "frame": {
+    "x": 363,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/horse_archers": {
+   "frame": {
+    "x": 999,
+    "y": 165,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043e\u043d\u043d\u044b\u0435 \u043b\u0443\u0447\u043d\u0438\u043a\u0438",
+   "category": "military"
+  },
+  "focus/bogatyrs/normal": {
+   "frame": {
+    "x": 396,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/bogatyrs/available": {
+   "frame": {
+    "x": 429,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/bogatyrs/done": {
+   "frame": {
+    "x": 462,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/bogatyrs/locked": {
+   "frame": {
+    "x": 495,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/bogatyrs": {
+   "frame": {
+    "x": 1,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0411\u043e\u0433\u0430\u0442\u044b\u0440\u0438",
+   "category": "military"
+  },
+  "focus/rampart_line/normal": {
+   "frame": {
+    "x": 528,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/rampart_line/available": {
+   "frame": {
+    "x": 561,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/rampart_line/done": {
+   "frame": {
+    "x": 594,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/rampart_line/locked": {
+   "frame": {
+    "x": 627,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/rampart_line": {
+   "frame": {
+    "x": 21,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0417\u0435\u043c\u043b\u044f\u043d\u044b\u0435 \u0432\u0430\u043b\u044b",
+   "category": "military"
+  },
+  "focus/watchtowers/normal": {
+   "frame": {
+    "x": 660,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/watchtowers/available": {
+   "frame": {
+    "x": 693,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/watchtowers/done": {
+   "frame": {
+    "x": 726,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/watchtowers/locked": {
+   "frame": {
+    "x": 759,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/watchtowers": {
+   "frame": {
+    "x": 42,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0421\u0442\u043e\u0440\u043e\u0436\u0435\u0432\u044b\u0435 \u0432\u044b\u0448\u043a\u0438",
+   "category": "military"
+  },
+  "focus/siege_craft/normal": {
+   "frame": {
+    "x": 792,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/siege_craft/available": {
+   "frame": {
+    "x": 825,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/siege_craft/done": {
+   "frame": {
+    "x": 858,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/siege_craft/locked": {
+   "frame": {
+    "x": 891,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/siege_craft": {
+   "frame": {
+    "x": 63,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041e\u0441\u0430\u0434\u043d\u043e\u0435 \u0434\u0435\u043b\u043e",
+   "category": "military"
+  },
+  "focus/militia_levy/normal": {
+   "frame": {
+    "x": 924,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/militia_levy/available": {
+   "frame": {
+    "x": 957,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/militia_levy/done": {
+   "frame": {
+    "x": 990,
+    "y": 1,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/militia_levy/locked": {
+   "frame": {
+    "x": 1,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/militia_levy": {
+   "frame": {
+    "x": 84,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041e\u043f\u043e\u043b\u0447\u0435\u043d\u0438\u0435",
+   "category": "military"
+  },
+  "focus/armory/normal": {
+   "frame": {
+    "x": 33,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/armory/available": {
+   "frame": {
+    "x": 66,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/armory/done": {
+   "frame": {
+    "x": 99,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/armory/locked": {
+   "frame": {
+    "x": 132,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/armory": {
+   "frame": {
+    "x": 105,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041e\u0440\u0443\u0436\u0435\u0439\u043d\u044b\u0435 \u0441\u043a\u043b\u0430\u0434\u044b",
+   "category": "military"
+  },
+  "focus/cavalry_reform/normal": {
+   "frame": {
+    "x": 165,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "category": "military",
+   "state": "normal"
+  },
+  "focus/cavalry_reform/available": {
+   "frame": {
+    "x": 198,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "category": "military",
+   "state": "available"
+  },
+  "focus/cavalry_reform/done": {
+   "frame": {
+    "x": 231,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "category": "military",
+   "state": "done"
+  },
+  "focus/cavalry_reform/locked": {
+   "frame": {
+    "x": 264,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "category": "military",
+   "state": "locked"
+  },
+  "focus_pictogram/cavalry_reform": {
+   "frame": {
+    "x": 126,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043e\u043d\u043d\u0438\u0446\u0430",
+   "category": "military"
+  },
+  "focus/unite_tribes/normal": {
+   "frame": {
+    "x": 297,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/unite_tribes/available": {
+   "frame": {
+    "x": 330,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/unite_tribes/done": {
+   "frame": {
+    "x": 363,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/unite_tribes/locked": {
+   "frame": {
+    "x": 396,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/unite_tribes": {
+   "frame": {
+    "x": 147,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041e\u0431\u044a\u0435\u0434\u0438\u043d\u0435\u043d\u0438\u0435 \u043f\u043b\u0435\u043c\u0451\u043d",
+   "category": "politics"
+  },
+  "focus/vassals/normal": {
+   "frame": {
+    "x": 429,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/vassals/available": {
+   "frame": {
+    "x": 462,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/vassals/done": {
+   "frame": {
+    "x": 495,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/vassals/locked": {
+   "frame": {
+    "x": 528,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/vassals": {
+   "frame": {
+    "x": 168,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u043e\u0434\u0447\u0438\u043d\u0435\u043d\u0438\u0435 \u043a\u043d\u044f\u0437\u0435\u0439",
+   "category": "politics"
+  },
+  "focus/veche/normal": {
+   "frame": {
+    "x": 561,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0447\u0435",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/veche/available": {
+   "frame": {
+    "x": 594,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0447\u0435",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/veche/done": {
+   "frame": {
+    "x": 627,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0447\u0435",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/veche/locked": {
+   "frame": {
+    "x": 660,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0447\u0435",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/veche": {
+   "frame": {
+    "x": 189,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0412\u0435\u0447\u0435",
+   "category": "politics"
+  },
+  "focus/pravda/normal": {
+   "frame": {
+    "x": 693,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/pravda/available": {
+   "frame": {
+    "x": 726,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/pravda/done": {
+   "frame": {
+    "x": 759,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/pravda/locked": {
+   "frame": {
+    "x": 792,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/pravda": {
+   "frame": {
+    "x": 210,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0417\u0430\u043a\u043e\u043d (\u041f\u0440\u0430\u0432\u0434\u0430)",
+   "category": "politics"
+  },
+  "focus/tribute/normal": {
+   "frame": {
+    "x": 825,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0430\u043d\u044c",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/tribute/available": {
+   "frame": {
+    "x": 858,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0430\u043d\u044c",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/tribute/done": {
+   "frame": {
+    "x": 891,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0430\u043d\u044c",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/tribute/locked": {
+   "frame": {
+    "x": 924,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0430\u043d\u044c",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/tribute": {
+   "frame": {
+    "x": 231,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0414\u0430\u043d\u044c",
+   "category": "politics"
+  },
+  "focus/succession/normal": {
+   "frame": {
+    "x": 957,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/succession/available": {
+   "frame": {
+    "x": 990,
+    "y": 33,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/succession/done": {
+   "frame": {
+    "x": 1,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/succession/locked": {
+   "frame": {
+    "x": 33,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/succession": {
+   "frame": {
+    "x": 252,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041d\u0430\u0441\u043b\u0435\u0434\u043e\u0432\u0430\u043d\u0438\u0435",
+   "category": "politics"
+  },
+  "focus/marriage/normal": {
+   "frame": {
+    "x": 66,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/marriage/available": {
+   "frame": {
+    "x": 99,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/marriage/done": {
+   "frame": {
+    "x": 132,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/marriage/locked": {
+   "frame": {
+    "x": 165,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/marriage": {
+   "frame": {
+    "x": 273,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0414\u0438\u043d\u0430\u0441\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u0431\u0440\u0430\u043a\u0438",
+   "category": "politics"
+  },
+  "focus/embassy/normal": {
+   "frame": {
+    "x": 198,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/embassy/available": {
+   "frame": {
+    "x": 231,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/embassy/done": {
+   "frame": {
+    "x": 264,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/embassy/locked": {
+   "frame": {
+    "x": 297,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/embassy": {
+   "frame": {
+    "x": 294,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u043e\u0441\u043e\u043b\u044c\u0441\u0442\u0432\u043e",
+   "category": "politics"
+  },
+  "focus/mint/normal": {
+   "frame": {
+    "x": 330,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/mint/available": {
+   "frame": {
+    "x": 363,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/mint/done": {
+   "frame": {
+    "x": 396,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/mint/locked": {
+   "frame": {
+    "x": 429,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/mint": {
+   "frame": {
+    "x": 315,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041c\u043e\u043d\u0435\u0442\u043d\u044b\u0439 \u0434\u0432\u043e\u0440",
+   "category": "politics"
+  },
+  "focus/throne/normal": {
+   "frame": {
+    "x": 462,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/throne/available": {
+   "frame": {
+    "x": 495,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/throne/done": {
+   "frame": {
+    "x": 528,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/throne/locked": {
+   "frame": {
+    "x": 561,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/throne": {
+   "frame": {
+    "x": 336,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043d\u044f\u0436\u0438\u0439 \u0441\u0442\u043e\u043b",
+   "category": "politics"
+  },
+  "focus/posadniks/normal": {
+   "frame": {
+    "x": 594,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/posadniks/available": {
+   "frame": {
+    "x": 627,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/posadniks/done": {
+   "frame": {
+    "x": 660,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/posadniks/locked": {
+   "frame": {
+    "x": 693,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/posadniks": {
+   "frame": {
+    "x": 357,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u043e\u0441\u0430\u0434\u043d\u0438\u043a\u0438",
+   "category": "politics"
+  },
+  "focus/crown/normal": {
+   "frame": {
+    "x": 726,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "category": "politics",
+   "state": "normal"
+  },
+  "focus/crown/available": {
+   "frame": {
+    "x": 759,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "category": "politics",
+   "state": "available"
+  },
+  "focus/crown/done": {
+   "frame": {
+    "x": 792,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "category": "politics",
+   "state": "done"
+  },
+  "focus/crown/locked": {
+   "frame": {
+    "x": 825,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "category": "politics",
+   "state": "locked"
+  },
+  "focus_pictogram/crown": {
+   "frame": {
+    "x": 378,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0412\u0435\u043d\u0435\u0446 \u0432\u043b\u0430\u0441\u0442\u0438",
+   "category": "politics"
+  },
+  "focus/pagan_pantheon/normal": {
+   "frame": {
+    "x": 858,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/pagan_pantheon/available": {
+   "frame": {
+    "x": 891,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/pagan_pantheon/done": {
+   "frame": {
+    "x": 924,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/pagan_pantheon/locked": {
+   "frame": {
+    "x": 957,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/pagan_pantheon": {
+   "frame": {
+    "x": 399,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u0430\u043d\u0442\u0435\u043e\u043d",
+   "category": "religion"
+  },
+  "focus/baptism/normal": {
+   "frame": {
+    "x": 990,
+    "y": 66,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/baptism/available": {
+   "frame": {
+    "x": 1,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/baptism/done": {
+   "frame": {
+    "x": 33,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/baptism/locked": {
+   "frame": {
+    "x": 66,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/baptism": {
+   "frame": {
+    "x": 420,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u0440\u0435\u0449\u0435\u043d\u0438\u0435",
+   "category": "religion"
+  },
+  "focus/church_build/normal": {
+   "frame": {
+    "x": 99,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/church_build/available": {
+   "frame": {
+    "x": 132,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/church_build/done": {
+   "frame": {
+    "x": 165,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/church_build/locked": {
+   "frame": {
+    "x": 198,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/church_build": {
+   "frame": {
+    "x": 441,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0421\u0442\u0440\u043e\u0438\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u043e \u0445\u0440\u0430\u043c\u043e\u0432",
+   "category": "religion"
+  },
+  "focus/monastery/normal": {
+   "frame": {
+    "x": 231,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/monastery/available": {
+   "frame": {
+    "x": 264,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/monastery/done": {
+   "frame": {
+    "x": 297,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/monastery/locked": {
+   "frame": {
+    "x": 330,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/monastery": {
+   "frame": {
+    "x": 462,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041c\u043e\u043d\u0430\u0441\u0442\u044b\u0440\u0438",
+   "category": "religion"
+  },
+  "focus/tithe/normal": {
+   "frame": {
+    "x": 363,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/tithe/available": {
+   "frame": {
+    "x": 396,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/tithe/done": {
+   "frame": {
+    "x": 429,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/tithe/locked": {
+   "frame": {
+    "x": 462,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/tithe": {
+   "frame": {
+    "x": 483,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0414\u0435\u0441\u044f\u0442\u0438\u043d\u0430",
+   "category": "religion"
+  },
+  "focus/icons/normal": {
+   "frame": {
+    "x": 495,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/icons/available": {
+   "frame": {
+    "x": 528,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/icons/done": {
+   "frame": {
+    "x": 561,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/icons/locked": {
+   "frame": {
+    "x": 594,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/icons": {
+   "frame": {
+    "x": 504,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0418\u043a\u043e\u043d\u043e\u043f\u0438\u0441\u044c",
+   "category": "religion"
+  },
+  "focus/clergy/normal": {
+   "frame": {
+    "x": 627,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/clergy/available": {
+   "frame": {
+    "x": 660,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/clergy/done": {
+   "frame": {
+    "x": 693,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/clergy/locked": {
+   "frame": {
+    "x": 726,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/clergy": {
+   "frame": {
+    "x": 525,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0414\u0443\u0445\u043e\u0432\u0435\u043d\u0441\u0442\u0432\u043e",
+   "category": "religion"
+  },
+  "focus/toleration/normal": {
+   "frame": {
+    "x": 759,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "category": "religion",
+   "state": "normal"
+  },
+  "focus/toleration/available": {
+   "frame": {
+    "x": 792,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "category": "religion",
+   "state": "available"
+  },
+  "focus/toleration/done": {
+   "frame": {
+    "x": 825,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "category": "religion",
+   "state": "done"
+  },
+  "focus/toleration/locked": {
+   "frame": {
+    "x": 858,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "category": "religion",
+   "state": "locked"
+  },
+  "focus_pictogram/toleration": {
+   "frame": {
+    "x": 546,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0412\u0435\u0440\u043e\u0442\u0435\u0440\u043f\u0438\u043c\u043e\u0441\u0442\u044c",
+   "category": "religion"
+  },
+  "focus/river_trade/normal": {
+   "frame": {
+    "x": 891,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/river_trade/available": {
+   "frame": {
+    "x": 924,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/river_trade/done": {
+   "frame": {
+    "x": 957,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/river_trade/locked": {
+   "frame": {
+    "x": 990,
+    "y": 99,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/river_trade": {
+   "frame": {
+    "x": 567,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0420\u0435\u0447\u043d\u0430\u044f \u0442\u043e\u0440\u0433\u043e\u0432\u043b\u044f",
+   "category": "economy"
+  },
+  "focus/market/normal": {
+   "frame": {
+    "x": 1,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/market/available": {
+   "frame": {
+    "x": 33,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/market/done": {
+   "frame": {
+    "x": 66,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/market/locked": {
+   "frame": {
+    "x": 99,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/market": {
+   "frame": {
+    "x": 588,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0422\u043e\u0440\u0436\u0438\u0449\u0430",
+   "category": "economy"
+  },
+  "focus/furs/normal": {
+   "frame": {
+    "x": 132,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0435\u0445\u0430",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/furs/available": {
+   "frame": {
+    "x": 165,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0435\u0445\u0430",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/furs/done": {
+   "frame": {
+    "x": 198,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0435\u0445\u0430",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/furs/locked": {
+   "frame": {
+    "x": 231,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0435\u0445\u0430",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/furs": {
+   "frame": {
+    "x": 609,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041c\u0435\u0445\u0430",
+   "category": "economy"
+  },
+  "focus/honey_wax/normal": {
+   "frame": {
+    "x": 264,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/honey_wax/available": {
+   "frame": {
+    "x": 297,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/honey_wax/done": {
+   "frame": {
+    "x": 330,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/honey_wax/locked": {
+   "frame": {
+    "x": 363,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/honey_wax": {
+   "frame": {
+    "x": 630,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041c\u0451\u0434 \u0438 \u0432\u043e\u0441\u043a",
+   "category": "economy"
+  },
+  "focus/grain/normal": {
+   "frame": {
+    "x": 396,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u0440\u043d\u043e",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/grain/available": {
+   "frame": {
+    "x": 429,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u0440\u043d\u043e",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/grain/done": {
+   "frame": {
+    "x": 462,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u0440\u043d\u043e",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/grain/locked": {
+   "frame": {
+    "x": 495,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0417\u0435\u0440\u043d\u043e",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/grain": {
+   "frame": {
+    "x": 651,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0417\u0435\u0440\u043d\u043e",
+   "category": "economy"
+  },
+  "focus/amber/normal": {
+   "frame": {
+    "x": 528,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/amber/available": {
+   "frame": {
+    "x": 561,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/amber/done": {
+   "frame": {
+    "x": 594,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/amber/locked": {
+   "frame": {
+    "x": 627,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/amber": {
+   "frame": {
+    "x": 672,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u042f\u043d\u0442\u0430\u0440\u044c",
+   "category": "economy"
+  },
+  "focus/salt/normal": {
+   "frame": {
+    "x": 660,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u043e\u043b\u044c",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/salt/available": {
+   "frame": {
+    "x": 693,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u043e\u043b\u044c",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/salt/done": {
+   "frame": {
+    "x": 726,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u043e\u043b\u044c",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/salt/locked": {
+   "frame": {
+    "x": 759,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0421\u043e\u043b\u044c",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/salt": {
+   "frame": {
+    "x": 693,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0421\u043e\u043b\u044c",
+   "category": "economy"
+  },
+  "focus/craft/normal": {
+   "frame": {
+    "x": 792,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/craft/available": {
+   "frame": {
+    "x": 825,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/craft/done": {
+   "frame": {
+    "x": 858,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/craft/locked": {
+   "frame": {
+    "x": 891,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/craft": {
+   "frame": {
+    "x": 714,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0420\u0435\u043c\u0435\u0441\u043b\u043e",
+   "category": "economy"
+  },
+  "focus/roads/normal": {
+   "frame": {
+    "x": 924,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/roads/available": {
+   "frame": {
+    "x": 957,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/roads/done": {
+   "frame": {
+    "x": 990,
+    "y": 132,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/roads/locked": {
+   "frame": {
+    "x": 1,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/roads": {
+   "frame": {
+    "x": 735,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0414\u043e\u0440\u043e\u0433\u0438",
+   "category": "economy"
+  },
+  "focus/greek_route/normal": {
+   "frame": {
+    "x": 33,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/greek_route/available": {
+   "frame": {
+    "x": 66,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/greek_route/done": {
+   "frame": {
+    "x": 99,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/greek_route/locked": {
+   "frame": {
+    "x": 132,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/greek_route": {
+   "frame": {
+    "x": 756,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u0443\u0442\u044c \u0438\u0437 \u0432\u0430\u0440\u044f\u0433 \u0432 \u0433\u0440\u0435\u043a\u0438",
+   "category": "economy"
+  },
+  "focus/caravans/normal": {
+   "frame": {
+    "x": 165,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/caravans/available": {
+   "frame": {
+    "x": 198,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/caravans/done": {
+   "frame": {
+    "x": 231,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/caravans/locked": {
+   "frame": {
+    "x": 264,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/caravans": {
+   "frame": {
+    "x": 777,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u0430\u0440\u0430\u0432\u0430\u043d\u044b",
+   "category": "economy"
+  },
+  "focus/fortress_towns/normal": {
+   "frame": {
+    "x": 297,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "category": "economy",
+   "state": "normal"
+  },
+  "focus/fortress_towns/available": {
+   "frame": {
+    "x": 330,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "category": "economy",
+   "state": "available"
+  },
+  "focus/fortress_towns/done": {
+   "frame": {
+    "x": 363,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "category": "economy",
+   "state": "done"
+  },
+  "focus/fortress_towns/locked": {
+   "frame": {
+    "x": 396,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "category": "economy",
+   "state": "locked"
+  },
+  "focus_pictogram/fortress_towns": {
+   "frame": {
+    "x": 798,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u0413\u043e\u0440\u043e\u0434\u0430-\u043a\u0440\u0435\u043f\u043e\u0441\u0442\u0438",
+   "category": "economy"
+  },
+  "focus/books/normal": {
+   "frame": {
+    "x": 429,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "category": "culture",
+   "state": "normal"
+  },
+  "focus/books/available": {
+   "frame": {
+    "x": 462,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "category": "culture",
+   "state": "available"
+  },
+  "focus/books/done": {
+   "frame": {
+    "x": 495,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "category": "culture",
+   "state": "done"
+  },
+  "focus/books/locked": {
+   "frame": {
+    "x": 528,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "category": "culture",
+   "state": "locked"
+  },
+  "focus_pictogram/books": {
+   "frame": {
+    "x": 819,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043d\u0438\u0436\u043d\u043e\u0441\u0442\u044c",
+   "category": "culture"
+  },
+  "focus/chronicle/normal": {
+   "frame": {
+    "x": 561,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "category": "culture",
+   "state": "normal"
+  },
+  "focus/chronicle/available": {
+   "frame": {
+    "x": 594,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "category": "culture",
+   "state": "available"
+  },
+  "focus/chronicle/done": {
+   "frame": {
+    "x": 627,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "category": "culture",
+   "state": "done"
+  },
+  "focus/chronicle/locked": {
+   "frame": {
+    "x": 660,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "category": "culture",
+   "state": "locked"
+  },
+  "focus_pictogram/chronicle": {
+   "frame": {
+    "x": 840,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041b\u0435\u0442\u043e\u043f\u0438\u0441\u044c",
+   "category": "culture"
+  },
+  "focus/gusli/normal": {
+   "frame": {
+    "x": 693,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "category": "culture",
+   "state": "normal"
+  },
+  "focus/gusli/available": {
+   "frame": {
+    "x": 726,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "category": "culture",
+   "state": "available"
+  },
+  "focus/gusli/done": {
+   "frame": {
+    "x": 759,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "category": "culture",
+   "state": "done"
+  },
+  "focus/gusli/locked": {
+   "frame": {
+    "x": 792,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "category": "culture",
+   "state": "locked"
+  },
+  "focus_pictogram/gusli": {
+   "frame": {
+    "x": 861,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041f\u0435\u0441\u043d\u0438 \u0438 \u0433\u0443\u0441\u043b\u0438",
+   "category": "culture"
+  },
+  "focus/feast/normal": {
+   "frame": {
+    "x": 825,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b",
+   "category": "culture",
+   "state": "normal"
+  },
+  "focus/feast/available": {
+   "frame": {
+    "x": 858,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b",
+   "category": "culture",
+   "state": "available"
+  },
+  "focus/feast/done": {
+   "frame": {
+    "x": 891,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b",
+   "category": "culture",
+   "state": "done"
+  },
+  "focus/feast/locked": {
+   "frame": {
+    "x": 924,
+    "y": 165,
+    "w": 32,
+    "h": 32
+   },
+   "title": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b",
+   "category": "culture",
+   "state": "locked"
+  },
+  "focus_pictogram/feast": {
+   "frame": {
+    "x": 882,
+    "y": 198,
+    "w": 20,
+    "h": 20
+   },
+   "title": "\u041a\u043d\u044f\u0436\u044c\u0438 \u043f\u0438\u0440\u044b",
+   "category": "culture"
+  }
+ }
+}

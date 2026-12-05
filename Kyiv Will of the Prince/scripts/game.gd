@@ -66,6 +66,7 @@ var council: ReinforcementCouncil
 var supply_routes_menu: SupplyRoutesMenu
 var deployment_menu: InitialDeploymentMenu
 var course_manager: PoliticalCourseManager
+var course_window
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -227,6 +228,8 @@ func _ready() -> void:
 	director.warning.connect(hud.add_warning)
 	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
 	course_manager.setup(self)
+	course_window = get_node("UI/PoliticalCourseWindow")
+	course_window.setup(course_manager)
 	council = get_node("UI/ReinforcementCouncil") as ReinforcementCouncil
 	council.setup(self)
 	supply_routes_menu = get_node("UI/SupplyRoutesMenu") as SupplyRoutesMenu
