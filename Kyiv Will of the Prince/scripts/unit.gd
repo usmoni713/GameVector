@@ -908,6 +908,9 @@ func _calculate_separation() -> Vector2:
 
 func _attack_target(victim: BattleUnit) -> void:
 	var outgoing := damage * morale_mult * damage_mult * aura_damage_mult
+	if game_ref != null and game_ref.get("course_manager") != null:
+		var course_modifiers: Dictionary = game_ref.course_manager.get_modifiers()
+		outgoing *= float(course_modifiers.get("ration_damage", 1.0))
 	if unit_kind in [&"pikeman", &"enemy_spear"] \
 			and victim.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"enemy_cav"]:
 		outgoing *= vs_cavalry_mult
@@ -1243,6 +1246,9 @@ func _tile_passable(point: Vector2) -> bool:
 ## Шаг со скольжением вдоль препятствия: если прямо нельзя,
 ## пробуем по X и по Y отдельно.
 func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
+	if game_ref != null and game_ref.get("course_manager") != null:
+		var course_modifiers: Dictionary = game_ref.course_manager.get_modifiers()
+		step *= float(course_modifiers.get("ration_movement_speed", 1.0))
 	if on_wall and game_ref != null and game_ref.get("world_map") != null:
 		var wm: WorldMap = game_ref.world_map
 		var proposed_position := global_position + step

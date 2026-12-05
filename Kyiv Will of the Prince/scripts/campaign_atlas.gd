@@ -67,6 +67,10 @@ static func event_texture(image_name: String, prefer_x3: bool = false) -> Textur
 		return _event_textures[variant]
 	var file_name := variant + ".png"
 	var texture := load(ROOT + "/events/" + file_name) as Texture2D
+	if texture == null:
+		texture = load(ROOT + "/events/" + variant + ".jpg") as Texture2D
+	if texture == null and prefer_x3:
+		texture = load(ROOT + "/events/" + image_name + ".jpg") as Texture2D
 	if texture != null:
 		_event_textures[variant] = texture
 	return texture

@@ -90,6 +90,14 @@
         {"id":"dismiss","label":"Роспустить лишние отряды","effects":[{"type":"add_will","value":1},{"type":"modifier","id":"army_upkeep_mult","value":0.85}]}
       ]
     },
+    "drought": {
+      "title":"Великая сушь и пустые закрома","year":0,"icon":"icon/food","image":"drought",
+      "text":"Пекло выжгло нивы до трещин в земле, а ручьи обратились в пыль. В княжеских житницах гуляет ветер да скребутся мыши — народ с пустыми корзинами стоит у амбаров и ждёт слова Великого князя.",
+      "options":[
+        {"id":"buy_grain","label":"Закупить зерно у соседей за серебро","effects":[{"type":"add_gold","value":-150},{"type":"add_food","value":100},{"type":"set_flag","id":"drought_stable","value":true}]},
+        {"id":"ration","label":"Ввести жёсткий паёк","effects":[{"type":"temporary_modifier","id":"ration_movement_speed","value":0.85,"days":5},{"type":"temporary_modifier","id":"ration_damage","value":0.85,"days":5},{"type":"set_flag","id":"drought_revolt_risk","value":true},{"type":"modifier","id":"revolt_risk_mult","value":1.10}]}
+      ]
+    },
     "berestovo": {
       "title":"Берестово","year":995,"icon":"icon/castle","image":"berestovo",
       "text":"Князь предлагает степным послам перемирие ради торговли и усиления обороны.",

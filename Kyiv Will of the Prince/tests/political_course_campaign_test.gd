@@ -28,6 +28,23 @@ func _ready() -> void:
 	if not manager._load_course_data():
 		get_tree().quit(1)
 		return
+	if not manager.events.has("drought"):
+		push_error("Drought historical event must be registered")
+		get_tree().quit(1)
+		return
+	manager._apply_effects([
+		{"type":"temporary_modifier","id":"ration_movement_speed","value":0.85,"days":5},
+		{"type":"temporary_modifier","id":"ration_damage","value":0.85,"days":5},
+		{"type":"modifier","id":"revolt_risk_mult","value":1.10},
+	])
+	var drought_modifiers := manager.get_modifiers()
+	if not is_equal_approx(drought_modifiers["ration_movement_speed"], 0.85) \
+			or not is_equal_approx(drought_modifiers["ration_damage"], 0.85) \
+			or not is_equal_approx(drought_modifiers["revolt_risk_mult"], 1.10) \
+			or not is_equal_approx(manager.temporary_modifier_days, 5.0):
+		push_error("Ration choice must apply movement, damage and revolt penalties for five days")
+		get_tree().quit(1)
+		return
 	var vladimir_nodes := 0
 	for node_id in manager.focus:
 		if str(node_id).begins_with("P"):

@@ -23,7 +23,8 @@ const MULTIPLICATIVE_MODIFIERS := [
 	"heavy_cavalry_damage_mult", "siege_damage_mult", "supply_cart_speed_mult",
 	"wall_archer_damage_mult", "wall_archer_range_mult", "caravan_income_mult",
 	"bulgar_conflict_mult", "khazar_control_mult", "pecheneg_damage_mult",
-	"bridge_move_speed_mult", "road_move_speed_mult", "global_resource_mult"
+	"bridge_move_speed_mult", "road_move_speed_mult", "global_resource_mult",
+	"ration_movement_speed", "ration_damage", "revolt_risk_mult"
 ]
 const FAITH_FOCUS := {
 	"pagan": ["VP1", "VP2"],
@@ -56,6 +57,10 @@ var completed_focus: Array = []
 var excluded_focus: Array = []
 var flags: Dictionary = {}
 var bonus_modifiers: Dictionary = {}
+var temporary_modifiers: Dictionary = {}
+var temporary_modifier_days: float = 0.0
+var drought_check_timer: float = 30.0
+var drought_triggered: bool = false
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
@@ -82,11 +87,26 @@ func _process(delta: float) -> void:
 		return
 	var elapsed_days := floori(political_day_accumulator / political_day_seconds)
 	political_day_accumulator -= float(elapsed_days) * political_day_seconds
+	if temporary_modifier_days > 0.0:
+		temporary_modifier_days = maxf(0.0,
+				temporary_modifier_days - float(elapsed_days))
+		if temporary_modifier_days <= 0.0:
+			temporary_modifiers.clear()
 	var opk_per_day := political_points_per_day
 	if enabled:
 		opk_per_day += float(get_modifier("opk_per_day_add"))
 	political_points = minf(99.9,
 			political_points + opk_per_day * float(elapsed_days))
+	drought_check_timer -= delta
+	if drought_check_timer <= 0.0:
+		drought_check_timer = 30.0
+		if not drought_triggered and game.resources.has("food"):
+			var low_food := float(game.resources["food"]) < 300.0
+			var game_day := int(game.elapsed_time / political_day_seconds)
+			var is_summer := game_day % 4 == 2
+			if (is_summer and low_food) or randf() < 0.01:
+				drought_triggered = true
+				queue_event("drought")
 	if game.has_method("update_ui"):
 		game.update_ui()
 
@@ -151,6 +171,10 @@ func begin_campaign() -> void:
 	excluded_focus.clear()
 	flags.clear()
 	bonus_modifiers.clear()
+	temporary_modifiers.clear()
+	temporary_modifier_days = 0.0
+	drought_check_timer = 30.0
+	drought_triggered = false
 	event_queue.clear()
 	resolved_events.clear()
 	chronicle.clear()
@@ -175,6 +199,9 @@ func get_save_data() -> Dictionary:
 		"excluded_focus": excluded_focus.duplicate(true),
 		"flags": flags.duplicate(true),
 		"bonus_modifiers": bonus_modifiers.duplicate(true),
+		"temporary_modifiers": temporary_modifiers.duplicate(true),
+		"temporary_modifier_days": temporary_modifier_days,
+		"drought_triggered": drought_triggered,
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
@@ -196,6 +223,9 @@ func load_save_data(data: Dictionary) -> void:
 	excluded_focus = data.get("excluded_focus", []).duplicate(true)
 	flags = data.get("flags", {}).duplicate(true)
 	bonus_modifiers = data.get("bonus_modifiers", {}).duplicate(true)
+	temporary_modifiers = data.get("temporary_modifiers", {}).duplicate(true)
+	temporary_modifier_days = float(data.get("temporary_modifier_days", 0.0))
+	drought_triggered = bool(data.get("drought_triggered", false))
 	event_queue = data.get("event_queue", []).duplicate(true)
 	resolved_events = data.get("resolved_events", []).duplicate(true)
 	chronicle = data.get("chronicle", []).duplicate(true)
@@ -568,7 +598,9 @@ func get_modifiers() -> Dictionary:
 		"pecheneg_damage_mult": 1.0,
 		"bridge_move_speed_mult": 1.0,
 		"road_move_speed_mult": 1.0,
-		"global_resource_mult": 1.0
+		"global_resource_mult": 1.0,
+		"ration_movement_speed": 1.0,
+		"ration_damage": 1.0
 	}
 	var removed_courses: Array = flags.get("removed_modifier_courses", [])
 	for node_id in completed_focus:
@@ -580,6 +612,8 @@ func get_modifiers() -> Dictionary:
 					float(node_data["modifiers"][modifier_id]))
 	for modifier_id in bonus_modifiers:
 		_add_modifier(result, str(modifier_id), float(bonus_modifiers[modifier_id]))
+	for modifier_id in temporary_modifiers:
+		_add_modifier(result, str(modifier_id), float(temporary_modifiers[modifier_id]))
 	return result
 
 
@@ -764,6 +798,12 @@ func _apply_effects(effect_list: Array) -> void:
 					else:
 						bonus_modifiers[modifier_id] = float(
 								bonus_modifiers.get(modifier_id, 0.0)) + modifier_value
+			"temporary_modifier":
+				var temporary_id := str(effect.get("id", ""))
+				if not temporary_id.is_empty():
+					temporary_modifiers[temporary_id] = float(effect.get("value", 1.0))
+					temporary_modifier_days = maxf(
+							temporary_modifier_days, float(effect.get("days", 5)))
 			_:
 				push_error("Unknown political-course effect: %s" % effect_type)
 
