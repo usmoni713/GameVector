@@ -938,10 +938,22 @@ func _build_unit_bar(parent: Container) -> void:
 		&"horse_archer": "HorseArcherButton",
 		&"bogatyr": "BogatyrButton",
 	}
+	var button_skins := {
+		&"shield": "green",
+		&"archer": "red",
+		&"pikeman": "green",
+		&"light_sword": "wood",
+		&"crossbow": "red",
+		&"light_cavalry": "wood",
+		&"heavy_cavalry": "wood",
+		&"varangian": "green",
+		&"horse_archer": "red",
+		&"bogatyr": "wood",
+	}
 	for entry in DEFENDER_KINDS:
 		var kind: StringName = entry[0]
 		var button := unit_bar.get_node(button_nodes[kind]) as Button
-		PixelThemeScript.apply_button_skin(button, "green")
+		PixelThemeScript.apply_button_skin(button, str(button_skins[kind]))
 		button.custom_minimum_size = Vector2(48.0, 48.0)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1087,11 +1099,15 @@ func _build_command_bar() -> void:
 		"HoldCommand", "AttackCommand", "RangeCommand", "TightCommand",
 		"LineCommand", "WallCommand", "DismountCommand", "GateCommand"
 	]
+	var command_colors := [
+		"black", "brown", "white", "black",
+		"white", "brown", "black", "white"
+	]
 	for index in commands.size():
 		var command: Array = commands[index]
 		var item := command_bar.get_node(command_nodes[index]) as VBoxContainer
 		var button := item.get_node("Button") as TextureButton
-		var sprite_prefix := "cmd/%s/rect/brown/" % command[2]
+		var sprite_prefix := "cmd/%s/rect/%s/" % [command[2], command_colors[index]]
 		if button.texture_normal == null:
 			button.texture_normal = PixelThemeScript.frame_texture(&"game_buttons",
 					sprite_prefix + "normal")
@@ -1109,21 +1125,24 @@ func _build_command_bar() -> void:
 		var label := item.get_node("Label") as Label
 		label.text = command[1]
 	_add_command_button("Копья", "defend",
-			func(): game.unit_commands.command_pike_wall(), false, "Стена копий")
+			func(): game.unit_commands.command_pike_wall(), false,
+			"Стена копий", "white")
 	_add_command_button("Ряды", "scatter",
-			func(): game.unit_commands.command_break_ranks(), false, "Рассыпаться")
+			func(): game.unit_commands.command_break_ranks(), false,
+			"Рассыпаться", "black")
 	_add_command_button("Огонь", "attack",
 			func(): game.unit_commands.command_toggle_fire(), true,
-			"Огонь по усмотрению / не стрелять")
+			"Огонь по усмотрению / не стрелять", "brown")
 	_add_command_button("Стоп", "defend",
-			func(): game.unit_commands.command_halt())
+			func(): game.unit_commands.command_halt(), false, "", "white")
 	_add_command_button("Разделить", "scatter",
-			func(): game.unit_commands.command_split_selection())
+			func(): game.unit_commands.command_split_selection(),
+			false, "", "black")
 
 
 func _add_command_button(label_text: String, icon_group: String,
 		action: Callable, is_fire_toggle: bool = false,
-		tooltip_text: String = "") -> void:
+		tooltip_text: String = "", button_color: String = "brown") -> void:
 	var item := VBoxContainer.new()
 	item.add_theme_constant_override("separation", 1)
 	item.custom_minimum_size.x = 48.0
@@ -1134,7 +1153,7 @@ func _add_command_button(label_text: String, icon_group: String,
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.ignore_texture_size = true
 	button.stretch_mode = TextureButton.STRETCH_SCALE
-	var frame_prefix := "cmd/%s/rect/brown/" % icon_group
+	var frame_prefix := "cmd/%s/rect/%s/" % [icon_group, button_color]
 	button.texture_normal = PixelThemeScript.frame_texture(
 			&"game_buttons", frame_prefix + "normal")
 	button.texture_hover = PixelThemeScript.frame_texture(
@@ -1966,7 +1985,7 @@ func _layout_overlays() -> void:
 				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
 	var center_area_right := right_action_panel.position.x - 12.0 \
 			if right_action_panel != null else viewport_size.x - 12.0
-	var context_center_x := center_area_right * 0.5
+	var context_center_x := viewport_size.x * 0.5
 	if squad_panel != null:
 		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 		var squad_size := squad_panel.get_combined_minimum_size()

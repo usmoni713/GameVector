@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Aldmark pattern</title>
+<style>body{margin:0;background:#ffb85c;display:grid;place-items:center;min-height:100vh}svg{width:min(90vw,820px)}</style></head>
+<body><svg id="map"></svg>
+<script src="aldmark-pattern.js"></script>
+<script>
+AldmarkPattern.render(document.getElementById('map'), {
+  outer:[[160,385],[560,115],[620,112],[940,300],[960,345],[820,820],[790,855],[480,965],[440,950],[155,420]],
+  kingdom:[[428,478],[579,381],[705,455],[650,630],[533,674]],
+  seed: 7, density: 1, castle: true
+});
+</script></body></html>

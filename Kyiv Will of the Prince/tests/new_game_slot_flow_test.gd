@@ -99,7 +99,7 @@ func _run() -> void:
 		var card_container := cards.get_node("SlotCard%d" % slot) as VBoxContainer
 		var card := card_container.get_node("Slot%d" % slot) as Button
 		var card_delete_button := card_container.get_node("DeleteSlot%d" % slot) as Button
-		var occupied := save_manager.has_save(slot)
+		var occupied: bool = save_manager.has_save(slot)
 		if card.disabled != occupied or card_delete_button.disabled == occupied:
 			_finish_test(save_manager, test_slot, menu, null, 1,
 					"Occupied shields must have an active delete button")

@@ -1,0 +1,1536 @@
+@tool
+class_name GameHUD
+extends CanvasLayer
+## HUD без кнопок на старте: ресурсы, фаза, лента событий, пауза (Esc).
+## DEV: F3 — панель отладки, F1 — справка по горячим клавишам.
+
+const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
+const WarningLineScene = preload("res://scenes/ui/hud_warning_line.tscn")
+const EXPANDED_NOTIFICATION_DURATION := 5.0
+const WAVE_START_NOTIFICATION_DURATION := 5.0
+
+var game
+var status_label: Label
+var resource_label: Label
+var phase_label: Label
+var save_bar: HBoxContainer
+var pause_panel: PanelContainer
+var pixel_theme: Theme
+var warning_feed: VBoxContainer
+var warning_panel: PanelContainer
+var expanded_notification_panel: PanelContainer
+var expanded_notification_title: Label
+var expanded_notification_body: Label
+var expanded_notification_timer: Timer
+var debug_panel: PanelContainer
+var debug_label: Label
+var help_panel: PanelContainer
+var help_scroll: ScrollContainer
+var gold_value_label: Label
+var food_value_label: Label
+var population_value_label: Label
+var opk_value_label: Label
+var opk_stat: HBoxContainer
+var arrows_value_label: Label
+var armor_value_label: Label
+var weapons_value_label: Label
+var routes_button: Button
+var course_status_panel: PanelContainer
+var course_status_label: Label
+var phase_panel: PanelContainer
+var command_panel: PanelContainer
+var squad_panel: PanelContainer
+var game_time_label: Label
+var right_action_panel: PanelContainer
+var right_action_dock: VBoxContainer
+var help_button: Button
+var units_button: Button
+var speed_panel: PanelContainer
+var pause_button: Button
+var speed_buttons: Array[Button] = []
+var wave_status_panel: PanelContainer
+var wave_number_label: Label
+var wave_timer_label: Label
+var wave_start_alert: PanelContainer
+var wave_start_alert_label: Label
+var wave_alert_timer: Timer
+var wave_alert_tween: Tween
+var message_inbox_button: Button
+var message_center_panel: PanelContainer
+var message_list: VBoxContainer
+var message_detail_title: Label
+var message_detail_body: Label
+var saved_messages_panel: PanelContainer
+var saved_messages_list: VBoxContainer
+var unit_roster_panel: PanelContainer
+var unit_roster_list: VBoxContainer
+var unit_roster_total: Label
+var _warning_labels: Array[Button] = []
+var message_history: Array[Dictionary] = []
+var _next_message_id := 1
+var _selected_message_id := -1
+var _selected_squad_active := false
+var _modal_pause_snapshot_valid := false
+var _modal_previous_tree_paused := false
+var _modal_previous_game_paused := false
+var _modal_previous_pause_panel_visible := false
+var _deployment_visibility_snapshot: Dictionary = {}
+
+const UNIT_KIND_LABELS := {
+	"shield": "Пехота со щитом",
+	"archer": "Лучники",
+	"pikeman": "Копейщики",
+	"light_sword": "Мечники",
+	"crossbow": "Арбалетчики",
+	"light_cavalry": "Лёгкая конница",
+	"heavy_cavalry": "Тяжёлая конница",
+	"varangian": "Варяжские гридни",
+	"horse_archer": "Конные лучники",
+	"bogatyr": "Добрыня Никитич",
+	"enemy": "Вражеский отряд",
+	"enemy_infantry": "Вражеская пехота",
+	"enemy_heavy": "Тяжёлая вражеская пехота",
+	"enemy_archer": "Вражеские лучники",
+	"enemy_spear": "Вражеские копейщики",
+	"enemy_cav": "Вражеская конница",
+	"enemy_champion": "Вражеский чемпион",
+	"enemy_catapult": "Катапульта",
+	"enemy_trebuchet": "Требушет",
+	"enemy_general": "Вражеский генерал"
+}
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		_apply_editor_preview()
+
+
+func _apply_editor_preview() -> void:
+	pixel_theme = PixelThemeScript.create_theme()
+	var hud_root := get_node("HUDRoot") as Control
+	hud_root.theme = pixel_theme
+	for entry in [
+		["GoldStat", "icon/gold"], ["FoodStat", "icon/food"],
+		["PopulationStat", "icon/population"], ["ArrowsStat", "icon/arrows"],
+		["ArmorStat", "icon/helmet"], ["WeaponsStat", "icon/sword"]
+	]:
+		var icon := get_node("HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/%s/Icon" % entry[0]) as TextureRect
+		if icon.texture == null:
+			icon.texture = PixelThemeScript.frame_texture(&"icons", entry[1])
+	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
+	if phase_icon.texture == null:
+		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	var unit_icons := {
+		"ShieldButton": "militia", "ArcherButton": "archer",
+		"PikemanButton": "spearman", "LightSwordButton": "swordsman",
+		"CrossbowButton": "crossbowman", "LightCavalryButton": "light_cavalry",
+		"HeavyCavalryButton": "heavy_cavalry", "VarangianButton": "swordsman",
+		"HorseArcherButton": "light_cavalry", "BogatyrButton": "heavy_cavalry"
+	}
+	for button_name in unit_icons:
+		var button := get_node("HUDRoot/SquadPanel/UnitBar/" + button_name) as Button
+		if button.icon == null:
+			button.icon = PixelThemeScript.frame_texture(
+					&"icons", "portrait/%s" % unit_icons[button_name])
+	var command_frames := [
+		["HoldCommand", "defend"], ["AttackCommand", "attack"],
+		["RangeCommand", "defend"], ["TightCommand", "gather"],
+		["LineCommand", "scatter"], ["WallCommand", "defend"],
+		["DismountCommand", "scatter"], ["GateCommand", "defend"]
+	]
+	for entry in command_frames:
+		var button := get_node("HUDRoot/CommandPanel/CommandBar/%s/Button" % entry[0]) as TextureButton
+		var frame_prefix := "cmd/%s/rect/brown/" % entry[1]
+		if button.texture_normal == null:
+			button.texture_normal = PixelThemeScript.frame_texture(
+					&"game_buttons", frame_prefix + "normal")
+		if button.texture_hover == null:
+			button.texture_hover = PixelThemeScript.frame_texture(
+					&"game_buttons", frame_prefix + "hover")
+		if button.texture_pressed == null:
+			button.texture_pressed = PixelThemeScript.frame_texture(
+					&"game_buttons", frame_prefix + "pressed")
+		if button.texture_disabled == null:
+			button.texture_disabled = PixelThemeScript.frame_texture(
+					&"game_buttons", frame_prefix + "disabled")
+	var icon_buttons := {
+		"RoutesButton": "icon/map",
+		"HelpButton": "icon/help",
+		"UnitsButton": "icon/population",
+		"PoliticalCoursesButton": "icon/crown",
+		"DiplomacyButton": "icon/flag",
+		"CouncilButton": "icon/castle",
+		"SaveSlot1": "icon/save", "SaveSlot2": "icon/save", "SaveSlot3": "icon/save",
+		"LoadSlot1": "icon/load", "LoadSlot2": "icon/load", "LoadSlot3": "icon/load"
+	}
+	for button_path in icon_buttons:
+		var button: Button
+		if button_path in ["RoutesButton", "HelpButton", "UnitsButton", "CouncilButton",
+				"PoliticalCoursesButton", "DiplomacyButton"]:
+			button = get_node("HUDRoot/RightActionPanel/RightActionDock/" + button_path) as Button
+		elif button_path.begins_with("Save") or button_path.begins_with("Load"):
+			button = get_node("HUDRoot/SaveBar/" + button_path) as Button
+		if button.icon == null:
+			button.icon = PixelThemeScript.frame_texture(&"icons", icon_buttons[button_path])
+	for entry in [
+		["ContinueButton", "icon/play"], ["RoutesButton", "icon/trade"],
+		["SaveButton", "icon/save"], ["RestartButton", "icon/battle"]
+	]:
+		var button := get_node("HUDRoot/PausePanel/Layout/" + entry[0]) as Button
+		if button.icon == null:
+			button.icon = PixelThemeScript.frame_texture(&"icons", entry[1])
+
+
+func setup(game_node: Node, _commands) -> void:
+	game = game_node
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	pixel_theme = PixelThemeScript.create_theme()
+	_build()
+
+
+func set_initial_deployment_mode(enabled: bool) -> void:
+	if enabled:
+		_selected_squad_active = false
+		if _deployment_visibility_snapshot.is_empty():
+			_deployment_visibility_snapshot = {
+				"command_panel": command_panel.visible,
+				"squad_panel": squad_panel.visible,
+				"right_action_panel": right_action_panel.visible,
+				"save_bar": save_bar.visible,
+				"speed_panel": speed_panel.visible,
+			}
+		command_panel.hide()
+		squad_panel.hide()
+		right_action_panel.hide()
+		save_bar.hide()
+		speed_panel.hide()
+		for panel in [
+			pause_panel, warning_panel, expanded_notification_panel,
+			message_center_panel, saved_messages_panel, unit_roster_panel,
+			help_panel, debug_panel
+		]:
+			if panel != null:
+				panel.hide()
+		_hide_wave_start_notification()
+	else:
+		if not _deployment_visibility_snapshot.is_empty():
+			command_panel.visible = bool(_deployment_visibility_snapshot["command_panel"])
+			squad_panel.visible = bool(_deployment_visibility_snapshot["squad_panel"])
+			right_action_panel.visible = bool(
+					_deployment_visibility_snapshot["right_action_panel"])
+			save_bar.visible = bool(_deployment_visibility_snapshot["save_bar"])
+			speed_panel.visible = bool(_deployment_visibility_snapshot["speed_panel"])
+			_deployment_visibility_snapshot.clear()
+		_update_command_context()
+	_layout_overlays()
+
+
+func _build() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	hud_root.theme = pixel_theme
+	hud_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	resource_label = get_node("HUDRoot/MainMargin/MainLayout/ResourceSummary") as Label
+	_build_resource_panel(get_node("HUDRoot/MainMargin/MainLayout/ResourcePanel") as Container)
+	course_status_panel = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel") as PanelContainer
+	course_status_label = get_node("HUDRoot/MainMargin/MainLayout/CourseStatusPanel/CourseStatusLabel") as Label
+	course_status_panel.theme = pixel_theme
+	_apply_hud_panel_style(course_status_panel)
+	course_status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	phase_label = get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseLabel") as Label
+	phase_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	phase_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	phase_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	phase_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	phase_panel = get_node("HUDRoot/PhasePanel") as PanelContainer
+	phase_panel.theme = pixel_theme
+	_apply_hud_panel_style(phase_panel)
+	var phase_icon := get_node("HUDRoot/PhasePanel/PhaseLayout/PhaseRow/PhaseIcon") as TextureRect
+	if phase_icon.texture == null:
+		phase_icon.texture = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	game_time_label = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/GameTimeLabel") as Label
+	status_label = get_node("HUDRoot/MainMargin/MainLayout/StatusLabel") as Label
+
+	_build_unit_bar(get_node("HUDRoot/SquadPanel/UnitBar") as Container)
+	_build_command_bar()
+	_build_action_dock()
+	_build_routes_button()
+	_build_warning_feed()
+	_build_debug_panel()
+	_build_help_panel()
+	_build_save_panel()
+	_build_pause_panel()
+	_build_message_center()
+	_build_unit_roster()
+	_build_speed_controls()
+	_build_wave_display()
+	get_viewport().size_changed.connect(_layout_overlays)
+	_layout_overlays()
+
+
+func _build_resource_panel(parent: Container) -> void:
+	var panel := parent as PanelContainer
+	panel.theme = pixel_theme
+	_apply_hud_panel_style(panel)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	panel.custom_minimum_size.x = 150.0
+	gold_value_label = _configure_resource_stat(panel, "GoldStat", "icon/gold", "Золото")
+	food_value_label = _configure_resource_stat(panel, "FoodStat", "icon/food", "Еда")
+	population_value_label = _configure_resource_stat(
+			panel, "PopulationStat", "icon/population", "Жители")
+	opk_stat = panel.get_node("ResourceRow/OpkStat") as HBoxContainer
+	opk_value_label = opk_stat.get_node("Value") as Label
+	var opk_icon := opk_stat.get_node("Icon") as TextureRect
+	opk_icon.texture = CampaignAtlasScript.frame_texture(
+			"portraits", "portrait/vladimir")
+	opk_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	opk_icon.tooltip_text = "Владимир Святой"
+	opk_stat.tooltip_text = "ОПК — политическая сила, +0,1 в день"
+	opk_value_label.tooltip_text = opk_stat.tooltip_text
+	arrows_value_label = _configure_resource_stat(panel, "ArrowsStat", "icon/arrows", "Стрелы")
+	armor_value_label = _configure_resource_stat(panel, "ArmorStat", "icon/helmet", "Броня")
+	weapons_value_label = _configure_resource_stat(panel, "WeaponsStat", "icon/sword", "Оружие")
+
+
+func _configure_resource_stat(parent: Node, stat_name: String,
+		icon_name: String, label_text: String) -> Label:
+	var stat := parent.get_node("ResourceRow/" + stat_name)
+	stat.tooltip_text = label_text
+	var icon := stat.get_node("Icon") as TextureRect
+	if icon.texture == null:
+		icon.texture = PixelThemeScript.frame_texture(&"icons", icon_name)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.tooltip_text = label_text
+	return stat.get_node("Value") as Label
+
+
+func update_resource_display() -> void:
+	gold_value_label.text = str(int(game.resources["gold"]))
+	food_value_label.text = str(int(game.resources["food"]))
+	population_value_label.text = str(int(game.resources["population"]))
+	arrows_value_label.text = str(int(game.supply_stocks["arrows"]))
+	armor_value_label.text = str(int(game.supply_stocks["armor"]))
+	weapons_value_label.text = str(int(game.supply_stocks["weapons"]))
+
+
+func _build_wave_display() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	wave_status_panel = get_node("HUDRoot/WaveStatusPanel") as PanelContainer
+	wave_status_panel.theme = pixel_theme
+	_apply_hud_panel_style(wave_status_panel)
+	wave_number_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveNumberLabel") as Label
+	wave_timer_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveTimerLabel") as Label
+	wave_start_alert = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert") as PanelContainer
+	wave_start_alert_label = get_node(
+			"HUDRoot/WaveStatusPanel/WaveStatusLayout/WaveStartAlert/WaveStartAlertLabel") as Label
+
+	var alert_style := StyleBoxFlat.new()
+	alert_style.bg_color = Color(0.76, 0.025, 0.015, 1.0)
+	alert_style.border_color = Color(1.0, 0.42, 0.12, 1.0)
+	alert_style.set_border_width_all(3)
+	alert_style.set_content_margin_all(5.0)
+	wave_start_alert.add_theme_stylebox_override("panel", alert_style)
+	wave_start_alert.z_index = 20
+	wave_start_alert_label.add_theme_color_override("font_color", Color.WHITE)
+
+	wave_alert_timer = Timer.new()
+	wave_alert_timer.one_shot = true
+	wave_alert_timer.ignore_time_scale = true
+	wave_alert_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud_root.add_child(wave_alert_timer)
+	wave_alert_timer.timeout.connect(_hide_wave_start_notification)
+
+
+func update_wave_display(display_wave: int, seconds_to_wave: int,
+		show_countdown: bool) -> void:
+	wave_number_label.text = "ВОЛНА %d" % maxi(1, display_wave)
+	wave_timer_label.visible = show_countdown
+	if show_countdown:
+		wave_timer_label.text = "ДО ВОЛНЫ: %dс" % maxi(0, seconds_to_wave)
+
+
+func update_game_status(elapsed_seconds: float) -> void:
+	var total_seconds := maxi(0, floori(elapsed_seconds))
+	var hours := floori(float(total_seconds) / 3600.0)
+	var minutes := floori(float(total_seconds % 3600) / 60.0)
+	var seconds := total_seconds % 60
+	game_time_label.text = "ВРЕМЯ ИГРЫ: %02d:%02d:%02d" % [hours, minutes, seconds]
+
+
+func show_wave_start_notification(wave: int) -> void:
+	wave_start_alert_label.text = "НАЧАЛАСЬ ВОЛНА %d!" % wave
+	wave_start_alert.visible = true
+	wave_start_alert.modulate.a = 1.0
+	if wave_alert_tween != null and wave_alert_tween.is_running():
+		wave_alert_tween.kill()
+	wave_alert_tween = create_tween()
+	wave_alert_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	wave_alert_tween.set_loops(10)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 0.2, 0.25)
+	wave_alert_tween.tween_property(wave_start_alert, "modulate:a", 1.0, 0.25)
+	wave_alert_timer.start(WAVE_START_NOTIFICATION_DURATION)
+
+
+func _hide_wave_start_notification() -> void:
+	if wave_alert_tween != null and wave_alert_tween.is_running():
+		wave_alert_tween.kill()
+	wave_start_alert.visible = false
+	wave_start_alert.modulate.a = 1.0
+
+
+func update_course_display() -> void:
+	if course_status_label == null:
+		return
+	var campaign_enabled: bool = game.course_manager != null \
+			and game.course_manager.enabled
+	course_status_panel.visible = campaign_enabled
+	opk_stat.visible = campaign_enabled
+	var courses_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/PoliticalCoursesButton") as Button
+	var diplomacy_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/DiplomacyButton") as Button
+	courses_button.visible = campaign_enabled
+	diplomacy_button.visible = campaign_enabled
+	if not campaign_enabled:
+		return
+	var course: PoliticalCourseManager = game.course_manager
+	opk_value_label.text = course.get_opk_text()
+	course_status_label.text = "Дружина %d · Земля %d · Церковь %d" % [
+		int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
+		int(course.axes.get("c", 0))]
+
+
+func set_selected_squad_active(active: bool) -> void:
+	_selected_squad_active = active
+	_update_command_context()
+
+
+func update_gate_context() -> void:
+	if command_bar == null or not command_bar.has_node("GateCommand"):
+		return
+	var gate_item := command_bar.get_node("GateCommand")
+	var gate_label := gate_item.get_node("Label") as Label
+	var is_open := bool(game.get("gate_open"))
+	gate_label.text = "Закрыть" if is_open else "Открыть"
+	var gate_button := gate_item.get_node("Button") as TextureButton
+	gate_button.tooltip_text = "Открыть ворота" if not is_open else "Закрыть ворота"
+
+
+func _update_command_context() -> void:
+	if command_panel == null or not _deployment_visibility_snapshot.is_empty():
+		return
+	var gate_item := command_bar.get_node("GateCommand") as Control
+	for item in command_bar.get_children():
+		item.visible = _selected_squad_active or item == gate_item
+	command_panel.visible = true
+	update_gate_context()
+
+
+## ---------- Щиты отрядов: кнопки с живым количеством солдат ----------
+
+var unit_bar: HBoxContainer
+var unit_buttons: Dictionary = {}  # kind -> Button
+var council_button: Button
+const DEFENDER_KINDS := [
+	[&"shield", "Пехота со щитом"],
+	[&"archer", "Лучники"],
+	[&"pikeman", "Копейщики"],
+	[&"light_sword", "Мечники"],
+	[&"crossbow", "Арбалетчики"],
+	[&"light_cavalry", "Лёгкая конница"],
+	[&"heavy_cavalry", "Тяжёлая конница"],
+	[&"varangian", "Варяги"],
+	[&"horse_archer", "Конные лучники"],
+	[&"bogatyr", "Добрыня Никитич"],
+]
+
+
+func _build_unit_bar(parent: Container) -> void:
+	unit_bar = parent as HBoxContainer
+	unit_bar.add_theme_constant_override("separation", 6)
+	squad_panel = get_node("HUDRoot/SquadPanel") as PanelContainer
+	squad_panel.theme = pixel_theme
+	_apply_hud_panel_style(squad_panel)
+	var button_nodes := {
+		&"shield": "ShieldButton",
+		&"archer": "ArcherButton",
+		&"pikeman": "PikemanButton",
+		&"light_sword": "LightSwordButton",
+		&"crossbow": "CrossbowButton",
+		&"light_cavalry": "LightCavalryButton",
+		&"heavy_cavalry": "HeavyCavalryButton",
+		&"varangian": "VarangianButton",
+		&"horse_archer": "HorseArcherButton",
+		&"bogatyr": "BogatyrButton",
+	}
+	for entry in DEFENDER_KINDS:
+		var kind: StringName = entry[0]
+		var button := unit_bar.get_node(button_nodes[kind]) as Button
+		if button.icon == null:
+			button.icon = PixelThemeScript.frame_texture(&"icons",
+					"portrait/%s" % _portrait_for_kind(kind))
+		button.tooltip_text = "Клик — выделить всех: %s (двойной клик по юниту тоже работает)" % entry[1]
+		button.pressed.connect(_on_unit_shield_pressed.bind(kind))
+		unit_buttons[kind] = button
+	var counts_hint := unit_bar.get_node("CountsHint") as Label
+	counts_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	council_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/CouncilButton") as Button
+	if council_button.icon == null:
+		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
+	council_button.pressed.connect(func(): game.toggle_council())
+	council_button.visible = false
+	council_button.visibility_changed.connect(_layout_overlays)
+
+
+func _portrait_for_kind(kind: StringName) -> String:
+	match kind:
+		&"light_sword":
+			return "swordsman"
+		&"pikeman":
+			return "spearman"
+		&"crossbow":
+			return "crossbowman"
+		&"shield":
+			return "militia"
+		&"varangian":
+			return "swordsman"
+		&"horse_archer":
+			return "light_cavalry"
+		&"bogatyr":
+			return "heavy_cavalry"
+	return str(kind)
+
+
+func _on_unit_shield_pressed(kind: StringName) -> void:
+	game.unit_commands._select_all_of_kind(kind)
+
+
+## Живое количество солдат каждого типа (вызывается из game.update_ui).
+func update_unit_counts() -> void:
+	for entry in DEFENDER_KINDS:
+		var kind: StringName = entry[0]
+		var button: Button = unit_buttons.get(kind)
+		if button == null:
+			continue
+		var count: int = game._count_kind(kind)
+		button.visible = count > 0 and game.course_manager != null \
+				and game.course_manager.is_unit_unlocked(str(kind))
+		button.text = str(count)
+
+
+## ---------- Панель команд войск ----------
+
+var command_bar: HBoxContainer
+
+
+func _build_command_bar() -> void:
+	command_panel = get_node("HUDRoot/CommandPanel") as PanelContainer
+	command_panel.theme = pixel_theme
+	_apply_hud_panel_style(command_panel)
+	command_bar = get_node("HUDRoot/CommandPanel/CommandBar") as HBoxContainer
+	command_bar.theme = pixel_theme
+	command_bar.add_theme_constant_override("separation", 6)
+	var commands := [
+		["Позиция — удерживать строй", "Позиция", "defend",
+				func(): game.unit_commands.command_hold_position()],
+		["Атака — искать и уничтожать", "Атака", "attack",
+				func(): game.unit_commands.command_search_destroy()],
+		["Дистанция — держать рубеж", "Дистанция", "defend",
+				func(): game.unit_commands.command_stand_range()],
+		["Плотный строй", "Строй", "gather",
+				func(): game.unit_commands.command_form_tight()],
+		["Линия — растянуть отряд", "Линия", "scatter",
+				func(): game.unit_commands.command_spread_line()],
+		["На стены — занять башни", "На стены", "defend",
+				func(): game.unit_commands.command_garrison_walls()],
+		["Сойти со стен", "Сойти", "scatter",
+				func(): game.unit_commands.command_dismount_walls()],
+		["Ворота — открыть или закрыть", "Ворота", "defend",
+				func():
+					game.unit_commands.command_toggle_gate()
+					update_gate_context()],
+	]
+	var command_nodes := [
+		"HoldCommand", "AttackCommand", "RangeCommand", "TightCommand",
+		"LineCommand", "WallCommand", "DismountCommand", "GateCommand"
+	]
+	for index in commands.size():
+		var command: Array = commands[index]
+		var item := command_bar.get_node(command_nodes[index]) as VBoxContainer
+		var button := item.get_node("Button") as TextureButton
+		var sprite_prefix := "cmd/%s/rect/brown/" % command[2]
+		if button.texture_normal == null:
+			button.texture_normal = PixelThemeScript.frame_texture(&"game_buttons",
+					sprite_prefix + "normal")
+		if button.texture_hover == null:
+			button.texture_hover = PixelThemeScript.frame_texture(&"game_buttons",
+					sprite_prefix + "hover")
+		if button.texture_pressed == null:
+			button.texture_pressed = PixelThemeScript.frame_texture(&"game_buttons",
+					sprite_prefix + "pressed")
+		if button.texture_disabled == null:
+			button.texture_disabled = PixelThemeScript.frame_texture(&"game_buttons",
+					sprite_prefix + "disabled")
+		button.tooltip_text = "%s\nРаботает с выделенными отрядами" % command[0]
+		button.pressed.connect(command[3])
+		var label := item.get_node("Label") as Label
+		label.text = command[1]
+	command_panel.visible = false
+	_update_command_context()
+
+
+func _build_routes_button() -> void:
+	routes_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/RoutesButton") as Button
+	routes_button.theme = pixel_theme
+	if routes_button.icon == null:
+		routes_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/map")
+	routes_button.custom_minimum_size = Vector2(184.0, 48.0)
+	routes_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	routes_button.text = "КАРТА ПОСТАВОК"
+	routes_button.tooltip_text = "Карта поставок между городами (M)"
+	routes_button.pressed.connect(game.toggle_supply_routes)
+
+
+func _build_action_dock() -> void:
+	right_action_panel = get_node("HUDRoot/RightActionPanel") as PanelContainer
+	right_action_panel.theme = pixel_theme
+	_apply_hud_panel_style(right_action_panel)
+	right_action_dock = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock") as VBoxContainer
+	help_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/HelpButton") as Button
+	help_button.theme = pixel_theme
+	if help_button.icon == null:
+		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
+	help_button.custom_minimum_size = Vector2(184.0, 40.0)
+	help_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_button.text = "СОВЕТЫ И УПРАВЛЕНИЕ"
+	help_button.tooltip_text = "Открыть справку по игре (F1)"
+	help_button.pressed.connect(toggle_help)
+
+	units_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/UnitsButton") as Button
+	units_button.theme = pixel_theme
+	if units_button.icon == null:
+		units_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/population")
+	units_button.custom_minimum_size = Vector2(184.0, 40.0)
+	units_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	units_button.tooltip_text = "Показать все типы юнитов на карте"
+	units_button.pressed.connect(open_unit_roster)
+	var courses_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/PoliticalCoursesButton") as Button
+	courses_button.theme = pixel_theme
+	courses_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/crown")
+	courses_button.custom_minimum_size = Vector2(184.0, 40.0)
+	courses_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	courses_button.pressed.connect(game.open_political_courses)
+	var diplomacy_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/DiplomacyButton") as Button
+	diplomacy_button.theme = pixel_theme
+	diplomacy_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/flag")
+	diplomacy_button.custom_minimum_size = Vector2(184.0, 40.0)
+	diplomacy_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diplomacy_button.pressed.connect(game.open_diplomacy)
+
+
+func _build_warning_feed() -> void:
+	warning_panel = get_node("HUDRoot/WarningPanel") as PanelContainer
+	warning_panel.theme = pixel_theme
+	warning_panel.add_theme_stylebox_override("panel",
+			_notification_style(Color(0.06, 0.2, 0.42, 0.54),
+					Color(0.34, 0.66, 1.0, 0.72)))
+	warning_feed = get_node("HUDRoot/WarningPanel/WarningFeed") as VBoxContainer
+	warning_feed.add_theme_constant_override("separation", 3)
+	warning_feed.mouse_filter = Control.MOUSE_FILTER_PASS
+	_build_expanded_notification()
+
+
+func _build_expanded_notification() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	expanded_notification_panel = PanelContainer.new()
+	expanded_notification_panel.name = "ExpandedNotificationPanel"
+	expanded_notification_panel.visible = false
+	expanded_notification_panel.z_index = 25
+	expanded_notification_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	expanded_notification_panel.theme = pixel_theme
+	expanded_notification_panel.custom_minimum_size = Vector2(310.0, 150.0)
+	expanded_notification_panel.add_theme_stylebox_override("panel",
+			_notification_style(Color(0.08, 0.26, 0.52, 0.82),
+					Color(0.34, 0.66, 1.0, 0.92)))
+	hud_root.add_child(expanded_notification_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	expanded_notification_panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	margin.add_child(layout)
+	expanded_notification_title = Label.new()
+	expanded_notification_title.add_theme_font_size_override("font_size", 14)
+	layout.add_child(expanded_notification_title)
+	var body_scroll := ScrollContainer.new()
+	body_scroll.custom_minimum_size.y = 96.0
+	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(body_scroll)
+	expanded_notification_body = Label.new()
+	expanded_notification_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	expanded_notification_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_scroll.add_child(expanded_notification_body)
+	expanded_notification_title.add_theme_color_override("font_color",
+			Color(0.9, 0.96, 1.0, 1.0))
+	expanded_notification_body.add_theme_color_override("font_color",
+			Color(0.9, 0.96, 1.0, 1.0))
+
+	expanded_notification_timer = Timer.new()
+	expanded_notification_timer.name = "ExpandedNotificationTimer"
+	expanded_notification_timer.one_shot = true
+	expanded_notification_timer.wait_time = EXPANDED_NOTIFICATION_DURATION
+	expanded_notification_timer.ignore_time_scale = true
+	expanded_notification_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	expanded_notification_timer.timeout.connect(_hide_expanded_notification)
+	hud_root.add_child(expanded_notification_timer)
+
+
+func _notification_style(background: Color, border: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = background
+	style.border_color = border
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(5.0)
+	return style
+
+
+func _apply_hud_panel_style(panel: PanelContainer) -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.07, 0.095, 0.98)
+	style.border_color = Color(0.86, 0.68, 0.32, 1.0)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(3)
+	style.set_content_margin_all(7.0)
+	panel.add_theme_stylebox_override("panel", style)
+
+
+func add_warning(text: String) -> void:
+	if warning_feed == null:
+		return
+	var message_id := _next_message_id
+	_next_message_id += 1
+	message_history.append({
+		"id": message_id,
+		"text": text,
+		"archived": false,
+		"read": false
+	})
+	var history_trimmed := false
+	while message_history.size() > 100:
+		message_history.pop_front()
+		history_trimmed = true
+	if history_trimmed:
+		_update_message_inbox()
+		_refresh_saved_messages()
+		if message_center_panel != null and message_center_panel.visible:
+			_refresh_message_list()
+
+	warning_panel.visible = true
+	var toast := Button.new()
+	toast.theme = pixel_theme
+	toast.set_meta("message_id", message_id)
+	toast.custom_minimum_size = Vector2(0.0, 34.0)
+	toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toast.add_theme_stylebox_override("normal",
+			_notification_style(Color(0.08, 0.26, 0.52, 0.78),
+					Color(0.34, 0.66, 1.0, 0.88)))
+	toast.add_theme_stylebox_override("hover",
+			_notification_style(Color(0.11, 0.34, 0.64, 0.88),
+					Color(0.48, 0.74, 1.0, 1.0)))
+	toast.add_theme_stylebox_override("pressed",
+			_notification_style(Color(0.06, 0.20, 0.42, 0.94),
+					Color(0.34, 0.66, 1.0, 1.0)))
+	toast.tooltip_text = text
+	toast.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	toast.pressed.connect(_open_message_from_toast.bind(toast, message_id))
+	var label := WarningLineScene.instantiate() as Label
+	label.text = _notification_summary(text)
+	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0, 1.0))
+	label.modulate = Color.WHITE
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.clip_text = true
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.add_child(label)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.offset_left = 10.0
+	label.offset_top = 3.0
+	label.offset_right = -10.0
+	label.offset_bottom = -3.0
+	warning_feed.add_child(toast)
+	_warning_labels.append(toast)
+
+	var fade_timer := get_tree().create_timer(7.0, true, false, true)
+	fade_timer.timeout.connect(_expire_notification.bind(toast, message_id))
+	while _warning_labels.size() > 4:
+		_remove_notification(_warning_labels[0], int(_warning_labels[0].get_meta("message_id", -1)))
+	_layout_overlays()
+
+
+func _expire_notification(toast: Button, message_id: int) -> void:
+	if not is_instance_valid(toast):
+		return
+	if toast.is_hovered():
+		var retry_timer := get_tree().create_timer(1.0, true, false, true)
+		retry_timer.timeout.connect(_expire_notification.bind(toast, message_id))
+		return
+	var tween := create_tween()
+	tween.tween_property(toast, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(_remove_notification.bind(toast, message_id))
+
+
+func _remove_notification(toast: Button, message_id: int) -> void:
+	if is_instance_valid(toast):
+		_warning_labels.erase(toast)
+		toast.queue_free()
+	_archive_message(message_id)
+	if is_instance_valid(warning_panel):
+		warning_panel.visible = not _warning_labels.is_empty()
+
+
+func _open_message_from_toast(toast: Button, message_id: int) -> void:
+	_remove_notification(toast, message_id)
+	var index := _message_index(message_id)
+	if index < 0:
+		return
+	message_history[index]["read"] = true
+	_archive_message(message_id)
+	expanded_notification_title.text = "СООБЩЕНИЕ №%d" % message_id
+	expanded_notification_body.text = str(message_history[index]["text"])
+	expanded_notification_panel.visible = true
+	expanded_notification_timer.start(EXPANDED_NOTIFICATION_DURATION)
+	_layout_overlays()
+
+
+func _notification_summary(text: String) -> String:
+	var summary := text.strip_edges().replace("\n", " ")
+	if summary.length() > 42:
+		summary = summary.left(42) + "…"
+	return summary
+
+
+func _hide_expanded_notification() -> void:
+	if expanded_notification_panel != null:
+		expanded_notification_panel.visible = false
+	if expanded_notification_timer != null and not expanded_notification_timer.is_stopped():
+		expanded_notification_timer.stop()
+
+
+func _archive_message(message_id: int) -> void:
+	var index := _message_index(message_id)
+	if index < 0:
+		return
+	message_history[index]["archived"] = true
+	_update_message_inbox()
+	_refresh_saved_messages()
+	if message_center_panel != null and message_center_panel.visible:
+		_refresh_message_list()
+
+
+func _message_index(message_id: int) -> int:
+	for index in range(message_history.size()):
+		if int(message_history[index].get("id", -1)) == message_id:
+			return index
+	return -1
+
+
+func _update_message_inbox() -> void:
+	if message_inbox_button == null:
+		return
+	var archived_count := 0
+	var unread_count := 0
+	for message in message_history:
+		if not bool(message.get("archived", false)):
+			continue
+		archived_count += 1
+		if not bool(message.get("read", false)):
+			unread_count += 1
+	message_inbox_button.visible = true
+	message_inbox_button.text = "СООБЩЕНИЯ · %d" % archived_count if archived_count > 0 \
+			else "СООБЩЕНИЯ"
+	message_inbox_button.tooltip_text = \
+			"Сохранённых сообщений: %d · непрочитанных: %d" % [archived_count, unread_count]
+
+
+func _build_message_center() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	message_inbox_button = get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/MessageInboxButton") as Button
+	message_inbox_button.theme = pixel_theme
+	message_inbox_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
+	_build_saved_messages_panel(hud_root)
+	_update_message_inbox()
+	message_center_panel = PanelContainer.new()
+	message_center_panel.name = "MessageCenterPanel"
+	message_center_panel.visible = false
+	message_center_panel.z_index = 30
+	message_center_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	message_center_panel.theme = pixel_theme
+	_apply_hud_panel_style(message_center_panel)
+	hud_root.add_child(message_center_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	message_center_panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	margin.add_child(layout)
+
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "ЦЕНТР СООБЩЕНИЙ"
+	title.add_theme_font_size_override("font_size", 20)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_button := Button.new()
+	close_button.name = "MessageCenterCloseButton"
+	close_button.text = "×"
+	close_button.custom_minimum_size = Vector2(38.0, 38.0)
+	close_button.tooltip_text = "Закрыть центр сообщений"
+	close_button.pressed.connect(_close_message_center)
+	header.add_child(close_button)
+
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 10)
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(content)
+	var list_scroll := ScrollContainer.new()
+	list_scroll.custom_minimum_size = Vector2(270.0, 320.0)
+	list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(list_scroll)
+	message_list = VBoxContainer.new()
+	message_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	message_list.add_theme_constant_override("separation", 5)
+	list_scroll.add_child(message_list)
+
+	var detail_panel := PanelContainer.new()
+	detail_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_apply_hud_panel_style(detail_panel)
+	content.add_child(detail_panel)
+	var detail_layout := VBoxContainer.new()
+	detail_layout.add_theme_constant_override("separation", 6)
+	detail_panel.add_child(detail_layout)
+	message_detail_title = Label.new()
+	message_detail_title.add_theme_font_size_override("font_size", 16)
+	message_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail_layout.add_child(message_detail_title)
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail_layout.add_child(detail_scroll)
+	message_detail_body = Label.new()
+	message_detail_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message_detail_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.add_child(message_detail_body)
+
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	layout.add_child(footer)
+	var continue_button := Button.new()
+	continue_button.text = "ПРОДОЛЖИТЬ ИГРУ"
+	continue_button.pressed.connect(_close_message_center)
+	footer.add_child(continue_button)
+
+
+func _build_saved_messages_panel(hud_root: Control) -> void:
+	saved_messages_panel = PanelContainer.new()
+	saved_messages_panel.name = "SavedMessagesPanel"
+	saved_messages_panel.visible = false
+	saved_messages_panel.z_index = 28
+	saved_messages_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	saved_messages_panel.theme = pixel_theme
+	_apply_hud_panel_style(saved_messages_panel)
+	hud_root.add_child(saved_messages_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	saved_messages_panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 6)
+	margin.add_child(layout)
+
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "СОХРАНЁННЫЕ СООБЩЕНИЯ"
+	title.add_theme_font_size_override("font_size", 15)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_button := Button.new()
+	close_button.name = "SavedMessagesCloseButton"
+	close_button.text = "×"
+	close_button.custom_minimum_size = Vector2(34.0, 34.0)
+	close_button.tooltip_text = "Закрыть список сообщений"
+	close_button.pressed.connect(_close_saved_messages_panel)
+	header.add_child(close_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0.0, 250.0)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	saved_messages_list = VBoxContainer.new()
+	saved_messages_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saved_messages_list.add_theme_constant_override("separation", 3)
+	scroll.add_child(saved_messages_list)
+	_refresh_saved_messages()
+
+
+func _toggle_saved_messages_panel() -> void:
+	saved_messages_panel.visible = not saved_messages_panel.visible
+	if saved_messages_panel.visible:
+		_refresh_saved_messages()
+	_layout_overlays()
+
+
+func _close_saved_messages_panel() -> void:
+	saved_messages_panel.visible = false
+
+
+func open_message_center(message_id: int = -1) -> void:
+	if unit_roster_panel != null:
+		unit_roster_panel.visible = false
+	if saved_messages_panel != null:
+		saved_messages_panel.visible = false
+	_hide_expanded_notification()
+	_pause_for_modal()
+	message_center_panel.visible = true
+	if message_id >= 0:
+		_archive_message(message_id)
+		_select_message(message_id)
+	else:
+		_refresh_message_list()
+		if _selected_message_id >= 0:
+			_select_message(_selected_message_id)
+	_layout_overlays()
+
+
+func _refresh_message_list() -> void:
+	if message_list == null:
+		return
+	for child in message_list.get_children():
+		child.queue_free()
+	var visible_count := 0
+	for index in range(message_history.size() - 1, -1, -1):
+		var message: Dictionary = message_history[index]
+		if not bool(message.get("archived", false)):
+			continue
+		visible_count += 1
+		var message_id := int(message["id"])
+		var full_text := str(message["text"])
+		var summary := full_text.left(52)
+		if full_text.length() > 52:
+			summary += "…"
+		var item := Button.new()
+		item.custom_minimum_size = Vector2(0.0, 54.0)
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item.text = "%s Сообщение %d\n%s" % [
+			"●" if not bool(message.get("read", false)) else " ",
+			message_id, summary]
+		item.tooltip_text = full_text
+		item.pressed.connect(_select_message.bind(message_id))
+		message_list.add_child(item)
+	if visible_count == 0:
+		var empty_label := Label.new()
+		empty_label.text = "Сообщений пока нет."
+		message_list.add_child(empty_label)
+
+
+func _refresh_saved_messages() -> void:
+	if saved_messages_list == null:
+		return
+	for child in saved_messages_list.get_children():
+		child.queue_free()
+
+	var saved_count := 0
+	for index in range(message_history.size() - 1, -1, -1):
+		var message: Dictionary = message_history[index]
+		if not bool(message.get("archived", false)):
+			continue
+		saved_count += 1
+		var message_id := int(message["id"])
+		var full_text := str(message["text"])
+		var summary := full_text.left(36)
+		if full_text.length() > 36:
+			summary += "…"
+		var item := Button.new()
+		item.theme = pixel_theme
+		item.custom_minimum_size = Vector2(0.0, 30.0)
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		item.text = "%s%s" % [
+			"● " if not bool(message.get("read", false)) else "",
+			summary]
+		item.tooltip_text = full_text
+		item.pressed.connect(open_message_center.bind(message_id))
+		saved_messages_list.add_child(item)
+	if saved_count == 0:
+		var empty_label := Label.new()
+		empty_label.text = "Нет сохранённых сообщений."
+		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		saved_messages_list.add_child(empty_label)
+
+
+func _select_message(message_id: int) -> void:
+	var index := _message_index(message_id)
+	if index < 0:
+		return
+	_archive_message(message_id)
+	message_history[index]["read"] = true
+	_selected_message_id = message_id
+	message_detail_title.text = "СООБЩЕНИЕ №%d" % message_id
+	message_detail_body.text = str(message_history[index]["text"])
+	_update_message_inbox()
+	_refresh_message_list()
+	_refresh_saved_messages()
+
+
+func _close_message_center() -> void:
+	if message_center_panel != null:
+		message_center_panel.visible = false
+	_restore_pause_after_modal()
+
+
+func _build_unit_roster() -> void:
+	var hud_root := get_node("HUDRoot") as Control
+	unit_roster_panel = PanelContainer.new()
+	unit_roster_panel.name = "UnitRosterPanel"
+	unit_roster_panel.visible = false
+	unit_roster_panel.z_index = 30
+	unit_roster_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	unit_roster_panel.theme = pixel_theme
+	_apply_hud_panel_style(unit_roster_panel)
+	hud_root.add_child(unit_roster_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	unit_roster_panel.add_child(margin)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	margin.add_child(layout)
+	var header := HBoxContainer.new()
+	layout.add_child(header)
+	var title := Label.new()
+	title.text = "ЮНИТЫ НА КАРТЕ"
+	title.add_theme_font_size_override("font_size", 20)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_button := Button.new()
+	close_button.text = "ЗАКРЫТЬ"
+	close_button.pressed.connect(_close_unit_roster)
+	header.add_child(close_button)
+	unit_roster_total = Label.new()
+	layout.add_child(unit_roster_total)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout.add_child(scroll)
+	unit_roster_list = VBoxContainer.new()
+	unit_roster_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	unit_roster_list.add_theme_constant_override("separation", 5)
+	scroll.add_child(unit_roster_list)
+
+
+func open_unit_roster() -> void:
+	if message_center_panel != null:
+		message_center_panel.visible = false
+	if saved_messages_panel != null:
+		saved_messages_panel.visible = false
+	_pause_for_modal()
+	unit_roster_panel.visible = true
+	_refresh_unit_roster()
+	_layout_overlays()
+
+
+func _refresh_unit_roster() -> void:
+	if unit_roster_list == null:
+		return
+	for child in unit_roster_list.get_children():
+		child.queue_free()
+	var counts: Dictionary = {}
+	var total := 0
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if not is_instance_valid(unit):
+			continue
+		if float(unit.get("v2_dying")) >= 0.0:
+			continue
+		var kind := str(unit.get("unit_kind"))
+		var faction := str(unit.get("faction"))
+		var entry: Dictionary = counts.get(kind, {"defender": 0, "enemy": 0})
+		if faction == "defender":
+			entry["defender"] = int(entry["defender"]) + 1
+		elif faction == "enemy":
+			entry["enemy"] = int(entry["enemy"]) + 1
+		else:
+			continue
+		counts[kind] = entry
+		total += 1
+	unit_roster_total.text = "Всего на карте: %d" % total
+	var kinds: Array[String] = []
+	for kind in counts.keys():
+		kinds.append(str(kind))
+	kinds.sort()
+	if kinds.is_empty():
+		var empty_label := Label.new()
+		empty_label.text = "На карте пока нет боевых юнитов."
+		unit_roster_list.add_child(empty_label)
+		return
+	for kind in kinds:
+		var row := HBoxContainer.new()
+		var name_label := Label.new()
+		name_label.text = str(UNIT_KIND_LABELS.get(kind, kind.replace("_", " ").capitalize()))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		var counts_label := Label.new()
+		var entry: Dictionary = counts[kind]
+		counts_label.text = "Свои %d  ·  Враги %d" % [
+			int(entry["defender"]), int(entry["enemy"])]
+		row.add_child(counts_label)
+		unit_roster_list.add_child(row)
+
+
+func _close_unit_roster() -> void:
+	if unit_roster_panel != null:
+		unit_roster_panel.visible = false
+	_restore_pause_after_modal()
+
+
+func _build_speed_controls() -> void:
+	speed_panel = get_node("HUDRoot/SpeedPanel") as PanelContainer
+	speed_panel.theme = pixel_theme
+	_apply_hud_panel_style(speed_panel)
+	for entry in [
+		["Speed1Button", 1.0],
+		["Speed2Button", 2.0],
+		["Speed3Button", 3.0]
+	]:
+		var button := get_node(
+				"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/" + str(entry[0])) as Button
+		button.theme = pixel_theme
+		button.pressed.connect(_set_game_speed.bind(float(entry[1])))
+		speed_buttons.append(button)
+	pause_button = get_node(
+			"HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
+	pause_button.theme = pixel_theme
+	pause_button.text = ""
+	pause_button.icon = _create_pause_icon()
+	pause_button.custom_minimum_size = Vector2(42.0, 34.0)
+	pause_button.pressed.connect(_toggle_game_pause)
+	update_pause_button()
+	update_speed_buttons()
+
+
+func _create_pause_icon() -> Texture2D:
+	var image := Image.create(12, 18, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.0, 0.0, 0.0, 0.0))
+	for y in range(2, 16):
+		for x in range(3, 9):
+			if x < 5 or x >= 7:
+				image.set_pixel(x, y, Color.BLACK)
+	return ImageTexture.create_from_image(image)
+
+
+func _set_game_speed(speed: float) -> void:
+	Engine.time_scale = speed
+	update_speed_buttons()
+
+
+func update_speed_buttons() -> void:
+	for index in range(speed_buttons.size()):
+		speed_buttons[index].button_pressed = is_equal_approx(
+				Engine.time_scale, float(index + 1))
+
+
+func _toggle_game_pause() -> void:
+	var tree_is_paused := get_tree().paused
+	if bool(game.get("paused")) != tree_is_paused:
+		game.set("paused", tree_is_paused)
+	game.toggle_pause()
+	update_pause_button()
+
+
+func update_pause_button() -> void:
+	if pause_button != null:
+		pause_button.button_pressed = get_tree().paused
+
+
+func _pause_for_modal() -> void:
+	if not _modal_pause_snapshot_valid:
+		_modal_previous_tree_paused = get_tree().paused
+		_modal_previous_game_paused = bool(game.get("paused"))
+		_modal_previous_pause_panel_visible = pause_panel.visible
+		_modal_pause_snapshot_valid = true
+	game.set("paused", true)
+	get_tree().paused = true
+	pause_panel.visible = false
+	update_pause_button()
+
+
+func _restore_pause_after_modal() -> void:
+	if (message_center_panel != null and message_center_panel.visible) \
+			or (unit_roster_panel != null and unit_roster_panel.visible) \
+			or not _modal_pause_snapshot_valid:
+		return
+	game.set("paused", _modal_previous_game_paused)
+	get_tree().paused = _modal_previous_tree_paused
+	pause_panel.visible = _modal_previous_pause_panel_visible
+	_modal_pause_snapshot_valid = false
+	update_pause_button()
+
+
+func _build_debug_panel() -> void:
+	debug_panel = get_node("HUDRoot/DebugPanel") as PanelContainer
+	debug_panel.theme = pixel_theme
+	_apply_hud_panel_style(debug_panel)
+	debug_panel.custom_minimum_size = Vector2(340, 10)
+	debug_label = get_node("HUDRoot/DebugPanel/Layout/DebugLabel") as Label
+
+
+func set_debug_visible(value: bool) -> void:
+	if debug_panel != null:
+		debug_panel.visible = value
+
+
+func update_debug(text: String) -> void:
+	if debug_label != null:
+		debug_label.text = text
+
+
+func _build_help_panel() -> void:
+	help_panel = get_node("HUDRoot/HelpPanel") as PanelContainer
+	help_panel.theme = pixel_theme
+	_apply_hud_panel_style(help_panel)
+	help_scroll = get_node("HUDRoot/HelpPanel/Layout/HelpScroll") as ScrollContainer
+	help_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	help_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var help_content := get_node("HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent") as VBoxContainer
+	help_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	help_content.add_theme_constant_override("separation", 2)
+
+
+func _layout_overlays() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var main_margin := get_node("HUDRoot/MainMargin") as MarginContainer
+	var main_layout := get_node("HUDRoot/MainMargin/MainLayout") as VBoxContainer
+	var resource_panel := get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
+	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	main_margin.position = Vector2(12.0, 12.0)
+	var left_width := minf(420.0, maxf(240.0, viewport_size.x - 224.0))
+	main_margin.size = Vector2(left_width,
+			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
+	var resource_width := resource_panel.custom_minimum_size.x
+	var wave_left := main_margin.position.x + 12.0
+	var wave_top := main_margin.position.y + 12.0 \
+			+ resource_panel.get_combined_minimum_size().y + 8.0
+	if wave_status_panel != null:
+		wave_status_panel.anchor_left = 0.0
+		wave_status_panel.anchor_top = 0.0
+		wave_status_panel.anchor_right = 0.0
+		wave_status_panel.anchor_bottom = 0.0
+		wave_status_panel.offset_left = wave_left
+		wave_status_panel.offset_top = wave_top
+		wave_status_panel.offset_right = wave_left + resource_width
+		wave_status_panel.offset_bottom = wave_top + 76.0
+	if phase_panel != null:
+		var phase_top := wave_top + 82.0
+		phase_panel.anchor_left = 0.0
+		phase_panel.anchor_top = 0.0
+		phase_panel.anchor_right = 0.0
+		phase_panel.anchor_bottom = 0.0
+		phase_panel.offset_left = wave_left
+		phase_panel.offset_top = phase_top
+		phase_panel.offset_right = wave_left + resource_width
+		phase_panel.offset_bottom = phase_top + 68.0
+	if squad_panel != null:
+		squad_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var squad_size := squad_panel.get_combined_minimum_size()
+		squad_panel.size = squad_size
+		squad_panel.position = Vector2(
+				maxf(8.0, (viewport_size.x - squad_size.x) * 0.5),
+				maxf(8.0, viewport_size.y - squad_size.y - 10.0))
+	if command_panel != null:
+		command_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		var command_size := command_panel.get_combined_minimum_size()
+		command_panel.size = command_size
+		var command_bottom := squad_panel.position.y - 10.0 if squad_panel != null \
+				else viewport_size.y - 78.0
+		command_panel.position = Vector2(
+				maxf(8.0, (viewport_size.x - command_size.x) * 0.5),
+				maxf(8.0, command_bottom - command_size.y))
+	if right_action_panel != null and right_action_dock != null:
+		right_action_dock.custom_minimum_size.x = minf(184.0,
+				maxf(152.0, viewport_size.x - 24.0))
+		right_action_panel.size = right_action_panel.get_combined_minimum_size()
+		right_action_panel.position = Vector2(
+				maxf(12.0, viewport_size.x - right_action_panel.size.x - 12.0),
+				maxf(12.0, viewport_size.y - right_action_panel.size.y - 12.0))
+	if speed_panel != null:
+		var speed_size := speed_panel.get_combined_minimum_size()
+		speed_size.x = minf(speed_size.x, viewport_size.x - 24.0)
+		var speed_right := viewport_size.x - 12.0
+		var speed_bottom := right_action_panel.position.y - 10.0 \
+				if right_action_panel != null else viewport_size.y - 12.0
+		var speed_top := maxf(12.0, speed_bottom - speed_size.y)
+		speed_panel.anchor_left = 0.0
+		speed_panel.anchor_top = 0.0
+		speed_panel.anchor_right = 0.0
+		speed_panel.anchor_bottom = 0.0
+		speed_panel.offset_left = speed_right - speed_size.x
+		speed_panel.offset_top = speed_top
+		speed_panel.offset_right = speed_right
+		speed_panel.offset_bottom = speed_top + speed_size.y
+	if message_inbox_button != null:
+		message_inbox_button.custom_minimum_size = Vector2(184.0, 40.0)
+	if saved_messages_panel != null:
+		var drawer_size := Vector2(
+				minf(340.0, maxf(260.0, viewport_size.x - 24.0)),
+				minf(420.0, maxf(280.0, viewport_size.y - 24.0)))
+		saved_messages_panel.custom_minimum_size = drawer_size
+		saved_messages_panel.size = drawer_size
+		saved_messages_panel.position = Vector2(
+				maxf(12.0, viewport_size.x - drawer_size.x - 12.0), 12.0)
+	if help_panel != null:
+		var help_size := Vector2(
+				minf(700.0, maxf(320.0, viewport_size.x - 32.0)),
+				minf(460.0, maxf(260.0, viewport_size.y - 64.0)))
+		help_panel.custom_minimum_size = help_size
+		help_panel.size = help_size
+		help_panel.position = Vector2((viewport_size.x - help_size.x) * 0.5, 32.0)
+		help_scroll.custom_minimum_size.y = maxf(180.0, help_size.y - 48.0)
+	if warning_panel != null:
+		var warning_width := minf(318.0, maxf(250.0, viewport_size.x * 0.34))
+		warning_panel.custom_minimum_size.x = warning_width
+		warning_feed.custom_minimum_size.x = warning_width - 24.0
+		for child in warning_feed.get_children():
+			if child is Button:
+				child.custom_minimum_size.x = warning_width - 24.0
+				if child.get_child_count() > 0 and child.get_child(0) is Label:
+					(child.get_child(0) as Label).custom_minimum_size.x = \
+							warning_width - 44.0
+		warning_panel.size = warning_panel.get_combined_minimum_size()
+		var warning_anchor_y := speed_panel.position.y \
+				if speed_panel != null else viewport_size.y - 184.0
+		var right_edge := speed_panel.get_global_rect().end.x \
+				if speed_panel != null else viewport_size.x - 12.0
+		warning_panel.position = Vector2(
+				right_edge - warning_width,
+				maxf(12.0, warning_anchor_y - warning_panel.size.y - 8.0))
+	if expanded_notification_panel != null:
+		var popup_size := expanded_notification_panel.get_combined_minimum_size()
+		expanded_notification_panel.size = popup_size
+		var popup_right := right_action_panel.get_global_rect().position.x - 8.0 \
+				if right_action_panel != null else viewport_size.x - 12.0
+		expanded_notification_panel.position = Vector2(
+				maxf(12.0, popup_right - popup_size.x),
+				maxf(12.0, (viewport_size.y - popup_size.y) * 0.5))
+	if pause_panel != null:
+		var pause_size := Vector2(
+				minf(380.0, maxf(240.0, viewport_size.x - 32.0)),
+				minf(320.0, maxf(220.0, viewport_size.y - 32.0)))
+		pause_panel.custom_minimum_size = pause_size
+		pause_panel.size = pause_size
+		pause_panel.position = (viewport_size - pause_size) * 0.5
+	if message_center_panel != null:
+		var message_size := Vector2(
+				minf(900.0, maxf(320.0, viewport_size.x - 32.0)),
+				minf(560.0, maxf(280.0, viewport_size.y - 40.0)))
+		message_center_panel.custom_minimum_size = message_size
+		message_center_panel.size = message_size
+		message_center_panel.position = (viewport_size - message_size) * 0.5
+	if unit_roster_panel != null:
+		var roster_size := Vector2(
+				minf(560.0, maxf(320.0, viewport_size.x - 32.0)),
+				minf(560.0, maxf(280.0, viewport_size.y - 40.0)))
+		unit_roster_panel.custom_minimum_size = roster_size
+		unit_roster_panel.size = roster_size
+		unit_roster_panel.position = (viewport_size - roster_size) * 0.5
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo \
+			or not event.is_action_pressed("game_cancel"):
+		return
+	if message_center_panel != null and message_center_panel.visible:
+		_close_message_center()
+	elif unit_roster_panel != null and unit_roster_panel.visible:
+		_close_unit_roster()
+	elif saved_messages_panel != null and saved_messages_panel.visible:
+		_close_saved_messages_panel()
+	elif help_panel != null and help_panel.visible:
+		help_panel.visible = false
+	elif bool(game.get("paused")):
+		game.toggle_pause()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+func toggle_help() -> void:
+	if help_panel != null:
+		help_panel.visible = not help_panel.visible
+
+
+func _build_save_panel() -> void:
+	save_bar = get_node("HUDRoot/SaveBar") as HBoxContainer
+	save_bar.theme = pixel_theme
+	for slot in range(1, 4):
+		var save_button := save_bar.get_node("SaveSlot%d" % slot) as Button
+		if save_button.icon == null:
+			save_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/save")
+		save_button.pressed.connect(game.save_slot.bind(slot))
+		var load_button := save_bar.get_node("LoadSlot%d" % slot) as Button
+		if load_button.icon == null:
+			load_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/load")
+		load_button.pressed.connect(game.load_slot.bind(slot))
+
+
+func _build_pause_panel() -> void:
+	pause_panel = get_node("HUDRoot/PausePanel") as PanelContainer
+	pause_panel.theme = pixel_theme
+	_apply_hud_panel_style(pause_panel)
+	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_panel.custom_minimum_size = Vector2(380, 320)
+	var layout := get_node("HUDRoot/PausePanel/Layout") as VBoxContainer
+	var buttons := [
+		["ContinueButton", "icon/play", game.toggle_pause],
+		["RoutesButton", "icon/trade", game.toggle_supply_routes],
+		["SaveButton", "icon/save", game.toggle_save_menu],
+		["RestartButton", "icon/battle", game.restart_current_game],
+	]
+	for entry in buttons:
+		var button := layout.get_node(entry[0]) as Button
+		if button.icon == null:
+			button.icon = PixelThemeScript.frame_texture(&"icons", entry[1])
+		button.pressed.connect(entry[2])

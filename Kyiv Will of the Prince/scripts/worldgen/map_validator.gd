@@ -6,7 +6,8 @@ extends RefCounted
 ## Результат — map.validation_log.
 
 const BLOCKED := [
-	WorldMap.Tile.WATER, WorldMap.Tile.DEEP_WATER, WorldMap.Tile.WALL, WorldMap.Tile.KEEP,
+	WorldMap.Tile.WATER, WorldMap.Tile.SHALLOW_WATER, WorldMap.Tile.DEEP_WATER,
+	WorldMap.Tile.WALL, WorldMap.Tile.KEEP,
 	WorldMap.Tile.BUILDING, WorldMap.Tile.PALISADE, WorldMap.Tile.FOREST,
 ]
 
@@ -94,9 +95,7 @@ func _ensure_south_passage(map: WorldMap) -> void:
 		for y in range(target.y + 1, map.rows):
 			var tile: int = map.get_tile(x, y)
 			if WorldMap.is_water_tile(tile):
-				map.set_tile(x, y,
-						WorldMap.Tile.ROAD if tile == WorldMap.Tile.SHALLOW_WATER \
-								else WorldMap.Tile.BRIDGE)
+				map.set_tile(x, y, WorldMap.Tile.BRIDGE)
 			elif tile not in [WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
 				map.set_tile(x, y, WorldMap.Tile.ROAD)
 		map.validation_log.append("Путь от южного края отсутствовал — прорублена дорога")
@@ -105,19 +104,43 @@ func _ensure_south_passage(map: WorldMap) -> void:
 ## Мосты: у каждой реки должна быть переправа рядом с дорогой (или отмечаем).
 func _check_bridges(map: WorldMap) -> void:
 	var missing := 0
-	var road_script: GDScript = load("res://scripts/worldgen/road_generator.gd")
-	var road_generator = road_script.new()
-	for river_index in map.rivers.size():
-		if river_index < map.river_depths.size() \
-				and map.river_depths[river_index] != RiverGenerator.Depth.DEEP:
-			continue
-		var river: Array = map.rivers[river_index]
+	for river in map.rivers:
 		if (river as Array).size() < 2:
 			continue
-		if not road_generator.river_has_required_bridges(map, river):
+		var gates := map.gate_cells
+		if gates.is_empty():
+			push_error("MapValidator: не удалось связать мост с воротами — ворота не найдены")
+			continue
+		var crossing: Vector2i = river.back()
+		var gate: Vector2i = gates[0]
+		if crossing.y != map.rows - 1:
+			push_error("MapValidator: устье реки не достигает края карты")
+			continue
+		var route_changed := false
+		for y in range(gate.y + 1, map.rows):
+			var road_cell := Vector2i(gate.x, y)
+			var tile: int = map.get_tile(road_cell.x, road_cell.y)
+			var expected := WorldMap.Tile.BRIDGE if WorldMap.is_water_tile(tile) \
+					else WorldMap.Tile.ROAD
+			if tile != expected:
+				map.set_tile(road_cell.x, road_cell.y, expected)
+				route_changed = true
+		var horizontal_step := 1 if crossing.x > gate.x else -1
+		for x in range(gate.x, crossing.x + horizontal_step, horizontal_step):
+			var road_cell := Vector2i(x, crossing.y)
+			var tile: int = map.get_tile(road_cell.x, road_cell.y)
+			var expected := WorldMap.Tile.BRIDGE if WorldMap.is_water_tile(tile) \
+					else WorldMap.Tile.ROAD
+			if tile != expected:
+				map.set_tile(road_cell.x, road_cell.y, expected)
+				route_changed = true
+		if map.get_tile(crossing.x, crossing.y) != WorldMap.Tile.BRIDGE:
+			push_error("MapValidator: не удалось проложить мост через реку")
+			continue
+		if route_changed:
 			missing += 1
 	if missing > 0:
-		map.validation_log.append("Глубоких рек без моста после генерации дорог: %d" % missing)
+		map.validation_log.append("Связанные переправы восстановлены: %d" % missing)
 
 
 ## Проверка «утопленных» дворов: клетки двора должны быть сухими.

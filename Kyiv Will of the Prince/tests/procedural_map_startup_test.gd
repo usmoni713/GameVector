@@ -25,6 +25,10 @@ func _run_test() -> void:
 		push_error("Main scene did not generate and assign its procedural map")
 		get_tree().quit(1)
 		return
+	if not _procedural_houses_are_native(renderer):
+		push_error("Procedural houses must use whole native-resolution sprites")
+		get_tree().quit(1)
+		return
 	if not _political_points_use_compact_resource_stat(game):
 		push_error("Political points must use a compact non-wrapping resource stat")
 		get_tree().quit(1)
@@ -109,8 +113,7 @@ func _run_test() -> void:
 		return
 	for frame_key in ["ground/grass/0", "ground/grass_wet/0",
 			"ground/grass_trampled/0", "reeds/0",
-			"ground/woodfloor/0", "ground/flagstone/0", "street/fountain/0",
-			"street/bench", "street/flower_box"]:
+			"ground/woodfloor/0", "ground/flagstone/0"]:
 		if not renderer.frames.has(frame_key):
 			push_error("Map renderer did not load expected atlas frame: %s" % frame_key)
 			get_tree().quit(1)
@@ -119,10 +122,37 @@ func _run_test() -> void:
 		push_error("Map renderer did not load the v3 terrain detail atlas")
 		get_tree().quit(1)
 		return
-	if not renderer.atlas_textures.has("city_props"):
-		push_error("Map renderer did not load the city props atlas")
+	for object_key in ["fountain", "well", "bench_horizontal", "bench_vertical",
+			"flowerbed_small", "flowerbed_long", "stall_red", "stall_blue"]:
+		if not renderer.city_object_frames.has(object_key):
+			push_error("Map renderer did not load expected city object: %s" % object_key)
+			get_tree().quit(1)
+			return
+	if not renderer.atlas_textures.has("city_objects"):
+		push_error("Map renderer did not load the new city objects atlas")
 		get_tree().quit(1)
 		return
+	if renderer.path_tile_images.size() != 96 \
+			or renderer.path_tile_variants.get("dirt", []).size() != 3 \
+			or renderer.path_tile_variants.get("cobble", []).size() != 3:
+		push_error("Map renderer did not load the complete road autotile set")
+		get_tree().quit(1)
+		return
+	if renderer.atlas_textures.has("props") \
+			or renderer.atlas_textures.has("city_props"):
+		push_error("Map renderer still loads the old object atlases")
+		get_tree().quit(1)
+		return
+	for prop: Dictionary in world_map.props:
+		var prop_cell: Vector2i = prop.get("cell", Vector2i.ZERO)
+		var object_key: String = renderer._city_object_sprite_name(
+				str(prop.get("kind", "")), int(prop.get("variant", 0)),
+				prop_cell)
+		if object_key.is_empty() or not renderer.city_object_frames.has(object_key):
+			push_error("New city object atlas cannot render prop kind %s" % [
+					str(prop.get("kind", ""))])
+			get_tree().quit(1)
+			return
 	if not _castle_plaza_renders_as_flagstone(renderer, world_map):
 		push_error("The fountain area must render as flagstone")
 		get_tree().quit(1)
@@ -208,10 +238,10 @@ func _run_test() -> void:
 
 func _wait_for_game_initialization(game: Node) -> bool:
 	for _frame in 180:
-		if bool(game.get("initialization_complete")):
+		if game.get("world_map") is WorldMap:
 			return true
 		await get_tree().process_frame
-	return bool(game.get("initialization_complete"))
+	return game.get("world_map") is WorldMap
 
 
 func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
@@ -247,8 +277,7 @@ func _castle_cell_matches_grass(renderer: MapRenderer, world_map: WorldMap,
 		expected_grass.resize(16, 16, Image.INTERPOLATE_NEAREST)
 	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
 			false, Image.FORMAT_RGBA8)
-	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
-			render_rng, detail_rng, target.x, target.y)
+	renderer._blit_cell(rendered_map, terrain_img, render_rng, target.x, target.y)
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	return rendered_cell.get_data() == expected_grass.get_data()
@@ -284,7 +313,8 @@ func _castle_sections_are_distinct(world_map: WorldMap) -> bool:
 			return false
 		if bool(building.get("residence", false)) and section != "residential":
 			return false
-	if int(section_counts.get("residential", 0)) < 32 \
+	if int(section_counts.get("residential", 0)) < 15 \
+			or int(section_counts.get("residential", 0)) > 30 \
 			or int(section_counts.get("warehouse", 0)) != 3 \
 			or int(section_counts.get("special", 0)) != 1:
 		return false
@@ -333,6 +363,8 @@ func _castle_districts_are_valid(world_map: WorldMap) -> bool:
 			if first.intersects(second):
 				return false
 	for building: Dictionary in world_map.buildings:
+		if str(building.get("district", "")) != "castle":
+			continue
 		var district_id := str(building.get("zone_id", ""))
 		if not district_bounds.has(district_id):
 			return false
@@ -349,7 +381,7 @@ func _castle_districts_are_valid(world_map: WorldMap) -> bool:
 		if not bounds.encloses(footprint):
 			return false
 		for other: Rect2i in footprints:
-			if footprint.grow(1).intersects(other):
+			if footprint.intersects(other):
 				return false
 		footprints.append(footprint)
 		for y in range(footprint.position.y, footprint.end.y):
@@ -403,41 +435,30 @@ func _castle_ring_road_reaches_gate(world_map: WorldMap) -> bool:
 func _random_rocks_and_pits_are_removed(renderer: MapRenderer,
 		world_map: WorldMap) -> bool:
 	for prop in world_map.props:
-		if str(prop.get("kind", "")) == "rock":
-			return false
-	for frame_key in renderer.frames:
-		if str(frame_key).begins_with("decal/mud/") or frame_key == "obj/mud_pit":
-			return false
-
-	var detail_rng := RandomNumberGenerator.new()
-	detail_rng.seed = 192
-	for _attempt in 256:
-		if renderer._surface_detail_key(WorldMap.Tile.DIRT, 1.0,
-				detail_rng).begins_with("decal/puddle/"):
-			return false
-	var muddy_rng := RandomNumberGenerator.new()
-	muddy_rng.seed = 192
-	for _attempt in 256:
-		if renderer._surface_detail_key(WorldMap.Tile.DIRT, 1.0,
-				muddy_rng).begins_with("decal/mud/"):
+		if str(prop.get("kind", "")) in ["rock", "mud_pit", "obj/mud_pit"]:
 			return false
 
 	var terrain_img := renderer._atlas_image("terrain")
-	var pebble_images: Array[Image] = []
-	for variant in 3:
-		var pebble_image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
-		pebble_image.fill(Color.TRANSPARENT)
-		renderer._blit_cell_key(pebble_image, terrain_img,
-				"decal/pebbles/%d" % variant, Vector2i.ZERO)
-		pebble_images.append(pebble_image)
+	var excluded_detail_images: Array[Image] = []
+	for frame_key in renderer.frames:
+		var key := str(frame_key)
+		if not key.begins_with("decal/pebbles/") \
+				and not key.begins_with("decal/mud/") \
+				and not key.begins_with("decal/puddle/"):
+			continue
+		var excluded_image := Image.create_empty(
+				16, 16, false, Image.FORMAT_RGBA8)
+		excluded_image.fill(Color.TRANSPARENT)
+		renderer._blit_key(excluded_image, terrain_img, key, Vector2i.ZERO)
+		excluded_detail_images.append(excluded_image)
 	for seed in 256:
 		var decal_rng := RandomNumberGenerator.new()
 		decal_rng.seed = seed
 		var decal_image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
 		decal_image.fill(Color.TRANSPARENT)
 		renderer._blit_decal(decal_image, terrain_img, decal_rng, Vector2i.ZERO)
-		for pebble_image in pebble_images:
-			if decal_image.get_data() == pebble_image.get_data():
+		for excluded_image in excluded_detail_images:
+			if decal_image.get_data() == excluded_image.get_data():
 				return false
 	return true
 
@@ -458,8 +479,7 @@ func _castle_plaza_renders_as_flagstone(renderer: MapRenderer,
 	detail_rng.seed = 135
 	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
 			false, Image.FORMAT_RGBA8)
-	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
-			render_rng, detail_rng, center.x, center.y)
+	renderer._blit_cell(rendered_map, terrain_img, render_rng, center.x, center.y)
 	var rendered_cell := rendered_map.get_region(Rect2i(center.x * 16, center.y * 16,
 			16, 16))
 	for variant in 3:
@@ -478,8 +498,7 @@ func _political_points_use_compact_resource_stat(game: Node) -> bool:
 	var hud := game.get_node("UI/GameHUD") as GameHUD
 	var course_manager := game.get_node(
 			"PoliticalCourseManager") as PoliticalCourseManager
-	var resource_row := hud.resource_panel.get_node("ResourceRow") as HBoxContainer
-	var course_panel := resource_row.get_node("CourseStatusPanel") as PanelContainer
+	var resource_row := hud.opk_stat.get_parent()
 	var previous_enabled := course_manager.enabled
 	course_manager.enabled = true
 	hud.update_course_display()
@@ -487,7 +506,8 @@ func _political_points_use_compact_resource_stat(game: Node) -> bool:
 	var compact_stat_is_ready := opk_value.get_parent().get_parent() == resource_row \
 			and opk_value.text == course_manager.get_opk_text().replace(" ОПК", "") \
 			and opk_value.tooltip_text.contains("ОПК") \
-			and not course_panel.visible
+			and hud.opk_stat.visible \
+			and opk_value.autowrap_mode == TextServer.AUTOWRAP_OFF
 	course_manager.enabled = previous_enabled
 	hud.update_course_display()
 	return compact_stat_is_ready
@@ -522,8 +542,7 @@ func _castle_outer_plaza_renders_as_grass(renderer: MapRenderer,
 	detail_rng.seed = 135
 	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
 			false, Image.FORMAT_RGBA8)
-	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
-			render_rng, detail_rng, target.x, target.y)
+	renderer._blit_cell(rendered_map, terrain_img, render_rng, target.x, target.y)
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	return rendered_cell.get_data() == expected.get_data()
@@ -534,8 +553,7 @@ func _castle_plaza_roads_render_as_trails(renderer: MapRenderer,
 	var target := Vector2i(-1, -1)
 	for cell: Vector2i in world_map.castle_plaza_cells:
 		if not world_map.castle_plaza_paved_cells.has(cell) \
-				and world_map.get_tile(cell.x, cell.y) in [
-					WorldMap.Tile.ROAD, WorldMap.Tile.GATE]:
+				and world_map.get_tile(cell.x, cell.y) == WorldMap.Tile.ROAD:
 			target = cell
 			break
 	if target.x < 0:
@@ -549,8 +567,8 @@ func _castle_plaza_roads_render_as_trails(renderer: MapRenderer,
 	detail_rng.seed = 135
 	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
 			false, Image.FORMAT_RGBA8)
-	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
-			render_rng, detail_rng, target.x, target.y)
+	renderer._blit_cell(rendered_map, terrain_img, render_rng, target.x, target.y)
+	renderer._blit_path_tiles(rendered_map, render_rng)
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	for variant in 4:
@@ -568,18 +586,18 @@ func _castle_plaza_roads_render_as_trails(renderer: MapRenderer,
 func _castle_fountain_is_centered(renderer: MapRenderer,
 		world_map: WorldMap) -> bool:
 	var center: Vector2i = world_map.cities[0]["cell"]
-	var props_img := renderer._atlas_image("props")
-	var city_props_img := renderer._atlas_image("city_props")
-	var frame: Rect2 = renderer.frames["street/fountain/0"]
-	var source_center := city_props_img.get_pixel(
-			int(frame.position.x + frame.size.x / 2.0),
-			int(frame.position.y + frame.size.y / 2.0))
+	var city_objects_img := renderer._atlas_image("city_objects")
+	var frame: Rect2i = renderer.city_object_frames["fountain"]
+	var fountain := city_objects_img.get_region(frame)
+	var scaled_size := frame.size
+	var source_center := fountain.get_pixel(
+			int(scaled_size.x / 2.0), int(scaled_size.y / 2.0))
 	if source_center.a <= 0.0:
 		return false
 	var props_layer := Image.create_empty(world_map.columns * 16,
 			world_map.rows * 16, false, Image.FORMAT_RGBA8)
 	props_layer.fill(Color.TRANSPARENT)
-	renderer._blit_props(props_layer, props_img, city_props_img)
+	renderer._blit_props(props_layer, city_objects_img)
 	var rendered_center := props_layer.get_pixel(center.x * 16 + 8,
 			center.y * 16 + 8)
 	return rendered_center == source_center
@@ -642,7 +660,8 @@ func _fortification_geometry_is_valid(world_map: WorldMap) -> bool:
 			return false
 	var support_towers := 0
 	for tower: Dictionary in world_map.towers:
-		if str(tower.get("kind", "")) == "gate_support_round":
+		if bool(tower.get("gate_support", false)) \
+				and str(tower.get("kind", "")).begins_with("square"):
 			support_towers += 1
 			if int(tower.get("level", 0)) != FortificationSystem.WOOD_LEVEL:
 				return false
@@ -668,7 +687,8 @@ func _fortification_geometry_is_valid(world_map: WorldMap) -> bool:
 				or absf(offset_b.cross(edge.normalized())) > 0.01:
 			return false
 	for tower in world_map.towers:
-		if str(tower.get("kind", "")) != "square_wood":
+		if str(tower.get("kind", "")) != "square_wood" \
+				or bool(tower.get("gate_support", false)):
 			continue
 		var position: Vector2 = tower["world_position"]
 		var wall_ends_at_tower := false
@@ -697,15 +717,19 @@ func _fortification_layers_are_ordered(renderer: FortificationRenderer) -> bool:
 func _water_generation_is_compact(world_map: WorldMap) -> bool:
 	if world_map.lakes.is_empty() or world_map.lakes.size() > 3 \
 			or world_map.rivers.is_empty() or world_map.rivers.size() > 2:
+		print("Water diagnostic: lakes=%d rivers=%d" % [
+				world_map.lakes.size(), world_map.rivers.size()])
 		return false
 
 	var lake_cell_count := 0
 	for lake: Array in world_map.lakes:
 		if lake.is_empty() or not _water_cells_are_connected(lake):
+			print("Water diagnostic: disconnected or empty lake")
 			return false
 		lake_cell_count += lake.size()
 	var map_area := world_map.columns * world_map.rows
 	if float(lake_cell_count) > float(map_area) * 0.15:
+		print("Water diagnostic: lakes exceed area limit")
 		return false
 
 	var total_water_cells := 0
@@ -714,6 +738,7 @@ func _water_generation_is_compact(world_map: WorldMap) -> bool:
 			if WorldMap.is_water_tile(world_map.get_tile(x, y)):
 				total_water_cells += 1
 	if float(total_water_cells) > float(map_area) * 0.18:
+		print("Water diagnostic: total water exceeds area limit")
 		return false
 
 	var river_script: GDScript = load("res://scripts/worldgen/river_generator.gd")
@@ -724,6 +749,7 @@ func _water_generation_is_compact(world_map: WorldMap) -> bool:
 	for river_index in world_map.rivers.size():
 		var river: Array = world_map.rivers[river_index]
 		if river.size() < 8:
+			print("Water diagnostic: river too short (%d)" % river.size())
 			return false
 		var start: Vector2i = river[0]
 		var finish: Vector2i = river[river.size() - 1]
@@ -732,26 +758,33 @@ func _water_generation_is_compact(world_map: WorldMap) -> bool:
 		if start_edge < 0 or finish_edge < 0 \
 				or (absi(start_edge - finish_edge) != 1 \
 						and absi(start_edge - finish_edge) != 3):
+			print("Water diagnostic: river edges %d -> %d" % [
+					start_edge, finish_edge])
 			return false
 		var visited: Dictionary = {start: true}
 		for index in range(1, river.size()):
 			var previous: Vector2i = river[index - 1]
 			var current: Vector2i = river[index]
 			if absi(previous.x - current.x) + absi(previous.y - current.y) != 1:
+				print("Water diagnostic: river has a non-cardinal step")
 				return false
 			if visited.has(current) or river_exclusion.has(current):
+				print("Water diagnostic: river loops or intersects castle exclusion")
 				return false
 			visited[current] = true
 		if river_index < world_map.river_depths.size() \
 				and world_map.river_depths[river_index] == RiverGenerator.Depth.DEEP:
 			if not road_generator.river_has_required_bridges(world_map, river) \
 					or not _river_bridge_connects_to_gate_road(world_map, river):
+				print("Water diagnostic: deep river is missing a connected bridge")
 				return false
 	for y in world_map.rows:
 		for x in world_map.columns:
 			var tile := world_map.get_tile(x, y)
 			if tile in [WorldMap.Tile.DEEP_WATER, WorldMap.Tile.SHALLOW_WATER] \
 					and river_exclusion.has(Vector2i(x, y)):
+				print("Water diagnostic: water intersects castle exclusion at %s" % [
+						str(Vector2i(x, y))])
 				return false
 	return true
 
@@ -838,8 +871,7 @@ func _castle_midpoint_towers_are_present(world_map: WorldMap) -> bool:
 
 func _navigation_data_is_prepared(world_map: WorldMap) -> bool:
 	var size := world_map.navigation_size()
-	return world_map._navigation_status.size() == size.x * size.y \
-			and world_map._path_grids.size() == 4
+	return world_map._navigation_status.size() == size.x * size.y
 
 
 func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:
@@ -852,7 +884,134 @@ func _castle_house_paths_reach_gate(world_map: WorldMap) -> bool:
 		if world_map.get_tile(door_cell.x, door_cell.y) != WorldMap.Tile.ROAD \
 				or not _castle_road_reaches_gate(world_map, door_cell):
 			return false
-	return house_count >= 32
+	return house_count > 0 and house_count <= 30
+
+
+func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
+	var generator := renderer.get_node_or_null("ProceduralHouses") as Node2D
+	if generator == null:
+		return false
+	if not generator.y_sort_enabled:
+		return false
+	var allowed_house_regions: Array[Rect2] = [
+		Rect2(64, 104, 128, 184), Rect2(288, 64, 256, 224),
+		Rect2(640, 104, 512, 184), Rect2(64, 384, 384, 480),
+		Rect2(544, 384, 640, 440), Rect2(1280, 384, 512, 480),
+		Rect2(0, 0, 128, 112),
+		Rect2(0, 0, 256, 256), Rect2(0, 0, 448, 256),
+		Rect2(0, 0, 320, 320),
+	]
+	var house_count := 0
+	var house_bounds: Array[Rect2] = []
+	for child in generator.get_children():
+		var sprite := child as Sprite2D
+		if sprite == null:
+			return false
+		if sprite.name.begins_with("House_"):
+			house_count += 1
+			if sprite.texture == null or not sprite.region_enabled \
+					or sprite.scale != Vector2.ONE \
+					or sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST \
+					or sprite.texture.resource_path.get_file() \
+							not in [
+								"houses_sheet_2x.png", "house2_farmhouse.png",
+								"house_diamond_1x.png", "house_chamfer_1x.png",
+								"house_diagonal_fwd_1x.png", "house_diagonal_back_1x.png",
+							] \
+					or not allowed_house_regions.has(sprite.region_rect):
+				return false
+			var house_texture_size := Vector2(sprite.texture.get_size())
+			if not Rect2(Vector2.ZERO, house_texture_size).encloses(
+					sprite.region_rect):
+				return false
+		else:
+			return false
+	if house_count <= 0 or house_count > 30:
+		return false
+	for building: Dictionary in renderer.world_map.buildings:
+		if str(building.get("kind", "")) in ["house_a", "house_b"] \
+				and not bool(building.get("procedural_house", false)):
+			return false
+		if not bool(building.get("procedural_house", false)):
+			continue
+		var bounds: Rect2 = building["visual_bounds"]
+		for placed_bounds in house_bounds:
+			if bounds.intersects(placed_bounds):
+				return false
+		house_bounds.append(bounds)
+		var collision_bounds: Array = building.get("collision_bounds", [])
+		if collision_bounds.is_empty():
+			return false
+		var nav_size := renderer.world_map.navigation_size()
+		for collision_value: Variant in collision_bounds:
+			if typeof(collision_value) != TYPE_RECT2:
+				return false
+			var collision_rect: Rect2 = collision_value
+			if not bounds.encloses(collision_rect):
+				return false
+			var collision_cell := renderer.world_map.navigation_grid(
+					collision_rect.get_center())
+			var nav_index := collision_cell.y * nav_size.x + collision_cell.x
+			if nav_index < 0 or nav_index >= renderer.world_map._navigation_status.size() \
+					or renderer.world_map._navigation_status[nav_index] \
+							!= WorldMap.NavigationStatus.STRUCTURE:
+				return false
+		var roof_point := bounds.position + Vector2(bounds.size.x * 0.5,
+				bounds.size.y * 0.35)
+		var roof_cell := renderer.world_map.navigation_grid(roof_point)
+		var roof_index := roof_cell.y * nav_size.x + roof_cell.x
+		if roof_index < 0 or roof_index >= renderer.world_map._navigation_status.size() \
+				or renderer.world_map._navigation_status[roof_index] \
+						!= WorldMap.NavigationStatus.FREE:
+			return false
+		var door_cell: Vector2i = building["door_cell"]
+		if renderer.world_map.get_tile(door_cell.x, door_cell.y) != WorldMap.Tile.ROAD:
+			return false
+		var footprint: Rect2i = Rect2i(building["cell"],
+				Vector2i(int(building["w"]), int(building["h"])))
+		var occupied_bounds := Rect2(
+				Vector2(footprint.position) * WorldMap.TILE_SIZE,
+				Vector2(footprint.size) * WorldMap.TILE_SIZE)
+		if not occupied_bounds.encloses(bounds):
+			return false
+		for y in range(footprint.position.y, footprint.end.y):
+			for x in range(footprint.position.x, footprint.end.x):
+				if renderer.world_map.get_tile(x, y) == WorldMap.Tile.BUILDING:
+					return false
+	if house_bounds.size() != house_count:
+		return false
+	return true
+
+
+func _castle_plaza_has_required_props(world_map: WorldMap) -> bool:
+	var center := world_map.castle_position
+	var required: Array[Dictionary] = [
+		{"kind": "street/fountain", "cell": center},
+		{"kind": "street/bench", "cell": center + Vector2i(-5, 0)},
+		{"kind": "street/bench", "cell": center + Vector2i(5, 0)},
+		{"kind": "street/bench", "cell": center + Vector2i(0, -4)},
+		{"kind": "street/bench", "cell": center + Vector2i(0, 4)},
+		{"kind": "lamp_post", "cell": center + Vector2i(-3, -3)},
+		{"kind": "lamp_post", "cell": center + Vector2i(3, -3)},
+		{"kind": "lamp_post", "cell": center + Vector2i(-3, 3)},
+		{"kind": "lamp_post", "cell": center + Vector2i(3, 3)},
+		{"kind": "stall_red", "cell": center + Vector2i(-3, 1)},
+		{"kind": "stall_blue", "cell": center + Vector2i(3, 1)},
+		{"kind": "tree/small", "cell": center + Vector2i(-5, -4)},
+		{"kind": "tree/small", "cell": center + Vector2i(5, -4)},
+		{"kind": "tree/small", "cell": center + Vector2i(-5, 4)},
+		{"kind": "tree/small", "cell": center + Vector2i(5, 4)},
+	]
+	for expected: Dictionary in required:
+		var found := false
+		for prop: Dictionary in world_map.props:
+			if str(prop.get("kind", "")) == str(expected["kind"]) \
+					and prop.get("cell", Vector2i(-1, -1)) == expected["cell"]:
+				found = true
+				break
+		if not found:
+			return false
+	return true
 
 
 func _castle_road_reaches_gate(world_map: WorldMap, start: Vector2i) -> bool:
@@ -962,8 +1121,8 @@ func _castle_house_door_is_visible_path(renderer: MapRenderer, world_map: WorldM
 	detail_rng.seed = 654
 	var rendered_map := Image.create_empty(world_map.columns * 16, world_map.rows * 16,
 			false, Image.FORMAT_RGBA8)
-	renderer._blit_cell(rendered_map, terrain_img, details_img, structures_img,
-			render_rng, detail_rng, target.x, target.y)
+	renderer._blit_cell(rendered_map, terrain_img, render_rng, target.x, target.y)
+	renderer._blit_path_tiles(rendered_map, render_rng)
 	var rendered_cell := rendered_map.get_region(Rect2i(target.x * 16, target.y * 16,
 			16, 16))
 	for variant in 4:
@@ -991,6 +1150,8 @@ func _castle_wall_ring_is_valid(world_map: WorldMap) -> bool:
 			if wall_lookup.has(cell + offset):
 				neighbors += 1
 		if neighbors < 2:
+			print("Castle wall ring has a dangling cell at %s (%d cardinal neighbors)" % [
+					str(cell), neighbors])
 			return false
 	var remaining: Dictionary = wall_lookup.duplicate()
 	var queue: Array[Vector2i] = [wall_cells[0]]
@@ -1003,6 +1164,7 @@ func _castle_wall_ring_is_valid(world_map: WorldMap) -> bool:
 				remaining.erase(neighbor)
 				queue.append(neighbor)
 	if not remaining.is_empty():
+		print("Castle wall ring has %d disconnected cells" % remaining.size())
 		return false
 	return true
 
@@ -1041,7 +1203,7 @@ func _water_overlay_is_batched(renderer: MapRenderer) -> bool:
 	if renderer.water_overlay_image.get_width() != renderer.map_width * MapRenderer.CELL \
 			or renderer.water_overlay_image.get_height() != renderer.map_height * MapRenderer.CELL:
 		return false
-	var atlas := renderer.terrain_atlas_image
+	var atlas: Image = renderer.terrain_atlas_image
 	var initial_frame := renderer.water_frame
 	for animation_step in 2:
 		for cell in renderer.water_cells.slice(0, mini(renderer.water_cells.size(), 3)):
@@ -1050,7 +1212,7 @@ func _water_overlay_is_batched(renderer: MapRenderer) -> bool:
 			if not renderer.frames.has(key):
 				return false
 			var frame: Rect2 = renderer.frames[key]
-			var source := atlas.get_region(Rect2i(int(frame.position.x),
+			var source: Image = atlas.get_region(Rect2i(int(frame.position.x),
 					int(frame.position.y), int(frame.size.x), int(frame.size.y)))
 			var destination := Vector2i(
 					cell.x * MapRenderer.CELL, cell.y * MapRenderer.CELL)

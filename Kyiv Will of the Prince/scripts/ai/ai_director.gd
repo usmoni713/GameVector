@@ -12,12 +12,15 @@ signal warning(text: String)
 
 const GeneralScene = preload("res://scenes/units/ai_general.tscn")
 const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
-const GameConfigScript = preload("res://scripts/game_config.gd")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
-const ENEMY_WAVE_UNIT_LIMIT := 50
+const ENEMY_WAVE_UNIT_LIMIT := 100
 const ENEMY_SPAWNS_PER_FRAME := 16
+const SCRIPTED_INVASION_KIND_MAP := {
+	"pecheneg_raider": &"enemy_infantry",
+	"pecheneg_horse_archer": &"enemy_archer",
+}
 ## Множитель дальнего боя в цене (стрелок живёт дольше, чем успевает нанести).
 const RANGED_PRICE_MULT := 2.2
 
@@ -27,6 +30,7 @@ var generals: Array = []
 var wagons: Array = []
 var wave_active := false
 var current_wave := 0
+var wagon_timer := 0.0
 var carryover_points := 0
 var used_tactics: Array = []
 var used_names: Array = []
@@ -42,10 +46,13 @@ func setup(p_game: Node2D) -> void:
 
 
 func _load_config() -> Dictionary:
-	var loaded := GameConfigScript.ai_generals()
-	if loaded.is_empty():
-		push_warning("ai_generals.json не найден или повреждён — работают встроенные значения")
-	return loaded
+	var file := FileAccess.open("res://data/ai_generals.json", FileAccess.READ)
+	if file == null:
+		push_warning("ai_generals.json не найден — работают встроенные значения")
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
 
 
 func _cfg(path: String, fallback: Variant) -> Variant:
@@ -76,8 +83,12 @@ func unit_costs() -> Dictionary:
 
 
 func _compute_unit_costs() -> Dictionary:
-	var parsed := GameConfigScript.unit_balance()
-	if parsed.is_empty():
+	var file := FileAccess.open("res://data/unit_balance.json", FileAccess.READ)
+	if file == null:
+		return {"infantry": 2, "archer": 2, "spear": 2, "cav": 3, "champion": 6, "catapult": 8}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
 		return {"infantry": 2, "archer": 2, "spear": 2, "cav": 3, "champion": 6, "catapult": 8}
 	var units: Dictionary = parsed.get("units", {})
 	var armor: Dictionary = parsed.get("armor_classes", {})
@@ -224,10 +235,12 @@ func launch_wave(wave: int) -> void:
 			for u in int(detachment["count"]):
 				var local_offset: Vector2 = offsets[u] + Vector2(0.0, lateral_offset)
 				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
+				var spawn_position := rally_slot \
+						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
 				wave_spawn_queue.append({
 					"general": general,
 					"kind": detachment["kind"],
-					"position": rally_slot,
+					"position": spawn_position,
 					"rally_slot": rally_slot,
 					"formation": detachment["formation"],
 					"veteran_mult": veteran_mult,
@@ -235,39 +248,39 @@ func launch_wave(wave: int) -> void:
 
 	_spawn_wave_batch()
 
+	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
 
-func launch_event_invasion(units_by_id: Dictionary) -> void:
-	current_wave = game.wave
-	wave_active = true
-	wave_spawn_queue.clear()
-	wave_spawn_index = 0
-	var side := randi_range(0, 3)
+
+func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
+	if faction != "pecheneg":
+		push_error("AI director does not support scripted invasion faction: %s" % faction)
+		return 0
+	var side_options := _pick_sides(1)
+	var side := int(side_options[0]) if not side_options.is_empty() else 2
+	var spawn_point := _edge_spawn_point(side)
 	var assault_point := _advance_point(side)
-	for unit_id in units_by_id:
-		var kind: StringName
-		match str(unit_id):
-			"pecheneg_raider":
-				kind = &"enemy_cav"
-			"pecheneg_horse_archer":
-				kind = &"horse_archer"
-			_:
-				push_error("Unknown political invasion unit: %s" % str(unit_id))
-				continue
-		var count := int(units_by_id[unit_id])
-		if count < 0:
-			push_error("Political invasion unit count cannot be negative")
+	var spawned_count := 0
+	for historical_kind in unit_counts:
+		var historical_id := str(historical_kind)
+		if not SCRIPTED_INVASION_KIND_MAP.has(historical_id):
+			push_error("Unknown scripted invasion unit: %s" % historical_id)
 			continue
-		for _index in count:
-			wave_spawn_queue.append({
-				"general": null,
-				"kind": kind,
-				"position": _edge_point(side),
-				"rally_slot": assault_point,
-				"formation": "acies",
-				"veteran_mult": 1.0,
-				"assault_point": assault_point,
-			})
-	_spawn_wave_batch()
+		var count := int(unit_counts[historical_kind])
+		if count < 0:
+			push_error("Scripted invasion unit count cannot be negative: %s" % historical_id)
+			continue
+		var unit_kind: StringName = SCRIPTED_INVASION_KIND_MAP[historical_id]
+		for _unit_index in count:
+			var offset := Vector2(randf_range(-24.0, 24.0),
+					randf_range(-24.0, 24.0))
+			var unit: BattleUnit = game.spawn_unit(unit_kind, &"enemy",
+					spawn_point + offset)
+			if unit == null:
+				continue
+			unit.ai_assault_point = assault_point
+			unit.order_mode = &"search"
+			spawned_count += 1
+	return spawned_count
 
 
 func has_pending_wave_spawns() -> bool:
@@ -280,17 +293,15 @@ func _spawn_wave_batch() -> void:
 		var spawn: Dictionary = wave_spawn_queue[wave_spawn_index]
 		wave_spawn_index += 1
 		spawned += 1
-		var general: AIGeneral = spawn.get("general") as AIGeneral
+		var general: AIGeneral = spawn["general"]
 		var unit: BattleUnit = game.spawn_unit(spawn["kind"], &"enemy", spawn["position"])
 		if unit == null:
 			continue
 		unit.max_hp *= float(spawn["veteran_mult"])
 		unit.hp = unit.max_hp
-		if general != null:
-			general.recruit(unit)
+		general.recruit(unit)
 		unit.ai_rally_point = spawn["rally_slot"]
 		unit.army_formation = str(spawn["formation"])
-		unit.ai_assault_point = spawn.get("assault_point", Vector2.ZERO)
 	if not has_pending_wave_spawns():
 		wave_spawn_queue.clear()
 		wave_spawn_index = 0
@@ -475,41 +486,28 @@ func _process(delta: float) -> void:
 		_spawn_wave_batch()
 		if has_pending_wave_spawns():
 			return
-
-
-func _wagon_route_points() -> Dictionary:
-	if game == null or game.world_map == null or game.world_map.gate_cells.is_empty():
-		push_warning("AI director cannot find the map's southern gate for a supply wagon")
-		return {}
-	var map: WorldMap = game.world_map
-	var gate_cell: Vector2i = map.gate_cells[0]
-	var entry_cell := Vector2i(gate_cell.x, map.rows - 1)
-	var arrival_cell := gate_cell + Vector2i.DOWN
-	for y in range(arrival_cell.y, entry_cell.y + 1):
-		var tile: int = map.get_tile(entry_cell.x, y)
-		if tile not in [WorldMap.Tile.ROAD, WorldMap.Tile.BRIDGE]:
-			push_warning("AI director cannot find the fixed southern supply road")
-			return {}
-	return {
-		"entry": map.to_world(entry_cell),
-		"destination": map.to_world(arrival_cell),
-	}
+	wagon_timer -= delta
+	if wagon_timer <= 0.0:
+		_spawn_wagon()
+		var base := float(_cfg("supply/wagon_interval", 26.0))
+		var jitter := float(_cfg("supply/wagon_interval_jitter", 6.0))
+		var interval := base + randf_range(-jitter, jitter)
+		if game.course_manager != null and game.course_manager.enabled:
+			interval *= game.course_manager.get_modifier("wagon_interval_mult")
+		wagon_timer = maxf(4.0, interval)
 
 
 func _spawn_wagon() -> void:
-	var route := _wagon_route_points()
-	if route.is_empty():
-		return
 	var wagon := WagonScene.instantiate() as SupplyWagon
 	game.add_child(wagon)
-	wagon.global_position = route["entry"]
-	wagon.configure(game, route["destination"],
+	wagon.global_position = _edge_point(randi_range(0, 3))
+	wagon.configure(game, castle_world() + Vector2(randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)),
 			float(_cfg("supply/wagon_food", 35.0)), float(_cfg("supply/wagon_hp", 140.0)),
 			float(_cfg("supply/wagon_speed", 60.0)))
 	wagon.arrived.connect(_on_wagon_arrived)
 	wagon.destroyed.connect(_on_wagon_destroyed)
 	wagons.append(wagon)
-	warning.emit("🛒 Обоз вышел на южную дорогу и направляется к воротам!")
+	warning.emit("🛒 Обоз с продовольствием идёт к замку!")
 
 
 func _on_wagon_arrived(wagon: SupplyWagon) -> void:

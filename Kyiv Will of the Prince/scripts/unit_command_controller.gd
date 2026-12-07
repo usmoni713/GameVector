@@ -2,48 +2,34 @@ class_name UnitCommandController
 extends Node2D
 
 signal reserve_changed(kind: StringName, remaining: int)
-signal selection_changed
-signal gate_selection_changed
-signal command_state_changed
 
 var game
 var reserve_units: Dictionary = {
-	&"swordsman": 25,
-	&"archer": 25,
+	&"swordsman": 50,
+	&"archer": 50,
 }
 const DEPLOYMENT_SPACING := 22.0
 var selected_reserve_kind: StringName = &""
 var selected_units: Array[BattleUnit] = []
-var selected_gate_index := -1
 var selected_formation: StringName = &"rectangle"
 var right_button_held := false
 var right_dragging := false
 var drag_start := Vector2.ZERO
 var last_left_click_kind: StringName = &""
 var last_left_click_time := -1.0
-const DOUBLE_RIGHT_CLICK_WINDOW := 0.3
-var pending_right_click := false
-var pending_right_click_time := -1.0
-var pending_right_click_position := Vector2.ZERO
-var pending_right_click_timer: Timer
+var last_right_click_time := -1.0
+var suppress_next_right_order := false
 
 
 func setup(game_node: Node) -> void:
 	game = game_node
 	set_process_unhandled_input(false)
-	pending_right_click_timer = Timer.new()
-	pending_right_click_timer.one_shot = true
-	pending_right_click_timer.wait_time = DOUBLE_RIGHT_CLICK_WINDOW
-	pending_right_click_timer.ignore_time_scale = true
-	pending_right_click_timer.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(pending_right_click_timer)
-	pending_right_click_timer.timeout.connect(_execute_pending_right_click)
 
 
 func reset_deployment_reserve() -> void:
 	reserve_units = {
-		&"swordsman": 25,
-		&"archer": 25,
+		&"swordsman": 50,
+		&"archer": 50,
 	}
 	selected_reserve_kind = &""
 
@@ -136,20 +122,27 @@ func _is_clear_deployment_square(positions: Array[Vector2],
 func handle_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			_cancel_pending_right_click()
 			_handle_left_click(game.get_global_mouse_position())
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
+				var now := Time.get_ticks_msec() * 0.001
+				if not selected_units.is_empty() \
+						and now - last_right_click_time <= 0.4:
+					suppress_next_right_order = true
+					if game.hud != null:
+						game.hud.set_selected_squad_active(false)
+				last_right_click_time = now
 				right_button_held = true
 				right_dragging = false
 				drag_start = game.get_global_mouse_position()
 			else:
 				right_button_held = false
 				if right_dragging:
-					_cancel_pending_right_click()
 					_complete_box_selection(game.get_global_mouse_position())
-				else:
-					_handle_right_click_release(game.get_global_mouse_position())
+				elif suppress_next_right_order:
+					suppress_next_right_order = false
+				elif not selected_units.is_empty():
+					_issue_move_order(game.get_global_mouse_position())
 				right_dragging = false
 	elif event is InputEventMouseMotion and right_button_held:
 		if drag_start.distance_to(game.get_global_mouse_position()) >= 12.0:
@@ -166,23 +159,9 @@ func _process(_delta: float) -> void:
 ## Убираем из выделения уничтоженных юнитов — иначе краш
 ## "assignment on a base object of type 'previously freed'".
 func _purge_dead() -> void:
-	var previous_size := selected_units.size()
 	for i in range(selected_units.size() - 1, -1, -1):
-		if not is_instance_valid(selected_units[i]) \
-				or not selected_units[i].is_in_group("battle_units"):
+		if not is_instance_valid(selected_units[i]):
 			selected_units.remove_at(i)
-	if selected_units.size() != previous_size:
-		selection_changed.emit()
-
-
-func forget_unit(unit: BattleUnit) -> void:
-	if not is_instance_valid(unit):
-		return
-	unit.set_selected(false)
-	var previous_size := selected_units.size()
-	selected_units.erase(unit)
-	if selected_units.size() != previous_size:
-		selection_changed.emit()
 
 
 func _draw() -> void:
@@ -207,10 +186,6 @@ func _handle_left_click(position: Vector2) -> void:
 	if not selected_reserve_kind.is_empty():
 		place_selected_unit(position)
 		return
-	var gate_index := _gatehouse_at(position)
-	if gate_index >= 0:
-		select_gatehouse(gate_index)
-		return
 	var clicked_unit: BattleUnit
 	var nearest_distance := INF
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
@@ -220,7 +195,7 @@ func _handle_left_click(position: Vector2) -> void:
 				clicked_unit = unit
 				nearest_distance = distance
 	if clicked_unit == null:
-		_clear_all_selection()
+		_clear_selection()
 		return
 
 	var now := Time.get_ticks_msec() * 0.001
@@ -228,10 +203,9 @@ func _handle_left_click(position: Vector2) -> void:
 		_select_all_of_kind(clicked_unit.unit_kind)
 	else:
 		_clear_selection()
-		_clear_gate_selection()
 		clicked_unit.set_selected(true)
 		selected_units.append(clicked_unit)
-		selection_changed.emit()
+	_update_selection_hud()
 	last_left_click_kind = clicked_unit.unit_kind
 	last_left_click_time = now
 	game.status_label.text = "Выбрано: %d" % selected_units.size()
@@ -254,131 +228,48 @@ func _clear_selection() -> void:
 		if is_instance_valid(unit):
 			unit.set_selected(false)
 	selected_units.clear()
-
-
-func _clear_gate_selection() -> void:
-	if selected_gate_index < 0:
-		return
-	selected_gate_index = -1
-	if game != null and game.get("map_renderer") != null:
-		game.map_renderer.set_selected_gatehouse(-1)
-	gate_selection_changed.emit()
-
-
-func _clear_all_selection() -> void:
-	_clear_selection()
-	_clear_gate_selection()
-	selection_changed.emit()
-
-
-func select_gatehouse(index: int) -> void:
-	if game == null or game.world_map == null \
-			or index < 0 or index >= game.world_map.fortification_gatehouses.size():
-		return
-	_clear_selection()
-	selected_gate_index = index
-	var gatehouse: Dictionary = game.world_map.fortification_gatehouses[index]
-	if game.get("map_renderer") != null:
-		game.map_renderer.set_selected_gatehouse(index)
-	if game.get("camera") != null:
-		game.camera.global_position = gatehouse["outer_center"]
-	gate_selection_changed.emit()
-	selection_changed.emit()
-
-
-func _gatehouse_at(position: Vector2) -> int:
-	if game == null or game.world_map == null:
-		return -1
-	for index in game.world_map.fortification_gatehouses.size():
-		var gatehouse: Dictionary = game.world_map.fortification_gatehouses[index]
-		var tangent: Vector2 = gatehouse.get("tangent", Vector2.RIGHT)
-		var inward: Vector2 = gatehouse.get("inward", Vector2.DOWN)
-		var half_width := float(gatehouse.get("width", 48.0)) * 0.5 + 12.0
-		var half_thickness := float(gatehouse.get("thickness", 24.0)) * 0.5 + 12.0
-		for center_key in ["outer_center", "inner_center"]:
-			if not gatehouse.has(center_key):
-				continue
-			var offset: Vector2 = position - gatehouse[center_key]
-			if absf(offset.dot(tangent)) <= half_width \
-					and absf(offset.dot(inward)) <= half_thickness:
-				return index
-	return -1
-
-
-func _handle_right_click_release(position: Vector2) -> void:
-	var now := Time.get_ticks_msec() * 0.001
-	if pending_right_click \
-			and now - pending_right_click_time <= DOUBLE_RIGHT_CLICK_WINDOW:
-		_cancel_pending_right_click()
-		_clear_all_selection()
-		game.status_label.text = "Выделение сброшено"
-		return
-	pending_right_click = true
-	pending_right_click_time = now
-	pending_right_click_position = position
-	pending_right_click_timer.start()
-
-
-func _execute_pending_right_click() -> void:
-	if not pending_right_click:
-		return
-	pending_right_click = false
-	pending_right_click_time = -1.0
-	if not selected_units.is_empty():
-		_issue_move_order(pending_right_click_position)
-
-
-func _cancel_pending_right_click() -> void:
-	pending_right_click = false
-	pending_right_click_time = -1.0
-	if pending_right_click_timer != null:
-		pending_right_click_timer.stop()
+	suppress_next_right_order = false
+	_update_selection_hud()
 
 
 func _select_all_of_kind(kind: StringName) -> void:
 	_clear_selection()
-	_clear_gate_selection()
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender" and unit.unit_kind == kind:
 			unit.set_selected(true)
 			selected_units.append(unit)
-	selection_changed.emit()
 	game.status_label.text = "Выбраны все юниты типа: %d" % selected_units.size()
+	_update_selection_hud()
 
 
 func _complete_box_selection(end_position: Vector2) -> void:
 	var rect := Rect2(drag_start, end_position - drag_start).abs()
 	_clear_selection()
-	_clear_gate_selection()
 	for unit in game.get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender" and rect.has_point(unit.global_position):
 			unit.set_selected(true)
 			selected_units.append(unit)
-	selection_changed.emit()
 	game.status_label.text = "Выбрано рамкой: %d" % selected_units.size()
+	_update_selection_hud()
+
+
+func _update_selection_hud() -> void:
+	if game != null and game.hud != null:
+		game.hud.set_selected_squad_active(not selected_units.is_empty())
 
 
 func _issue_move_order(destination: Vector2) -> void:
 	_purge_dead()
 	if selected_units.is_empty():
 		return
-	var map: WorldMap = game.world_map
-	if map.is_fortification_world_point(destination):
-		var center_t := float(map.wall_t(destination))
-		var spacing := 26.0
-		var first_offset := -float(selected_units.size() - 1) * spacing * 0.5
-		for index in selected_units.size():
-			var unit := selected_units[index]
-			var slot_t := center_t + first_offset + float(index) * spacing
-			unit.issue_wall_order(map.wall_point(slot_t))
-		game.status_label.text = "Отряд занимает позиции на стене"
-		return
 	var offsets := _formation_offsets(selected_units.size(), selected_formation)
 	for index in selected_units.size():
 		var unit := selected_units[index]
-		var unit_destination := destination + offsets[index]
-		unit.issue_ground_order(unit_destination)
+		unit.move_destination = destination + offsets[index]
+		unit.move_destination_active = true
 		unit.garrison_point = Vector2.ZERO
+		if unit.order_mode in [&"stop", &"garrison", &"stand_range"]:
+			unit.order_mode = &"search"
 	game.status_label.text = "Отряд движется строем: " + str(selected_formation)
 
 
@@ -437,7 +328,6 @@ func set_formation(formation: StringName) -> void:
 		if is_instance_valid(unit):
 			unit.set_shields_raised(formation == &"shields")
 	game.status_label.text = "Строй: " + str(formation)
-	command_state_changed.emit()
 
 
 func set_order(order: StringName) -> void:
@@ -448,7 +338,6 @@ func set_order(order: StringName) -> void:
 			if order != &"garrison":
 				unit.garrison_point = Vector2.ZERO
 	game.status_label.text = "Приказ: " + str(order)
-	command_state_changed.emit()
 
 
 ## ---------- Команды войск (кнопки HUD) ----------
@@ -484,20 +373,6 @@ func command_form_tight() -> void:
 	centroid /= float(selected_units.size())
 	_issue_move_order(centroid)
 	game.hud.add_warning("🧱 Плотный строй — квадрат!")
-	command_state_changed.emit()
-
-
-func command_break_ranks() -> void:
-	_purge_dead()
-	if selected_units.is_empty():
-		return
-	selected_formation = &"rectangle"
-	for unit in selected_units:
-		if is_instance_valid(unit):
-			unit.set_shields_raised(false)
-	game.status_label.text = "Отряд рассыпался и держит обычный строй"
-	game.hud.add_warning("↔ Отряд рассыпался")
-	command_state_changed.emit()
 
 
 ## «Растянуться»: линия; второй клик по карте — куда растянуться.
@@ -508,7 +383,6 @@ func command_spread_line() -> void:
 	selected_formation = &"line"
 	game.status_label.text = "Строй: линия — теперь клик по карте, чтобы растянуться"
 	game.hud.add_warning("↔ Выберите точку на карте, чтобы растянуться в линию")
-	command_state_changed.emit()
 
 
 ## «На стены»: поднимаются по башням и расходятся по периметру стен.
@@ -524,7 +398,6 @@ func command_garrison_walls() -> void:
 			unit.order_mode = &"garrison"
 	game.status_label.text = "Гарнизон: на стены! (%d)" % selected_units.size()
 	game.hud.add_warning("🏰 Гарнизон на стены — по башням на периметр!")
-	command_state_changed.emit()
 
 
 ## «Сойти со стен»: спускаются к двору и снова в свободный поиск.
@@ -539,68 +412,8 @@ func command_dismount_walls() -> void:
 			unit.move_destination = unit.global_position + to_center * 56.0
 			unit.move_destination_active = true
 	game.status_label.text = "Гарнизон сошёл со стен"
-	command_state_changed.emit()
 
 
 ## «Ворота»: закрыть/открыть створы.
 func command_toggle_gate() -> void:
 	game.toggle_gate()
-
-
-func command_halt() -> void:
-	_purge_dead()
-	for unit in selected_units:
-		if not is_instance_valid(unit):
-			continue
-		unit.order_mode = &"stop"
-		unit.move_destination_active = false
-		unit.garrison_point = Vector2.ZERO
-	game.status_label.text = "Выбранные бойцы остановлены"
-	command_state_changed.emit()
-
-
-func command_pike_wall() -> void:
-	_purge_dead()
-	var pikemen := 0
-	for unit in selected_units:
-		if not is_instance_valid(unit) or unit.unit_kind != &"pikeman":
-			continue
-		unit.order_mode = &"hold"
-		unit.move_destination_active = false
-		unit.garrison_point = Vector2.ZERO
-		unit.set_shields_raised(true)
-		pikemen += 1
-	if pikemen == 0:
-		game.status_label.text = "Для стены копий выделите копейщиков"
-	else:
-		game.status_label.text = "Копейщики сомкнули стену копий"
-	command_state_changed.emit()
-
-
-func command_toggle_fire() -> void:
-	_purge_dead()
-	if selected_units.is_empty():
-		return
-	var enable_fire := false
-	for unit in selected_units:
-		if is_instance_valid(unit) and not unit.fire_at_will:
-			enable_fire = true
-			break
-	for unit in selected_units:
-		if is_instance_valid(unit):
-			unit.fire_at_will = enable_fire
-	game.status_label.text = "Огонь по усмотрению" if enable_fire else "Огонь запрещён"
-	command_state_changed.emit()
-
-
-func command_split_selection() -> void:
-	_purge_dead()
-	if selected_units.size() < 2:
-		game.status_label.text = "Для разделения выделите не менее двух бойцов"
-		return
-	var keep_count := ceili(float(selected_units.size()) * 0.5)
-	for index in range(keep_count, selected_units.size()):
-		selected_units[index].set_selected(false)
-	selected_units.resize(keep_count)
-	game.status_label.text = "Выделена половина отряда: %d бойцов" % keep_count
-	selection_changed.emit()

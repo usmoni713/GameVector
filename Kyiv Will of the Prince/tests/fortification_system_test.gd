@@ -120,12 +120,17 @@ func _run() -> void:
 func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 	var vertices := map.castle_wall_vertices()
 	if map.wall_segments.is_empty() or map.fortification_gatehouses.size() != 1:
+		print("Fortification diagnostic: segments=%d gatehouses=%d" % [
+				map.wall_segments.size(), map.fortification_gatehouses.size()])
 		return false
 	var tower_wall_ratio := FortificationSystem.ROUND_TOWER_DIAMETER \
 			/ FortificationSystem.WALL_THICKNESS
 	if map.fortification_level != FortificationSystem.WOOD_LEVEL \
 			or FortificationSystem.GATEHOUSE_DEPTH_CELLS != 2 \
 			or tower_wall_ratio < 1.5 or tower_wall_ratio > 1.8:
+		print("Fortification diagnostic: level=%d depth=%d ratio=%.3f" % [
+				map.fortification_level, FortificationSystem.GATEHOUSE_DEPTH_CELLS,
+				tower_wall_ratio])
 		return false
 	for vertex in vertices:
 		var found_round_tower := false
@@ -135,12 +140,15 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 				found_round_tower = true
 				break
 		if not found_round_tower:
+			print("Fortification diagnostic: missing corner round tower at %s" % str(vertex))
 			return false
 	var gate_support_count := 0
 	for tower: Dictionary in map.towers:
-		if str(tower.get("kind", "")) == "gate_support_round":
+		if bool(tower.get("gate_support", false)) \
+				and str(tower.get("kind", "")).begins_with("square"):
 			gate_support_count += 1
 	if gate_support_count != 4:
+		print("Fortification diagnostic: gate support count=%d" % gate_support_count)
 		return false
 	var gatehouse: Dictionary = map.fortification_gatehouses[0]
 	var passage_center: Vector2 = gatehouse["outer_center"].lerp(
@@ -150,6 +158,8 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 		var road_cell := map.to_grid(
 				passage_center + passage_tangent * lane * WorldMap.TILE_SIZE)
 		if map.get_tile(road_cell.x, road_cell.y) != WorldMap.Tile.ROAD:
+			print("Fortification diagnostic: missing passage road at %s tile=%d" % [
+					str(road_cell), map.get_tile(road_cell.x, road_cell.y)])
 			return false
 	for segment: Dictionary in map.wall_segments:
 		var edge_index := int(segment["edge_index"])
@@ -161,9 +171,12 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 		if str(segment.get("kind", "")) == "perimeter" \
 				and (absf((start - edge_start).cross(direction)) > 0.01 \
 						or absf((finish - edge_start).cross(direction)) > 0.01):
+			print("Fortification diagnostic: segment off edge %d: %s -> %s" % [
+					edge_index, str(start), str(finish)])
 			return false
 	for tower in map.towers:
-		if str(tower.get("kind", "")) != "square_wood":
+		if str(tower.get("kind", "")) != "square_wood" \
+				or bool(tower.get("gate_support", false)):
 			continue
 		var center: Vector2 = tower["world_position"]
 		var ends_at_tower := false
@@ -174,6 +187,8 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 				ends_at_tower = true
 				break
 		if not ends_at_tower:
+			print("Fortification diagnostic: square tower endpoint missing at %s edge=%d" % [
+					str(center), int(tower["edge_index"])])
 			return false
 	return true
 

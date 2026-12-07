@@ -81,11 +81,11 @@ func _pooled_unit_resets_before_reuse() -> bool:
 	unit.target_scan_timer = 0.8
 	unit.on_wall = true
 	unit.prepare_for_pool()
-	var pooled_state_is_inactive := unit.in_object_pool and not unit.visible \
+	var pooled_state_is_inactive: bool = unit.in_object_pool and not unit.visible \
 			and not unit.is_processing() and not unit.is_in_group("battle_units")
 
 	unit.configure(&"enemy", &"archer")
-	var reused_state_is_clean := not unit.in_object_pool and unit.visible \
+	var reused_state_is_clean: bool = not unit.in_object_pool and unit.visible \
 			and unit.unit_sprite.visible and unit.is_processing() \
 			and not unit.is_in_group("battle_units") and not unit.selected \
 			and not unit.on_wall and unit.target == null \

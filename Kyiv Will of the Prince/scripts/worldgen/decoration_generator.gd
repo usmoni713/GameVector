@@ -1,7 +1,7 @@
 class_name DecorationGenerator
 extends RefCounted
-## Подсистема 7: декор. Пропсы из атласа props: деревья (дуб/сосна/малое
-## по рельефу), кусты, пни, стога, знаки и факелы у троп.
+## Подсистема 7: декор. Пропсы из атласа props: деревья, кусты, пни,
+## стога, знаки и факелы у троп.
 ## Только существующие в атласе kind:
 ## tree/oak, tree/pine, tree/small, bush, stump, haystack, cart,
 ## crate, barrel, sign, torch, well, banner/blue, banner/red.
@@ -13,17 +13,12 @@ func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
 		for x in map.columns:
 			var cell := Vector2i(x, y)
 			var tile: int = map.tiles[y][x]
-			if map.castle_plaza_cells.has(cell):
-				continue
-			if castle_wall_buffer.has(cell):
-				if tile == WorldMap.Tile.ROAD:
-					_decorate_road(map, random, cell)
-				continue
 			match tile:
 				WorldMap.Tile.FOREST:
-					_decorate_forest(map, random, cell)
+					if not castle_wall_buffer.has(cell):
+						_decorate_forest(map, random, cell)
 				WorldMap.Tile.GRASS, WorldMap.Tile.DRY_GRASS, WorldMap.Tile.DIRT:
-					_decorate_plain(map, random, cell, true)
+					_decorate_plain(map, random, cell, not castle_wall_buffer.has(cell))
 				WorldMap.Tile.ROAD:
 					_decorate_road(map, random, cell)
 				WorldMap.Tile.FIELD:
@@ -54,13 +49,11 @@ func _decorate_forest(map: WorldMap, random: RandomNumberGenerator, cell: Vector
 func _decorate_plain(map: WorldMap, random: RandomNumberGenerator, cell: Vector2i,
 		allow_small_tree: bool) -> void:
 	var roll := random.randf()
-	if roll < 0.012:
-		return
-	elif roll < 0.028:
+	if roll < 0.016:
 		map.props.append({"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)})
-	elif roll < 0.031:
+	elif roll < 0.019:
 		map.props.append({"kind": "stump", "cell": cell, "variant": 0})
-	elif roll < 0.033 and allow_small_tree:
+	elif roll < 0.021 and allow_small_tree:
 		map.props.append({"kind": "tree/small", "cell": cell, "variant": random.randi_range(0, 1)})
 
 

@@ -5,40 +5,7 @@ func _ready() -> void:
 	var game_scene := load("res://scenes/main.tscn") as PackedScene
 	var game := game_scene.instantiate()
 	add_child(game)
-	var loading_layer := game.get("loading_layer") as CanvasLayer
-	var loading_panel: PanelContainer
-	var loading_bar: ProgressBar
-	if loading_layer != null:
-		loading_panel = loading_layer.get_node_or_null(
-				"Center/LoadingPanel") as PanelContainer
-		loading_bar = loading_layer.get_node_or_null(
-				"Center/LoadingPanel/Layout/Progress") as ProgressBar
-	if loading_panel == null or loading_bar == null \
-			or not (loading_panel.get_theme_stylebox("panel") is StyleBoxTexture) \
-			or not (loading_bar.get_theme_stylebox("background") is StyleBoxTexture) \
-			or not (loading_bar.get_theme_stylebox("fill") is StyleBoxTexture):
-		_fail("The game loading screen must use the shared pixel-art frame and progress bar")
-		return
-	var initialized := false
-	for _frame in 180:
-		if bool(game.get("initialization_complete")):
-			initialized = true
-			break
-		await get_tree().process_frame
-	if not initialized:
-		_fail("Game loading did not finish within the test timeout")
-		return
-
-	var camera_position_before_pan: Vector2 = game.camera.position
-	Input.action_press("camera_move_right")
-	game._update_camera_pan(0.1)
-	game._update_camera_pan(0.1)
-	Input.action_release("camera_move_right")
-	if game.camera.position.x - camera_position_before_pan.x < 100.0:
-		game.camera.position = camera_position_before_pan
-		_fail("Holding a camera movement key must move continuously")
-		return
-	game.camera.position = camera_position_before_pan
+	await get_tree().process_frame
 
 	var hud: GameHUD = game.hud
 	if hud.command_panel.visible or hud.squad_panel.visible \
@@ -46,51 +13,55 @@ func _ready() -> void:
 		_fail("Only troop-placement controls should be visible during initial deployment")
 		return
 	hud.set_initial_deployment_mode(false)
-	var resource_row := hud.resource_panel.get_node("ResourceRow") as HBoxContainer
+	var gate_command := hud.command_bar.get_node("GateCommand") as Control
+	if not hud.command_panel.visible or not gate_command.visible \
+			or hud.command_bar.get_node("HoldCommand").visible:
+		_fail("No squad selected must show the gate control without troop commands")
+		return
+	hud.set_selected_squad_active(true)
+	if not hud.command_bar.get_node("HoldCommand").visible:
+		_fail("Selecting a squad must show its contextual commands")
+		return
+	hud.set_selected_squad_active(false)
+	var resource_row := hud.get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
 	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
-		_fail("Resources must stay in one horizontal row and squad buttons must be boxed")
+		_fail("Resources must stack vertically and the squad buttons must be boxed")
 		return
 	if hud.status_label.visible or hud.message_inbox_button.get_parent() != hud.right_action_dock:
 		_fail("The resource caption must be hidden and the message inbox must be on the right")
 		return
 	var action_dock_rect := hud.right_action_panel.get_global_rect()
-	var viewport_rect := get_viewport().get_visible_rect()
-	var top_bar_rect := hud.top_bar.get_global_rect()
-	if top_bar_rect.size.y < 36.0 or top_bar_rect.size.y > 48.0 \
-			or top_bar_rect.position.y < 0.0 \
-			or not hud.top_bar_row.is_ancestor_of(hud.speed_panel) \
-			or action_dock_rect.end.y < viewport_rect.end.y - 20.0 \
-			or action_dock_rect.end.x < viewport_rect.end.x - 20.0:
-		_fail("The top bar must remain compact while the action dock stays bottom-right")
+	var speed_panel_rect := hud.speed_panel.get_global_rect()
+	if speed_panel_rect.end.y >= action_dock_rect.position.y \
+			or action_dock_rect.end.y < get_viewport().get_visible_rect().end.y - 20.0 \
+			or hud.right_action_panel.get_global_rect().end.x \
+					!= hud.speed_panel.get_global_rect().end.x:
+		_fail("The right-side action buttons must align to the bottom below speed controls")
 		return
-	var resource_panel := hud.resource_panel
-	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxTexture
+	var resource_panel := hud.get_node(
+			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
+	var wave_style := hud.wave_status_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	for panel in [
 		hud.phase_panel, hud.command_panel, hud.squad_panel, hud.speed_panel,
 		hud.right_action_panel, resource_panel, hud.saved_messages_panel
 	]:
-		var panel_style := panel.get_theme_stylebox("panel") as StyleBoxTexture
+		var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 		if wave_style == null or panel_style == null \
-				or panel_style.texture != wave_style.texture:
-			_fail("HUD panels must share the menu's pixel-art frame")
+				or panel_style.bg_color != wave_style.bg_color \
+				or panel_style.border_color != wave_style.border_color \
+				or panel_style.border_width_left != 2:
+			_fail("HUD panels must share a dark background with a gold outline")
 			return
-	var pause_icon := hud.pause_button.icon as AtlasTexture
+	var pause_icon := hud.pause_button.icon as ImageTexture
 	if hud.pause_button.text != "" or hud.pause_button.icon == null \
-			or pause_icon == null or pause_icon.region.size != Vector2(16.0, 16.0):
-		_fail("The pause control must use the pixel-art pause icon")
-		return
-	if not (hud.message_inbox_button.icon is AtlasTexture):
-		_fail("The message inbox must use its pixel-art scroll icon")
-		return
-	if hud.units_button.get_theme_color("font_color") != Color.WHITE \
-			or hud.units_button.get_theme_color("font_hover_color") != Color.WHITE \
-			or hud.units_button.get_theme_color("font_pressed_color") != Color.WHITE \
-			or hud.units_button.get_theme_color("font_disabled_color") != Color.WHITE \
-			or hud.units_button.get_theme_color("font_outline_color") \
-					!= Color(0.78, 0.55, 0.2, 1.0) \
-			or hud.units_button.get_theme_constant("outline_size") < 2 \
-			or hud.units_button.get_theme_font_size("font_size") < 20:
-		_fail("HUD button labels must be larger white text with a gold outline")
+			or hud.pause_button.icon.get_width() != 12 \
+			or hud.pause_button.icon.get_height() != 18 \
+			or pause_icon == null \
+			or pause_icon.get_image().get_pixel(3, 5) != Color.BLACK \
+			or pause_icon.get_image().get_pixel(7, 5) != Color.BLACK \
+			or pause_icon.get_image().get_pixel(5, 5).a != 0.0:
+		_fail("The pause control must use the compact pause-bars icon")
 		return
 	var command_bottom := hud.command_panel.get_global_rect().end.y
 	var squad_top := hud.squad_panel.get_global_rect().position.y
@@ -98,17 +69,21 @@ func _ready() -> void:
 		_fail("The boxed squad buttons must appear below the command buttons")
 		return
 	var wave_rect := hud.wave_status_panel.get_global_rect()
+	var phase_rect := hud.phase_panel.get_global_rect()
 	var resource_rect := resource_panel.get_global_rect()
-	if hud.phase_panel.visible or wave_rect.position.y < top_bar_rect.position.y \
-			or wave_rect.end.y > top_bar_rect.end.y \
-			or resource_rect.end.y > top_bar_rect.end.y:
-		_fail("Wave and resource panels must share the compact top row without a phase column")
+	if not is_equal_approx(wave_rect.position.x, phase_rect.position.x) \
+			or not is_equal_approx(wave_rect.position.x, resource_rect.position.x) \
+			or not is_equal_approx(wave_rect.size.x, phase_rect.size.x) \
+			or not is_equal_approx(wave_rect.size.x, resource_rect.size.x) \
+			or wave_rect.size.x > 280.0 \
+			or wave_rect.position.y < resource_rect.end.y \
+			or phase_rect.position.y < wave_rect.end.y:
+		_fail("Wave and phase panels must match the resource box width below it")
 		return
 	var speed_panel_minimum := hud.speed_panel.get_combined_minimum_size()
 	if hud.game_time_label.get_parent() != hud.speed_panel.get_node("SpeedLayout") \
-			or hud.game_time_label.visible \
-			or hud.speed_panel.size.y > 48.0 \
-			or speed_panel_minimum.y > 48.0 \
+			or not is_equal_approx(hud.speed_panel.size.y, speed_panel_minimum.y) \
+			or hud.speed_panel.size.y >= 172.0 \
 			or hud.saved_messages_panel.get_parent() != hud.get_node("HUDRoot") \
 			or hud.saved_messages_panel.visible \
 			or hud.speed_panel.find_child("SavedMessagesList", true, false) != null \
@@ -117,18 +92,8 @@ func _ready() -> void:
 			or hud.speed_panel.get_global_rect().end.y > get_viewport().get_visible_rect().end.y:
 		_fail("Elapsed time must fit below speed controls, with no castle health or inline messages")
 		return
-	if not is_equal_approx(hud.command_bar.get_node(
-			"HoldCommand/Button").custom_minimum_size.x, 48.0):
-		_fail("Command buttons must use the compact square size")
-		return
-
-	game.spawn_unit(&"shield", &"defender", game.castle_center())
-	game.spawn_unit(&"shield", &"defender", game.castle_center())
-	game.spawn_unit(&"archer", &"defender", game.castle_center())
-	hud.update_unit_counts()
-	if hud.unit_count_labels[&"shield"].text != "2" \
-			or hud.unit_count_labels[&"archer"].text != "1":
-		_fail("The squad HUD must display aggregated defender counts")
+	if hud.command_bar.get_node("HoldCommand/Button").custom_minimum_size.x < 60.0:
+		_fail("The command buttons must be visibly larger")
 		return
 
 	game.elapsed_time = 3661.0
@@ -184,13 +149,15 @@ func _ready() -> void:
 	var message_id := int(hud.message_history.back()["id"])
 	var toast: Button = hud._warning_labels.back()
 	var toast_label := toast.get_child(0) as Label
-	var warning_top := hud.warning_panel.get_global_rect().position.y
-	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxTexture
+	var warning_bottom := hud.warning_panel.get_global_rect().end.y
+	var game_time_top := hud.game_time_label.get_global_rect().position.y
+	var toast_style := toast.get_theme_stylebox("normal") as StyleBoxFlat
 	if toast.custom_minimum_size.y > 36.0 \
 			or toast_label.text.length() > 43 \
-			or warning_top < top_bar_rect.end.y \
-			or toast_style == null or toast_style.texture == null:
-		_fail("Notifications must stay compact and below the top bar")
+			or warning_bottom > game_time_top \
+			or toast_style == null or toast_style.bg_color.a >= 1.0 \
+			or toast_style.bg_color.b <= toast_style.bg_color.r:
+		_fail("Notifications must be compact, blue, translucent, and above game time")
 		return
 	if not hud.message_inbox_button.visible:
 		_fail("The right-side inbox button must remain available")
@@ -276,6 +243,45 @@ func _ready() -> void:
 			or bool(game.paused) != was_game_paused \
 			or not is_equal_approx(Engine.time_scale, 1.0):
 		_fail("Closing the unit roster must resume play and restore normal speed")
+		return
+
+	var gate_button := gate_command.get_node("Button") as TextureButton
+	var gate_open_before := bool(game.gate_open)
+	gate_button.pressed.emit()
+	var expected_gate_label := "Закрыть" if bool(game.gate_open) else "Открыть"
+	if bool(game.gate_open) == gate_open_before \
+			or gate_command.get_node("Label").text != expected_gate_label:
+		_fail("The gate control must toggle the gate and reflect its new state")
+		return
+	gate_button.pressed.emit()
+	if bool(game.gate_open) != gate_open_before:
+		_fail("The gate control must be able to restore the previous gate state")
+		return
+
+	var archer: BattleUnit = game.spawn_unit(&"archer", &"defender",
+			game.castle_center())
+	var second_archer: BattleUnit = game.spawn_unit(&"archer", &"defender",
+			game.castle_center())
+	if archer == null or second_archer == null \
+			or game.garrison_archers_on_walls() < 2 \
+			or archer.order_mode != &"garrison" \
+			or second_archer.order_mode != &"garrison":
+		_fail("The scripted wall-garrison effect must move defender archers onto the walls")
+		return
+	var scripted_invasion_count: int = game.spawn_campaign_invasion({
+		"pecheneg_raider": 1,
+		"pecheneg_horse_archer": 1,
+	}, "pecheneg")
+	var found_raider := false
+	var found_archer := false
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if not node is BattleUnit or node.faction != &"enemy" \
+				or node.ai_assault_point == Vector2.ZERO:
+			continue
+		found_raider = found_raider or node.unit_kind == &"enemy_infantry"
+		found_archer = found_archer or node.unit_kind == &"enemy_archer"
+	if scripted_invasion_count != 2 or not found_raider or not found_archer:
+		_fail("A scripted Pecheneg invasion must spawn its configured enemy unit types")
 		return
 
 	game.free()

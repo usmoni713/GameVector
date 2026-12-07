@@ -94,8 +94,7 @@ func _shore_forest(map: WorldMap, random: RandomNumberGenerator) -> void:
 				continue
 			var near_water := false
 			for offset in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
-				if WorldMap.is_water_tile(
-						map.get_tile(x + offset.x, y + offset.y)):
+				if WorldMap.is_water_tile(map.get_tile(x + offset.x, y + offset.y)):
 					near_water = true
 					break
 			if near_water:

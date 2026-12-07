@@ -59,9 +59,12 @@ func _process(delta: float) -> void:
 			or bool(game.paused) or bool(game.paused_by_menu):
 		return
 	day_accumulator += delta
-	while day_accumulator >= day_seconds:
+	# Защита от зависания: не более 24 игровых дней за один кадр.
+	var day_steps := 0
+	while day_accumulator >= day_seconds and day_steps < 24:
 		day_accumulator -= day_seconds
 		day_count += 1
+		day_steps += 1
 		_check_daily_events()
 
 

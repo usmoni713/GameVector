@@ -115,14 +115,11 @@ func _draw_wall_segment(segment: Dictionary) -> void:
 
 func _draw_tower(tower: Dictionary) -> void:
 	var square := str(tower.get("kind", "")).begins_with("square")
-	var gate_support := str(tower.get("kind", "")).begins_with("gate_support")
 	var level := int(tower.get("material_tier", tower.get("level",
 			world_map.fortification_level)))
 	var size := FortificationSystem.ROUND_TOWER_DIAMETER
 	if square:
 		size = FortificationSystem.SQUARE_TOWER_SIZE
-	if gate_support:
-		size = FortificationSystem.GATE_SUPPORT_DIAMETER
 	var tower_cell: Vector2i = tower.get("cell", Vector2i.ZERO)
 	var center: Vector2 = tower.get("world_position", world_map.to_world(tower_cell))
 	var destination := Rect2(center - Vector2.ONE * size * 0.5, Vector2.ONE * size)

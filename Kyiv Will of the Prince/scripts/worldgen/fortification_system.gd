@@ -276,6 +276,19 @@ static func _add_gatehouse_support_towers(map: WorldMap,
 			tier_for_level(int(gatehouse.get("level", WOOD_LEVEL)))))
 	var hp := TOWER_STONE_HP if material_tier == MaterialTier.STONE \
 			else TOWER_WOOD_HP
+	var edge_index := int(gatehouse["edge_index"])
+	var existing_supports: Array[Dictionary] = []
+	for tower: Dictionary in map.towers:
+		if bool(tower.get("gate_support", false)) \
+				and int(tower.get("edge_index", -1)) == edge_index:
+			existing_supports.append(tower)
+	if existing_supports.size() == 4:
+		for tower in existing_supports:
+			tower["level"] = material_tier
+			tower["material_tier"] = material_tier
+			_set_durability(tower, hp, STONE_ARMOR if material_tier \
+					== MaterialTier.STONE else WOOD_ARMOR)
+		return
 	var tangent: Vector2 = gatehouse["tangent"]
 	var side_offset := float(gatehouse["width"]) * 0.5 + WALL_THICKNESS * 0.5
 	for center_key in ["outer_center", "inner_center"]:
@@ -285,10 +298,11 @@ static func _add_gatehouse_support_towers(map: WorldMap,
 			map.towers.append({
 				"cell": map.to_grid(position),
 				"world_position": position,
-				"kind": "gate_support_round",
+				"kind": "square_wood",
+				"gate_support": true,
 				"collision_radius": GATE_SUPPORT_DIAMETER * 0.5,
-				"edge_index": int(gatehouse["edge_index"]),
-				"size": "gate_support",
+				"edge_index": edge_index,
+				"size": "large",
 				"level": material_tier,
 				"material_tier": material_tier,
 				"hp": hp,
