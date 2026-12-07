@@ -140,6 +140,24 @@ layout_mode = 2
 text = "Оружие: 0"
 mouse_filter = 2
 
+[node name="OpkStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+tooltip_text = "ОПК — политическая сила, +0,1 в день"
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/OpkStat"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/OpkStat"]
+layout_mode = 2
+text = "0.0"
+mouse_filter = 2
+
 [node name="CourseStatusPanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
 visible = false
 layout_mode = 2
@@ -413,6 +431,18 @@ theme_override_constants/separation = 6
 custom_minimum_size = Vector2(184, 40)
 layout_mode = 2
 text = "ЮНИТЫ НА КАРТЕ"
+
+[node name="PoliticalCoursesButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "ПОЛИТИЧЕСКИЕ КУРСЫ"
+visible = false
+
+[node name="DiplomacyButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
+custom_minimum_size = Vector2(184, 40)
+layout_mode = 2
+text = "ДИПЛОМАТИЯ"
+visible = false
 
 [node name="HelpButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
 custom_minimum_size = Vector2(184, 40)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
@@ -182,6 +182,54 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="ProfileCardStyle"]
+bg_color = Color(0.06, 0.08, 0.12, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.67, 0.42, 0.62)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="ProfileEditNormal"]
+bg_color = Color(0.04, 0.045, 0.075, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.63, 0.4, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="ProfileEditFocus"]
+bg_color = Color(0.05, 0.06, 0.1, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.8, 0.49, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -689,7 +737,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
 theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
-text = "Подготовка игры"
+text = "Подготовка земель княжества"
 horizontal_alignment = 1
 
 [node name="StatusLabel" type="Label" parent="LoadingOverlay/Center/LoadingPanel/Margin/Layout"]
@@ -717,6 +765,24 @@ show_percentage = true
 theme_override_styles/background = SubResource("LoadingBarBackground")
 theme_override_styles/fill = SubResource("LoadingBarFill")
 
+[node name="StartGameButton" type="Button" parent="LoadingOverlay/Center/LoadingPanel/Margin/Layout"]
+visible = false
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Начать игру"
+
 [node name="BackButton" type="Button" parent="LoadingOverlay/Center/LoadingPanel/Margin/Layout"]
 visible = false
 custom_minimum_size = Vector2(0, 48)
@@ -728,4 +794,423 @@ theme_override_styles/hover = SubResource("MainMenuButtonHover")
 theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Назад"
+
+[node name="ProfilePanel" type="PanelContainer" parent="."]
+visible = false
+theme_override_styles/panel = SubResource("MainPanelStyle")
+
+[node name="Margin" type="MarginContainer" parent="ProfilePanel"]
+layout_mode = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 22
+
+[node name="Layout" type="VBoxContainer" parent="ProfilePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="ProfilePanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+text = "Выберите профиль"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="ProfilePanel/Margin/Layout"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
+text = "ТРИ ЩИТА — ТРИ СУДЬБЫ ПОХОДА"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="ProfilePanel/Margin/Layout"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.68, 0.43, 0.2, 0.9)
+
+[node name="CardsBox" type="HBoxContainer" parent="ProfilePanel/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="SlotCard1" type="PanelContainer" parent="ProfilePanel/Margin/Layout/CardsBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("ProfileCardStyle")
+
+[node name="EmptyStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EmptyTitle" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/EmptyStateContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+text = "Пустой профиль"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EmptyDesc" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.83, 0.82, 0.76, 1)
+text = "Слот 1 свободен.
+Создайте профиль, чтобы начать поход."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NewProfileButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Новый профиль"
+
+[node name="CreateStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1"]
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
+text = "ИМЯ КНЯЗЯ"
+horizontal_alignment = 1
+
+[node name="NameEdit" type="LineEdit" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ProfileEditNormal")
+theme_override_styles/focus = SubResource("ProfileEditFocus")
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Введите имя"
+alignment = 1
+max_length = 18
+caret_blink = true
+
+[node name="NameErrorLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.55, 0.43, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CreateActions" type="HBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CancelButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+theme_override_styles/disabled = SubResource("MenuButtonDisabled")
+theme_override_styles/focus = SubResource("MenuButtonHover")
+text = "Отмена"
+
+[node name="StartButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard1/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Начать"
+
+[node name="SlotCard2" type="PanelContainer" parent="ProfilePanel/Margin/Layout/CardsBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("ProfileCardStyle")
+
+[node name="EmptyStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EmptyTitle" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/EmptyStateContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+text = "Пустой профиль"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EmptyDesc" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.83, 0.82, 0.76, 1)
+text = "Слот 2 свободен.
+Создайте профиль, чтобы начать поход."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NewProfileButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Новый профиль"
+
+[node name="CreateStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2"]
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
+text = "ИМЯ КНЯЗЯ"
+horizontal_alignment = 1
+
+[node name="NameEdit" type="LineEdit" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ProfileEditNormal")
+theme_override_styles/focus = SubResource("ProfileEditFocus")
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Введите имя"
+alignment = 1
+max_length = 18
+caret_blink = true
+
+[node name="NameErrorLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.55, 0.43, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CreateActions" type="HBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CancelButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+theme_override_styles/disabled = SubResource("MenuButtonDisabled")
+theme_override_styles/focus = SubResource("MenuButtonHover")
+text = "Отмена"
+
+[node name="StartButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard2/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Начать"
+
+[node name="SlotCard3" type="PanelContainer" parent="ProfilePanel/Margin/Layout/CardsBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("ProfileCardStyle")
+
+[node name="EmptyStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EmptyTitle" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/EmptyStateContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+text = "Пустой профиль"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="EmptyDesc" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.83, 0.82, 0.76, 1)
+text = "Слот 3 свободен.
+Создайте профиль, чтобы начать поход."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="NewProfileButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/EmptyStateContainer"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Новый профиль"
+
+[node name="CreateStateContainer" type="VBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3"]
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="NameLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
+text = "ИМЯ КНЯЗЯ"
+horizontal_alignment = 1
+
+[node name="NameEdit" type="LineEdit" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("ProfileEditNormal")
+theme_override_styles/focus = SubResource("ProfileEditFocus")
+theme_override_font_sizes/font_size = 16
+placeholder_text = "Введите имя"
+alignment = 1
+max_length = 18
+caret_blink = true
+
+[node name="NameErrorLabel" type="Label" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(1, 0.55, 0.43, 1)
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CreateActions" type="HBoxContainer" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CancelButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+theme_override_styles/disabled = SubResource("MenuButtonDisabled")
+theme_override_styles/focus = SubResource("MenuButtonHover")
+text = "Отмена"
+
+[node name="StartButton" type="Button" parent="ProfilePanel/Margin/Layout/CardsBox/SlotCard3/CreateStateContainer/CreateActions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
+theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.78, 0.42, 1)
+theme_override_colors/font_outline_color = Color(0.015, 0.02, 0.035, 1)
+theme_override_constants/outline_size = 2
+theme_override_styles/normal = SubResource("MainMenuButtonNormal")
+theme_override_styles/hover = SubResource("MainMenuButtonHover")
+theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
+theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
+theme_override_styles/focus = SubResource("MainMenuButtonHover")
+text = "Начать"
+
+[node name="ProfileActions" type="HBoxContainer" parent="ProfilePanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SetupButton" type="Button" parent="ProfilePanel/Margin/Layout/ProfileActions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+theme_override_styles/disabled = SubResource("MenuButtonDisabled")
+theme_override_styles/focus = SubResource("MenuButtonHover")
+text = "Настройки похода"
+
+[node name="BackButton" type="Button" parent="ProfilePanel/Margin/Layout/ProfileActions"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
+theme_override_styles/normal = SubResource("MenuButtonNormal")
+theme_override_styles/hover = SubResource("MenuButtonHover")
+theme_override_styles/pressed = SubResource("MenuButtonPressed")
+theme_override_styles/disabled = SubResource("MenuButtonDisabled")
+theme_override_styles/focus = SubResource("MenuButtonHover")
 text = "Назад"

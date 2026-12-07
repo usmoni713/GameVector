@@ -4,13 +4,27 @@ extends Node
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const EventOptionScene = preload("res://scenes/ui/political_event_option.tscn")
-const DATA_PATH := "res://data/political_course.json"
+const DATA_PATH := "res://data/political_courses_vladimir.json"
+const LEGACY_DATA_PATH := "res://data/political_course.json"
 const MULTIPLICATIVE_MODIFIERS := [
 	"melee_damage_mult", "ranged_damage_mult", "damage_mult", "attack_speed_mult",
 	"wave_gold_mult", "hunger_mult",
 	"enemy_cavalry_speed_mult", "wagon_food_mult", "wagon_interval_mult",
 	"hire_cost_mult", "cavalry_cost_mult", "march_time_mult",
-	"crossbow_cost_mult", "western_general_weight", "enemy_budget_mult"
+	"crossbow_cost_mult", "western_general_weight", "enemy_budget_mult",
+	"stability_mult", "garrison_cost_mult", "siege_defense_mult",
+	"warehouse_capacity_mult", "tax_income_mult", "civil_construction_speed_mult",
+	"fortification_upgrade_cost_mult", "trade_income_mult", "morale_mult",
+	"population_growth_mult", "militia_recruit_mult", "nomad_defense_mult",
+	"tower_vision_mult", "wall_hp_mult", "tower_hp_mult", "supply_cart_speed_mult",
+	"bridge_move_speed_mult", "road_move_speed_mult", "byzantine_relations_mult",
+	"bulgar_conflict_mult", "khazar_control_mult", "pecheneg_damage_mult",
+	"upgrade_speed_mult", "research_speed_mult", "revolt_risk_mult",
+	"siege_damage_mult", "militia_hp_mult", "spearman_hp_mult",
+	"spearman_damage_mult", "heavy_cavalry_damage_mult", "army_upkeep_mult",
+	"wall_archer_damage_mult", "wall_archer_range_mult", "scout_vision_mult",
+	"trade_attack_mult", "trade_armor_mult", "worker_population_mult",
+	"construction_speed_mult", "ration_damage", "ration_movement_speed"
 ]
 const FAITH_FOCUS := {
 	"pagan": ["VP1", "VP2"],
@@ -30,6 +44,10 @@ var will := 0
 var axes := {"d": 50, "z": 50, "c": 20}
 var active_course_id := ""
 var waves_remaining := 0
+var political_points := 0.0
+var political_points_per_day := 0.1
+var political_day_seconds := 45.0
+var political_day_accumulator := 0.0
 var completed_focus: Array = []
 var excluded_focus: Array = []
 var flags: Dictionary = {}
@@ -37,8 +55,16 @@ var bonus_modifiers: Dictionary = {}
 var event_queue: Array = []
 var resolved_events: Array = []
 var chronicle: Array = []
+var pending_invasions: Array[Dictionary] = []
+var comic_cutscene_manager: ComicCutsceneManager
+var temporary_modifiers: Dictionary = {}
+var bridge_repair_days := 0.0
+var plague_duration_days := 0.0
+var population_loss_days := 0.0
+var temporary_population_loss_percent := 0.0
 var current_year := 980
 var events_held := false
+signal event_resolved(event_id: String, option_id: String)
 
 var event_layer: CanvasLayer
 var event_icon: TextureRect
@@ -74,14 +100,66 @@ func _load_course_data() -> bool:
 	if not parsed is Dictionary:
 		push_error("Political course data must contain a JSON object")
 		return false
-	course_data = parsed
+	var legacy_file := FileAccess.open(LEGACY_DATA_PATH, FileAccess.READ)
+	if legacy_file == null:
+		push_error("Could not open campaign compatibility data: %s" % LEGACY_DATA_PATH)
+		return false
+	var legacy_data: Variant = JSON.parse_string(legacy_file.get_as_text())
+	legacy_file.close()
+	if not legacy_data is Dictionary:
+		push_error("Campaign compatibility data must contain a JSON object")
+		return false
+	course_data = parsed.duplicate(true)
 	branches = course_data.get("branches", [])
-	focus = course_data.get("focus", {})
-	events = course_data.get("events", {})
+	focus = course_data.get("focus", {}).duplicate(true)
+	var legacy_focus: Dictionary = legacy_data.get("focus", {})
+	if legacy_focus.has("root"):
+		focus["root"] = legacy_focus["root"].duplicate(true)
+	course_data["wave_years"] = legacy_data.get("wave_years", {})
+	events = legacy_data.get("events", {}).duplicate(true)
+	events.merge(course_data.get("events", {}), true)
 	if focus.is_empty() or events.is_empty():
 		push_error("Political course data is missing focus nodes or events")
 		return false
+	if branches.size() != 4:
+		push_error("Vladimir campaign must contain exactly four political branches")
+		return false
+	for branch: Dictionary in branches:
+		var branch_nodes := 0
+		for node_id in focus:
+			if str(node_id).begins_with("P") \
+					and str(focus[node_id].get("branch", "")) == str(branch.get("id", "")):
+				branch_nodes += 1
+		if branch_nodes != 10:
+			push_error("Political branch %s must contain exactly ten courses" % [
+					str(branch.get("id", ""))])
+			return false
+	if focus.size() != 41:
+		push_error("Vladimir campaign must contain exactly 40 courses and the root node")
+		return false
 	return true
+
+
+func _process(delta: float) -> void:
+	if not enabled or game == null or not bool(game.campaign_mode) \
+			or bool(game.paused) or bool(game.paused_by_menu) or get_tree().paused:
+		return
+	_tick_delayed_invasions(delta)
+	if political_day_seconds <= 0.0:
+		return
+	political_day_accumulator += delta
+	var day_steps := mini(int(political_day_accumulator / political_day_seconds), 24)
+	if day_steps <= 0:
+		return
+	political_day_accumulator -= float(day_steps) * political_day_seconds
+	_tick_temporary_modifiers(day_steps)
+	bridge_repair_days = maxf(0.0, bridge_repair_days - float(day_steps))
+	plague_duration_days = maxf(0.0, plague_duration_days - float(day_steps))
+	population_loss_days = maxf(0.0, population_loss_days - float(day_steps))
+	political_points = minf(99.9,
+			political_points + float(day_steps) * (
+					political_points_per_day + get_modifier("opk_per_day_add")))
+	game.update_ui()
 
 
 func begin_campaign() -> void:
@@ -92,6 +170,14 @@ func begin_campaign() -> void:
 	if event_layer != null:
 		event_layer.visible = false
 	will = 3
+	political_points = 0.0
+	political_day_accumulator = 0.0
+	pending_invasions.clear()
+	temporary_modifiers.clear()
+	bridge_repair_days = 0.0
+	plague_duration_days = 0.0
+	population_loss_days = 0.0
+	temporary_population_loss_percent = 0.0
 	axes = {"d": 50, "z": 50, "c": 20}
 	active_course_id = ""
 	waves_remaining = 0
@@ -114,6 +200,8 @@ func get_save_data() -> Dictionary:
 	return {
 		"enabled": enabled,
 		"will": will,
+		"political_points": political_points,
+		"political_day_accumulator": political_day_accumulator,
 		"axes": axes.duplicate(true),
 		"active_course_id": active_course_id,
 		"waves_remaining": waves_remaining,
@@ -124,6 +212,12 @@ func get_save_data() -> Dictionary:
 		"event_queue": event_queue.duplicate(true),
 		"resolved_events": resolved_events.duplicate(true),
 		"chronicle": chronicle.duplicate(true),
+		"pending_invasions": pending_invasions.duplicate(true),
+		"temporary_modifiers": temporary_modifiers.duplicate(true),
+		"bridge_repair_days": bridge_repair_days,
+		"plague_duration_days": plague_duration_days,
+		"population_loss_days": population_loss_days,
+		"temporary_population_loss_percent": temporary_population_loss_percent,
 		"current_year": current_year
 	}
 
@@ -133,6 +227,8 @@ func load_save_data(data: Dictionary) -> void:
 	if not enabled:
 		return
 	will = int(data.get("will", 3))
+	political_points = clampf(float(data.get("political_points", 0.0)), 0.0, 99.9)
+	political_day_accumulator = maxf(0.0, float(data.get("political_day_accumulator", 0.0)))
 	axes = data.get("axes", {"d": 50, "z": 50, "c": 20}).duplicate(true)
 	active_course_id = str(data.get("active_course_id", ""))
 	waves_remaining = int(data.get("waves_remaining", 0))
@@ -143,6 +239,18 @@ func load_save_data(data: Dictionary) -> void:
 	event_queue = data.get("event_queue", []).duplicate(true)
 	resolved_events = data.get("resolved_events", []).duplicate(true)
 	chronicle = data.get("chronicle", []).duplicate(true)
+	pending_invasions.clear()
+	for invasion_value: Variant in data.get("pending_invasions", []):
+		if typeof(invasion_value) != TYPE_DICTIONARY:
+			push_error("Campaign save contains an invalid pending invasion")
+			continue
+		pending_invasions.append((invasion_value as Dictionary).duplicate(true))
+	temporary_modifiers = data.get("temporary_modifiers", {}).duplicate(true)
+	bridge_repair_days = maxf(0.0, float(data.get("bridge_repair_days", 0.0)))
+	plague_duration_days = maxf(0.0, float(data.get("plague_duration_days", 0.0)))
+	population_loss_days = maxf(0.0, float(data.get("population_loss_days", 0.0)))
+	temporary_population_loss_percent = clampf(
+			float(data.get("temporary_population_loss_percent", 0.0)), 0.0, 1.0)
 	current_year = int(data.get("current_year", year_for_wave(game.wave + 1)))
 	events_held = false
 	game.campaign_mode = true
@@ -211,6 +319,55 @@ func get_node_state(node_id: String) -> String:
 	return "available"
 
 
+func get_opk_node_state(node_id: String) -> String:
+	if node_id == "root" or completed_focus.has(node_id):
+		return "completed"
+	if excluded_focus.has(node_id):
+		return "excluded"
+	if active_course_id == node_id:
+		return "active"
+	if not focus.has(node_id) or bool(flags.get("final_year", false)):
+		return "locked"
+	var node_data: Dictionary = focus[node_id]
+	var event_unlocked: Array = flags.get("event_unlocked_focus", [])
+	if not event_unlocked.has(node_id) \
+			and (int(node_data.get("year", 0)) > get_available_year() \
+			or not _requirements_met(node_id) \
+			or int(node_data.get("minimum_completed_branches", 0)) \
+					> _completed_branch_count()):
+		return "locked"
+	if not active_course_id.is_empty() \
+			or political_points < float(node_data.get("opk_cost",
+					node_data.get("cost", 1))):
+		return "locked"
+	if game == null or game.current_phase != &"build":
+		return "locked"
+	return "available"
+
+
+func has_available_event_option(event_id: String) -> bool:
+	if game == null:
+		return false
+	var event_data: Dictionary = events.get(event_id, {})
+	if event_data.is_empty():
+		return false
+	for option: Dictionary in event_data.get("options", []):
+		if _event_option_is_available(option):
+			return true
+	return false
+
+
+func _event_option_is_available(option: Dictionary) -> bool:
+	var required_course := str(option.get("requires_course", ""))
+	if not required_course.is_empty() and not completed_focus.has(required_course):
+		return false
+	for resource_id in option.get("requires_resources", {}):
+		if int(game.resources.get(resource_id, 0)) \
+				< int(option["requires_resources"][resource_id]):
+			return false
+	return true
+
+
 func get_lock_reason(node_id: String) -> String:
 	if excluded_focus.has(node_id):
 		return "Закрыт выбранным политическим курсом"
@@ -220,15 +377,20 @@ func get_lock_reason(node_id: String) -> String:
 		return "В Берестове новые политические курсы уже не начинаются"
 	if not focus.has(node_id):
 		return "Неизвестный политический курс"
-	var required_year := int(focus[node_id].get("year", 0))
-	if required_year > get_available_year():
-		return "Станет доступен в %d году" % required_year
+	var event_unlocked: Array = flags.get("event_unlocked_focus", [])
+	var node_is_event_unlocked := event_unlocked.has(node_id)
+	if not node_is_event_unlocked:
+		var required_year := int(focus[node_id].get("year", 0))
+		if required_year > get_available_year():
+			return "Станет доступен в %d году" % required_year
 	if not active_course_id.is_empty():
 		return "Сначала завершите текущий курс"
 	if game.current_phase != &"build":
 		return "Курс можно начать только во время подготовки"
 	if will < int(focus[node_id].get("cost", 0)):
 		return "Нужно Воли: %d" % int(focus[node_id].get("cost", 0))
+	if node_is_event_unlocked:
+		return ""
 	for prerequisite in focus[node_id].get("requires", []):
 		if not completed_focus.has(prerequisite):
 			return "Требуется: %s" % str(focus[prerequisite].get("name", prerequisite))
@@ -255,6 +417,34 @@ func get_lock_reason(node_id: String) -> String:
 	return ""
 
 
+func _completed_branch_count() -> int:
+	var completed_branches := 0
+	for branch: Dictionary in branches:
+		var branch_id := str(branch.get("id", ""))
+		var branch_nodes := 0
+		var branch_is_complete := true
+		for node_id in focus:
+			if str(node_id).begins_with("P") \
+					and str(focus[node_id].get("branch", "")) == branch_id:
+				branch_nodes += 1
+				if not completed_focus.has(node_id):
+					branch_is_complete = false
+		if branch_nodes > 0 and branch_is_complete:
+			completed_branches += 1
+	return completed_branches
+
+
+func _tick_temporary_modifiers(day_steps: int) -> void:
+	for modifier_id in temporary_modifiers.keys():
+		var temporary: Dictionary = temporary_modifiers[modifier_id]
+		temporary["days"] = maxf(0.0,
+				float(temporary.get("days", 0.0)) - float(day_steps))
+		if float(temporary["days"]) <= 0.0:
+			temporary_modifiers.erase(modifier_id)
+		else:
+			temporary_modifiers[modifier_id] = temporary
+
+
 func _requirements_met(node_id: String) -> bool:
 	if not focus.has(node_id):
 		return false
@@ -278,6 +468,24 @@ func _requirements_met(node_id: String) -> bool:
 		var flag_id: String = str(prerequisite).strip_edges()
 		if not flag_id.is_empty() and not bool(flags.get(flag_id, false)):
 			return false
+	return true
+
+
+func start_course_with_opk(node_id: String) -> bool:
+	if not enabled or get_opk_node_state(node_id) != "available":
+		return false
+	var node_data: Dictionary = focus[node_id]
+	var cost := float(node_data.get("opk_cost", node_data.get("cost", 1)))
+	if political_points < cost:
+		return false
+	political_points = maxf(0.0, political_points - cost)
+	active_course_id = node_id
+	waves_remaining = maxi(1, int(node_data.get("waves", 1)))
+	_add_chronicle("%d — начат курс «%s»." % [
+		get_available_year(), str(node_data.get("name", node_id))])
+	if game != null and game.hud != null:
+		game.hud.add_warning("Начат политический курс: %s" % str(node_data.get("name", node_id)))
+	game.update_ui()
 	return true
 
 
@@ -420,11 +628,18 @@ func get_modifiers() -> Dictionary:
 					float(node_data["modifiers"][modifier_id]))
 	for modifier_id in bonus_modifiers:
 		_add_modifier(result, str(modifier_id), float(bonus_modifiers[modifier_id]))
+	for modifier_id in temporary_modifiers:
+		var temporary: Dictionary = temporary_modifiers[modifier_id]
+		_add_modifier(result, str(modifier_id), float(temporary.get("value", 1.0)))
 	return result
 
 
 func get_modifier(modifier_id: String) -> float:
 	return float(get_modifiers().get(modifier_id, 0.0))
+
+
+func get_opk_text() -> String:
+	return "%.1f" % political_points
 
 
 func get_chronicle() -> Array:
@@ -475,6 +690,16 @@ func _show_next_event() -> void:
 		call_deferred("_show_next_event")
 		return
 	var event_data: Dictionary = events[active_event_id]
+	if comic_cutscene_manager != null \
+			and comic_cutscene_manager.has_cutscene(active_event_id):
+		previous_pause_state = get_tree().paused
+		get_tree().paused = true
+		var cutscene_event_id := active_event_id
+		if comic_cutscene_manager.present(cutscene_event_id, event_data,
+				func(option_id: String) -> void:
+					_resolve_event_choice(cutscene_event_id, option_id)):
+			return
+		get_tree().paused = previous_pause_state
 	event_title.text = str(event_data.get("title", "Историческое событие"))
 	event_year.text = "Летопись · %d год" % int(event_data.get("year", current_year))
 	event_text.text = str(event_data.get("text", ""))
@@ -483,6 +708,8 @@ func _show_next_event() -> void:
 	for child in event_options.get_children():
 		child.queue_free()
 	for option: Dictionary in event_data.get("options", []):
+		if not _event_option_is_available(option):
+			continue
 		var button := EventOptionScene.instantiate() as Button
 		button.text = str(option.get("label", "Продолжить"))
 		button.pressed.connect(_resolve_event_choice.bind(
@@ -506,6 +733,9 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 	if selected_option.is_empty():
 		push_error("Unknown option '%s' for political event '%s'" % [option_id, event_id])
 		return
+	if not _event_option_is_available(selected_option):
+		push_error("Political event option '%s' is no longer available" % option_id)
+		return
 	Sfx.course_engine("event_choice")
 	var outcome := "effect"
 	var sound_outcome := ""
@@ -528,6 +758,7 @@ func _resolve_event_choice(event_id: String, option_id: String) -> void:
 	if event_id == "berestovo":
 		flags["final_year"] = true
 	resolved_events.append(event_id)
+	event_resolved.emit(event_id, option_id)
 	_add_chronicle("%d — %s: %s (%s)." % [
 		int(event_data.get("year", current_year)),
 		str(event_data.get("title", event_id)),
@@ -559,8 +790,70 @@ func _apply_effects(effect_list: Array) -> void:
 			"add_population":
 				game.resources["population"] = maxi(0, int(game.resources["population"]) \
 						+ int(effect.get("value", 0)))
+			"add_wood":
+				game.resources["wood"] = maxi(0, int(game.resources.get("wood", 0)) \
+						+ int(effect.get("value", 0)))
+			"add_stone":
+				game.resources["stone"] = maxi(0, int(game.resources.get("stone", 0)) \
+						+ int(effect.get("value", 0)))
 			"add_will":
 				add_will(int(effect.get("value", 0)))
+			"add_opk", "add_political_points":
+				political_points = clampf(political_points
+						+ float(effect.get("value", 0.0)), 0.0, 99.9)
+			"temporary_modifier":
+				var modifier_id := str(effect.get("id", ""))
+				if not modifier_id.is_empty():
+					var existing: Dictionary = temporary_modifiers.get(
+							modifier_id, {"value": 1.0, "days": 0.0})
+					existing["value"] = float(existing.get("value", 1.0)) \
+							* float(effect.get("value", 1.0))
+					existing["days"] = maxf(float(existing.get("days", 0.0)),
+							float(effect.get("days", 1.0)))
+					temporary_modifiers[modifier_id] = existing
+			"bridge_repair":
+				bridge_repair_days = maxf(bridge_repair_days,
+						float(effect.get("days", 0.0)))
+			"plague_duration":
+				plague_duration_days = maxf(plague_duration_days,
+						float(effect.get("days", 0.0)))
+			"temporary_population_loss":
+				temporary_population_loss_percent = clampf(
+						float(effect.get("percent", 0.0)), 0.0, 1.0)
+				population_loss_days = maxf(population_loss_days,
+						float(effect.get("days", 0.0)))
+			"set_gate":
+				if game != null and bool(game.gate_open) != bool(effect.get("open", true)):
+					game.toggle_gate()
+			"delayed_invasion":
+				var invasion_units: Dictionary = effect.get("units", {})
+				var delay := maxf(0.0, float(effect.get("delay", 0.0)))
+				if invasion_units.is_empty():
+					push_error("Delayed invasion effect must contain unit counts")
+				elif not game.has_method("spawn_campaign_invasion"):
+					push_error("Game does not support campaign invasions")
+				else:
+					pending_invasions.append({
+						"remaining": delay,
+						"faction": str(effect.get("faction", "pecheneg")),
+						"units": invasion_units.duplicate(true),
+					})
+			"garrison_archers_on_walls":
+				if not game.has_method("garrison_archers_on_walls"):
+					push_error("Game does not support wall garrisons")
+				else:
+					game.garrison_archers_on_walls()
+			"loyalty":
+				flags["local_loyalty"] = clampi(
+						int(flags.get("local_loyalty", 100))
+						+ int(effect.get("value", 0)), 0, 100)
+			"unlock_focus":
+				var focus_id := str(effect.get("id", ""))
+				if focus.has(focus_id) and not completed_focus.has(focus_id):
+					flags["event_unlocked_focus"] = flags.get(
+							"event_unlocked_focus", [])
+					if not flags["event_unlocked_focus"].has(focus_id):
+						flags["event_unlocked_focus"].append(focus_id)
 			"axes":
 				for axis_id in ["d", "z", "c"]:
 					axes[axis_id] = clampi(int(axes.get(axis_id, 0)) \
@@ -593,6 +886,19 @@ func _apply_effects(effect_list: Array) -> void:
 								bonus_modifiers.get(modifier_id, 0.0)) + modifier_value
 			_:
 				push_error("Unknown political-course effect: %s" % effect_type)
+
+
+func _tick_delayed_invasions(delta: float) -> void:
+	for index in range(pending_invasions.size() - 1, -1, -1):
+		var invasion := pending_invasions[index]
+		var remaining := maxf(0.0, float(invasion.get("remaining", 0.0)) - delta)
+		if remaining > 0.0:
+			invasion["remaining"] = remaining
+			pending_invasions[index] = invasion
+			continue
+		pending_invasions.remove_at(index)
+		game.spawn_campaign_invasion(
+				invasion.get("units", {}), str(invasion.get("faction", "pecheneg")))
 
 
 func _choose_faith(faith_id: String) -> void:

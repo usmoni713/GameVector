@@ -1,0 +1,11377 @@
+{
+ "meta": {
+  "image": "structures_damaged.png",
+  "size": {
+   "w": 1024,
+   "h": 476
+  },
+  "scale": 1,
+  "normal_map": "structures_damaged_n.png"
+ },
+ "frames": {
+  "wall_std_stone/0/dmg1": {
+   "frame": {
+    "x": 637,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/0/dmg2": {
+   "frame": {
+    "x": 670,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/0/dmg3": {
+   "frame": {
+    "x": 703,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/1/dmg1": {
+   "frame": {
+    "x": 736,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/1/dmg2": {
+   "frame": {
+    "x": 769,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/1/dmg3": {
+   "frame": {
+    "x": 802,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/2/dmg1": {
+   "frame": {
+    "x": 835,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/2/dmg2": {
+   "frame": {
+    "x": 868,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/2/dmg3": {
+   "frame": {
+    "x": 901,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/3/dmg1": {
+   "frame": {
+    "x": 934,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/3/dmg2": {
+   "frame": {
+    "x": 967,
+    "y": 277,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/3/dmg3": {
+   "frame": {
+    "x": 1,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/4/dmg1": {
+   "frame": {
+    "x": 33,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/4/dmg2": {
+   "frame": {
+    "x": 66,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/4/dmg3": {
+   "frame": {
+    "x": 99,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/5/dmg1": {
+   "frame": {
+    "x": 132,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/5/dmg2": {
+   "frame": {
+    "x": 165,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/5/dmg3": {
+   "frame": {
+    "x": 198,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/6/dmg1": {
+   "frame": {
+    "x": 231,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/6/dmg2": {
+   "frame": {
+    "x": 264,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/6/dmg3": {
+   "frame": {
+    "x": 297,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/7/dmg1": {
+   "frame": {
+    "x": 330,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/7/dmg2": {
+   "frame": {
+    "x": 363,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/7/dmg3": {
+   "frame": {
+    "x": 396,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/8/dmg1": {
+   "frame": {
+    "x": 429,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/8/dmg2": {
+   "frame": {
+    "x": 462,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/8/dmg3": {
+   "frame": {
+    "x": 495,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/9/dmg1": {
+   "frame": {
+    "x": 528,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/9/dmg2": {
+   "frame": {
+    "x": 561,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/9/dmg3": {
+   "frame": {
+    "x": 594,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/10/dmg1": {
+   "frame": {
+    "x": 627,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/10/dmg2": {
+   "frame": {
+    "x": 660,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/10/dmg3": {
+   "frame": {
+    "x": 693,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/11/dmg1": {
+   "frame": {
+    "x": 726,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/11/dmg2": {
+   "frame": {
+    "x": 759,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/11/dmg3": {
+   "frame": {
+    "x": 792,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/12/dmg1": {
+   "frame": {
+    "x": 825,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/12/dmg2": {
+   "frame": {
+    "x": 858,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/12/dmg3": {
+   "frame": {
+    "x": 891,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/13/dmg1": {
+   "frame": {
+    "x": 924,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/13/dmg2": {
+   "frame": {
+    "x": 957,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/13/dmg3": {
+   "frame": {
+    "x": 990,
+    "y": 326,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/14/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/14/dmg2": {
+   "frame": {
+    "x": 33,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/14/dmg3": {
+   "frame": {
+    "x": 66,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_stone/15/dmg1": {
+   "frame": {
+    "x": 99,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_stone/15/dmg2": {
+   "frame": {
+    "x": 132,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_stone/15/dmg3": {
+   "frame": {
+    "x": 165,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/0/dmg1": {
+   "frame": {
+    "x": 198,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/0/dmg2": {
+   "frame": {
+    "x": 231,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/0/dmg3": {
+   "frame": {
+    "x": 264,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/1/dmg1": {
+   "frame": {
+    "x": 297,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/1/dmg2": {
+   "frame": {
+    "x": 330,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/1/dmg3": {
+   "frame": {
+    "x": 363,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/2/dmg1": {
+   "frame": {
+    "x": 396,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/2/dmg2": {
+   "frame": {
+    "x": 429,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/2/dmg3": {
+   "frame": {
+    "x": 462,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/3/dmg1": {
+   "frame": {
+    "x": 495,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/3/dmg2": {
+   "frame": {
+    "x": 528,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/3/dmg3": {
+   "frame": {
+    "x": 561,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/4/dmg1": {
+   "frame": {
+    "x": 594,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/4/dmg2": {
+   "frame": {
+    "x": 627,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/4/dmg3": {
+   "frame": {
+    "x": 660,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/5/dmg1": {
+   "frame": {
+    "x": 693,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/5/dmg2": {
+   "frame": {
+    "x": 726,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/5/dmg3": {
+   "frame": {
+    "x": 759,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/6/dmg1": {
+   "frame": {
+    "x": 792,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/6/dmg2": {
+   "frame": {
+    "x": 825,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/6/dmg3": {
+   "frame": {
+    "x": 858,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/7/dmg1": {
+   "frame": {
+    "x": 891,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/7/dmg2": {
+   "frame": {
+    "x": 924,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/7/dmg3": {
+   "frame": {
+    "x": 957,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/8/dmg1": {
+   "frame": {
+    "x": 990,
+    "y": 359,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/8/dmg2": {
+   "frame": {
+    "x": 1,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/8/dmg3": {
+   "frame": {
+    "x": 33,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/9/dmg1": {
+   "frame": {
+    "x": 66,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/9/dmg2": {
+   "frame": {
+    "x": 99,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/9/dmg3": {
+   "frame": {
+    "x": 132,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/10/dmg1": {
+   "frame": {
+    "x": 165,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/10/dmg2": {
+   "frame": {
+    "x": 198,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/10/dmg3": {
+   "frame": {
+    "x": 231,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/11/dmg1": {
+   "frame": {
+    "x": 264,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/11/dmg2": {
+   "frame": {
+    "x": 297,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/11/dmg3": {
+   "frame": {
+    "x": 330,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/12/dmg1": {
+   "frame": {
+    "x": 363,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/12/dmg2": {
+   "frame": {
+    "x": 396,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/12/dmg3": {
+   "frame": {
+    "x": 429,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/13/dmg1": {
+   "frame": {
+    "x": 462,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/13/dmg2": {
+   "frame": {
+    "x": 495,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/13/dmg3": {
+   "frame": {
+    "x": 528,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/14/dmg1": {
+   "frame": {
+    "x": 561,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/14/dmg2": {
+   "frame": {
+    "x": 594,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/14/dmg3": {
+   "frame": {
+    "x": 627,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "wall_std_wood/15/dmg1": {
+   "frame": {
+    "x": 660,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 1
+  },
+  "wall_std_wood/15/dmg2": {
+   "frame": {
+    "x": 693,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 2
+  },
+  "wall_std_wood/15/dmg3": {
+   "frame": {
+    "x": 726,
+    "y": 392,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "lanes": 2,
+   "stage": 3
+  },
+  "tower_std/round/dmg1": {
+   "frame": {
+    "x": 486,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 13,
+   "slots": [
+    [
+     50.0,
+     32.0
+    ],
+    [
+     45.8,
+     43.6
+    ],
+    [
+     35.1,
+     49.7
+    ],
+    [
+     23.0,
+     47.6
+    ],
+    [
+     15.1,
+     38.2
+    ],
+    [
+     15.1,
+     25.8
+    ],
+    [
+     23.0,
+     16.4
+    ],
+    [
+     35.1,
+     14.3
+    ],
+    [
+     45.8,
+     20.4
+    ],
+    [
+     39.8,
+     39.8
+    ],
+    [
+     24.2,
+     39.8
+    ],
+    [
+     24.2,
+     24.2
+    ],
+    [
+     39.8,
+     24.2
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 1
+  },
+  "tower_std/round/dmg2": {
+   "frame": {
+    "x": 551,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 13,
+   "slots": [
+    [
+     50.0,
+     32.0
+    ],
+    [
+     45.8,
+     43.6
+    ],
+    [
+     35.1,
+     49.7
+    ],
+    [
+     23.0,
+     47.6
+    ],
+    [
+     15.1,
+     38.2
+    ],
+    [
+     15.1,
+     25.8
+    ],
+    [
+     23.0,
+     16.4
+    ],
+    [
+     35.1,
+     14.3
+    ],
+    [
+     45.8,
+     20.4
+    ],
+    [
+     39.8,
+     39.8
+    ],
+    [
+     24.2,
+     39.8
+    ],
+    [
+     24.2,
+     24.2
+    ],
+    [
+     39.8,
+     24.2
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 2
+  },
+  "tower_std/round/dmg3": {
+   "frame": {
+    "x": 616,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 13,
+   "slots": [
+    [
+     50.0,
+     32.0
+    ],
+    [
+     45.8,
+     43.6
+    ],
+    [
+     35.1,
+     49.7
+    ],
+    [
+     23.0,
+     47.6
+    ],
+    [
+     15.1,
+     38.2
+    ],
+    [
+     15.1,
+     25.8
+    ],
+    [
+     23.0,
+     16.4
+    ],
+    [
+     35.1,
+     14.3
+    ],
+    [
+     45.8,
+     20.4
+    ],
+    [
+     39.8,
+     39.8
+    ],
+    [
+     24.2,
+     39.8
+    ],
+    [
+     24.2,
+     24.2
+    ],
+    [
+     39.8,
+     24.2
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 3
+  },
+  "tower_std/square/dmg1": {
+   "frame": {
+    "x": 681,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 16,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     24.7
+    ],
+    [
+     10.0,
+     39.3
+    ],
+    [
+     10.0,
+     54.0
+    ],
+    [
+     24.7,
+     10.0
+    ],
+    [
+     24.7,
+     24.7
+    ],
+    [
+     24.7,
+     39.3
+    ],
+    [
+     24.7,
+     54.0
+    ],
+    [
+     39.3,
+     10.0
+    ],
+    [
+     39.3,
+     24.7
+    ],
+    [
+     39.3,
+     39.3
+    ],
+    [
+     39.3,
+     54.0
+    ],
+    [
+     54.0,
+     10.0
+    ],
+    [
+     54.0,
+     24.7
+    ],
+    [
+     54.0,
+     39.3
+    ],
+    [
+     54.0,
+     54.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 1
+  },
+  "tower_std/square/dmg2": {
+   "frame": {
+    "x": 746,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 16,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     24.7
+    ],
+    [
+     10.0,
+     39.3
+    ],
+    [
+     10.0,
+     54.0
+    ],
+    [
+     24.7,
+     10.0
+    ],
+    [
+     24.7,
+     24.7
+    ],
+    [
+     24.7,
+     39.3
+    ],
+    [
+     24.7,
+     54.0
+    ],
+    [
+     39.3,
+     10.0
+    ],
+    [
+     39.3,
+     24.7
+    ],
+    [
+     39.3,
+     39.3
+    ],
+    [
+     39.3,
+     54.0
+    ],
+    [
+     54.0,
+     10.0
+    ],
+    [
+     54.0,
+     24.7
+    ],
+    [
+     54.0,
+     39.3
+    ],
+    [
+     54.0,
+     54.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 2
+  },
+  "tower_std/square/dmg3": {
+   "frame": {
+    "x": 811,
+    "y": 1,
+    "w": 64,
+    "h": 64
+   },
+   "level": "std",
+   "size": [
+    64,
+    64
+   ],
+   "capacity": 16,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     24.7
+    ],
+    [
+     10.0,
+     39.3
+    ],
+    [
+     10.0,
+     54.0
+    ],
+    [
+     24.7,
+     10.0
+    ],
+    [
+     24.7,
+     24.7
+    ],
+    [
+     24.7,
+     39.3
+    ],
+    [
+     24.7,
+     54.0
+    ],
+    [
+     39.3,
+     10.0
+    ],
+    [
+     39.3,
+     24.7
+    ],
+    [
+     39.3,
+     39.3
+    ],
+    [
+     39.3,
+     54.0
+    ],
+    [
+     54.0,
+     10.0
+    ],
+    [
+     54.0,
+     24.7
+    ],
+    [
+     54.0,
+     39.3
+    ],
+    [
+     54.0,
+     54.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 3
+  },
+  "wall_exp_stone/0/dmg1": {
+   "frame": {
+    "x": 876,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/0/dmg2": {
+   "frame": {
+    "x": 925,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/0/dmg3": {
+   "frame": {
+    "x": 974,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/1/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/1/dmg2": {
+   "frame": {
+    "x": 49,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/1/dmg3": {
+   "frame": {
+    "x": 98,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/2/dmg1": {
+   "frame": {
+    "x": 147,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/2/dmg2": {
+   "frame": {
+    "x": 196,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/2/dmg3": {
+   "frame": {
+    "x": 245,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/3/dmg1": {
+   "frame": {
+    "x": 294,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/3/dmg2": {
+   "frame": {
+    "x": 343,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/3/dmg3": {
+   "frame": {
+    "x": 392,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/4/dmg1": {
+   "frame": {
+    "x": 441,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/4/dmg2": {
+   "frame": {
+    "x": 490,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/4/dmg3": {
+   "frame": {
+    "x": 539,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/5/dmg1": {
+   "frame": {
+    "x": 588,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/5/dmg2": {
+   "frame": {
+    "x": 637,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/5/dmg3": {
+   "frame": {
+    "x": 686,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/6/dmg1": {
+   "frame": {
+    "x": 735,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/6/dmg2": {
+   "frame": {
+    "x": 784,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/6/dmg3": {
+   "frame": {
+    "x": 833,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/7/dmg1": {
+   "frame": {
+    "x": 882,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/7/dmg2": {
+   "frame": {
+    "x": 931,
+    "y": 81,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/7/dmg3": {
+   "frame": {
+    "x": 1,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/8/dmg1": {
+   "frame": {
+    "x": 49,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/8/dmg2": {
+   "frame": {
+    "x": 98,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/8/dmg3": {
+   "frame": {
+    "x": 147,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/9/dmg1": {
+   "frame": {
+    "x": 196,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/9/dmg2": {
+   "frame": {
+    "x": 245,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/9/dmg3": {
+   "frame": {
+    "x": 294,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/10/dmg1": {
+   "frame": {
+    "x": 343,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/10/dmg2": {
+   "frame": {
+    "x": 392,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/10/dmg3": {
+   "frame": {
+    "x": 441,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/11/dmg1": {
+   "frame": {
+    "x": 490,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/11/dmg2": {
+   "frame": {
+    "x": 539,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/11/dmg3": {
+   "frame": {
+    "x": 588,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/12/dmg1": {
+   "frame": {
+    "x": 637,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/12/dmg2": {
+   "frame": {
+    "x": 686,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/12/dmg3": {
+   "frame": {
+    "x": 735,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/13/dmg1": {
+   "frame": {
+    "x": 784,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/13/dmg2": {
+   "frame": {
+    "x": 833,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/13/dmg3": {
+   "frame": {
+    "x": 882,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/14/dmg1": {
+   "frame": {
+    "x": 931,
+    "y": 130,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/14/dmg2": {
+   "frame": {
+    "x": 1,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/14/dmg3": {
+   "frame": {
+    "x": 49,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_stone/15/dmg1": {
+   "frame": {
+    "x": 98,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_stone/15/dmg2": {
+   "frame": {
+    "x": 147,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_stone/15/dmg3": {
+   "frame": {
+    "x": 196,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "stone",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/0/dmg1": {
+   "frame": {
+    "x": 245,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/0/dmg2": {
+   "frame": {
+    "x": 294,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/0/dmg3": {
+   "frame": {
+    "x": 343,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/1/dmg1": {
+   "frame": {
+    "x": 392,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/1/dmg2": {
+   "frame": {
+    "x": 441,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/1/dmg3": {
+   "frame": {
+    "x": 490,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/2/dmg1": {
+   "frame": {
+    "x": 539,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/2/dmg2": {
+   "frame": {
+    "x": 588,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/2/dmg3": {
+   "frame": {
+    "x": 637,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/3/dmg1": {
+   "frame": {
+    "x": 686,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/3/dmg2": {
+   "frame": {
+    "x": 735,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/3/dmg3": {
+   "frame": {
+    "x": 784,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/4/dmg1": {
+   "frame": {
+    "x": 833,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/4/dmg2": {
+   "frame": {
+    "x": 882,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/4/dmg3": {
+   "frame": {
+    "x": 931,
+    "y": 179,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/5/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/5/dmg2": {
+   "frame": {
+    "x": 49,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/5/dmg3": {
+   "frame": {
+    "x": 98,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/6/dmg1": {
+   "frame": {
+    "x": 147,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/6/dmg2": {
+   "frame": {
+    "x": 196,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/6/dmg3": {
+   "frame": {
+    "x": 245,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/7/dmg1": {
+   "frame": {
+    "x": 294,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/7/dmg2": {
+   "frame": {
+    "x": 343,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/7/dmg3": {
+   "frame": {
+    "x": 392,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/8/dmg1": {
+   "frame": {
+    "x": 441,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/8/dmg2": {
+   "frame": {
+    "x": 490,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/8/dmg3": {
+   "frame": {
+    "x": 539,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/9/dmg1": {
+   "frame": {
+    "x": 588,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/9/dmg2": {
+   "frame": {
+    "x": 637,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/9/dmg3": {
+   "frame": {
+    "x": 686,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/10/dmg1": {
+   "frame": {
+    "x": 735,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/10/dmg2": {
+   "frame": {
+    "x": 784,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/10/dmg3": {
+   "frame": {
+    "x": 833,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/11/dmg1": {
+   "frame": {
+    "x": 882,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/11/dmg2": {
+   "frame": {
+    "x": 931,
+    "y": 228,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/11/dmg3": {
+   "frame": {
+    "x": 1,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/12/dmg1": {
+   "frame": {
+    "x": 49,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/12/dmg2": {
+   "frame": {
+    "x": 98,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/12/dmg3": {
+   "frame": {
+    "x": 147,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/13/dmg1": {
+   "frame": {
+    "x": 196,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/13/dmg2": {
+   "frame": {
+    "x": 245,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/13/dmg3": {
+   "frame": {
+    "x": 294,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/14/dmg1": {
+   "frame": {
+    "x": 343,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/14/dmg2": {
+   "frame": {
+    "x": 392,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/14/dmg3": {
+   "frame": {
+    "x": 441,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "wall_exp_wood/15/dmg1": {
+   "frame": {
+    "x": 490,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 1
+  },
+  "wall_exp_wood/15/dmg2": {
+   "frame": {
+    "x": 539,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 2
+  },
+  "wall_exp_wood/15/dmg3": {
+   "frame": {
+    "x": 588,
+    "y": 277,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "material": "wood",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "lanes": 3,
+   "stage": 3
+  },
+  "tower_exp/round/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 20,
+   "slots": [
+    [
+     66.0,
+     40.0
+    ],
+    [
+     63.0,
+     52.1
+    ],
+    [
+     54.8,
+     61.4
+    ],
+    [
+     43.1,
+     65.8
+    ],
+    [
+     30.8,
+     64.3
+    ],
+    [
+     20.5,
+     57.2
+    ],
+    [
+     14.8,
+     46.2
+    ],
+    [
+     14.8,
+     33.8
+    ],
+    [
+     20.5,
+     22.8
+    ],
+    [
+     30.8,
+     15.7
+    ],
+    [
+     43.1,
+     14.2
+    ],
+    [
+     54.8,
+     18.6
+    ],
+    [
+     63.0,
+     27.9
+    ],
+    [
+     52.6,
+     46.1
+    ],
+    [
+     43.1,
+     53.6
+    ],
+    [
+     31.3,
+     50.9
+    ],
+    [
+     26.0,
+     40.0
+    ],
+    [
+     31.3,
+     29.1
+    ],
+    [
+     43.1,
+     26.4
+    ],
+    [
+     52.6,
+     33.9
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 1
+  },
+  "tower_exp/round/dmg2": {
+   "frame": {
+    "x": 81,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 20,
+   "slots": [
+    [
+     66.0,
+     40.0
+    ],
+    [
+     63.0,
+     52.1
+    ],
+    [
+     54.8,
+     61.4
+    ],
+    [
+     43.1,
+     65.8
+    ],
+    [
+     30.8,
+     64.3
+    ],
+    [
+     20.5,
+     57.2
+    ],
+    [
+     14.8,
+     46.2
+    ],
+    [
+     14.8,
+     33.8
+    ],
+    [
+     20.5,
+     22.8
+    ],
+    [
+     30.8,
+     15.7
+    ],
+    [
+     43.1,
+     14.2
+    ],
+    [
+     54.8,
+     18.6
+    ],
+    [
+     63.0,
+     27.9
+    ],
+    [
+     52.6,
+     46.1
+    ],
+    [
+     43.1,
+     53.6
+    ],
+    [
+     31.3,
+     50.9
+    ],
+    [
+     26.0,
+     40.0
+    ],
+    [
+     31.3,
+     29.1
+    ],
+    [
+     43.1,
+     26.4
+    ],
+    [
+     52.6,
+     33.9
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 2
+  },
+  "tower_exp/round/dmg3": {
+   "frame": {
+    "x": 162,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 20,
+   "slots": [
+    [
+     66.0,
+     40.0
+    ],
+    [
+     63.0,
+     52.1
+    ],
+    [
+     54.8,
+     61.4
+    ],
+    [
+     43.1,
+     65.8
+    ],
+    [
+     30.8,
+     64.3
+    ],
+    [
+     20.5,
+     57.2
+    ],
+    [
+     14.8,
+     46.2
+    ],
+    [
+     14.8,
+     33.8
+    ],
+    [
+     20.5,
+     22.8
+    ],
+    [
+     30.8,
+     15.7
+    ],
+    [
+     43.1,
+     14.2
+    ],
+    [
+     54.8,
+     18.6
+    ],
+    [
+     63.0,
+     27.9
+    ],
+    [
+     52.6,
+     46.1
+    ],
+    [
+     43.1,
+     53.6
+    ],
+    [
+     31.3,
+     50.9
+    ],
+    [
+     26.0,
+     40.0
+    ],
+    [
+     31.3,
+     29.1
+    ],
+    [
+     43.1,
+     26.4
+    ],
+    [
+     52.6,
+     33.9
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 3
+  },
+  "tower_exp/square/dmg1": {
+   "frame": {
+    "x": 243,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 24,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     25.0
+    ],
+    [
+     10.0,
+     40.0
+    ],
+    [
+     10.0,
+     55.0
+    ],
+    [
+     10.0,
+     70.0
+    ],
+    [
+     25.0,
+     10.0
+    ],
+    [
+     25.0,
+     25.0
+    ],
+    [
+     25.0,
+     40.0
+    ],
+    [
+     25.0,
+     55.0
+    ],
+    [
+     25.0,
+     70.0
+    ],
+    [
+     40.0,
+     10.0
+    ],
+    [
+     40.0,
+     25.0
+    ],
+    [
+     40.0,
+     55.0
+    ],
+    [
+     40.0,
+     70.0
+    ],
+    [
+     55.0,
+     10.0
+    ],
+    [
+     55.0,
+     25.0
+    ],
+    [
+     55.0,
+     40.0
+    ],
+    [
+     55.0,
+     55.0
+    ],
+    [
+     55.0,
+     70.0
+    ],
+    [
+     70.0,
+     10.0
+    ],
+    [
+     70.0,
+     25.0
+    ],
+    [
+     70.0,
+     40.0
+    ],
+    [
+     70.0,
+     55.0
+    ],
+    [
+     70.0,
+     70.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 1
+  },
+  "tower_exp/square/dmg2": {
+   "frame": {
+    "x": 324,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 24,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     25.0
+    ],
+    [
+     10.0,
+     40.0
+    ],
+    [
+     10.0,
+     55.0
+    ],
+    [
+     10.0,
+     70.0
+    ],
+    [
+     25.0,
+     10.0
+    ],
+    [
+     25.0,
+     25.0
+    ],
+    [
+     25.0,
+     40.0
+    ],
+    [
+     25.0,
+     55.0
+    ],
+    [
+     25.0,
+     70.0
+    ],
+    [
+     40.0,
+     10.0
+    ],
+    [
+     40.0,
+     25.0
+    ],
+    [
+     40.0,
+     55.0
+    ],
+    [
+     40.0,
+     70.0
+    ],
+    [
+     55.0,
+     10.0
+    ],
+    [
+     55.0,
+     25.0
+    ],
+    [
+     55.0,
+     40.0
+    ],
+    [
+     55.0,
+     55.0
+    ],
+    [
+     55.0,
+     70.0
+    ],
+    [
+     70.0,
+     10.0
+    ],
+    [
+     70.0,
+     25.0
+    ],
+    [
+     70.0,
+     40.0
+    ],
+    [
+     70.0,
+     55.0
+    ],
+    [
+     70.0,
+     70.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 2
+  },
+  "tower_exp/square/dmg3": {
+   "frame": {
+    "x": 405,
+    "y": 1,
+    "w": 80,
+    "h": 80
+   },
+   "level": "exp",
+   "size": [
+    80,
+    80
+   ],
+   "capacity": 24,
+   "slots": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     25.0
+    ],
+    [
+     10.0,
+     40.0
+    ],
+    [
+     10.0,
+     55.0
+    ],
+    [
+     10.0,
+     70.0
+    ],
+    [
+     25.0,
+     10.0
+    ],
+    [
+     25.0,
+     25.0
+    ],
+    [
+     25.0,
+     40.0
+    ],
+    [
+     25.0,
+     55.0
+    ],
+    [
+     25.0,
+     70.0
+    ],
+    [
+     40.0,
+     10.0
+    ],
+    [
+     40.0,
+     25.0
+    ],
+    [
+     40.0,
+     55.0
+    ],
+    [
+     40.0,
+     70.0
+    ],
+    [
+     55.0,
+     10.0
+    ],
+    [
+     55.0,
+     25.0
+    ],
+    [
+     55.0,
+     40.0
+    ],
+    [
+     55.0,
+     55.0
+    ],
+    [
+     55.0,
+     70.0
+    ],
+    [
+     70.0,
+     10.0
+    ],
+    [
+     70.0,
+     25.0
+    ],
+    [
+     70.0,
+     40.0
+    ],
+    [
+     70.0,
+     55.0
+    ],
+    [
+     70.0,
+     70.0
+    ]
+   ],
+   "note": "centre the sprite on a wall corner/junction cell",
+   "stage": 3
+  },
+  "wall_low_stone/0/dmg1": {
+   "frame": {
+    "x": 759,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 1
+  },
+  "wall_low_stone/0/dmg2": {
+   "frame": {
+    "x": 776,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 2
+  },
+  "wall_low_stone/0/dmg3": {
+   "frame": {
+    "x": 793,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 3
+  },
+  "wall_low_stone/1/dmg1": {
+   "frame": {
+    "x": 810,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 1
+  },
+  "wall_low_stone/1/dmg2": {
+   "frame": {
+    "x": 827,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 2
+  },
+  "wall_low_stone/1/dmg3": {
+   "frame": {
+    "x": 844,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 3
+  },
+  "wall_low_stone/2/dmg1": {
+   "frame": {
+    "x": 861,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 1
+  },
+  "wall_low_stone/2/dmg2": {
+   "frame": {
+    "x": 878,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 2
+  },
+  "wall_low_stone/2/dmg3": {
+   "frame": {
+    "x": 895,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 3
+  },
+  "wall_low_stone/3/dmg1": {
+   "frame": {
+    "x": 912,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 1
+  },
+  "wall_low_stone/3/dmg2": {
+   "frame": {
+    "x": 929,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 2
+  },
+  "wall_low_stone/3/dmg3": {
+   "frame": {
+    "x": 946,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 3
+  },
+  "wall_low_stone/4/dmg1": {
+   "frame": {
+    "x": 963,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 1
+  },
+  "wall_low_stone/4/dmg2": {
+   "frame": {
+    "x": 980,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 2
+  },
+  "wall_low_stone/4/dmg3": {
+   "frame": {
+    "x": 997,
+    "y": 392,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 3
+  },
+  "wall_low_stone/5/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 1
+  },
+  "wall_low_stone/5/dmg2": {
+   "frame": {
+    "x": 17,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 2
+  },
+  "wall_low_stone/5/dmg3": {
+   "frame": {
+    "x": 34,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 3
+  },
+  "wall_low_stone/6/dmg1": {
+   "frame": {
+    "x": 51,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 1
+  },
+  "wall_low_stone/6/dmg2": {
+   "frame": {
+    "x": 68,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 2
+  },
+  "wall_low_stone/6/dmg3": {
+   "frame": {
+    "x": 85,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 3
+  },
+  "wall_low_stone/7/dmg1": {
+   "frame": {
+    "x": 102,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 1
+  },
+  "wall_low_stone/7/dmg2": {
+   "frame": {
+    "x": 119,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 2
+  },
+  "wall_low_stone/7/dmg3": {
+   "frame": {
+    "x": 136,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 3
+  },
+  "wall_low_stone/8/dmg1": {
+   "frame": {
+    "x": 153,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 1
+  },
+  "wall_low_stone/8/dmg2": {
+   "frame": {
+    "x": 170,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 2
+  },
+  "wall_low_stone/8/dmg3": {
+   "frame": {
+    "x": 187,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 3
+  },
+  "wall_low_stone/9/dmg1": {
+   "frame": {
+    "x": 204,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 1
+  },
+  "wall_low_stone/9/dmg2": {
+   "frame": {
+    "x": 221,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 2
+  },
+  "wall_low_stone/9/dmg3": {
+   "frame": {
+    "x": 238,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 3
+  },
+  "wall_low_stone/10/dmg1": {
+   "frame": {
+    "x": 255,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 1
+  },
+  "wall_low_stone/10/dmg2": {
+   "frame": {
+    "x": 272,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 2
+  },
+  "wall_low_stone/10/dmg3": {
+   "frame": {
+    "x": 289,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 3
+  },
+  "wall_low_stone/11/dmg1": {
+   "frame": {
+    "x": 306,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 1
+  },
+  "wall_low_stone/11/dmg2": {
+   "frame": {
+    "x": 323,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 2
+  },
+  "wall_low_stone/11/dmg3": {
+   "frame": {
+    "x": 340,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 3
+  },
+  "wall_low_stone/12/dmg1": {
+   "frame": {
+    "x": 357,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 1
+  },
+  "wall_low_stone/12/dmg2": {
+   "frame": {
+    "x": 374,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 2
+  },
+  "wall_low_stone/12/dmg3": {
+   "frame": {
+    "x": 391,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 3
+  },
+  "wall_low_stone/13/dmg1": {
+   "frame": {
+    "x": 408,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 1
+  },
+  "wall_low_stone/13/dmg2": {
+   "frame": {
+    "x": 425,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 2
+  },
+  "wall_low_stone/13/dmg3": {
+   "frame": {
+    "x": 442,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 3
+  },
+  "wall_low_stone/14/dmg1": {
+   "frame": {
+    "x": 459,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 1
+  },
+  "wall_low_stone/14/dmg2": {
+   "frame": {
+    "x": 476,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 2
+  },
+  "wall_low_stone/14/dmg3": {
+   "frame": {
+    "x": 493,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 3
+  },
+  "wall_low_stone/15/dmg1": {
+   "frame": {
+    "x": 510,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 1
+  },
+  "wall_low_stone/15/dmg2": {
+   "frame": {
+    "x": 527,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 2
+  },
+  "wall_low_stone/15/dmg3": {
+   "frame": {
+    "x": 544,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 3
+  },
+  "wall_low_wood/0/dmg1": {
+   "frame": {
+    "x": 561,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 1
+  },
+  "wall_low_wood/0/dmg2": {
+   "frame": {
+    "x": 578,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 2
+  },
+  "wall_low_wood/0/dmg3": {
+   "frame": {
+    "x": 595,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 3
+  },
+  "wall_low_wood/1/dmg1": {
+   "frame": {
+    "x": 612,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 1
+  },
+  "wall_low_wood/1/dmg2": {
+   "frame": {
+    "x": 629,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 2
+  },
+  "wall_low_wood/1/dmg3": {
+   "frame": {
+    "x": 646,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 3
+  },
+  "wall_low_wood/2/dmg1": {
+   "frame": {
+    "x": 663,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 1
+  },
+  "wall_low_wood/2/dmg2": {
+   "frame": {
+    "x": 680,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 2
+  },
+  "wall_low_wood/2/dmg3": {
+   "frame": {
+    "x": 697,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 3
+  },
+  "wall_low_wood/3/dmg1": {
+   "frame": {
+    "x": 714,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 1
+  },
+  "wall_low_wood/3/dmg2": {
+   "frame": {
+    "x": 731,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 2
+  },
+  "wall_low_wood/3/dmg3": {
+   "frame": {
+    "x": 748,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 3
+  },
+  "wall_low_wood/4/dmg1": {
+   "frame": {
+    "x": 765,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 1
+  },
+  "wall_low_wood/4/dmg2": {
+   "frame": {
+    "x": 782,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 2
+  },
+  "wall_low_wood/4/dmg3": {
+   "frame": {
+    "x": 799,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 3
+  },
+  "wall_low_wood/5/dmg1": {
+   "frame": {
+    "x": 816,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 1
+  },
+  "wall_low_wood/5/dmg2": {
+   "frame": {
+    "x": 833,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 2
+  },
+  "wall_low_wood/5/dmg3": {
+   "frame": {
+    "x": 850,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 3
+  },
+  "wall_low_wood/6/dmg1": {
+   "frame": {
+    "x": 867,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 1
+  },
+  "wall_low_wood/6/dmg2": {
+   "frame": {
+    "x": 884,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 2
+  },
+  "wall_low_wood/6/dmg3": {
+   "frame": {
+    "x": 901,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 3
+  },
+  "wall_low_wood/7/dmg1": {
+   "frame": {
+    "x": 918,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 1
+  },
+  "wall_low_wood/7/dmg2": {
+   "frame": {
+    "x": 935,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 2
+  },
+  "wall_low_wood/7/dmg3": {
+   "frame": {
+    "x": 952,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 3
+  },
+  "wall_low_wood/8/dmg1": {
+   "frame": {
+    "x": 969,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 1
+  },
+  "wall_low_wood/8/dmg2": {
+   "frame": {
+    "x": 986,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 2
+  },
+  "wall_low_wood/8/dmg3": {
+   "frame": {
+    "x": 1003,
+    "y": 425,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 3
+  },
+  "wall_low_wood/9/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 1
+  },
+  "wall_low_wood/9/dmg2": {
+   "frame": {
+    "x": 17,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 2
+  },
+  "wall_low_wood/9/dmg3": {
+   "frame": {
+    "x": 34,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 3
+  },
+  "wall_low_wood/10/dmg1": {
+   "frame": {
+    "x": 51,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 1
+  },
+  "wall_low_wood/10/dmg2": {
+   "frame": {
+    "x": 68,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 2
+  },
+  "wall_low_wood/10/dmg3": {
+   "frame": {
+    "x": 85,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 3
+  },
+  "wall_low_wood/11/dmg1": {
+   "frame": {
+    "x": 102,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 1
+  },
+  "wall_low_wood/11/dmg2": {
+   "frame": {
+    "x": 119,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 2
+  },
+  "wall_low_wood/11/dmg3": {
+   "frame": {
+    "x": 136,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 3
+  },
+  "wall_low_wood/12/dmg1": {
+   "frame": {
+    "x": 153,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 1
+  },
+  "wall_low_wood/12/dmg2": {
+   "frame": {
+    "x": 170,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 2
+  },
+  "wall_low_wood/12/dmg3": {
+   "frame": {
+    "x": 187,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 3
+  },
+  "wall_low_wood/13/dmg1": {
+   "frame": {
+    "x": 204,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 1
+  },
+  "wall_low_wood/13/dmg2": {
+   "frame": {
+    "x": 221,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 2
+  },
+  "wall_low_wood/13/dmg3": {
+   "frame": {
+    "x": 238,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 3
+  },
+  "wall_low_wood/14/dmg1": {
+   "frame": {
+    "x": 255,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 1
+  },
+  "wall_low_wood/14/dmg2": {
+   "frame": {
+    "x": 272,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 2
+  },
+  "wall_low_wood/14/dmg3": {
+   "frame": {
+    "x": 289,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 3
+  },
+  "wall_low_wood/15/dmg1": {
+   "frame": {
+    "x": 306,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 1
+  },
+  "wall_low_wood/15/dmg2": {
+   "frame": {
+    "x": 323,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 2
+  },
+  "wall_low_wood/15/dmg3": {
+   "frame": {
+    "x": 340,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 3
+  },
+  "palisade/0/dmg1": {
+   "frame": {
+    "x": 357,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 1
+  },
+  "palisade/0/dmg2": {
+   "frame": {
+    "x": 374,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 2
+  },
+  "palisade/0/dmg3": {
+   "frame": {
+    "x": 391,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "stage": 3
+  },
+  "palisade/1/dmg1": {
+   "frame": {
+    "x": 408,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 1
+  },
+  "palisade/1/dmg2": {
+   "frame": {
+    "x": 425,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 2
+  },
+  "palisade/1/dmg3": {
+   "frame": {
+    "x": 442,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "stage": 3
+  },
+  "palisade/2/dmg1": {
+   "frame": {
+    "x": 459,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 1
+  },
+  "palisade/2/dmg2": {
+   "frame": {
+    "x": 476,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 2
+  },
+  "palisade/2/dmg3": {
+   "frame": {
+    "x": 493,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "stage": 3
+  },
+  "palisade/3/dmg1": {
+   "frame": {
+    "x": 510,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 1
+  },
+  "palisade/3/dmg2": {
+   "frame": {
+    "x": 527,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 2
+  },
+  "palisade/3/dmg3": {
+   "frame": {
+    "x": 544,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "stage": 3
+  },
+  "palisade/4/dmg1": {
+   "frame": {
+    "x": 561,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 1
+  },
+  "palisade/4/dmg2": {
+   "frame": {
+    "x": 578,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 2
+  },
+  "palisade/4/dmg3": {
+   "frame": {
+    "x": 595,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "stage": 3
+  },
+  "palisade/5/dmg1": {
+   "frame": {
+    "x": 612,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 1
+  },
+  "palisade/5/dmg2": {
+   "frame": {
+    "x": 629,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 2
+  },
+  "palisade/5/dmg3": {
+   "frame": {
+    "x": 646,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "stage": 3
+  },
+  "palisade/6/dmg1": {
+   "frame": {
+    "x": 663,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 1
+  },
+  "palisade/6/dmg2": {
+   "frame": {
+    "x": 680,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 2
+  },
+  "palisade/6/dmg3": {
+   "frame": {
+    "x": 697,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "stage": 3
+  },
+  "palisade/7/dmg1": {
+   "frame": {
+    "x": 714,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 1
+  },
+  "palisade/7/dmg2": {
+   "frame": {
+    "x": 731,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 2
+  },
+  "palisade/7/dmg3": {
+   "frame": {
+    "x": 748,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "stage": 3
+  },
+  "palisade/8/dmg1": {
+   "frame": {
+    "x": 765,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 1
+  },
+  "palisade/8/dmg2": {
+   "frame": {
+    "x": 782,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 2
+  },
+  "palisade/8/dmg3": {
+   "frame": {
+    "x": 799,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "stage": 3
+  },
+  "palisade/9/dmg1": {
+   "frame": {
+    "x": 816,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 1
+  },
+  "palisade/9/dmg2": {
+   "frame": {
+    "x": 833,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 2
+  },
+  "palisade/9/dmg3": {
+   "frame": {
+    "x": 850,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "stage": 3
+  },
+  "palisade/10/dmg1": {
+   "frame": {
+    "x": 867,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 1
+  },
+  "palisade/10/dmg2": {
+   "frame": {
+    "x": 884,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 2
+  },
+  "palisade/10/dmg3": {
+   "frame": {
+    "x": 901,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "stage": 3
+  },
+  "palisade/11/dmg1": {
+   "frame": {
+    "x": 918,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 1
+  },
+  "palisade/11/dmg2": {
+   "frame": {
+    "x": 935,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 2
+  },
+  "palisade/11/dmg3": {
+   "frame": {
+    "x": 952,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "stage": 3
+  },
+  "palisade/12/dmg1": {
+   "frame": {
+    "x": 969,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 1
+  },
+  "palisade/12/dmg2": {
+   "frame": {
+    "x": 986,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 2
+  },
+  "palisade/12/dmg3": {
+   "frame": {
+    "x": 1003,
+    "y": 442,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "stage": 3
+  },
+  "palisade/13/dmg1": {
+   "frame": {
+    "x": 1,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 1
+  },
+  "palisade/13/dmg2": {
+   "frame": {
+    "x": 17,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 2
+  },
+  "palisade/13/dmg3": {
+   "frame": {
+    "x": 34,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "stage": 3
+  },
+  "palisade/14/dmg1": {
+   "frame": {
+    "x": 51,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 1
+  },
+  "palisade/14/dmg2": {
+   "frame": {
+    "x": 68,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 2
+  },
+  "palisade/14/dmg3": {
+   "frame": {
+    "x": 85,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "stage": 3
+  },
+  "palisade/15/dmg1": {
+   "frame": {
+    "x": 102,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 1
+  },
+  "palisade/15/dmg2": {
+   "frame": {
+    "x": 119,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 2
+  },
+  "palisade/15/dmg3": {
+   "frame": {
+    "x": 136,
+    "y": 459,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "stage": 3
+  }
+ }
+}

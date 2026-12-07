@@ -83,10 +83,9 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	if map.cities.size() != 1:
 		push_error("Map must contain only the player's castle, not random settlements")
 		return false
-	for message in map.validation_log:
-		if str(message).begins_with("Путь от южного края отсутствовал"):
-			push_error("The moved castle gate is disconnected from the southern road")
-			return false
+	if not _gate_connects_to_southern_edge(map):
+		push_error("The castle gate is disconnected from the southern road")
+		return false
 	for prop in map.props:
 		if str(prop.get("kind", "")) in ["campfire", "tent"]:
 			push_error("Random roadside camps must not be generated")
@@ -107,8 +106,10 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 			push_error("A tree spawned inside the castle's wall clearance zone")
 			return false
 	var vertices := map.castle_wall_vertices()
-	if vertices.size() < 4 or map.towers.size() != vertices.size() + 4:
-		push_error("Every castle corner and both gatehouse sides must have towers")
+	var midpoint_towers := CastleGenerator.new()._midpoint_wall_tower_cells(map)
+	if vertices.size() < 4 \
+			or map.towers.size() != vertices.size() + midpoint_towers.size() + 4:
+		push_error("Every castle corner, wall midpoint, and gatehouse must have towers")
 		return false
 	if map.cities[0].get("shape", "") != map.castle_shape:
 		push_error("Castle city metadata does not match its generated shape")
@@ -374,6 +375,29 @@ func _road_reaches_gate(map: WorldMap, start: Vector2i) -> bool:
 				return true
 			if visited.has(next_cell) \
 					or map.get_tile(next_cell.x, next_cell.y) != WorldMap.Tile.ROAD:
+				continue
+			visited[next_cell] = true
+			queue.append(next_cell)
+	return false
+
+
+func _gate_connects_to_southern_edge(map: WorldMap) -> bool:
+	var queue: Array[Vector2i] = map.gate_cells.duplicate()
+	var visited: Dictionary = {}
+	for gate_cell in queue:
+		visited[gate_cell] = true
+	while not queue.is_empty():
+		var current: Vector2i = queue.pop_front()
+		if current.y == map.rows - 1:
+			return true
+		for offset in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+			var next_cell: Vector2i = current + offset
+			if next_cell.x < 0 or next_cell.x >= map.columns \
+					or next_cell.y < 0 or next_cell.y >= map.rows \
+					or visited.has(next_cell):
+				continue
+			if map.get_tile(next_cell.x, next_cell.y) not in [
+					WorldMap.Tile.ROAD, WorldMap.Tile.BRIDGE, WorldMap.Tile.GATE]:
 				continue
 			visited[next_cell] = true
 			queue.append(next_cell)

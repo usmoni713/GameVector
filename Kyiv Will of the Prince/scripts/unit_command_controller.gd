@@ -17,6 +17,8 @@ var right_dragging := false
 var drag_start := Vector2.ZERO
 var last_left_click_kind: StringName = &""
 var last_left_click_time := -1.0
+var last_right_click_time := -1.0
+var suppress_next_right_order := false
 
 
 func setup(game_node: Node) -> void:
@@ -123,6 +125,13 @@ func handle_input(event: InputEvent) -> void:
 			_handle_left_click(game.get_global_mouse_position())
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
+				var now := Time.get_ticks_msec() * 0.001
+				if not selected_units.is_empty() \
+						and now - last_right_click_time <= 0.4:
+					suppress_next_right_order = true
+					if game.hud != null:
+						game.hud.set_selected_squad_active(false)
+				last_right_click_time = now
 				right_button_held = true
 				right_dragging = false
 				drag_start = game.get_global_mouse_position()
@@ -130,6 +139,8 @@ func handle_input(event: InputEvent) -> void:
 				right_button_held = false
 				if right_dragging:
 					_complete_box_selection(game.get_global_mouse_position())
+				elif suppress_next_right_order:
+					suppress_next_right_order = false
 				elif not selected_units.is_empty():
 					_issue_move_order(game.get_global_mouse_position())
 				right_dragging = false
@@ -194,6 +205,7 @@ func _handle_left_click(position: Vector2) -> void:
 		_clear_selection()
 		clicked_unit.set_selected(true)
 		selected_units.append(clicked_unit)
+	_update_selection_hud()
 	last_left_click_kind = clicked_unit.unit_kind
 	last_left_click_time = now
 	game.status_label.text = "Выбрано: %d" % selected_units.size()
@@ -216,6 +228,8 @@ func _clear_selection() -> void:
 		if is_instance_valid(unit):
 			unit.set_selected(false)
 	selected_units.clear()
+	suppress_next_right_order = false
+	_update_selection_hud()
 
 
 func _select_all_of_kind(kind: StringName) -> void:
@@ -225,6 +239,7 @@ func _select_all_of_kind(kind: StringName) -> void:
 			unit.set_selected(true)
 			selected_units.append(unit)
 	game.status_label.text = "Выбраны все юниты типа: %d" % selected_units.size()
+	_update_selection_hud()
 
 
 func _complete_box_selection(end_position: Vector2) -> void:
@@ -235,6 +250,12 @@ func _complete_box_selection(end_position: Vector2) -> void:
 			unit.set_selected(true)
 			selected_units.append(unit)
 	game.status_label.text = "Выбрано рамкой: %d" % selected_units.size()
+	_update_selection_hud()
+
+
+func _update_selection_hud() -> void:
+	if game != null and game.hud != null:
+		game.hud.set_selected_squad_active(not selected_units.is_empty())
 
 
 func _issue_move_order(destination: Vector2) -> void:

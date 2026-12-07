@@ -76,6 +76,7 @@ func generate(map: WorldMap, _random: RandomNumberGenerator) -> void:
 	_clear_edges_from_water(map)
 	# Мелкие лужи удаляем, остаются только средние озёра.
 	_remove_small_lakes(map)
+	_collect_lakes(map)
 	# Пересчитываем песчаные берега вокруг оставшейся воды.
 	_rebuild_beaches(map)
 
@@ -153,6 +154,59 @@ func _remove_small_lakes(map: WorldMap) -> void:
 					map.set_tile(c.x, c.y, WorldMap.Tile.GRASS)
 
 ## Перестраивает песчаные берега вокруг всей оставшейся воды (озёра + реки).
+func _collect_lakes(map: WorldMap) -> void:
+	var visited: Dictionary = {}
+	var components: Array[Array] = []
+	for y in map.rows:
+		for x in map.columns:
+			var cell := Vector2i(x, y)
+			if map.get_tile(x, y) != WorldMap.Tile.WATER or visited.has(cell):
+				continue
+			var component := _flood_fill_water(map, cell, visited)
+			if component.size() >= MIN_LAKE_SIZE:
+				components.append(component)
+	components.sort_custom(func(a: Array, b: Array) -> bool:
+		return a.size() > b.size())
+
+	map.lakes.clear()
+	var water_limit := int(float(map.columns * map.rows) * 0.15)
+	var accepted_cells := 0
+	for component in components:
+		if map.lakes.size() >= 3 \
+				or accepted_cells + component.size() > water_limit:
+			for cell: Vector2i in component:
+				map.set_tile(cell.x, cell.y, WorldMap.Tile.GRASS)
+			continue
+		map.lakes.append(component)
+		accepted_cells += component.size()
+
+	if map.lakes.is_empty():
+		var exclusion: Dictionary = map.castle_wall_buffer_cells()
+		for y in range(2, map.rows - 5):
+			var found := false
+			for x in range(2, map.columns - 5):
+				var lake_cells: Array[Vector2i] = []
+				for dy in 3:
+					for dx in 4:
+						var cell := Vector2i(x + dx, y + dy)
+						if exclusion.has(cell) \
+								or map.get_tile(cell.x, cell.y) != WorldMap.Tile.GRASS:
+							lake_cells.clear()
+							break
+						lake_cells.append(cell)
+					if lake_cells.is_empty():
+						break
+				if lake_cells.size() != 12:
+					continue
+				for cell in lake_cells:
+					map.set_tile(cell.x, cell.y, WorldMap.Tile.WATER)
+				map.lakes.append(lake_cells)
+				found = true
+				break
+			if found:
+				break
+
+
 func _rebuild_beaches(map: WorldMap) -> void:
 	var water_cells: Array[Vector2i] = []
 	for y in map.rows:

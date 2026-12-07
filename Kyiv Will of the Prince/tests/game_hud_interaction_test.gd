@@ -13,6 +13,16 @@ func _ready() -> void:
 		_fail("Only troop-placement controls should be visible during initial deployment")
 		return
 	hud.set_initial_deployment_mode(false)
+	var gate_command := hud.command_bar.get_node("GateCommand") as Control
+	if not hud.command_panel.visible or not gate_command.visible \
+			or hud.command_bar.get_node("HoldCommand").visible:
+		_fail("No squad selected must show the gate control without troop commands")
+		return
+	hud.set_selected_squad_active(true)
+	if not hud.command_bar.get_node("HoldCommand").visible:
+		_fail("Selecting a squad must show its contextual commands")
+		return
+	hud.set_selected_squad_active(false)
 	var resource_row := hud.get_node(
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow") as VBoxContainer
 	if resource_row == null or hud.unit_bar.get_parent() != hud.squad_panel:
@@ -233,6 +243,45 @@ func _ready() -> void:
 			or bool(game.paused) != was_game_paused \
 			or not is_equal_approx(Engine.time_scale, 1.0):
 		_fail("Closing the unit roster must resume play and restore normal speed")
+		return
+
+	var gate_button := gate_command.get_node("Button") as TextureButton
+	var gate_open_before := bool(game.gate_open)
+	gate_button.pressed.emit()
+	var expected_gate_label := "Закрыть" if bool(game.gate_open) else "Открыть"
+	if bool(game.gate_open) == gate_open_before \
+			or gate_command.get_node("Label").text != expected_gate_label:
+		_fail("The gate control must toggle the gate and reflect its new state")
+		return
+	gate_button.pressed.emit()
+	if bool(game.gate_open) != gate_open_before:
+		_fail("The gate control must be able to restore the previous gate state")
+		return
+
+	var archer: BattleUnit = game.spawn_unit(&"archer", &"defender",
+			game.castle_center())
+	var second_archer: BattleUnit = game.spawn_unit(&"archer", &"defender",
+			game.castle_center())
+	if archer == null or second_archer == null \
+			or game.garrison_archers_on_walls() < 2 \
+			or archer.order_mode != &"garrison" \
+			or second_archer.order_mode != &"garrison":
+		_fail("The scripted wall-garrison effect must move defender archers onto the walls")
+		return
+	var scripted_invasion_count: int = game.spawn_campaign_invasion({
+		"pecheneg_raider": 1,
+		"pecheneg_horse_archer": 1,
+	}, "pecheneg")
+	var found_raider := false
+	var found_archer := false
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if not node is BattleUnit or node.faction != &"enemy" \
+				or node.ai_assault_point == Vector2.ZERO:
+			continue
+		found_raider = found_raider or node.unit_kind == &"enemy_infantry"
+		found_archer = found_archer or node.unit_kind == &"enemy_archer"
+	if scripted_invasion_count != 2 or not found_raider or not found_archer:
+		_fail("A scripted Pecheneg invasion must spawn its configured enemy unit types")
 		return
 
 	game.free()

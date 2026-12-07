@@ -1,0 +1,273 @@
+{
+ "meta": {
+  "image": "architecture.png",
+  "size": {
+   "w": 768,
+   "h": 18
+  },
+  "scale": 1,
+  "normal_map": "architecture_n.png"
+ },
+ "frames": {
+  "window/lancet/dark": {
+   "frame": {
+    "x": 366,
+    "y": 1,
+    "w": 8,
+    "h": 12
+   }
+  },
+  "window/lancet/lit": {
+   "frame": {
+    "x": 375,
+    "y": 1,
+    "w": 8,
+    "h": 12
+   }
+  },
+  "window/shutter/dark": {
+   "frame": {
+    "x": 384,
+    "y": 1,
+    "w": 12,
+    "h": 10
+   }
+  },
+  "window/shutter/lit": {
+   "frame": {
+    "x": 397,
+    "y": 1,
+    "w": 12,
+    "h": 10
+   }
+  },
+  "window/round/dark": {
+   "frame": {
+    "x": 410,
+    "y": 1,
+    "w": 10,
+    "h": 10
+   }
+  },
+  "window/round/lit": {
+   "frame": {
+    "x": 421,
+    "y": 1,
+    "w": 10,
+    "h": 10
+   }
+  },
+  "door/plain/closed": {
+   "frame": {
+    "x": 306,
+    "y": 1,
+    "w": 14,
+    "h": 16
+   }
+  },
+  "door/plain/open": {
+   "frame": {
+    "x": 321,
+    "y": 1,
+    "w": 14,
+    "h": 16
+   }
+  },
+  "door/banded/closed": {
+   "frame": {
+    "x": 336,
+    "y": 1,
+    "w": 14,
+    "h": 16
+   }
+  },
+  "door/banded/open": {
+   "frame": {
+    "x": 351,
+    "y": 1,
+    "w": 14,
+    "h": 16
+   }
+  },
+  "roof_tile/clay/new": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/clay/worn": {
+   "frame": {
+    "x": 17,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/clay/mossy": {
+   "frame": {
+    "x": 34,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/slate/new": {
+   "frame": {
+    "x": 51,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/slate/worn": {
+   "frame": {
+    "x": 68,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/slate/mossy": {
+   "frame": {
+    "x": 85,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/thatch/new": {
+   "frame": {
+    "x": 102,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/thatch/worn": {
+   "frame": {
+    "x": 119,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/thatch/mossy": {
+   "frame": {
+    "x": 136,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/shingle/new": {
+   "frame": {
+    "x": 153,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/shingle/worn": {
+   "frame": {
+    "x": 170,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/shingle/mossy": {
+   "frame": {
+    "x": 187,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/blue/new": {
+   "frame": {
+    "x": 204,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/blue/worn": {
+   "frame": {
+    "x": 221,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/blue/mossy": {
+   "frame": {
+    "x": 238,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/copper/new": {
+   "frame": {
+    "x": 255,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/copper/worn": {
+   "frame": {
+    "x": 272,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  },
+  "roof_tile/copper/mossy": {
+   "frame": {
+    "x": 289,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   },
+   "tile": true,
+   "note": "seamless 16x16"
+  }
+ }
+}

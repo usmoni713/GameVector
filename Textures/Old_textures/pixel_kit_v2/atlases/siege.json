@@ -1,0 +1,318 @@
+{
+ "meta": {
+  "image": "siege.png",
+  "size": {
+   "w": 384,
+   "h": 107
+  },
+  "scale": 1
+ },
+ "frames": {
+  "siege_tower/blue": {
+   "frame": {
+    "x": 180,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "siege_tower/red": {
+   "frame": {
+    "x": 221,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "ram/0": {
+   "frame": {
+    "x": 114,
+    "y": 1,
+    "w": 32,
+    "h": 48
+   },
+   "anim": "ram",
+   "frame_index": 0
+  },
+  "catapult/0": {
+   "frame": {
+    "x": 262,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "catapult",
+   "frame_index": 0
+  },
+  "trebuchet/0": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "trebuchet",
+   "frame_index": 0
+  },
+  "ram/1": {
+   "frame": {
+    "x": 147,
+    "y": 1,
+    "w": 32,
+    "h": 48
+   },
+   "anim": "ram",
+   "frame_index": 1
+  },
+  "catapult/1": {
+   "frame": {
+    "x": 303,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "catapult",
+   "frame_index": 1
+  },
+  "trebuchet/1": {
+   "frame": {
+    "x": 57,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "trebuchet",
+   "frame_index": 1
+  },
+  "ladder": {
+   "frame": {
+    "x": 344,
+    "y": 1,
+    "w": 12,
+    "h": 40
+   }
+  },
+  "projectile/arrow": {
+   "frame": {
+    "x": 101,
+    "y": 90,
+    "w": 12,
+    "h": 5
+   },
+   "facing": "east"
+  },
+  "projectile/bolt": {
+   "frame": {
+    "x": 127,
+    "y": 90,
+    "w": 9,
+    "h": 5
+   },
+   "facing": "east"
+  },
+  "projectile/fire_arrow": {
+   "frame": {
+    "x": 114,
+    "y": 90,
+    "w": 12,
+    "h": 5
+   },
+   "facing": "east"
+  },
+  "projectile/stone": {
+   "frame": {
+    "x": 92,
+    "y": 90,
+    "w": 8,
+    "h": 8
+   },
+   "facing": "east"
+  },
+  "projectile/boulder": {
+   "frame": {
+    "x": 68,
+    "y": 90,
+    "w": 12,
+    "h": 12
+   },
+   "facing": "east"
+  },
+  "projectile/fireball": {
+   "frame": {
+    "x": 81,
+    "y": 90,
+    "w": 10,
+    "h": 10
+   },
+   "facing": "east"
+  },
+  "fx/hit/0": {
+   "frame": {
+    "x": 165,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/dust/0": {
+   "frame": {
+    "x": 182,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/smoke/0": {
+   "frame": {
+    "x": 199,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/hit/1": {
+   "frame": {
+    "x": 216,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/dust/1": {
+   "frame": {
+    "x": 233,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/smoke/1": {
+   "frame": {
+    "x": 250,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/hit/2": {
+   "frame": {
+    "x": 267,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/dust/2": {
+   "frame": {
+    "x": 284,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/smoke/2": {
+   "frame": {
+    "x": 301,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/hit/3": {
+   "frame": {
+    "x": 318,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/dust/3": {
+   "frame": {
+    "x": 335,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/smoke/3": {
+   "frame": {
+    "x": 352,
+    "y": 57,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/flame/0": {
+   "frame": {
+    "x": 1,
+    "y": 90,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/flame/1": {
+   "frame": {
+    "x": 17,
+    "y": 90,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/flame/2": {
+   "frame": {
+    "x": 34,
+    "y": 90,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/flame/3": {
+   "frame": {
+    "x": 51,
+    "y": 90,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "fx/explosion/0": {
+   "frame": {
+    "x": 1,
+    "y": 57,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "fx/explosion/1": {
+   "frame": {
+    "x": 33,
+    "y": 57,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "fx/explosion/2": {
+   "frame": {
+    "x": 66,
+    "y": 57,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "fx/explosion/3": {
+   "frame": {
+    "x": 99,
+    "y": 57,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "fx/explosion/4": {
+   "frame": {
+    "x": 132,
+    "y": 57,
+    "w": 32,
+    "h": 32
+   }
+  }
+ }
+}

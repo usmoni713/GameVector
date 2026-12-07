@@ -2,6 +2,7 @@ class_name CastleGenerator
 extends RefCounted
 ## Подсистема 3: процедурная крепость игрока и её внутренние кварталы.
 
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const KIND_ROUND := "round_stone"
 const CASTLE_WALL_CLEARANCE := 1
 const GATE_TOWER_BUILDING_CLEARANCE := 3
@@ -76,6 +77,9 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.GATE)
 
 	var gatehouse_walls := _build_gatehouse(map)
+	for depth in range(1, GATEHOUSE_DEPTH):
+		for gate_cell in map.gate_cells:
+			map.set_tile(gate_cell.x, gate_cell.y - depth, WorldMap.Tile.ROAD)
 	var clearance_walls := map.castle_wall_cells()
 	clearance_walls.append_array(gatehouse_walls)
 	var wall_clearance := _wall_clearance_cells(clearance_walls)
@@ -119,9 +123,56 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			"variant": random.randi_range(0, 2)})
 
 	for vertex in map.castle_wall_vertices():
-		map.towers.append({"cell": vertex, "kind": KIND_ROUND, "size": "large"})
+		map.towers.append({
+			"cell": vertex,
+			"world_position": map.to_world(vertex),
+			"kind": "round_wood",
+			"size": "large",
+			"level": FortificationSystem.WOOD_LEVEL,
+			"material_tier": FortificationSystem.WOOD_LEVEL,
+			"hp": FortificationSystem.TOWER_WOOD_HP,
+			"max_hp": FortificationSystem.TOWER_WOOD_HP,
+			"armor": FortificationSystem.WOOD_ARMOR,
+		})
+	for tower_cell in _midpoint_wall_tower_cells(map):
+		var edge_index := FortificationSystem._nearest_edge(map,
+				map.to_world(tower_cell))
+		var vertices := map.castle_wall_vertices()
+		var edge_start := map.to_world(vertices[edge_index])
+		var edge_finish := map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		var direction := (edge_finish - edge_start).normalized()
+		var edge_position := edge_start + direction * clampf(
+				(map.to_world(tower_cell) - edge_start).dot(direction),
+				0.0, edge_start.distance_to(edge_finish))
+		map.towers.append({
+			"cell": tower_cell,
+			"world_position": edge_position,
+			"kind": "square_wood",
+			"size": "large",
+			"edge_index": edge_index,
+			"level": FortificationSystem.WOOD_LEVEL,
+			"material_tier": FortificationSystem.WOOD_LEVEL,
+			"hp": FortificationSystem.TOWER_WOOD_HP,
+			"max_hp": FortificationSystem.TOWER_WOOD_HP,
+			"armor": FortificationSystem.WOOD_ARMOR,
+		})
+	var gate_edge := FortificationSystem._nearest_edge(map, map.to_world(map.gate_cells[0]))
 	for tower_cell in _gatehouse_tower_cells(map):
-		map.towers.append({"cell": tower_cell, "kind": KIND_ROUND, "size": "large"})
+		map.set_tile(tower_cell.x, tower_cell.y, WorldMap.Tile.WALL)
+		map.towers.append({
+			"cell": tower_cell,
+			"world_position": map.to_world(tower_cell),
+			"kind": "square_wood",
+			"size": "large",
+			"gate_support": true,
+			"edge_index": gate_edge,
+			"level": FortificationSystem.WOOD_LEVEL,
+			"material_tier": FortificationSystem.WOOD_LEVEL,
+			"hp": FortificationSystem.TOWER_WOOD_HP,
+			"max_hp": FortificationSystem.TOWER_WOOD_HP,
+			"armor": FortificationSystem.WOOD_ARMOR,
+		})
+	FortificationSystem.initialize(map)
 
 	map.cities.append({
 		"name": "Столичный посад",
@@ -133,7 +184,44 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 	map.reserved_rects.append(bounds)
 	for y in range(gate_y + 1, map.rows):
 		for gate_cell in map.gate_cells:
-			map.set_tile(gate_cell.x, y, WorldMap.Tile.ROAD)
+			var tile := map.get_tile(gate_cell.x, y)
+			map.set_tile(gate_cell.x, y, WorldMap.Tile.BRIDGE \
+					if WorldMap.is_water_tile(tile) else WorldMap.Tile.ROAD)
+
+
+func _midpoint_wall_tower_cells(map: WorldMap) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var vertices := map.castle_wall_vertices()
+	if vertices.size() < 3:
+		return result
+	var gate_edge := FortificationSystem._nearest_edge(map,
+			map.to_world(map.gate_cells[0]))
+	var wall_cells := map.castle_wall_cells()
+	for edge_index in vertices.size():
+		if edge_index == gate_edge:
+			continue
+		var start := map.to_world(vertices[edge_index])
+		var finish := map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		var edge := finish - start
+		if edge.length() < FortificationSystem.SQUARE_TOWER_SIZE * 2.0:
+			continue
+		var midpoint := start.lerp(finish, 0.5)
+		var best_cell := Vector2i(-1, -1)
+		var best_distance := INF
+		for cell in wall_cells:
+			if result.has(cell) or vertices.has(cell):
+				continue
+			var point := map.to_world(cell)
+			var along := (point - start).dot(edge.normalized()) / edge.length()
+			if along < 0.35 or along > 0.65:
+				continue
+			var distance := point.distance_squared_to(midpoint)
+			if distance < best_distance:
+				best_cell = cell
+				best_distance = distance
+		if best_cell.x >= 0:
+			result.append(best_cell)
+	return result
 
 
 func _gate_left_cell_candidates(map: WorldMap) -> Array[Vector2i]:
@@ -441,6 +529,9 @@ func _set_castle_road(map: WorldMap, cell: Vector2i) -> bool:
 	if not map.castle_contains_cell(cell):
 		return false
 	var tile := map.get_tile(cell.x, cell.y)
+	if WorldMap.is_water_tile(tile):
+		map.set_tile(cell.x, cell.y, WorldMap.Tile.BRIDGE)
+		return true
 	if tile == WorldMap.Tile.COURTYARD:
 		map.set_tile(cell.x, cell.y, WorldMap.Tile.ROAD)
 		return true

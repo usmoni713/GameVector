@@ -10,6 +10,8 @@ const KIT_ROOT := "res://assets_improved/pixel_kit"
 const SIEGE_ROOT := "res://assets_improved/pixel_native/siege"
 const LADDER_TEXTURE: Texture2D = preload(
 		"res://assets_improved/pixel_native/siege/ladder.png")
+const ProceduralHouseGeneratorScript = preload(
+		"res://scripts/worldgen/procedural_house_generator.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 1.5
 const TOWER_RENDER_SCALE := 1.75
@@ -19,6 +21,7 @@ var map_sprite: Sprite2D
 var gate_overlay: Sprite2D
 var inner_gate_overlay: Sprite2D
 var siege_ladder_layer: Node2D
+var procedural_houses: Node2D
 var fog_overlay: Sprite2D
 var world_map: WorldMap
 var siege_ladders: Dictionary = {}
@@ -54,11 +57,41 @@ func setup(p_width: int, p_height: int) -> void:
 		push_warning("MapRenderer: рядом нет WorldMap — карта не нарисована")
 		return
 	_load_atlases()
+	_generate_procedural_houses()
 	_render_static()
 	_render_fog_of_war()
 	water_frame = 0
 	anim_timer = 0.0
 	queue_redraw()
+
+
+func _generate_procedural_houses() -> void:
+	if procedural_houses == null:
+		procedural_houses = Node2D.new()
+		procedural_houses.name = "ProceduralHouses"
+		procedural_houses.set_script(ProceduralHouseGeneratorScript)
+		procedural_houses.y_sort_enabled = true
+		procedural_houses.z_index = -9
+		add_child(procedural_houses)
+
+	var sectors: Array[Rect2i] = [world_map.castle_cell_bounds()]
+	var sector_ids: Array[String] = ["residential_castle"]
+	for index in range(1, world_map.cities.size()):
+		var city: Dictionary = world_map.cities[index]
+		var center: Vector2i = city.get("cell", Vector2i(-1, -1))
+		if center.x < 0 or center.y < 0:
+			continue
+		var radius := 7 if str(city.get("layout", "")) == "town" else 6
+		var start := Vector2i(maxi(0, center.x - radius),
+				maxi(0, center.y - radius))
+		var finish := Vector2i(mini(world_map.columns, center.x + radius + 1),
+				mini(world_map.rows, center.y + radius + 1))
+		if finish.x <= start.x or finish.y <= start.y:
+			continue
+		sectors.append(Rect2i(start, finish - start))
+		sector_ids.append("settlement_%d" % index)
+	procedural_houses.call("generate", world_map, sectors, 30,
+			world_map.seed_value, sector_ids)
 
 
 func add_siege_ladder(cell: Vector2i,
@@ -201,10 +234,8 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
 			_blit_key(img, terrain_img, "ground/woodfloor/%d" % wood_variant, dst)
 		WorldMap.Tile.FIELD:
-			# Поле: сухая трава с бороздами-полосами (mud через клетку).
+			# Поле: сухая трава с бороздами-полосами.
 			_blit_key(img, terrain_img, "ground/dry_grass/%d" % ground_variant, dst)
-			if (x + y) % 2 == 0:
-				_blit_key(img, terrain_img, "decal/mud/%d" % ((x + y) % 3), dst)
 		WorldMap.Tile.BUILDING:
 			# Основание под готовым спрайтом здания.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
@@ -212,7 +243,7 @@ func _blit_cell(img: Image, terrain_img: Image, rng: RandomNumberGenerator, x: i
 			# Ограда города: трава-земля, сами колья — в structures-проходе.
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
 			_blit_decal(img, terrain_img, rng, dst)
-		WorldMap.Tile.WATER:
+		WorldMap.Tile.WATER, WorldMap.Tile.SHALLOW_WATER, WorldMap.Tile.DEEP_WATER:
 			_blit_key(img, terrain_img, "ground/grass/%d" % ground_variant, dst)
 			water_cells.append(Vector2i(x, y))
 		_:
@@ -225,13 +256,9 @@ func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst
 	var key := ""
 	if roll < 0.05:
 		key = "decal/tuft/%d" % rng.randi_range(0, 3)
-	elif roll < 0.08:
-		key = "decal/pebbles/%d" % rng.randi_range(0, 2)
-	elif roll < 0.10:
+	elif roll < 0.07:
 		var flowers := ["decal/flowers_red/%d", "decal/flowers_white/%d", "decal/flowers_yellow/%d"]
 		key = str(flowers[rng.randi_range(0, 2)]) % rng.randi_range(0, 3)
-	elif roll < 0.105:
-		key = "decal/mud/%d" % rng.randi_range(0, 2)
 	if not key.is_empty():
 		_blit_key(img, terrain_img, key, dst)
 
@@ -311,6 +338,8 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 
 func _blit_building_sprite(img: Image, buildings_img: Image,
 		building: Dictionary) -> void:
+	if bool(building.get("procedural_house", false)):
+		return
 	if buildings_img == null:
 		push_error("MapRenderer: отсутствует атлас buildings")
 		return
@@ -396,7 +425,7 @@ func _in_group(cell: Vector2i, group: StringName) -> bool:
 	var tile := world_map.get_tile(cell.x, cell.y)
 	match group:
 		&"water":
-			return tile == WorldMap.Tile.WATER
+			return WorldMap.is_water_tile(tile)
 		&"dirt":
 			return tile == WorldMap.Tile.DIRT or tile == WorldMap.Tile.ROAD \
 					or tile == WorldMap.Tile.GATE

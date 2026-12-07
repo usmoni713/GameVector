@@ -5,42 +5,58 @@ extends RefCounted
 ## 0–2 притока. Реки обходят замок игрока (зона отчуждения), берега песчаные.
 ## Заполняет map.rivers / map.river_cells, ставит Tile.WATER.
 
+enum Depth { SHALLOW, DEEP }
 const MAX_STEPS := 500        # предохранитель от бесконечного русла
 
 
 func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
-	var river_count := random.randi_range(2, 3)
-	for i in river_count:
-		var source := _pick_source(map, random)
-		if source == Vector2i(-1, -1):
-			continue
-		var path := _carve(map, random, source)
-		if path.size() > 0:
-			map.rivers.append(path)
-	# Притоки: от клетки сбоку от существующей реки вниз до слияния с водой.
-	var tributaries := random.randi_range(0, 2)
-	for t in tributaries:
-		if map.rivers.is_empty():
-			break
-		var base_river: Array = map.rivers[random.randi_range(0, map.rivers.size() - 1)]
-		if base_river.size() < 6:
-			continue
-		var start: Vector2i = base_river[maxi(2, base_river.size() / 3)]
-		var side := Vector2i(random.randi_range(-2, 2), random.randi_range(-2, 2))
-		var begin := start + side
-		if not _in_bounds(map, begin) or _is_water(map, begin):
-			continue
-		if _near_player_castle(map, begin):
-			continue
-		var path := _carve(map, random, begin)
-		if path.size() > 0:
-			map.rivers.append(path)
+	map.rivers.clear()
+	map.river_depths.clear()
+	map.river_cells.clear()
+	var path := _edge_to_adjacent_edge(map, random)
+	if path.size() >= 8:
+		map.rivers.append(path)
+		map.river_depths.append(Depth.DEEP)
+		for cell: Vector2i in path:
+			map.set_tile(cell.x, cell.y, WorldMap.Tile.DEEP_WATER)
 	_make_banks(map)
 	# Индекс всех клеток воды — им пользуются дороги (мосты) и валидатор.
 	for y in map.rows:
 		for x in map.columns:
-			if map.get_tile(x, y) == WorldMap.Tile.WATER:
+			if WorldMap.is_water_tile(map.get_tile(x, y)):
 				map.river_cells.append(Vector2i(x, y))
+
+
+func _edge_to_adjacent_edge(map: WorldMap,
+		random: RandomNumberGenerator) -> Array[Vector2i]:
+	if map.columns < 12 or map.rows < 12:
+		push_error("RiverGenerator: карта слишком мала для сквозной реки")
+		return []
+	var start := Vector2i(map.columns - 1,
+			random.randi_range(2, map.rows - 4))
+	var finish := Vector2i(random.randi_range(2, map.columns - 4),
+			map.rows - 1)
+	var exclusion := _river_exclusion(map)
+	if exclusion.has(start) or exclusion.has(finish):
+		push_error("RiverGenerator: береговая точка пересекает защитную зону замка")
+		return []
+
+	var path: Array[Vector2i] = []
+	for y in range(start.y, map.rows):
+		var cell := Vector2i(start.x, y)
+		if exclusion.has(cell):
+			return []
+		path.append(cell)
+	for x in range(map.columns - 2, finish.x - 1, -1):
+		var cell := Vector2i(x, finish.y)
+		if exclusion.has(cell):
+			return []
+		path.append(cell)
+	return path
+
+
+func _river_exclusion(map: WorldMap) -> Dictionary:
+	return map.castle_wall_buffer_cells()
 
 
 ## Исток: клетка на верхнем/боковом краю с достаточной высотой.

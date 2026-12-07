@@ -75,7 +75,7 @@ func _stamp(map: WorldMap, waypoints: Array) -> void:
 			var tile: int = map.get_tile(cell.x, cell.y)
 			if tile in BLOCKING:
 				continue
-			if tile == WorldMap.Tile.WATER:
+			if WorldMap.is_water_tile(tile):
 				map.set_tile(cell.x, cell.y, WorldMap.Tile.BRIDGE)
 			elif tile != WorldMap.Tile.ROAD and tile != WorldMap.Tile.BRIDGE:
 				map.set_tile(cell.x, cell.y, WorldMap.Tile.ROAD)
@@ -103,7 +103,7 @@ func _wander_path(map: WorldMap, random: RandomNumberGenerator) -> void:
 	var length := random.randi_range(10, 25)
 	for i in length:
 		var tile: int = map.get_tile(current.x, current.y)
-		if tile not in BLOCKING and tile != WorldMap.Tile.WATER \
+		if tile not in BLOCKING and not WorldMap.is_water_tile(tile) \
 				and tile != WorldMap.Tile.BRIDGE and tile != WorldMap.Tile.ROAD:
 			map.set_tile(current.x, current.y, WorldMap.Tile.ROAD)
 		var next: Vector2i = current + [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1),
@@ -116,6 +116,10 @@ func _wander_path(map: WorldMap, random: RandomNumberGenerator) -> void:
 ## Мосты: во всех дорогах-клетках рядом с водой — прокладываем BRIDGE через
 ## водную преграду перпендикулярно берегу.
 func _lay_bridges(map: WorldMap, random: RandomNumberGenerator) -> void:
+	for river: Array in map.rivers:
+		for cell: Vector2i in river:
+			if map.get_tile(cell.x, cell.y) == WorldMap.Tile.ROAD:
+				map.set_tile(cell.x, cell.y, WorldMap.Tile.BRIDGE)
 	for y in map.rows:
 		for x in map.columns:
 			if map.tiles[y][x] != WorldMap.Tile.ROAD:
@@ -127,10 +131,12 @@ func _lay_bridges(map: WorldMap, random: RandomNumberGenerator) -> void:
 				var land_a := map.get_tile(x + dir_a.x, y + dir_a.y)
 				var land_b := map.get_tile(x + dir_b.x, y + dir_b.y)
 				var water_a := map.get_tile(x + dir_a.x * 2, y + dir_a.y * 2)
-				if land_a != WorldMap.Tile.WATER and water_a == WorldMap.Tile.WATER:
+				if not WorldMap.is_water_tile(land_a) \
+						and WorldMap.is_water_tile(water_a):
 					_bridge_span(map, Vector2i(x, y), dir_a)
-				elif land_b != WorldMap.Tile.WATER and map.get_tile(
-						x + dir_b.x * 2, y + dir_b.y * 2) == WorldMap.Tile.WATER:
+				elif not WorldMap.is_water_tile(land_b) \
+						and WorldMap.is_water_tile(map.get_tile(
+								x + dir_b.x * 2, y + dir_b.y * 2)):
 					_bridge_span(map, Vector2i(x, y), dir_b)
 
 
@@ -141,10 +147,17 @@ func _bridge_span(map: WorldMap, from: Vector2i, dir: Vector2i) -> void:
 	while guard < 12:
 		guard += 1
 		var tile: int = map.get_tile(current.x, current.y)
-		if tile != WorldMap.Tile.WATER:
+		if not WorldMap.is_water_tile(tile):
 			break
 		map.set_tile(current.x, current.y, WorldMap.Tile.BRIDGE)
 		current += dir
+
+
+func river_has_required_bridges(map: WorldMap, river: Array) -> bool:
+	for cell: Vector2i in river:
+		if map.get_tile(cell.x, cell.y) == WorldMap.Tile.BRIDGE:
+			return true
+	return false
 
 
 ## Случайная клетка главной дороги (вертикаль x = cx-1 или cx под замком).

@@ -1,0 +1,157 @@
+{
+  "dialogues": {
+    "yaroslav": {
+      "title": "Новгородский урок",
+      "character_key": "portrait/yaroslav",
+      "character_name": "Ярослав Мудрый",
+      "event_image": "yaroslav_dispute",
+      "steps": [
+        {
+          "speaker": "Ярослав Мудрый",
+          "text": "Дань Новгорода Киеву не изменена: две тысячи гривен должны дойти до великого князя. Но не вся дружина готова идти на север.",
+          "options": [
+            {"text":"Усмирить непокорство и собрать дань","effects":[{"type":"add_relation","target":"novgorod","value":-15},{"type":"add_gold","value":120},{"type":"set_flag","id":"yaroslav_subdued","value":true}]},
+            {"text":"Договориться о отсрочке и обмене послов","effects":[{"type":"add_relation","target":"novgorod","value":20},{"type":"add_food","value":40},{"type":"add_opk","value":0.2}]},
+            {"text":"Послать Добрыню для выяснения причин","effects":[{"type":"add_relation","target":"novgorod","value":5},{"type":"add_relation","target":"druzhina","value":10},{"type":"set_flag","id":"dobrynya_negotiator","value":true}]}
+          ]
+        }
+      ]
+    },
+    "dobrynya": {
+      "title": "Совет воеводы Добрыни",
+      "character_key": "portrait/dobrynya",
+      "character_name": "Добрыня Никитич",
+      "event_image": "ransom_varangians",
+      "steps": [
+        {
+          "speaker": "Добрыня Никитич",
+          "text": "Варяги готовы служить, но дядя не любит лишней ссоры. Куда направим первую дружину?",
+          "options": [
+            {"text":"Оставить варягов наёмниками у стен","effects":[{"type":"add_relation","target":"varangian","value":15},{"type":"add_gold","value":-60},{"type":"set_flag","id":"varangian_garrison","value":true}]},
+            {"text":"Послать дружину в Новгород для крещения","effects":[{"type":"add_relation","target":"druzhina","value":10},{"type":"add_relation","target":"novgorod","value":10},{"type":"set_flag","id":"novgorod_mission","value":true}]},
+            {"text":"Роспустить лишних и укрепить границу","effects":[{"type":"add_relation","target":"druzhina","value":5},{"type":"add_gold","value":80},{"type":"set_flag","id":"army_reduced","value":true}]}
+          ]
+        }
+      ]
+    },
+    "basil_ii": {
+      "title": "Посольство к Василию II",
+      "character_key": "portrait/basil_ii",
+      "character_name": "Василий II",
+      "event_image": "korsun",
+      "steps": [
+        {
+          "speaker": "Василий II",
+          "text":"Корсунь держится. Мы ценим русскую помощь против Варды Фоки, но Анна останется у вас только в замирённых отношениях.",
+          "options":[
+            {"text":"Предложить мир и помощь против мятежника","effects":[{"type":"set_alliance","target":"byzantium","value":true},{"type":"add_relation","target":"byzantium","value":30},{"type":"add_opk","value":0.2}]},
+            {"text":"Требовать Анну как условие союза","effects":[{"type":"add_relation","target":"byzantium","value":15},{"type":"set_flag","id":"anna_marriage_offer","value":true},{"type":"add_gold","value":-100}]},
+            {"text":"Оставить осаду Корсуни и вернуть дружину","effects":[{"type":"add_relation","target":"byzantium","value":-20},{"type":"add_gold","value":50},{"type":"set_flag","id":"korsun_abandoned","value":true}]}
+          ]
+        }
+      ]
+    },
+    "greek_envoy": {
+      "title": "Греческий философ и выбор вер",
+      "character_key": "portrait/greek_envoy",
+      "character_name": "Греческий философ",
+      "event_image": "four_faiths",
+      "steps":[
+        {
+          "speaker":"Греческий философ",
+          "text":"Каждая вера сулит иной союз. Греки говорят о едином Боге и церковном писании.",
+          "options":[
+            {"text":"Принять греческий путь крещения","effects":[{"type":"set_flag","id":"faith_christian","value":true},{"type":"add_relation","target":"byzantium","value":25},{"type":"add_opk","value":0.3}]},
+            {"text":"Сохранить языческие святилища","effects":[{"type":"set_flag","id":"faith_pagan","value":true},{"type":"add_relation","target":"pagan","value":20},{"type":"add_opk","value":0.1}]},
+            {"text":"Продолжить испытание послов","effects":[{"type":"add_relation","target":"all","value":5},{"type":"add_opk","value":0.1}]}
+          ]
+        }
+      ]
+    },
+    "bulgar_envoy": {
+      "title": "Посол Волжской Булгарии",
+      "character_key": "portrait/bulgar_envoy",
+      "character_name": "Посол Волжской Булгарии",
+      "event_image": "four_faiths",
+      "steps":[
+        {
+          "speaker":"Посол Булгарии",
+          "text": "Ислам приносит торговые каравансараи и союз конных дружин. Русь сохранит торговые связи с Волгой.",
+          "options":[
+            {"text":"Принять ислам в качестве государственной веры","effects":[{"type":"set_flag","id":"faith_islam","value":true},{"type":"add_relation","target":"bulgar","value":30},{"type":"add_gold","value":100}]},
+            {"text":"Предложить торговый союз без перемены веры","effects":[{"type":"add_relation","target":"bulgar","value":15},{"type":"add_gold","value":60},{"type":"add_opk","value":0.1}]},
+            {"text":"Ответить отказом","effects":[{"type":"add_relation","target":"bulgar","value":-10},{"type":"set_flag","id":"bulgar_denied","value":true}]}
+          ]
+        }
+      ]
+    },
+    "khazar_envoy": {
+      "title": "Посол хазарских иудеев",
+      "character_key": "portrait/khazar_envoy",
+      "character_name": "Посол Хазарии",
+      "event_image": "four_faiths",
+      "steps":[
+        {
+          "speaker":"Посол Хазарии",
+          "text":"Иудейский закон хранит договоры купцов и знание Писания. Он не требует меча против ближних.",
+          "options":[
+            {"text":"Принять иудейскую веру","effects":[{"type":"set_flag","id":"faith_judaism","value":true},{"type":"add_relation","target":"khazar","value":25},{"type":"add_gold","value":80}]},
+            {"text":"Заключить торговое перемирие","effects":[{"type":"add_relation","target":"khazar","value":15},{"type":"add_gold","value":40},{"type":"add_opk","value":0.1}]},
+            {"text":"Отказать послу","effects":[{"type":"add_relation","target":"khazar","value":-15}]}
+          ]
+        }
+      ]
+    },
+    "latin_envoy": {
+      "title": "Посол латинских немцев",
+      "character_key": "portrait/latin_envoy",
+      "character_name": "Латинский посол",
+      "event_image": "four_faiths",
+      "steps":[
+        {
+          "speaker":"Латинский посол",
+          "text":"Римские мастера предлагают арбалеты, каменное зодчество и союз с западными князьями.",
+          "options":[
+            {"text":"Принять латинскую веру","effects":[{"type":"set_flag","id":"faith_latin","value":true},{"type":"add_relation","target":"latin","value":25},{"type":"set_flag","id":"crossbow_trade","value":true}]},
+            {"text":"Купить ремесло без перемены веры","effects":[{"type":"add_relation","target":"latin","value":10},{"type":"add_gold","value":-40},{"type":"set_flag","id":"crossbow_trade","value":true}]},
+            {"text":"Отклонить западный союз","effects":[{"type":"add_relation","target":"latin","value":-10}]}
+          ]
+        }
+      ]
+    },
+    "pecheneg_khan": {
+      "title": "Канун осады Белгорода",
+      "character_key": "portrait/pecheneg_khan",
+      "character_name": "Печенежский хан",
+      "event_image": "belgorod_kissel",
+      "steps":[
+        {
+          "speaker":"Печенежский хан",
+          "text":"Белгород окружён. Мы можем уйти мирно за дань, или проверить, как долго держатся колодцы.",
+          "options":[
+            {"text":"Предложить выкуп и мир","effects":[{"type":"add_relation","target":"pecheneg","value":20},{"type":"add_gold","value":-80},{"type":"set_flag","id":"steppe_truce","value":true}]},
+            {"text":"Подготовить кисель и колодцы","effects":[{"type":"add_relation","target":"belgorod","value":25},{"type":"set_flag","id":"belgorod_trick","value":true},{"type":"queue_invasion","target":"pecheneg","value":false}]},
+            {"text":"Начать решающую вылазку","effects":[{"type":"add_relation","target":"druzhina","value":15},{"type":"set_flag","id":"belgorod_victory","value":true},{"type":"queue_invasion","target":"pecheneg","value":true}]}
+          ]
+        }
+      ]
+    },
+    "yaroslav_berestovo": {
+      "title":"Пир в Берестове",
+      "character_key":"portrait/yaroslav",
+      "character_name":"Ярослав Мудрый",
+      "event_image":"berestovo",
+      "steps":[
+        {
+          "speaker":"Ярослав Мудрый",
+          "text":"В Берестове дружина сидит за княжьим столом. Раздать ли серебряные ложки, примирить уделы или сохранить казну?",
+          "options":[
+            {"text":"Раздать серебряные ложки дружине","effects":[{"type":"add_relation","target":"druzhina","value":20},{"type":"add_gold","value":-80},{"type":"add_relation","target":"novgorod","value":10}]},
+            {"text":"Примирить уделы и подтвердить мир","effects":[{"type":"add_relation","target":"all","value":10},{"type":"set_flag","id":"berestovo_peace","value":true},{"type":"add_opk","value":0.2}]},
+            {"text":"Сохранить казну и сократить пир","effects":[{"type":"add_gold","value":100},{"type":"add_relation","target":"druzhina","value":-10}]}
+          ]
+        }
+      ]
+    }
+  }
+}

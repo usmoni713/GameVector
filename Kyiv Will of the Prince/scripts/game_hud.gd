@@ -5,6 +5,7 @@ extends CanvasLayer
 ## DEV: F3 — панель отладки, F1 — справка по горячим клавишам.
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
+const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
 const WarningLineScene = preload("res://scenes/ui/hud_warning_line.tscn")
 const EXPANDED_NOTIFICATION_DURATION := 5.0
 const WAVE_START_NOTIFICATION_DURATION := 5.0
@@ -29,6 +30,8 @@ var help_scroll: ScrollContainer
 var gold_value_label: Label
 var food_value_label: Label
 var population_value_label: Label
+var opk_value_label: Label
+var opk_stat: HBoxContainer
 var arrows_value_label: Label
 var armor_value_label: Label
 var weapons_value_label: Label
@@ -67,6 +70,7 @@ var _warning_labels: Array[Button] = []
 var message_history: Array[Dictionary] = []
 var _next_message_id := 1
 var _selected_message_id := -1
+var _selected_squad_active := false
 var _modal_pause_snapshot_valid := false
 var _modal_previous_tree_paused := false
 var _modal_previous_game_paused := false
@@ -154,13 +158,16 @@ func _apply_editor_preview() -> void:
 		"RoutesButton": "icon/map",
 		"HelpButton": "icon/help",
 		"UnitsButton": "icon/population",
+		"PoliticalCoursesButton": "icon/crown",
+		"DiplomacyButton": "icon/flag",
 		"CouncilButton": "icon/castle",
 		"SaveSlot1": "icon/save", "SaveSlot2": "icon/save", "SaveSlot3": "icon/save",
 		"LoadSlot1": "icon/load", "LoadSlot2": "icon/load", "LoadSlot3": "icon/load"
 	}
 	for button_path in icon_buttons:
 		var button: Button
-		if button_path in ["RoutesButton", "HelpButton", "UnitsButton", "CouncilButton"]:
+		if button_path in ["RoutesButton", "HelpButton", "UnitsButton", "CouncilButton",
+				"PoliticalCoursesButton", "DiplomacyButton"]:
 			button = get_node("HUDRoot/RightActionPanel/RightActionDock/" + button_path) as Button
 		elif button_path.begins_with("Save") or button_path.begins_with("Load"):
 			button = get_node("HUDRoot/SaveBar/" + button_path) as Button
@@ -184,6 +191,7 @@ func setup(game_node: Node, _commands) -> void:
 
 func set_initial_deployment_mode(enabled: bool) -> void:
 	if enabled:
+		_selected_squad_active = false
 		if _deployment_visibility_snapshot.is_empty():
 			_deployment_visibility_snapshot = {
 				"command_panel": command_panel.visible,
@@ -206,15 +214,15 @@ func set_initial_deployment_mode(enabled: bool) -> void:
 				panel.hide()
 		_hide_wave_start_notification()
 	else:
-		if _deployment_visibility_snapshot.is_empty():
-			return
-		command_panel.visible = bool(_deployment_visibility_snapshot["command_panel"])
-		squad_panel.visible = bool(_deployment_visibility_snapshot["squad_panel"])
-		right_action_panel.visible = bool(
-				_deployment_visibility_snapshot["right_action_panel"])
-		save_bar.visible = bool(_deployment_visibility_snapshot["save_bar"])
-		speed_panel.visible = bool(_deployment_visibility_snapshot["speed_panel"])
-		_deployment_visibility_snapshot.clear()
+		if not _deployment_visibility_snapshot.is_empty():
+			command_panel.visible = bool(_deployment_visibility_snapshot["command_panel"])
+			squad_panel.visible = bool(_deployment_visibility_snapshot["squad_panel"])
+			right_action_panel.visible = bool(
+					_deployment_visibility_snapshot["right_action_panel"])
+			save_bar.visible = bool(_deployment_visibility_snapshot["save_bar"])
+			speed_panel.visible = bool(_deployment_visibility_snapshot["speed_panel"])
+			_deployment_visibility_snapshot.clear()
+		_update_command_context()
 	_layout_overlays()
 
 
@@ -271,6 +279,15 @@ func _build_resource_panel(parent: Container) -> void:
 	food_value_label = _configure_resource_stat(panel, "FoodStat", "icon/food", "Еда")
 	population_value_label = _configure_resource_stat(
 			panel, "PopulationStat", "icon/population", "Жители")
+	opk_stat = panel.get_node("ResourceRow/OpkStat") as HBoxContainer
+	opk_value_label = opk_stat.get_node("Value") as Label
+	var opk_icon := opk_stat.get_node("Icon") as TextureRect
+	opk_icon.texture = CampaignAtlasScript.frame_texture(
+			"portraits", "portrait/vladimir")
+	opk_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	opk_icon.tooltip_text = "Владимир Святой"
+	opk_stat.tooltip_text = "ОПК — политическая сила, +0,1 в день"
+	opk_value_label.tooltip_text = opk_stat.tooltip_text
 	arrows_value_label = _configure_resource_stat(panel, "ArrowsStat", "icon/arrows", "Стрелы")
 	armor_value_label = _configure_resource_stat(panel, "ArmorStat", "icon/helmet", "Броня")
 	weapons_value_label = _configure_resource_stat(panel, "WeaponsStat", "icon/sword", "Оружие")
@@ -371,12 +388,46 @@ func update_course_display() -> void:
 	var campaign_enabled: bool = game.course_manager != null \
 			and game.course_manager.enabled
 	course_status_panel.visible = campaign_enabled
+	opk_stat.visible = campaign_enabled
+	var courses_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/PoliticalCoursesButton") as Button
+	var diplomacy_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/DiplomacyButton") as Button
+	courses_button.visible = campaign_enabled
+	diplomacy_button.visible = campaign_enabled
 	if not campaign_enabled:
 		return
 	var course: PoliticalCourseManager = game.course_manager
-	course_status_label.text = "Воля: %d   ·   Дружина: %d   Земля: %d   Церковь: %d" % [
-		course.will, int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
+	opk_value_label.text = course.get_opk_text()
+	course_status_label.text = "Дружина %d · Земля %d · Церковь %d" % [
+		int(course.axes.get("d", 0)), int(course.axes.get("z", 0)),
 		int(course.axes.get("c", 0))]
+
+
+func set_selected_squad_active(active: bool) -> void:
+	_selected_squad_active = active
+	_update_command_context()
+
+
+func update_gate_context() -> void:
+	if command_bar == null or not command_bar.has_node("GateCommand"):
+		return
+	var gate_item := command_bar.get_node("GateCommand")
+	var gate_label := gate_item.get_node("Label") as Label
+	var is_open := bool(game.get("gate_open"))
+	gate_label.text = "Закрыть" if is_open else "Открыть"
+	var gate_button := gate_item.get_node("Button") as TextureButton
+	gate_button.tooltip_text = "Открыть ворота" if not is_open else "Закрыть ворота"
+
+
+func _update_command_context() -> void:
+	if command_panel == null or not _deployment_visibility_snapshot.is_empty():
+		return
+	var gate_item := command_bar.get_node("GateCommand") as Control
+	for item in command_bar.get_children():
+		item.visible = _selected_squad_active or item == gate_item
+	command_panel.visible = true
+	update_gate_context()
 
 
 ## ---------- Щиты отрядов: кнопки с живым количеством солдат ----------
@@ -501,7 +552,9 @@ func _build_command_bar() -> void:
 		["Сойти со стен", "Сойти", "scatter",
 				func(): game.unit_commands.command_dismount_walls()],
 		["Ворота — открыть или закрыть", "Ворота", "defend",
-				func(): game.unit_commands.command_toggle_gate()],
+				func():
+					game.unit_commands.command_toggle_gate()
+					update_gate_context()],
 	]
 	var command_nodes := [
 		"HoldCommand", "AttackCommand", "RangeCommand", "TightCommand",
@@ -528,6 +581,8 @@ func _build_command_bar() -> void:
 		button.pressed.connect(command[3])
 		var label := item.get_node("Label") as Label
 		label.text = command[1]
+	command_panel.visible = false
+	_update_command_context()
 
 
 func _build_routes_button() -> void:
@@ -569,6 +624,20 @@ func _build_action_dock() -> void:
 	units_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	units_button.tooltip_text = "Показать все типы юнитов на карте"
 	units_button.pressed.connect(open_unit_roster)
+	var courses_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/PoliticalCoursesButton") as Button
+	courses_button.theme = pixel_theme
+	courses_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/crown")
+	courses_button.custom_minimum_size = Vector2(184.0, 40.0)
+	courses_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	courses_button.pressed.connect(game.open_political_courses)
+	var diplomacy_button := get_node(
+			"HUDRoot/RightActionPanel/RightActionDock/DiplomacyButton") as Button
+	diplomacy_button.theme = pixel_theme
+	diplomacy_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/flag")
+	diplomacy_button.custom_minimum_size = Vector2(184.0, 40.0)
+	diplomacy_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	diplomacy_button.pressed.connect(game.open_diplomacy)
 
 
 func _build_warning_feed() -> void:
@@ -1278,7 +1347,7 @@ func _layout_overlays() -> void:
 			"HUDRoot/MainMargin/MainLayout/ResourcePanel") as PanelContainer
 	main_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	main_margin.position = Vector2(12.0, 12.0)
-	var left_width := minf(860.0, maxf(520.0, viewport_size.x - 224.0))
+	var left_width := minf(420.0, maxf(240.0, viewport_size.x - 224.0))
 	main_margin.size = Vector2(left_width,
 			maxf(180.0, main_layout.get_combined_minimum_size().y + 18.0))
 	var resource_width := resource_panel.custom_minimum_size.x

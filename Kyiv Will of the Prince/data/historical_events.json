@@ -1,0 +1,459 @@
+{
+  "global_cooldown_days": 2,
+  "events": {
+    "ransom": {
+      "year": 980,
+      "title": "Варяжский мятеж в Киеве",
+      "icon": "icon/sword",
+      "image": "ransom_varangians",
+      "aliases": ["ransom_varangians"],
+      "daily": false,
+      "chance_per_day": 0.0,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 980},
+      "text": "После взятия Киева варяжская дружина требует выкуп — по две гривны за каждого воина. Казна не бездонна, а силой разоружить вчерашних союзников опасно: их оружие ещё может понадобиться князю.",
+      "options": [
+        {
+          "id": "pay",
+          "label": "Выплатить выкуп и удержать дружину",
+          "preview": "-80 золота, +5% боевого духа на 5 дней",
+          "requires_resources": {"gold": 80},
+          "effects": [
+            {"type": "add_gold", "value": -80},
+            {"type": "temporary_modifier", "id": "morale_mult", "value": 1.05, "days": 5},
+            {"type": "loyalty", "value": 5}
+          ]
+        },
+        {
+          "id": "send_to_constantinople",
+          "label": "Отправить лучших в Царьград на службу императору",
+          "preview": "+0,3 ОПК, +15% отношений с Византией",
+          "effects": [
+            {"type": "add_political_points", "value": 0.3},
+            {"type": "modifier", "id": "byzantine_relations_mult", "value": 1.15},
+            {"type": "set_flag", "id": "varangians_sent_to_constantinople", "value": true}
+          ]
+        },
+        {
+          "id": "disarm",
+          "label": "Разоружить мятежников силой",
+          "preview": "+40 золота, -12 лояльности, -5% устойчивости на 5 дней",
+          "effects": [
+            {"type": "add_gold", "value": 40},
+            {"type": "loyalty", "value": -12},
+            {"type": "temporary_modifier", "id": "stability_mult", "value": 0.95, "days": 5}
+          ]
+        }
+      ]
+    },
+    "four_faiths": {
+      "year": 986,
+      "title": "Выбор веры: испытание послов",
+      "icon": "icon/flag",
+      "image": "four_faiths",
+      "aliases": ["envoys"],
+      "daily": true,
+      "chance_per_day": 0.12,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 986},
+      "text": "К княжескому двору прибыли послы волжских булгар, хазарских иудеев и немцев. Греческий философ говорит о вере Константинополя. Каждый хвалит свой закон, но выбор князя отзовётся и в дружине, и в землях Руси.",
+      "options": [
+        {
+          "id": "byzantium",
+          "label": "Склониться к вере Византии",
+          "preview": "+15% отношений с Византией, +10 лояльности",
+          "effects": [
+            {"type": "choose_faith", "value": "christian"},
+            {"type": "modifier", "id": "byzantine_relations_mult", "value": 1.15},
+            {"type": "loyalty", "value": 10}
+          ]
+        },
+        {
+          "id": "ancestors",
+          "label": "Сохранить веру отцов",
+          "preview": "+10% боевого духа, -10% отношений с Византией",
+          "effects": [
+            {"type": "choose_faith", "value": "pagan"},
+            {"type": "modifier", "id": "morale_mult", "value": 1.10},
+            {"type": "modifier", "id": "byzantine_relations_mult", "value": 0.90}
+          ]
+        },
+        {
+          "id": "council",
+          "label": "Созвать совет старейшин и отложить выбор",
+          "preview": "+0,3 ОПК, +8 лояльности",
+          "requires_course": "P12",
+          "effects": [
+            {"type": "add_political_points", "value": 0.3},
+            {"type": "loyalty", "value": 8},
+            {"type": "set_flag", "id": "faith_council_held", "value": true}
+          ]
+        }
+      ]
+    },
+    "belgorod_kissel": {
+      "year": 997,
+      "title": "Хитрость с Белгородским киселём",
+      "icon": "icon/food",
+      "image": "belgorod_kissel",
+      "aliases": ["jelly"],
+      "daily": true,
+      "chance_per_day": 0.22,
+      "cooldown_days": 60,
+      "conditions": {"phase": "siege", "food_below": 220},
+      "text": "Печенеги держат Белгород в тяжёлой осаде, а запасы подходят к концу. Старейшины предлагают выкопать два колодца — с киселём и сытой, — чтобы враг решил, будто в городе ещё вдоволь пищи. Другой путь — прорываться с оружием.",
+      "options": [
+        {
+          "id": "wells",
+          "label": "Приготовить кисель и сыту в колодцах",
+          "preview": "+80 еды, +15% стойкости гарнизона на 4 дня, +0,2 ОПК",
+          "effects": [
+            {"type": "add_food", "value": 80},
+            {"type": "temporary_modifier", "id": "siege_defense_mult", "value": 1.15, "days": 4},
+            {"type": "add_political_points", "value": 0.2},
+            {"type": "set_flag", "id": "belgorod_kissel_trick", "value": true}
+          ]
+        },
+        {
+          "id": "sortie",
+          "label": "Пойти на отчаянную вылазку",
+          "preview": "-60 еды, +4 мечника, +10% урона ближнего боя на 3 дня",
+          "effects": [
+            {"type": "add_food", "value": -60},
+            {"type": "spawn_squad", "unit": "light_sword", "count": 4},
+            {"type": "temporary_modifier", "id": "melee_damage_mult", "value": 1.10, "days": 3}
+          ]
+        },
+        {
+          "id": "prepared_stores",
+          "label": "Использовать запасы, созданные по урокам Белгорода",
+          "preview": "+140 еды, +20% стойкости гарнизона на 6 дней",
+          "requires_course": "P03",
+          "effects": [
+            {"type": "add_food", "value": 140},
+            {"type": "temporary_modifier", "id": "siege_defense_mult", "value": 1.20, "days": 6},
+            {"type": "set_flag", "id": "belgorod_prepared_stores", "value": true}
+          ]
+        }
+      ]
+    },
+    "korsun": {
+      "year": 988,
+      "title": "Поход на Корсунь (Херсонес)",
+      "icon": "icon/shield",
+      "image": "korsun",
+      "daily": true,
+      "chance_per_day": 0.10,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 988, "requires_any_course": ["P13", "P32", "A3"]},
+      "text": "Византийский император медлит с выдачей царевны Анны. Корсунь ещё держится, но его водопровод проходит за стенами крепости. Дружина ждёт приказа: продолжать осаду или предложить мир и выкуп.",
+      "options": [
+        {
+          "id": "cut_water",
+          "label": "Перекрыть водопровод и продолжить осаду",
+          "preview": "+20% осадного урона на 6 дней, +0,2 ОПК",
+          "effects": [
+            {"type": "temporary_modifier", "id": "siege_damage_mult", "value": 1.20, "days": 6},
+            {"type": "add_political_points", "value": 0.2},
+            {"type": "set_flag", "id": "korsun_water_cut", "value": true}
+          ]
+        },
+        {
+          "id": "peace_ransom",
+          "label": "Предложить богатый выкуп и мирный договор",
+          "preview": "-100 золота, +12 лояльности, +10% отношений с Византией",
+          "requires_resources": {"gold": 100},
+          "effects": [
+            {"type": "add_gold", "value": -100},
+            {"type": "loyalty", "value": 12},
+            {"type": "modifier", "id": "byzantine_relations_mult", "value": 1.10}
+          ]
+        },
+        {
+          "id": "anna_embassy",
+          "label": "Связать мир с браком Анны и посольством в Царьград",
+          "preview": "-60 золота, +25% отношений с Византией, +0,5 ОПК",
+          "requires_course": "P32",
+          "requires_resources": {"gold": 60},
+          "effects": [
+            {"type": "add_gold", "value": -60},
+            {"type": "modifier", "id": "byzantine_relations_mult", "value": 1.25},
+            {"type": "add_political_points", "value": 0.5},
+            {"type": "set_flag", "id": "anna_marriage_negotiated", "value": true}
+          ]
+        }
+      ]
+    },
+    "yaroslav_dispute": {
+      "year": 1014,
+      "title": "Отказ Ярослава платить урок",
+      "icon": "icon/crown",
+      "image": "yaroslav_dispute",
+      "aliases": ["yaroslav"],
+      "daily": true,
+      "chance_per_day": 0.10,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 1014},
+      "text": "Ярослав в Новгороде отказывается отправлять в Киев ежегодный урок — две тысячи гривен. Поход на север может вернуть дань, но вооружённый спор расколет княжеский род; уступка же ослабит казну.",
+      "options": [
+        {
+          "id": "march",
+          "label": "Собрать дружину в карательный поход",
+          "preview": "-80 еды, -8 лояльности, +10% урона дружины на 5 дней",
+          "requires_resources": {"food": 80},
+          "effects": [
+            {"type": "add_food", "value": -80},
+            {"type": "loyalty", "value": -8},
+            {"type": "temporary_modifier", "id": "melee_damage_mult", "value": 1.10, "days": 5},
+            {"type": "set_flag", "id": "novgorod_campaign_ordered", "value": true}
+          ]
+        },
+        {
+          "id": "share_tribute",
+          "label": "Уступить часть дани ради мира в роду",
+          "preview": "-50 золота, +15 лояльности, +10% устойчивости",
+          "requires_resources": {"gold": 50},
+          "effects": [
+            {"type": "add_gold", "value": -50},
+            {"type": "loyalty", "value": 15},
+            {"type": "modifier", "id": "stability_mult", "value": 1.10},
+            {"type": "set_flag", "id": "novgorod_tribute_shared", "value": true}
+          ]
+        },
+        {
+          "id": "dobrynya_mediation",
+          "label": "Поручить Добрыне договориться с Новгородом",
+          "preview": "+20 лояльности, +0,3 ОПК, мирный договор",
+          "requires_course": "P23",
+          "effects": [
+            {"type": "loyalty", "value": 20},
+            {"type": "add_political_points", "value": 0.3},
+            {"type": "modifier", "id": "tax_income_mult", "value": 0.95},
+            {"type": "set_flag", "id": "novgorod_dobrynya_pact", "value": true}
+          ]
+        }
+      ]
+    },
+    "zmiev_ramparts": {
+      "year": 990,
+      "title": "Змиевы валы по Стугне",
+      "icon": "icon/castle",
+      "daily": true,
+      "chance_per_day": 0.18,
+      "cooldown_days": 60,
+      "conditions": {"min_year": 990, "phase": "build"},
+      "text": "Разведчики принесли вести о движении кочевников к южным рубежам. По Стугне можно спешно возвести земляные валы и башни, согнав людей с полей, или сохранить хозяйство и оплатить конные дозоры.",
+      "options": [
+        {
+          "id": "build_ramparts",
+          "label": "Согнать людей на срочную стройку валов",
+          "preview": "-80 дерева, -40 камня, +15% стойкости осады на 7 дней",
+          "requires_resources": {"wood": 80, "stone": 40},
+          "effects": [
+            {"type": "add_wood", "value": -80},
+            {"type": "add_stone", "value": -40},
+            {"type": "temporary_modifier", "id": "siege_defense_mult", "value": 1.15, "days": 7},
+            {"type": "add_political_points", "value": 0.2},
+            {"type": "set_flag", "id": "stugna_ramparts_built", "value": true}
+          ]
+        },
+        {
+          "id": "horse_patrols",
+          "label": "Вложить золото в наём конных дозоров",
+          "preview": "-100 золота, конница врага медленнее на 15% на 6 дней",
+          "requires_resources": {"gold": 100},
+          "effects": [
+            {"type": "add_gold", "value": -100},
+            {"type": "temporary_modifier", "id": "enemy_cavalry_speed_mult", "value": 0.85, "days": 6},
+            {"type": "set_flag", "id": "stugna_horse_patrols", "value": true}
+          ]
+        },
+        {
+          "id": "use_rampart_course",
+          "label": "Применить знания курса «Змиевы валы»",
+          "preview": "-40 дерева, +25% стойкости осады на 8 дней, +0,3 ОПК",
+          "requires_course": "P24",
+          "requires_resources": {"wood": 40},
+          "effects": [
+            {"type": "add_wood", "value": -40},
+            {"type": "temporary_modifier", "id": "siege_defense_mult", "value": 1.25, "days": 8},
+            {"type": "add_political_points", "value": 0.3}
+          ]
+        }
+      ]
+    },
+    "berestovo": {
+      "year": 995,
+      "title": "Серебряные ложки: пиры в Берестове",
+      "icon": "icon/gold",
+      "image": "berestovo",
+      "daily": true,
+      "chance_per_day": 0.08,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 995, "phase": "build"},
+      "text": "На пиру в Берестове дружинники ропщут: княжеский стол щедр, а едят они деревянными ложками. Владимир велит раздать серебряные ложки, чтобы подчеркнуть близость к дружине, или оставить серебро на жалованье наёмникам.",
+      "options": [
+        {
+          "id": "silver_spoons",
+          "label": "Перековать серебро на ложки верной дружине",
+          "preview": "-70 золота, +12% боевого духа на 6 дней, +8 лояльности",
+          "requires_resources": {"gold": 70},
+          "effects": [
+            {"type": "add_gold", "value": -70},
+            {"type": "temporary_modifier", "id": "morale_mult", "value": 1.12, "days": 6},
+            {"type": "loyalty", "value": 8}
+          ]
+        },
+        {
+          "id": "mercenary_wages",
+          "label": "Оставить серебро на жалованье наёмникам",
+          "preview": "+0,3 ОПК, +10% урона ближнего боя на 5 дней, -5 лояльности",
+          "effects": [
+            {"type": "add_political_points", "value": 0.3},
+            {"type": "temporary_modifier", "id": "melee_damage_mult", "value": 1.10, "days": 5},
+            {"type": "loyalty", "value": -5}
+          ]
+        },
+        {
+          "id": "dobrynya_feast",
+          "label": "Поручить Добрыне примирить уделы за княжеским столом",
+          "preview": "+18 лояльности, +10% устойчивости на 7 дней",
+          "requires_course": "P23",
+          "effects": [
+            {"type": "loyalty", "value": 18},
+            {"type": "temporary_modifier", "id": "stability_mult", "value": 1.10, "days": 7},
+            {"type": "set_flag", "id": "berestovo_princes_reconciled", "value": true}
+          ]
+        }
+      ]
+    },
+    "tithe_charter": {
+      "year": 989,
+      "title": "Устав о десятине",
+      "icon": "icon/flag",
+      "daily": true,
+      "chance_per_day": 0.10,
+      "cooldown_days": 75,
+      "conditions": {"min_year": 989, "phase": "build"},
+      "text": "Княжеские советники предлагают отдавать десятую часть доходов на храмы и школы книжного учения. Казна станет получать меньше, зато грамотные священники и зодчие укрепят новую веру. Другой совет — вложить серебро в кузницы и оружейников.",
+      "options": [
+        {
+          "id": "establish_tithe",
+          "label": "Учредить десятину на храмы и книжное учение",
+          "preview": "-100 золота, +15 лояльности, +10% устойчивости",
+          "requires_resources": {"gold": 100},
+          "effects": [
+            {"type": "add_gold", "value": -100},
+            {"type": "loyalty", "value": 15},
+            {"type": "modifier", "id": "stability_mult", "value": 1.10},
+            {"type": "set_flag", "id": "tithe_charter_established", "value": true}
+          ]
+        },
+        {
+          "id": "fund_smiths",
+          "label": "Направить средства кузнецам и оружейникам",
+          "preview": "-40 дерева, +10% урона дружины на 7 дней",
+          "requires_resources": {"wood": 40},
+          "effects": [
+            {"type": "add_wood", "value": -40},
+            {"type": "temporary_modifier", "id": "melee_damage_mult", "value": 1.10, "days": 7},
+            {"type": "set_flag", "id": "tithe_smiths_funded", "value": true}
+          ]
+        },
+        {
+          "id": "fund_schools",
+          "label": "Поддержать книжное учение по курсу P17",
+          "preview": "-50 золота, +0,5 ОПК, +10 лояльности",
+          "requires_course": "P17",
+          "requires_resources": {"gold": 50},
+          "effects": [
+            {"type": "add_gold", "value": -50},
+            {"type": "add_political_points", "value": 0.5},
+            {"type": "loyalty", "value": 10},
+            {"type": "set_flag", "id": "tithe_schools_funded", "value": true}
+          ]
+        }
+      ]
+    },
+    "vyatichi_campaign": {
+      "year": 981,
+      "title": "Поход на вятичей и радимичей",
+      "icon": "icon/sword",
+      "daily": true,
+      "chance_per_day": 0.12,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 981, "phase": "build"},
+      "text": "На окраинах перестали собирать дань: вятичи и радимичи держатся за свои порядки. Воеводы требуют похода, старейшины предлагают связать земли торговым договором и признать местных князей.",
+      "options": [
+        {
+          "id": "subdue",
+          "label": "Подчинить племена и восстановить сбор дани",
+          "preview": "-70 еды, +120 золота, -8 лояльности",
+          "requires_resources": {"food": 70},
+          "effects": [
+            {"type": "add_food", "value": -70},
+            {"type": "add_gold", "value": 120},
+            {"type": "loyalty", "value": -8},
+            {"type": "set_flag", "id": "vyatichi_subdued", "value": true}
+          ]
+        },
+        {
+          "id": "trade_union",
+          "label": "Заключить торговый союз с местными князьями",
+          "preview": "+60 золота, +10% дохода торговли, открывает курс P41",
+          "effects": [
+            {"type": "add_gold", "value": 60},
+            {"type": "modifier", "id": "trade_income_mult", "value": 1.10},
+            {"type": "unlock_focus", "id": "P41"},
+            {"type": "loyalty", "value": 10},
+            {"type": "set_flag", "id": "vyatichi_trade_unlocked", "value": true}
+          ]
+        }
+      ]
+    },
+    "pereyaslav_duel": {
+      "year": 992,
+      "title": "Поединок Кожемяки у Переяславля",
+      "icon": "icon/sword",
+      "daily": true,
+      "chance_per_day": 0.14,
+      "cooldown_days": 90,
+      "conditions": {"min_year": 992, "phase": "siege"},
+      "text": "Перед битвой у Переяславля печенежский богатырь вызывает русского воина на поединок. Дружина ждёт решения: принять вызов и поставить на бой честь войска или не тратить время и ударить конницей.",
+      "options": [
+        {
+          "id": "champion",
+          "label": "Выставить русского богатыря на поединок",
+          "preview": "+15% боевого духа, +0,3 ОПК",
+          "effects": [
+            {"type": "temporary_modifier", "id": "morale_mult", "value": 1.15, "days": 5},
+            {"type": "add_political_points", "value": 0.3},
+            {"type": "set_flag", "id": "pereyaslav_champion_chosen", "value": true}
+          ]
+        },
+        {
+          "id": "cavalry",
+          "label": "Ударить всей конницей без переговоров",
+          "preview": "-30 еды, +4 конных дружинника, +10% атаки на 3 дня",
+          "requires_resources": {"food": 30},
+          "effects": [
+            {"type": "add_food", "value": -30},
+            {"type": "spawn_squad", "unit": "light_cavalry", "count": 4},
+            {"type": "temporary_modifier", "id": "melee_damage_mult", "value": 1.10, "days": 3}
+          ]
+        },
+        {
+          "id": "dobrynya_champion",
+          "label": "Поручить поединок Добрыне Никитичу",
+          "preview": "+20% боевого духа на 7 дней, +0,5 ОПК",
+          "requires_course": "P23",
+          "effects": [
+            {"type": "temporary_modifier", "id": "morale_mult", "value": 1.20, "days": 7},
+            {"type": "add_political_points", "value": 0.5},
+            {"type": "set_flag", "id": "dobrynya_won_pereyaslav_duel", "value": true}
+          ]
+        }
+      ]
+    }
+  }
+}

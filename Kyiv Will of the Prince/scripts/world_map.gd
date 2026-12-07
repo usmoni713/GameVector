@@ -36,7 +36,9 @@ enum Tile {
 	BRIDGE,
 	BUILDING,
 	PALISADE,
-	FIELD
+	FIELD,
+	SHALLOW_WATER,
+	DEEP_WATER
 }
 
 enum NavigationStatus {
@@ -51,6 +53,7 @@ enum NavigationStatus {
 var columns: int
 var rows: int
 var seed_value: int
+var generation_revision := 0
 var castle_position := Vector2i.ZERO
 var castle_shape := "pentagon"
 var castle_area_cells := 0
@@ -61,11 +64,13 @@ var _castle_wall_buffer: Dictionary = {}
 var tiles: Array = []
 var _path_grids: Dictionary = {}
 var _navigation_status := PackedByteArray()
+var navigation_status_overrides: Dictionary = {}
 var navigation_revision := 0
 ## Пропсы: {kind: String, cell: Vector2i, variant: int}
 var props: Array[Dictionary] = []
 ## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
 var gate_cells: Array[Vector2i] = []
+var gate_open := true
 ## Внутренние ворота в конце gatehouse, также горизонтальная пара клеток.
 var inner_gate_cells: Array[Vector2i] = []
 ## Здания используют sprite_key атласа; жилые дополнительно хранят roof и sprite_shape.
@@ -74,6 +79,8 @@ var buildings: Array[Dictionary] = []
 var towers: Array[Dictionary] = []
 ## Реки: массив рек, каждая — Array[Vector2i] клеток русла по течению.
 var rivers: Array = []
+var lakes: Array = []
+var river_depths: Array[int] = []
 ## Все клетки воды (реки + озёра) для быстрого доступа.
 var river_cells: Array[Vector2i] = []
 ## Возвышенности (elevation > 0.7) — хвойный лес, камни, вид валидатора.
@@ -87,22 +94,33 @@ var elevation: Array = []
 var moisture: Array = []
 ## Прямоугольники, занятые структурами (замки, города) — для взаимных отступов.
 var reserved_rects: Array[Rect2i] = []
+var fortification_level := 0
+var fortification_gatehouses: Array[Dictionary] = []
+var wall_segments: Array[Dictionary] = []
+var wall_geometry_cells: Dictionary = {}
+var castle_road_cells: Dictionary = {}
+var castle_residential_road_cells: Dictionary = {}
 
 
 func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
+	generation_revision += 1
 	columns = p_columns
 	rows = p_rows
 	seed_value = p_seed if p_seed != 0 else randi()
 	_invalidate_navigation()
+	navigation_status_overrides.clear()
 	castle_position = Vector2i(columns / 2, rows / 2)
 	_castle_vertices.clear()
 	_castle_contains_cache.clear()
 	props.clear()
 	gate_cells.clear()
+	gate_open = true
 	inner_gate_cells.clear()
 	buildings.clear()
 	towers.clear()
 	rivers.clear()
+	lakes.clear()
+	river_depths.clear()
 	river_cells.clear()
 	highland_cells.clear()
 	cities.clear()
@@ -110,6 +128,12 @@ func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
 	elevation.clear()
 	moisture.clear()
 	reserved_rects.clear()
+	fortification_level = 0
+	fortification_gatehouses.clear()
+	wall_segments.clear()
+	wall_geometry_cells.clear()
+	castle_road_cells.clear()
+	castle_residential_road_cells.clear()
 	_castle_wall_buffer.clear()
 
 	var random := RandomNumberGenerator.new()
@@ -234,7 +258,7 @@ func _clear_water_near_castle() -> void:
 	for cell: Vector2i in castle_wall_buffer_cells():
 		if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 			continue
-		if get_tile(cell.x, cell.y) == Tile.WATER:
+		if is_water_tile(get_tile(cell.x, cell.y)):
 			set_tile(cell.x, cell.y, Tile.GRASS)
 			cleared += 1
 	if cleared > 0:
@@ -306,17 +330,12 @@ func _legacy_props(random: RandomNumberGenerator) -> void:
 								"variant": random.randi_range(0, 2)})
 				Tile.GRASS, Tile.DRY_GRASS, Tile.DIRT:
 					var grass_roll := random.randf()
-					if grass_roll < 0.012:
-						props.append({"kind": "rock", "cell": cell, "variant": random.randi_range(0, 2)})
-					elif grass_roll < 0.03:
+					if grass_roll < 0.018:
 						props.append({"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)})
-					elif grass_roll < 0.033:
+					elif grass_roll < 0.021:
 						props.append({"kind": "stump", "cell": cell, "variant": 0})
-					elif grass_roll < 0.036:
+					elif grass_roll < 0.024:
 						props.append({"kind": "tree/small", "cell": cell, "variant": random.randi_range(0, 1)})
-				Tile.SAND:
-					if random.randf() < 0.05:
-						props.append({"kind": "rock", "cell": cell, "variant": random.randi_range(0, 2)})
 
 
 func _configure_castle_shape(random: RandomNumberGenerator) -> void:
@@ -479,11 +498,23 @@ func get_tile(x: int, y: int) -> int:
 	return tiles[y][x]
 
 
+static func is_water_tile(tile: int) -> bool:
+	return tile == Tile.WATER or tile == Tile.SHALLOW_WATER \
+			or tile == Tile.DEEP_WATER
+
+
 func set_tile(x: int, y: int, tile: int) -> void:
 	if x >= 0 and y >= 0 and x < columns and y < rows:
 		if tiles[y][x] != tile:
 			tiles[y][x] = tile
 			_invalidate_navigation()
+
+
+func set_gate_open(open: bool) -> void:
+	if gate_open == open:
+		return
+	gate_open = open
+	_invalidate_navigation()
 
 
 func to_grid(world_position: Vector2) -> Vector2i:
@@ -526,6 +557,21 @@ func navigation_status_at(cell: Vector2i) -> int:
 	return int(_navigation_status[cell.y * size.x + cell.x])
 
 
+func set_navigation_status_cells(cells: Array[Vector2i], status: int) -> void:
+	var size := navigation_size()
+	var changed := false
+	for cell in cells:
+		if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+			continue
+		if status == NavigationStatus.FREE:
+			changed = navigation_status_overrides.erase(cell) or changed
+		elif int(navigation_status_overrides.get(cell, -1)) != status:
+			navigation_status_overrides[cell] = status
+			changed = true
+	if changed:
+		_invalidate_navigation()
+
+
 func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
 		allow_walls: bool = false) -> bool:
 	match navigation_status_at(cell):
@@ -553,17 +599,23 @@ func _ensure_navigation_status() -> void:
 		for x in range(size.x):
 			var tile_x := floori(float(x) / float(NAV_CELLS_PER_TILE))
 			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
+			var tile: int = get_tile(tile_x, tile_y)
 			var status := NavigationStatus.FREE
-			match get_tile(tile_x, tile_y):
-				Tile.WALL:
-					status = NavigationStatus.WALL
-				Tile.WATER:
-					status = NavigationStatus.WATER
-				Tile.GATE:
-					status = NavigationStatus.GATE
-				Tile.KEEP, Tile.BUILDING, Tile.PALISADE:
-					status = NavigationStatus.STRUCTURE
+			if is_water_tile(tile):
+				status = NavigationStatus.WATER
+			else:
+				match tile:
+					Tile.WALL:
+						status = NavigationStatus.WALL
+					Tile.GATE:
+						status = NavigationStatus.GATE
+					Tile.KEEP, Tile.BUILDING, Tile.PALISADE:
+						status = NavigationStatus.STRUCTURE
 			_navigation_status[y * size.x + x] = status
+	for cell: Vector2i in navigation_status_overrides:
+		if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
+			_navigation_status[cell.y * size.x + cell.x] = int(
+					navigation_status_overrides[cell])
 
 
 func is_buildable(grid_position: Vector2i) -> bool:
@@ -743,18 +795,38 @@ func castle_center_world() -> Vector2:
 	return to_world(castle_position)
 
 
+func wall_segment_index_at(world_position: Vector2) -> int:
+	var best_edge := -1
+	var best_distance := INF
+	var max_distance := 0.0
+	for segment: Dictionary in wall_segments:
+		var start: Vector2 = segment["start"]
+		var finish: Vector2 = segment["finish"]
+		var edge := finish - start
+		var ratio := 0.0
+		if edge.length_squared() > 0.0:
+			ratio = clampf((world_position - start).dot(edge) \
+					/ edge.length_squared(), 0.0, 1.0)
+		var distance := world_position.distance_to(start + edge * ratio)
+		if distance < best_distance:
+			best_distance = distance
+			best_edge = int(segment.get("edge_index", -1))
+			max_distance = float(segment.get("thickness", TILE_SIZE)) * 0.5
+	return best_edge if best_distance <= max_distance else -1
+
+
 ## ---------- Поиск пути (BFS по сетке, обход стен/воды) ----------
 
 ## Проходима ли клетка для наземного движения (стены — только через ворота).
-func is_cell_passable(cell: Vector2i, p_gate_open: bool = true) -> bool:
+func is_cell_passable(cell: Vector2i, p_gate_open: Variant = null) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 		return false
 	var tile: int = tiles[cell.y][cell.x]
-	if tile == Tile.WATER or tile == Tile.KEEP or tile == Tile.BUILDING \
+	if is_water_tile(tile) or tile == Tile.KEEP or tile == Tile.BUILDING \
 			or tile == Tile.PALISADE or tile == Tile.WALL:
 		return false
 	if tile == Tile.GATE:
-		return p_gate_open
+		return gate_open if p_gate_open == null else bool(p_gate_open)
 	return true
 
 

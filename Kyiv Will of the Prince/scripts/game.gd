@@ -8,6 +8,11 @@ extends Node2D
 
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
+const HistoricalEventManagerScript = preload("res://scripts/historical_event_manager.gd")
+const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
+const ComicCutsceneManagerScript = preload("res://scripts/comic_cutscene_manager.gd")
+const PoliticalCourseWindowScene = preload("res://scenes/ui/political_course_window.tscn")
+const DiplomaticWindowScene = preload("res://scenes/ui/diplomatic_window.tscn")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
@@ -30,6 +35,11 @@ var council: ReinforcementCouncil
 var supply_routes_menu: SupplyRoutesMenu
 var deployment_menu: InitialDeploymentMenu
 var course_manager: PoliticalCourseManager
+var historical_event_manager: HistoricalEventManager
+var diplomatic_manager: DiplomaticManager
+var comic_cutscene_manager: ComicCutsceneManager
+var political_course_window: CanvasLayer
+var diplomatic_window: CanvasLayer
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -74,6 +84,8 @@ var elapsed_time := 0.0
 var difficulty_level := 1
 var game_map_size := 1
 var configured_save_slot := 1
+## Имя профиля из экрана выбора профилей (сохраняется вместе со слотом).
+var profile_name := ""
 var tutorial_enabled := true
 var fast_resources_enabled := false
 var campaign_mode := false
@@ -101,29 +113,61 @@ var menu_gallery: DevMenuGallery
 var debug_visible := false
 ## Ворота замка: открыты по умолчанию; закрытые блокируют проход юнитов.
 var gate_open := true
+## Точка отсчёта этапов запуска: логи помогают найти зависание при загрузке.
+var _boot_ms := 0
+
+
+func _boot_log(message: String) -> void:
+	print("[ЗАГРУЗКА +%5d мс] %s" % [Time.get_ticks_msec() - _boot_ms, message])
 
 
 func _ready() -> void:
+	_boot_ms = Time.get_ticks_msec()
+	_boot_log("старт _ready")
 	rng.randomize()
 	world_map = WorldMapScript.new()
 	save_manager = SaveManagerScript.new()
 	apply_pending_setup()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
+	_boot_log("генерация мира %dx%d (seed 0)..." % [selected_size.x, selected_size.y])
 	world_map.generate(selected_size.x, selected_size.y, 0)
+	_boot_log("мир сгенерирован")
 	map_ambience = _get_map_ambience()
 	camera = get_node("Camera2D") as Camera2D
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
 	map_renderer = get_node("MapRenderer") as MapRenderer
+	_boot_log("настройка рендерера карты...")
 	map_renderer.setup(world_map.columns, world_map.rows)
+	_boot_log("рендерер готов")
 	unit_commands = get_node("UnitCommandController") as UnitCommandController
 	unit_commands.setup(self)
+	_boot_log("создание интерфейса...")
 	create_ui()
+	_boot_log("интерфейс готов")
 	director = get_node("AIDirector") as AIDirector
 	director.setup(self)
 	director.warning.connect(hud.add_warning)
 	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
 	course_manager.setup(self)
+	historical_event_manager = HistoricalEventManagerScript.new() as HistoricalEventManager
+	historical_event_manager.name = "HistoricalEventManager"
+	add_child(historical_event_manager)
+	if not historical_event_manager.setup(self, course_manager):
+		push_error("Game: historical campaign events could not be initialized")
+	diplomatic_manager = DiplomaticManagerScript.new() as DiplomaticManager
+	diplomatic_manager.setup(self, course_manager)
+	comic_cutscene_manager = ComicCutsceneManagerScript.new() as ComicCutsceneManager
+	comic_cutscene_manager.name = "ComicCutsceneManager"
+	add_child(comic_cutscene_manager)
+	comic_cutscene_manager.setup(course_manager)
+	course_manager.comic_cutscene_manager = comic_cutscene_manager
+	political_course_window = PoliticalCourseWindowScene.instantiate() as CanvasLayer
+	add_child(political_course_window)
+	political_course_window.setup(course_manager)
+	diplomatic_window = DiplomaticWindowScene.instantiate() as CanvasLayer
+	add_child(diplomatic_window)
+	diplomatic_window.setup(diplomatic_manager, course_manager)
 	council = get_node("UI/ReinforcementCouncil") as ReinforcementCouncil
 	council.setup(self)
 	supply_routes_menu = get_node("UI/SupplyRoutesMenu") as SupplyRoutesMenu
@@ -131,17 +175,21 @@ func _ready() -> void:
 	deployment_menu = get_node("UI/DeploymentMenu") as InitialDeploymentMenu
 	deployment_menu.setup(self, unit_commands)
 	unit_commands.reset_deployment_reserve()
+	_boot_log("расселение жителей города...")
 	_spawn_town_residents()
+	_boot_log("жители расселены")
 	apply_supply_buffs()
 	if campaign_mode and course_manager.enabled:
 		course_manager.begin_campaign()
 		course_manager.events_held = true
+		historical_event_manager.begin_campaign()
 	current_phase = &"build"
 	queue_redraw()
 	add_to_group("game_world")
 	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
+	_boot_log("игровой мир полностью готов")
 
 
 ## DEV-галерея меню (U/I/P): показывает все меню поверх 2D-сцены для просмотра
@@ -181,6 +229,9 @@ func apply_pending_setup() -> void:
 	tutorial_enabled = bool(config["tutorial"])
 	fast_resources_enabled = bool(config["fast_resources"])
 	campaign_mode = bool(config.get("campaign_mode", false))
+	profile_name = str(config.get("profile_name", ""))
+	# Конфиг потреблён: не должен просачиваться в следующую игру.
+	menu_script.pending_config.clear()
 
 
 func create_ui() -> void:
@@ -486,6 +537,13 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	return unit
 
 
+func spawn_campaign_invasion(unit_counts: Dictionary, faction: String) -> int:
+	if director == null:
+		push_error("Game: cannot spawn a campaign invasion without the AI director")
+		return 0
+	return director.spawn_scripted_invasion(unit_counts, faction)
+
+
 func queue_unit_path_request(unit: BattleUnit) -> void:
 	if not is_instance_valid(unit) or not unit.path_request_pending:
 		return
@@ -544,9 +602,22 @@ func toggle_gate() -> void:
 	gate_open = not gate_open
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
+	if hud != null:
+		hud.update_gate_context()
 	var text := "Ворота закрыты — враг не пройдёт" if not gate_open else "Ворота открыты"
 	status_label.text = text
 	hud.add_warning("🚪 " + text)
+
+
+func open_political_courses() -> void:
+	if political_course_window != null and course_manager != null \
+			and course_manager.enabled:
+		political_course_window.open()
+
+
+func open_diplomacy() -> void:
+	if diplomatic_window != null and campaign_mode:
+		diplomatic_window.open()
 
 
 ## ---------- Военный совет: прокачка, наём, припасы ----------
@@ -716,6 +787,29 @@ func wall_garrison_points(count: int) -> Array[Vector2]:
 		var t := ring * (float(i) + 0.5) / float(count)
 		points.append(world_map.wall_point(t))
 	return points
+
+
+func garrison_archers_on_walls() -> int:
+	var archers: Array[BattleUnit] = []
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if node is BattleUnit and is_instance_valid(node) \
+				and node.faction == &"defender" and node.unit_kind == &"archer":
+			archers.append(node)
+	if archers.is_empty():
+		return 0
+	var points := wall_garrison_points(archers.size())
+	if points.size() != archers.size():
+		push_error("Game: failed to allocate wall positions for all archers")
+		return 0
+	for index in archers.size():
+		var unit := archers[index]
+		unit.garrison_point = points[index]
+		unit.wall_entry_point = Vector2.ZERO
+		unit.wall_approach_point = Vector2.ZERO
+		unit.order_mode = &"garrison"
+	if hud != null:
+		hud.add_warning("🏰 Лучники заняли позиции на стенах")
+	return archers.size()
 
 
 func _count_kind(kind: StringName) -> int:
@@ -1009,6 +1103,8 @@ func restart_current_game() -> void:
 	if course_manager != null and campaign_mode:
 		course_manager.begin_campaign()
 		course_manager.events_held = campaign_mode and course_manager.enabled
+		if historical_event_manager != null:
+			historical_event_manager.begin_campaign()
 	deployment_menu.begin_deployment()
 	queue_redraw()
 	update_ui()
@@ -1031,6 +1127,7 @@ func save_slot(slot: int) -> void:
 		"map_size": game_map_size,
 		"difficulty": difficulty_level,
 		"campaign_mode": campaign_mode,
+		"profile_name": profile_name,
 		"victory_wave_target": victory_wave_target,
 		"wave": wave,
 		"score": score,
@@ -1043,6 +1140,10 @@ func save_slot(slot: int) -> void:
 		"upgrades": upgrade_levels.duplicate(true),
 		"council": council.get_save_data() if council != null else {},
 		"course": course_manager.get_save_data() if course_manager != null else {},
+		"historical_events": historical_event_manager.get_save_data()
+				if historical_event_manager != null else {},
+		"diplomacy": diplomatic_manager.get_save_data()
+				if diplomatic_manager != null else {},
 		"supply_routes": supply_routes_menu.get_save_data()
 				if supply_routes_menu != null else {},
 		"units": units_data
@@ -1058,6 +1159,7 @@ func load_slot(slot: int) -> void:
 		return
 	active_save_slot = slot
 	game_map_size = int(data.get("map_size", 1))
+	profile_name = str(data.get("profile_name", ""))
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
 	map_renderer.setup(world_map.columns, world_map.rows)
@@ -1087,6 +1189,12 @@ func load_slot(slot: int) -> void:
 	campaign_mode = bool(data.get("campaign_mode", false))
 	if course_manager != null:
 		course_manager.load_save_data(data.get("course", {}))
+	if historical_event_manager != null:
+		historical_event_manager.load_save_data(data.get("historical_events", {}))
+	if diplomatic_manager != null:
+		diplomatic_manager.load_save_data(data.get("diplomacy", {}))
+	if historical_event_manager != null:
+		historical_event_manager.load_save_data(data.get("historical_events", {}))
 	if council != null:
 		council.refresh_campaign_tab()
 	for unit in get_tree().get_nodes_in_group("battle_units"):

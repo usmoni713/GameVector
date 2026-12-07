@@ -4,6 +4,8 @@ extends Control
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const MAIN_MENU_BUTTON_PATH := "MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout/"
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
+const PROFILE_CARD_PATH := "ProfilePanel/Margin/Layout/CardsBox/SlotCard%d"
+const PROFILE_STORE_PATH := "user://profiles.json"
 
 var slot_panel: PanelContainer
 var setup_panel: PanelContainer
@@ -22,12 +24,28 @@ var loading_progress: ProgressBar
 var loading_status_label: Label
 var loading_error_label: Label
 var loading_back_button: Button
+var loading_start_button: Button
+var profile_panel: PanelContainer
+## Имена профилей по слотам: {"1": "Князь", ...} — читаются из user://profiles.json.
+var profile_names: Dictionary = {}
+## Щит, на котором открыта форма создания профиля (1..3), 0 — ни на каком.
+var selected_profile_slot := 0
+## SetupPanel открыт из экрана профилей: «Назад» вернёт к щитам, а не в главное меню.
+var setup_return_to_profile := false
 var castle_layer: Node2D
 var sky_elapsed := 130.0
 var sky_redraw_timer := 0.0
 var pending_slot_load := 0
 var scene_loading := false
 var scene_load_finishing := false
+## Сцена догрузилась до 100%: ждём клик по «Начать игру», автопереход запрещён.
+var scene_load_ready := false
+var _load_start_ms := 0
+var _load_last_change_ms := 0
+var _load_last_value := -1.0
+## Если загрузка не сдвигается дольше этого времени — сообщаем об ошибке,
+## а не оставляем игрока с «намертво» зависшим прогресс-баром.
+const LOAD_STALL_TIMEOUT_MS := 60000
 const DAY_CYCLE_SECONDS := 180.0
 const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
 static var pending_config: Dictionary = {}
@@ -49,8 +67,10 @@ func _ready() -> void:
 	loading_status_label = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/StatusLabel")
 	loading_error_label = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/ErrorLabel")
 	loading_back_button = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/BackButton")
+	loading_start_button = get_node("LoadingOverlay/Center/LoadingPanel/Margin/Layout/StartGameButton")
 	slot_panel = get_node("SlotsPanel")
 	setup_panel = get_node("SetupPanel")
+	profile_panel = get_node("ProfilePanel")
 	difficulty_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/DifficultyRow/Difficulty") as OptionButton
 	size_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/MapSizeRow/MapSize") as OptionButton
 	slot_button = get_node("SetupPanel/Margin/Layout/OptionsScroll/Options/SaveSlotRow/SaveSlot") as OptionButton
@@ -67,14 +87,33 @@ func _ready() -> void:
 		return
 
 	Sfx.music_for("menu")
+	profile_names = _load_profile_names()
+	# Состояние по умолчанию всех трёх щитов: пустой профиль, форма создания скрыта.
+	for slot in range(1, 4):
+		var card := get_node(PROFILE_CARD_PATH % slot)
+		card.get_node("EmptyStateContainer/NewProfileButton").pressed \
+				.connect(_open_profile_create.bind(slot))
+		card.get_node("CreateStateContainer/CreateActions/CancelButton").pressed \
+				.connect(_cancel_profile_create.bind(slot))
+		card.get_node("CreateStateContainer/CreateActions/StartButton").pressed \
+				.connect(_start_profile.bind(slot))
+		var name_edit := card.get_node("CreateStateContainer/NameEdit") as LineEdit
+		name_edit.text_changed.connect(_hide_profile_name_error.bind(slot))
+		name_edit.text_submitted.connect(_confirm_profile_name_submitted.bind(slot))
+		_reset_profile_card(slot)
+	get_node("ProfilePanel/Margin/Layout/ProfileActions/BackButton").pressed \
+			.connect(_close_dialogs)
+	get_node("ProfilePanel/Margin/Layout/ProfileActions/SetupButton").pressed \
+			.connect(_open_setup_from_profile)
 	for slot in range(1, 4):
 		var slot_row := get_node("SlotsPanel/Margin/Layout/Scroll/SlotRows/Slot%d" % slot)
 		slot_row.get_node("LoadButton").pressed.connect(load_slot.bind(slot))
 		slot_row.get_node("DeleteButton").pressed.connect(delete_slot.bind(slot))
 	get_node("SlotsPanel/Margin/Layout/BackButton").pressed.connect(_close_dialogs)
 	get_node("SetupPanel/Margin/Layout/Actions/StartButton").pressed.connect(confirm_new_game)
-	get_node("SetupPanel/Margin/Layout/Actions/BackButton").pressed.connect(_close_dialogs)
+	get_node("SetupPanel/Margin/Layout/Actions/BackButton").pressed.connect(_back_from_setup)
 	loading_back_button.pressed.connect(_cancel_scene_loading)
+	loading_start_button.pressed.connect(_confirm_start_game)
 	get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton").pressed.connect(start_new_game)
 	get_node(MAIN_MENU_BUTTON_PATH + "LoadGameButton").pressed.connect(show_slots)
 	get_node(MAIN_MENU_BUTTON_PATH + "ExitButton").pressed.connect(quit_game)
@@ -94,6 +133,12 @@ func _populate_setup_options() -> void:
 		slot_button.add_item(value)
 	for value in ["5", "7", "10", "Без лимита"]:
 		waves_check.add_item(value)
+	# Осмысленные значения по умолчанию, пока игрок не открыл настройки:
+	# «Стандартная», «Средняя», «10 волн» (как дефолт victory_wave_target).
+	difficulty_button.select(1)
+	size_button.select(1)
+	slot_button.select(0)
+	waves_check.select(2)
 
 
 func _process(delta: float) -> void:
@@ -323,6 +368,13 @@ func _layout_dialogs() -> void:
 	setup_panel.size = setup_size
 	setup_panel.position = Vector2(
 			side_margin, maxf(12.0, (viewport_size.y - setup_panel.size.y) * 0.5))
+	var profile_size := Vector2(
+			minf(680.0, available_width), minf(500.0, available_height))
+	profile_panel.custom_minimum_size = profile_size
+	profile_panel.size = profile_size
+	profile_panel.position = Vector2(
+			maxf(16.0, (viewport_size.x - profile_size.x) * 0.5),
+			maxf(16.0, (viewport_size.y - profile_size.y) * 0.5))
 
 
 func add_menu_button(parent: Container, text: String, callback: Callable,
@@ -343,7 +395,8 @@ func add_menu_button(parent: Container, text: String, callback: Callable,
 
 func start_new_game() -> void:
 	Sfx.play("ui_open_panel")
-	_show_dialog(setup_panel)
+	# «Новая игра» открывает экран выбора профиля (три щита).
+	_show_dialog(profile_panel)
 
 
 func _show_dialog(dialog: PanelContainer) -> void:
@@ -351,6 +404,7 @@ func _show_dialog(dialog: PanelContainer) -> void:
 	modal_shade.visible = dialog != setup_panel
 	slot_panel.visible = dialog == slot_panel
 	setup_panel.visible = dialog == setup_panel
+	profile_panel.visible = dialog == profile_panel
 
 
 func _close_dialogs() -> void:
@@ -358,18 +412,152 @@ func _close_dialogs() -> void:
 	modal_shade.visible = false
 	slot_panel.visible = false
 	setup_panel.visible = false
+	profile_panel.visible = false
+	setup_return_to_profile = false
+	selected_profile_slot = 0
 	main_panel.visible = true
 
 
-func confirm_new_game() -> void:
+func _open_setup_from_profile() -> void:
+	Sfx.play("ui_open_panel")
+	setup_return_to_profile = true
+	if selected_profile_slot > 0:
+		slot_button.select(selected_profile_slot - 1)
+	_show_dialog(setup_panel)
+
+
+func _back_from_setup() -> void:
+	if setup_return_to_profile:
+		setup_return_to_profile = false
+		Sfx.play("ui_close_panel")
+		_show_dialog(profile_panel)
+	else:
+		_close_dialogs()
+
+
+## Состояние по умолчанию щита: «Пустой профиль» вместо формы создания.
+func _reset_profile_card(slot: int) -> void:
+	var card := get_node(PROFILE_CARD_PATH % slot)
+	var empty_container := card.get_node("EmptyStateContainer") as VBoxContainer
+	var create_container := card.get_node("CreateStateContainer") as VBoxContainer
+	var name_edit := create_container.get_node("NameEdit") as LineEdit
+	# Сначала прячем форму — старый текст должен полностью исчезнуть,
+	# чтобы не было наложения состояний.
+	create_container.visible = false
+	empty_container.visible = true
+	name_edit.text = ""
+	create_container.get_node("NameErrorLabel").set("text", "")
+	var profile_name := str(profile_names.get(str(slot), ""))
+	var empty_title := empty_container.get_node("EmptyTitle") as Label
+	var empty_desc := empty_container.get_node("EmptyDesc") as Label
+	if profile_name.is_empty():
+		empty_title.text = "Пустой профиль"
+		empty_desc.text = "Слот %d свободен.\nСоздайте профиль, чтобы начать поход." % slot
+	else:
+		empty_title.text = profile_name
+		empty_desc.text = "Профиль князя в слоте %d.\n«Новый профиль» переименует его." % slot
+
+
+## «Новый профиль» на конкретном щите: остальные щиты — в состояние по умолчанию.
+func _open_profile_create(slot: int) -> void:
+	Sfx.play("ui_open_panel")
+	for other in range(1, 4):
+		if other != slot:
+			_reset_profile_card(other)
+	selected_profile_slot = slot
+	var card := get_node(PROFILE_CARD_PATH % slot)
+	card.get_node("EmptyStateContainer").visible = false
+	var create_container := card.get_node("CreateStateContainer") as VBoxContainer
+	create_container.visible = true
+	(create_container.get_node("NameEdit") as LineEdit).grab_focus()
+
+
+## «Отмена»: очистить поле ввода и вернуть щит в состояние по умолчанию.
+func _cancel_profile_create(slot: int) -> void:
+	Sfx.play("ui_close_panel")
+	if selected_profile_slot == slot:
+		selected_profile_slot = 0
+	_reset_profile_card(slot)
+
+
+func _hide_profile_name_error(_new_text: String, slot: int) -> void:
+	if selected_profile_slot == slot:
+		(get_node(PROFILE_CARD_PATH % slot
+				+ "/CreateStateContainer/NameErrorLabel") as Label).set("text", "")
+
+
+func _confirm_profile_name_submitted(_text: String, slot: int) -> void:
+	_start_profile(slot)
+
+
+## «Начать» на щите: имя обязательно, затем экран загрузки.
+func _start_profile(slot: int) -> void:
+	var create_container := get_node(PROFILE_CARD_PATH % slot
+			+ "/CreateStateContainer") as VBoxContainer
+	var name_edit := create_container.get_node("NameEdit") as LineEdit
+	var profile_name := name_edit.text.strip_edges()
+	if profile_name.is_empty():
+		(create_container.get_node("NameErrorLabel") as Label).set(
+				"text", "Имя не может быть пустым.")
+		return
+	# Сохрани имя профиля за слотом.
+	_save_profile_name(slot, profile_name)
 	pending_config = {
-		"difficulty": difficulty_button.selected,
-		"map_size": size_button.selected,
-		"save_slot": slot_button.selected + 1,
-		"wave_count": [5, 7, 10, 0][waves_check.selected],
+		"difficulty": maxi(0, difficulty_button.selected),
+		"map_size": maxi(0, size_button.selected),
+		"save_slot": slot,
+		"wave_count": [5, 7, 10, 0][maxi(0, waves_check.selected)],
 		"tutorial": tutorial_check.button_pressed,
 		"fast_resources": fast_resources_check.button_pressed,
-		"campaign_mode": campaign_check.button_pressed
+		"campaign_mode": campaign_check.button_pressed,
+		"profile_name": profile_name
+	}
+	pending_slot_load = 0
+	# Скрой меню выбора профилей и покажи экран загрузки.
+	profile_panel.visible = false
+	modal_shade.visible = false
+	selected_profile_slot = 0
+	_begin_scene_loading()
+
+
+func _save_profile_name(slot: int, profile_name: String) -> void:
+	profile_names[str(slot)] = profile_name
+	var file := FileAccess.open(PROFILE_STORE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_error("Не удалось сохранить профили: " + PROFILE_STORE_PATH)
+		return
+	file.store_string(JSON.stringify(profile_names, "  "))
+	file.close()
+
+
+func _load_profile_names() -> Dictionary:
+	if not FileAccess.file_exists(PROFILE_STORE_PATH):
+		return {}
+	var file := FileAccess.open(PROFILE_STORE_PATH, FileAccess.READ)
+	if file == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	var names: Dictionary = {}
+	for key: Variant in parsed.keys():
+		if typeof(parsed[key]) == TYPE_STRING:
+			names[str(key)] = str(parsed[key])
+	return names
+
+
+func confirm_new_game() -> void:
+	var setup_slot := maxi(0, slot_button.selected) + 1
+	pending_config = {
+		"difficulty": maxi(0, difficulty_button.selected),
+		"map_size": maxi(0, size_button.selected),
+		"save_slot": setup_slot,
+		"wave_count": [5, 7, 10, 0][maxi(0, waves_check.selected)],
+		"tutorial": tutorial_check.button_pressed,
+		"fast_resources": fast_resources_check.button_pressed,
+		"campaign_mode": campaign_check.button_pressed,
+		"profile_name": str(profile_names.get(str(setup_slot), ""))
 	}
 	pending_slot_load = 0
 	_begin_scene_loading()
@@ -378,12 +566,19 @@ func confirm_new_game() -> void:
 func _begin_scene_loading() -> void:
 	scene_loading = true
 	scene_load_finishing = false
+	scene_load_ready = false
+	_load_start_ms = Time.get_ticks_msec()
+	_load_last_change_ms = _load_start_ms
+	_load_last_value = -1.0
 	loading_progress.value = 0.0
 	loading_status_label.text = "Загружаем ресурсы и готовим поле боя..."
 	loading_status_label.visible = true
 	loading_error_label.visible = false
 	loading_back_button.visible = false
+	loading_start_button.visible = false
+	loading_start_button.disabled = false
 	loading_overlay.visible = true
+	print("[ЗАГРУЗКА %5d мс] запрос сцены игры..." % _load_start_ms)
 	var error := ResourceLoader.load_threaded_request(MAIN_SCENE_PATH)
 	if error != OK:
 		_show_scene_loading_error(
@@ -395,20 +590,46 @@ func _poll_scene_loading() -> void:
 	var status := ResourceLoader.load_threaded_get_status(MAIN_SCENE_PATH, progress)
 	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		if not progress.is_empty():
-			loading_progress.value = clampf(float(progress[0]) * 100.0, 0.0, 100.0)
-	elif status == ResourceLoader.THREAD_LOAD_LOADED:
+			var value := clampf(float(progress[0]) * 100.0, 0.0, 100.0)
+			if absf(value - _load_last_value) >= 0.5:
+				_load_last_value = value
+				_load_last_change_ms = Time.get_ticks_msec()
+				print("[ЗАГРУЗКА +%5d мс] %d%%" % [
+						Time.get_ticks_msec() - _load_start_ms, int(value)])
+			loading_progress.value = value
+		if Time.get_ticks_msec() - _load_last_change_ms > LOAD_STALL_TIMEOUT_MS:
+			_show_scene_loading_error(
+					"Загрузка остановилась: процесс не двигается больше минуты. "
+					+ "Нажмите «Назад» и попробуйте снова.")
+			push_error("Загрузка main.tscn зависла (нет прогресса > 60 с)")
+		return
+	if status == ResourceLoader.THREAD_LOAD_LOADED:
+		if scene_load_ready:
+			return
+		# Критическое условие: на 100% сцена НЕ открывается автоматически —
+		# игрок сам подтверждает старт кнопкой «Начать игру».
+		scene_load_ready = true
 		loading_progress.value = 100.0
-		if not scene_load_finishing:
-			scene_load_finishing = true
-			call_deferred("_finish_scene_loading")
-	else:
-		_show_scene_loading_error(
-				"Не удалось загрузить игру (статус %d)." % status)
+		loading_status_label.text = "Земли готовы. Нажмите «Начать игру»."
+		loading_status_label.visible = true
+		loading_start_button.visible = true
+		print("[ЗАГРУЗКА +%5d мс] сцена загружена, ждём подтверждения старта" % [
+				Time.get_ticks_msec() - _load_start_ms])
+		return
+	_show_scene_loading_error(
+			"Не удалось загрузить игру (статус %d)." % status)
+
+
+func _confirm_start_game() -> void:
+	# Переход в игру происходит только по клику игрока на 100% загрузке.
+	if not scene_load_ready or scene_load_finishing:
+		return
+	loading_start_button.disabled = true
+	_finish_scene_loading()
 
 
 func _finish_scene_loading() -> void:
-	await get_tree().process_frame
-	if not scene_loading or not is_inside_tree():
+	if not scene_load_ready or not is_inside_tree():
 		return
 	var game_scene := ResourceLoader.load_threaded_get(MAIN_SCENE_PATH) as PackedScene
 	if game_scene == null:
@@ -426,7 +647,11 @@ func _finish_scene_loading() -> void:
 		get_tree().current_scene.queue_free()
 		get_tree().current_scene = game
 		return
+	print("[ЗАГРУЗКА +%5d мс] запуск игровой сцены..." % [
+			Time.get_ticks_msec() - _load_start_ms])
 	var error := get_tree().change_scene_to_packed(game_scene)
+	print("[ЗАГРУЗКА +%5d мс] игровая сцена запущена" % [
+			Time.get_ticks_msec() - _load_start_ms])
 	if error != OK:
 		_show_scene_loading_error("Не удалось открыть игру (код %d)." % error)
 
@@ -434,6 +659,9 @@ func _finish_scene_loading() -> void:
 func _show_scene_loading_error(message: String) -> void:
 	scene_loading = false
 	scene_load_finishing = false
+	scene_load_ready = false
+	loading_start_button.visible = false
+	loading_start_button.disabled = false
 	loading_status_label.visible = false
 	loading_error_label.text = message
 	loading_error_label.visible = true
@@ -442,7 +670,12 @@ func _show_scene_loading_error(message: String) -> void:
 
 
 func _cancel_scene_loading() -> void:
+	scene_loading = false
+	scene_load_finishing = false
+	scene_load_ready = false
 	pending_slot_load = 0
+	loading_start_button.visible = false
+	loading_start_button.disabled = false
 	loading_overlay.visible = false
 	_close_dialogs()
 

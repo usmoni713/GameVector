@@ -1,9 +1,9 @@
 class_name DecorationGenerator
 extends RefCounted
-## Подсистема 7: декор. Пропсы из атласа props: деревья (дуб/сосна/малое
-## по рельефу), кусты, камни, пни, стога, знаки и факелы у троп.
+## Подсистема 7: декор. Пропсы из атласа props: деревья, кусты, пни,
+## стога, знаки и факелы у троп.
 ## Только существующие в атласе kind:
-## tree/oak, tree/pine, tree/small, bush, rock, stump, haystack, cart,
+## tree/oak, tree/pine, tree/small, bush, stump, haystack, cart,
 ## crate, barrel, sign, torch, well, banner/blue, banner/red.
 
 
@@ -19,10 +19,6 @@ func generate(map: WorldMap, random: RandomNumberGenerator) -> void:
 						_decorate_forest(map, random, cell)
 				WorldMap.Tile.GRASS, WorldMap.Tile.DRY_GRASS, WorldMap.Tile.DIRT:
 					_decorate_plain(map, random, cell, not castle_wall_buffer.has(cell))
-				WorldMap.Tile.SAND:
-					if random.randf() < 0.05:
-						map.props.append({"kind": "rock", "cell": cell,
-								"variant": random.randi_range(0, 2)})
 				WorldMap.Tile.ROAD:
 					_decorate_road(map, random, cell)
 				WorldMap.Tile.FIELD:
@@ -53,13 +49,11 @@ func _decorate_forest(map: WorldMap, random: RandomNumberGenerator, cell: Vector
 func _decorate_plain(map: WorldMap, random: RandomNumberGenerator, cell: Vector2i,
 		allow_small_tree: bool) -> void:
 	var roll := random.randf()
-	if roll < 0.012:
-		map.props.append({"kind": "rock", "cell": cell, "variant": random.randi_range(0, 2)})
-	elif roll < 0.028:
+	if roll < 0.016:
 		map.props.append({"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)})
-	elif roll < 0.031:
+	elif roll < 0.019:
 		map.props.append({"kind": "stump", "cell": cell, "variant": 0})
-	elif roll < 0.033 and allow_small_tree:
+	elif roll < 0.021 and allow_small_tree:
 		map.props.append({"kind": "tree/small", "cell": cell, "variant": random.randi_range(0, 1)})
 
 

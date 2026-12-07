@@ -17,6 +17,10 @@ const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 const TILE := 32
 const ENEMY_WAVE_UNIT_LIMIT := 100
 const ENEMY_SPAWNS_PER_FRAME := 16
+const SCRIPTED_INVASION_KIND_MAP := {
+	"pecheneg_raider": &"enemy_infantry",
+	"pecheneg_horse_archer": &"enemy_archer",
+}
 ## Множитель дальнего боя в цене (стрелок живёт дольше, чем успевает нанести).
 const RANGED_PRICE_MULT := 2.2
 
@@ -245,6 +249,38 @@ func launch_wave(wave: int) -> void:
 	_spawn_wave_batch()
 
 	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
+
+
+func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
+	if faction != "pecheneg":
+		push_error("AI director does not support scripted invasion faction: %s" % faction)
+		return 0
+	var side_options := _pick_sides(1)
+	var side := int(side_options[0]) if not side_options.is_empty() else 2
+	var spawn_point := _edge_spawn_point(side)
+	var assault_point := _advance_point(side)
+	var spawned_count := 0
+	for historical_kind in unit_counts:
+		var historical_id := str(historical_kind)
+		if not SCRIPTED_INVASION_KIND_MAP.has(historical_id):
+			push_error("Unknown scripted invasion unit: %s" % historical_id)
+			continue
+		var count := int(unit_counts[historical_kind])
+		if count < 0:
+			push_error("Scripted invasion unit count cannot be negative: %s" % historical_id)
+			continue
+		var unit_kind: StringName = SCRIPTED_INVASION_KIND_MAP[historical_id]
+		for _unit_index in count:
+			var offset := Vector2(randf_range(-24.0, 24.0),
+					randf_range(-24.0, 24.0))
+			var unit: BattleUnit = game.spawn_unit(unit_kind, &"enemy",
+					spawn_point + offset)
+			if unit == null:
+				continue
+			unit.ai_assault_point = assault_point
+			unit.order_mode = &"search"
+			spawned_count += 1
+	return spawned_count
 
 
 func has_pending_wave_spawns() -> bool:
