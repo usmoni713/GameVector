@@ -113,6 +113,7 @@ var menu_gallery: DevMenuGallery
 var debug_visible := false
 ## Ворота замка: открыты по умолчанию; закрытые блокируют проход юнитов.
 var gate_open := true
+var _hud_gate_context_warning_emitted := false
 ## Точка отсчёта этапов запуска: логи помогают найти зависание при загрузке.
 var _boot_ms := 0
 
@@ -602,11 +603,40 @@ func toggle_gate() -> void:
 	gate_open = not gate_open
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
-	if hud != null:
-		hud.update_gate_context()
+	_refresh_gate_hud_context()
 	var text := "Ворота закрыты — враг не пройдёт" if not gate_open else "Ворота открыты"
 	status_label.text = text
 	hud.add_warning("🚪 " + text)
+
+
+func _refresh_gate_hud_context() -> void:
+	if not is_instance_valid(hud):
+		return
+	for method_name in [
+		"update_gate_context",
+		"update_status_indicators",
+		"_refresh_context_panel",
+		"_refresh_gate_panel",
+	]:
+		if hud.has_method(method_name):
+			hud.call(method_name)
+			return
+	var gate_item := hud.get_node_or_null(
+			"HUDRoot/CommandPanel/CommandBar/GateCommand") as Control
+	if gate_item != null:
+		var is_open := bool(gate_open)
+		var gate_label := gate_item.get_node_or_null("Label") as Label
+		var gate_button := gate_item.get_node_or_null("Button") as TextureButton
+		if gate_label != null:
+			gate_label.text = "Закрыть" if is_open else "Открыть"
+		if gate_button != null:
+			gate_button.tooltip_text = "Открыть ворота" if not is_open \
+					else "Закрыть ворота"
+		return
+	if not _hud_gate_context_warning_emitted:
+		_hud_gate_context_warning_emitted = true
+		push_warning("Game: HUD script has no gate-context refresh method; "
+				+ "gate state changed, but gate controls could not be refreshed.")
 
 
 func open_political_courses() -> void:

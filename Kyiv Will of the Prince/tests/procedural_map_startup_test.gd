@@ -2,6 +2,7 @@ extends Node
 
 const MainScene = preload("res://scenes/main.tscn")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
+const HOUSE_TEXTURE_SIZE := Vector2(128.0, 112.0)
 const CASTLE_WALL_BUILDING_CLEARANCE := 3
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 
@@ -26,7 +27,7 @@ func _run_test() -> void:
 		get_tree().quit(1)
 		return
 	if not _procedural_houses_are_native(renderer):
-		push_error("Procedural houses must use whole native-resolution sprites")
+		push_error("Procedural houses must use the native farmhouse sprite")
 		get_tree().quit(1)
 		return
 	if not _political_points_use_compact_resource_stat(game):
@@ -893,14 +894,7 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 		return false
 	if not generator.y_sort_enabled:
 		return false
-	var allowed_house_regions: Array[Rect2] = [
-		Rect2(64, 104, 128, 184), Rect2(288, 64, 256, 224),
-		Rect2(640, 104, 512, 184), Rect2(64, 384, 384, 480),
-		Rect2(544, 384, 640, 440), Rect2(1280, 384, 512, 480),
-		Rect2(0, 0, 128, 112),
-		Rect2(0, 0, 256, 256), Rect2(0, 0, 448, 256),
-		Rect2(0, 0, 320, 320),
-	]
+	var farmhouse_region := Rect2(Vector2.ZERO, HOUSE_TEXTURE_SIZE)
 	var house_count := 0
 	var house_bounds: Array[Rect2] = []
 	for child in generator.get_children():
@@ -912,13 +906,8 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 			if sprite.texture == null or not sprite.region_enabled \
 					or sprite.scale != Vector2.ONE \
 					or sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST \
-					or sprite.texture.resource_path.get_file() \
-							not in [
-								"houses_sheet_2x.png", "house2_farmhouse.png",
-								"house_diamond_1x.png", "house_chamfer_1x.png",
-								"house_diagonal_fwd_1x.png", "house_diagonal_back_1x.png",
-							] \
-					or not allowed_house_regions.has(sprite.region_rect):
+					or sprite.texture.resource_path.get_file() != "house2_farmhouse.png" \
+					or sprite.region_rect != farmhouse_region:
 				return false
 			var house_texture_size := Vector2(sprite.texture.get_size())
 			if not Rect2(Vector2.ZERO, house_texture_size).encloses(
@@ -935,6 +924,8 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 		if not bool(building.get("procedural_house", false)):
 			continue
 		var bounds: Rect2 = building["visual_bounds"]
+		if not bounds.size.is_equal_approx(HOUSE_TEXTURE_SIZE):
+			return false
 		for placed_bounds in house_bounds:
 			if bounds.intersects(placed_bounds):
 				return false

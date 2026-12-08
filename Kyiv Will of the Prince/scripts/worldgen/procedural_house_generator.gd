@@ -3,66 +3,15 @@ extends Node2D
 ## Размещает цельные спрайты домов из листа и соединяет входы с улицами.
 
 const HOUSE_TEXTURE_PATHS := {
-	"atlas": "res://assets_improved/pixel_native/structures/houses/houses_sheet_2x.png",
 	"farmhouse": "res://assets_improved/pixel_native/structures/houses/house2_farmhouse.png",
-	"diamond": "res://assets_improved/pixel_native/structures/houses/house_diamond_1x.png",
-	"chamfered": "res://assets_improved/pixel_native/structures/houses/house_chamfer_1x.png",
-	"diagonal_forward": "res://assets_improved/pixel_native/structures/houses/house_diagonal_fwd_1x.png",
-	"diagonal_backward": "res://assets_improved/pixel_native/structures/houses/house_diagonal_back_1x.png",
 }
 const HOUSE_TEXTURE_SIZES := {
-	"atlas": Vector2i(1856, 928),
 	"farmhouse": Vector2i(128, 112),
-	"diamond": Vector2i(256, 256),
-	"chamfered": Vector2i(448, 256),
-	"diagonal_forward": Vector2i(320, 320),
-	"diagonal_backward": Vector2i(320, 320),
 }
 const HOUSE_DEFINITIONS := [
-	{"source": "atlas", "region": Rect2i(64, 104, 128, 184),
-		"shape": "cottage", "weight": 5, "door": Vector2i(64, 184),
-		"collision_regions": [Rect2i(8, 142, 44, 42), Rect2i(76, 142, 44, 42)]},
-	{"source": "atlas", "region": Rect2i(288, 64, 256, 224),
-		"shape": "two_story", "weight": 3, "door": Vector2i(160, 224),
-		"collision_regions": [Rect2i(16, 188, 132, 36), Rect2i(172, 188, 68, 36)]},
-	{"source": "atlas", "region": Rect2i(640, 104, 512, 184),
-		"shape": "longhall", "weight": 2, "door": Vector2i(160, 184),
-		"collision_regions": [Rect2i(0, 140, 148, 44), Rect2i(172, 140, 340, 44)]},
-	{"source": "atlas", "region": Rect2i(64, 384, 384, 480),
-		"shape": "compound_l", "weight": 1, "door": Vector2i(304, 220),
-		"collision_regions": [
-			Rect2i(128, 184, 164, 36), Rect2i(316, 184, 68, 36),
-			Rect2i(0, 438, 52, 42), Rect2i(76, 438, 52, 42),
-		]},
-	{"source": "atlas", "region": Rect2i(544, 384, 640, 440),
-		"shape": "compound_t", "weight": 1, "door": Vector2i(320, 440),
-		"collision_regions": [
-			Rect2i(0, 188, 188, 36), Rect2i(212, 188, 44, 36),
-			Rect2i(384, 188, 32, 36), Rect2i(440, 188, 200, 36),
-			Rect2i(256, 408, 52, 32), Rect2i(332, 408, 52, 32),
-		]},
-	{"source": "atlas", "region": Rect2i(1280, 384, 512, 480),
-		"shape": "compound_u", "weight": 1, "door": Vector2i(64, 480),
-		"collision_regions": [
-			Rect2i(128, 184, 32, 40), Rect2i(184, 184, 200, 40),
-			Rect2i(0, 438, 52, 42), Rect2i(76, 438, 52, 42),
-			Rect2i(384, 438, 52, 42), Rect2i(460, 438, 52, 42),
-		]},
 	{"source": "farmhouse", "region": Rect2i(0, 0, 128, 112),
-		"shape": "farmhouse", "weight": 6, "door": Vector2i(64, 112),
+		"shape": "farmhouse", "weight": 1, "door": Vector2i(64, 112),
 		"collision_regions": [Rect2i(8, 74, 44, 38), Rect2i(76, 74, 44, 38)]},
-	{"source": "diamond", "region": Rect2i(0, 0, 256, 256),
-		"shape": "diamond_roof", "weight": 1, "door": Vector2i(128, 256),
-		"collision_regions": [Rect2i(48, 224, 160, 32)]},
-	{"source": "chamfered", "region": Rect2i(0, 0, 448, 256),
-		"shape": "chamfered_roof", "weight": 1, "door": Vector2i(224, 256),
-		"collision_regions": [Rect2i(96, 224, 256, 32)]},
-	{"source": "diagonal_forward", "region": Rect2i(0, 0, 320, 320),
-		"shape": "diagonal_forward", "weight": 1, "door": Vector2i(64, 320),
-		"collision_regions": [Rect2i(32, 288, 64, 32)]},
-	{"source": "diagonal_backward", "region": Rect2i(0, 0, 320, 320),
-		"shape": "diagonal_backward", "weight": 1, "door": Vector2i(256, 320),
-		"collision_regions": [Rect2i(224, 288, 64, 32)]},
 ]
 const ATTEMPTS_PER_HOUSE := 180
 const HOUSE_Z_INDEX := -9
