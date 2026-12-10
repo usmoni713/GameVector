@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://cdvqjtq5kxlpd"
+path="res://.godot/imported/font_medieval_lg_gold.fnt-657e13aa787354c0cfb2c89956b2848e.fontdata"
+
+[deps]
+
+source_file="res://Textures/UI/Fonts/font_medieval_lg_gold.fnt"
+dest_files=["res://.godot/imported/font_medieval_lg_gold.fnt-657e13aa787354c0cfb2c89956b2848e.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

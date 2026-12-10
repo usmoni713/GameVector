@@ -114,7 +114,9 @@ func _check_bridges(map: WorldMap) -> void:
 		var crossing: Vector2i = river.back()
 		var gate: Vector2i = gates[0]
 		if crossing.y != map.rows - 1:
-			push_error("MapValidator: устье реки не достигает края карты")
+			GameLogger.error("Река не достигает края карты", "worldgen/validation",
+					{"issue": "river_out_of_bounds"})
+			push_error("MapValidator:устье реки не достигает края карты")
 			continue
 		var route_changed := false
 		for y in range(gate.y + 1, map.rows):
@@ -135,7 +137,9 @@ func _check_bridges(map: WorldMap) -> void:
 				map.set_tile(road_cell.x, road_cell.y, expected)
 				route_changed = true
 		if map.get_tile(crossing.x, crossing.y) != WorldMap.Tile.BRIDGE:
-			push_error("MapValidator: не удалось проложить мост через реку")
+			GameLogger.error("Не удалось проложить мост через реку", "worldgen/validation",
+					{"issue": "bridge_missing"})
+			push_error("MapValidator:не удалось проложить мост через реку")
 			continue
 		if route_changed:
 			missing += 1

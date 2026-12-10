@@ -1,0 +1,2331 @@
+{
+ "meta": {
+  "image": "frontier.png",
+  "size": {
+   "w": 768,
+   "h": 177
+  },
+  "scale": 1,
+  "wall_mask_bits": {
+   "N": 1,
+   "E": 2,
+   "S": 4,
+   "W": 8
+  },
+  "note": "rampart/moat tiles are 16px 4-bit autotiles. Log walls use the same masks/offsets/slots as wall_<lv>_stone."
+ },
+ "frames": {
+  "rampart/0": {
+   "frame": {
+    "x": 1,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/0": {
+   "frame": {
+    "x": 17,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "moat_wet/0": {
+   "frame": {
+    "x": 34,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "moat_dry/0": {
+   "frame": {
+    "x": 51,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0
+  },
+  "rampart/1": {
+   "frame": {
+    "x": 68,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/1": {
+   "frame": {
+    "x": 85,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "moat_wet/1": {
+   "frame": {
+    "x": 102,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "moat_dry/1": {
+   "frame": {
+    "x": 119,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1
+  },
+  "rampart/2": {
+   "frame": {
+    "x": 136,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/2": {
+   "frame": {
+    "x": 153,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "moat_wet/2": {
+   "frame": {
+    "x": 170,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "moat_dry/2": {
+   "frame": {
+    "x": 187,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 2
+  },
+  "rampart/3": {
+   "frame": {
+    "x": 204,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/3": {
+   "frame": {
+    "x": 221,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "moat_wet/3": {
+   "frame": {
+    "x": 238,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "moat_dry/3": {
+   "frame": {
+    "x": 255,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 3
+  },
+  "rampart/4": {
+   "frame": {
+    "x": 272,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/4": {
+   "frame": {
+    "x": 289,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "moat_wet/4": {
+   "frame": {
+    "x": 306,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "moat_dry/4": {
+   "frame": {
+    "x": 323,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4
+  },
+  "rampart/5": {
+   "frame": {
+    "x": 340,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/5": {
+   "frame": {
+    "x": 357,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "moat_wet/5": {
+   "frame": {
+    "x": 374,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "moat_dry/5": {
+   "frame": {
+    "x": 391,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5
+  },
+  "rampart/6": {
+   "frame": {
+    "x": 408,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/6": {
+   "frame": {
+    "x": 425,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "moat_wet/6": {
+   "frame": {
+    "x": 442,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "moat_dry/6": {
+   "frame": {
+    "x": 459,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 6
+  },
+  "rampart/7": {
+   "frame": {
+    "x": 476,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/7": {
+   "frame": {
+    "x": 493,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "moat_wet/7": {
+   "frame": {
+    "x": 510,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "moat_dry/7": {
+   "frame": {
+    "x": 527,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7
+  },
+  "rampart/8": {
+   "frame": {
+    "x": 544,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/8": {
+   "frame": {
+    "x": 561,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "moat_wet/8": {
+   "frame": {
+    "x": 578,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "moat_dry/8": {
+   "frame": {
+    "x": 595,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 8
+  },
+  "rampart/9": {
+   "frame": {
+    "x": 612,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/9": {
+   "frame": {
+    "x": 629,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "moat_wet/9": {
+   "frame": {
+    "x": 646,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "moat_dry/9": {
+   "frame": {
+    "x": 663,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 9
+  },
+  "rampart/10": {
+   "frame": {
+    "x": 680,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/10": {
+   "frame": {
+    "x": 697,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "moat_wet/10": {
+   "frame": {
+    "x": 714,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "moat_dry/10": {
+   "frame": {
+    "x": 731,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 10
+  },
+  "rampart/11": {
+   "frame": {
+    "x": 748,
+    "y": 143,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/11": {
+   "frame": {
+    "x": 1,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "moat_wet/11": {
+   "frame": {
+    "x": 17,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "moat_dry/11": {
+   "frame": {
+    "x": 34,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 11
+  },
+  "rampart/12": {
+   "frame": {
+    "x": 51,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/12": {
+   "frame": {
+    "x": 68,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "moat_wet/12": {
+   "frame": {
+    "x": 85,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "moat_dry/12": {
+   "frame": {
+    "x": 102,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 12
+  },
+  "rampart/13": {
+   "frame": {
+    "x": 119,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/13": {
+   "frame": {
+    "x": 136,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "moat_wet/13": {
+   "frame": {
+    "x": 153,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "moat_dry/13": {
+   "frame": {
+    "x": 170,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 13
+  },
+  "rampart/14": {
+   "frame": {
+    "x": 187,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/14": {
+   "frame": {
+    "x": 204,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "moat_wet/14": {
+   "frame": {
+    "x": 221,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "moat_dry/14": {
+   "frame": {
+    "x": 238,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 14
+  },
+  "rampart/15": {
+   "frame": {
+    "x": 255,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15,
+   "note": "earth bank, 4-bit mask N=1 E=2 S=4 W=8"
+  },
+  "rampart_stakes/15": {
+   "frame": {
+    "x": 272,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "moat_wet/15": {
+   "frame": {
+    "x": 289,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "moat_dry/15": {
+   "frame": {
+    "x": 306,
+    "y": 160,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 15
+  },
+  "wall_std_log/0": {
+   "frame": {
+    "x": 473,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 0,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/1": {
+   "frame": {
+    "x": 506,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 1,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/2": {
+   "frame": {
+    "x": 539,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 2,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/3": {
+   "frame": {
+    "x": 572,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 3,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/4": {
+   "frame": {
+    "x": 605,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 4,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/5": {
+   "frame": {
+    "x": 638,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 5,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/6": {
+   "frame": {
+    "x": 671,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 6,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/7": {
+   "frame": {
+    "x": 704,
+    "y": 61,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 7,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/8": {
+   "frame": {
+    "x": 1,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 8,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/9": {
+   "frame": {
+    "x": 33,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 9,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/10": {
+   "frame": {
+    "x": 66,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 10,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/11": {
+   "frame": {
+    "x": 99,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 11,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/12": {
+   "frame": {
+    "x": 132,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 12,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/13": {
+   "frame": {
+    "x": 165,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 13,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/14": {
+   "frame": {
+    "x": 198,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 14,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_std_log/15": {
+   "frame": {
+    "x": 231,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "mask": 15,
+   "level": "std",
+   "cell": 32,
+   "offset": [
+    0,
+    0
+   ],
+   "slots": [
+    [
+     10,
+     10
+    ],
+    [
+     10,
+     22
+    ],
+    [
+     22,
+     10
+    ],
+    [
+     22,
+     22
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "gate_std_log/closed": {
+   "frame": {
+    "x": 343,
+    "y": 61,
+    "w": 64,
+    "h": 32
+   },
+   "level": "std",
+   "cells": [
+    2,
+    1
+   ]
+  },
+  "gate_std_log/open": {
+   "frame": {
+    "x": 408,
+    "y": 61,
+    "w": 64,
+    "h": 32
+   },
+   "level": "std",
+   "cells": [
+    2,
+    1
+   ]
+  },
+  "wall_exp_log/0": {
+   "frame": {
+    "x": 293,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 0,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/1": {
+   "frame": {
+    "x": 342,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 1,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/2": {
+   "frame": {
+    "x": 391,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 2,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/3": {
+   "frame": {
+    "x": 440,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 3,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/4": {
+   "frame": {
+    "x": 489,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 4,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/5": {
+   "frame": {
+    "x": 538,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 5,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/6": {
+   "frame": {
+    "x": 587,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 6,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/7": {
+   "frame": {
+    "x": 636,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 7,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/8": {
+   "frame": {
+    "x": 685,
+    "y": 1,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 8,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/9": {
+   "frame": {
+    "x": 1,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 9,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/10": {
+   "frame": {
+    "x": 49,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 10,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/11": {
+   "frame": {
+    "x": 98,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 11,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/12": {
+   "frame": {
+    "x": 147,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 12,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/13": {
+   "frame": {
+    "x": 196,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 13,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/14": {
+   "frame": {
+    "x": 245,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 14,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "wall_exp_log/15": {
+   "frame": {
+    "x": 294,
+    "y": 61,
+    "w": 48,
+    "h": 48
+   },
+   "mask": 15,
+   "level": "exp",
+   "cell": 32,
+   "offset": [
+    -8,
+    -8
+   ],
+   "slots": [
+    [
+     11,
+     11
+    ],
+    [
+     11,
+     24
+    ],
+    [
+     11,
+     37
+    ],
+    [
+     24,
+     11
+    ],
+    [
+     24,
+     24
+    ],
+    [
+     24,
+     37
+    ],
+    [
+     37,
+     11
+    ],
+    [
+     37,
+     24
+    ],
+    [
+     37,
+     37
+    ]
+   ],
+   "note": "log (gorodnya) wall with pointed log tops"
+  },
+  "gate_exp_log/closed": {
+   "frame": {
+    "x": 163,
+    "y": 1,
+    "w": 64,
+    "h": 48
+   },
+   "level": "exp",
+   "cells": [
+    2,
+    1
+   ]
+  },
+  "gate_exp_log/open": {
+   "frame": {
+    "x": 228,
+    "y": 1,
+    "w": 64,
+    "h": 48
+   },
+   "level": "exp",
+   "cells": [
+    2,
+    1
+   ]
+  },
+  "abatis/0": {
+   "frame": {
+    "x": 626,
+    "y": 110,
+    "w": 32,
+    "h": 16
+   },
+   "note": "32x16; rotate 90 for vertical"
+  },
+  "abatis/1": {
+   "frame": {
+    "x": 659,
+    "y": 110,
+    "w": 32,
+    "h": 16
+   },
+   "note": "32x16; rotate 90 for vertical"
+  },
+  "abatis/2": {
+   "frame": {
+    "x": 692,
+    "y": 110,
+    "w": 32,
+    "h": 16
+   },
+   "note": "32x16; rotate 90 for vertical"
+  },
+  "abatis/3": {
+   "frame": {
+    "x": 725,
+    "y": 110,
+    "w": 32,
+    "h": 16
+   },
+   "note": "32x16; rotate 90 for vertical"
+  },
+  "watchtower/0": {
+   "frame": {
+    "x": 264,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "watchtower_beacon/0": {
+   "frame": {
+    "x": 297,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "anim": "beacon_tower",
+   "frame_index": 0
+  },
+  "beacon/0": {
+   "frame": {
+    "x": 558,
+    "y": 110,
+    "w": 16,
+    "h": 24
+   },
+   "anim": "beacon",
+   "frame_index": 0
+  },
+  "watchtower_beacon/1": {
+   "frame": {
+    "x": 330,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "anim": "beacon_tower",
+   "frame_index": 1
+  },
+  "beacon/1": {
+   "frame": {
+    "x": 575,
+    "y": 110,
+    "w": 16,
+    "h": 24
+   },
+   "anim": "beacon",
+   "frame_index": 1
+  },
+  "watchtower_beacon/2": {
+   "frame": {
+    "x": 363,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "anim": "beacon_tower",
+   "frame_index": 2
+  },
+  "beacon/2": {
+   "frame": {
+    "x": 592,
+    "y": 110,
+    "w": 16,
+    "h": 24
+   },
+   "anim": "beacon",
+   "frame_index": 2
+  },
+  "watchtower_beacon/3": {
+   "frame": {
+    "x": 396,
+    "y": 110,
+    "w": 32,
+    "h": 32
+   },
+   "anim": "beacon_tower",
+   "frame_index": 3
+  },
+  "beacon/3": {
+   "frame": {
+    "x": 609,
+    "y": 110,
+    "w": 16,
+    "h": 24
+   },
+   "anim": "beacon",
+   "frame_index": 3
+  },
+  "kurgan/0": {
+   "frame": {
+    "x": 429,
+    "y": 110,
+    "w": 32,
+    "h": 26
+   }
+  },
+  "kurgan/1": {
+   "frame": {
+    "x": 462,
+    "y": 110,
+    "w": 32,
+    "h": 26
+   }
+  },
+  "idol/0": {
+   "frame": {
+    "x": 495,
+    "y": 110,
+    "w": 20,
+    "h": 26
+   }
+  },
+  "idol/1": {
+   "frame": {
+    "x": 516,
+    "y": 110,
+    "w": 20,
+    "h": 26
+   }
+  },
+  "idol/2": {
+   "frame": {
+    "x": 537,
+    "y": 110,
+    "w": 20,
+    "h": 26
+   }
+  },
+  "shrine/0": {
+   "frame": {
+    "x": 106,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   }
+  },
+  "church/0": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 52,
+    "h": 60
+   },
+   "footprint": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 8,
+   "entrance": [
+    24,
+    56
+   ],
+   "material": "green",
+   "wall": "plaster",
+   "category": "civic",
+   "shape": "church"
+  },
+  "church/1": {
+   "frame": {
+    "x": 53,
+    "y": 1,
+    "w": 52,
+    "h": 60
+   },
+   "footprint": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 8,
+   "entrance": [
+    24,
+    56
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "civic",
+   "shape": "church"
+  }
+ }
+}

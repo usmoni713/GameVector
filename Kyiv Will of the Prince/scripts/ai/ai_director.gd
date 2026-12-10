@@ -153,6 +153,7 @@ func wave_budget(wave: int) -> int:
 	if game.course_manager != null and game.course_manager.enabled:
 		budget = int(round(float(budget)
 				* game.course_manager.get_modifier("enemy_budget_mult")))
+	budget = int(round(float(budget) * SettingsManager.get_battle_scale_multiplier()))
 	if budget % 2 != 0:
 		budget += 1
 	return maxi(4, budget)
@@ -245,6 +246,11 @@ func launch_wave(wave: int) -> void:
 					"formation": detachment["formation"],
 					"veteran_mult": veteran_mult,
 				})
+	GameLogger.info("Старт волны %d" % wave, "ai/waves", {
+		"бюджет": total_budget,
+		"generals": generals.size(),
+		"units_queued": wave_spawn_queue.size(),
+	})
 
 	_spawn_wave_batch()
 
@@ -253,6 +259,8 @@ func launch_wave(wave: int) -> void:
 
 func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
 	if faction != "pecheneg":
+		GameLogger.error("Скриптованное вторжение: не поддерживаемая фракция", "ai/invasion",
+				{"faction": faction})
 		push_error("AI director does not support scripted invasion faction: %s" % faction)
 		return 0
 	var side_options := _pick_sides(1)
@@ -263,10 +271,14 @@ func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
 	for historical_kind in unit_counts:
 		var historical_id := str(historical_kind)
 		if not SCRIPTED_INVASION_KIND_MAP.has(historical_id):
+			GameLogger.error("Скриптованное вторжение: неизвестный тип юнита", "ai/invasion",
+					{"unit": historical_id})
 			push_error("Unknown scripted invasion unit: %s" % historical_id)
 			continue
 		var count := int(unit_counts[historical_kind])
 		if count < 0:
+			GameLogger.error("Скриптованное вторжение: отрицательное число юнитов", "ai/invasion",
+					{"unit": historical_id})
 			push_error("Scripted invasion unit count cannot be negative: %s" % historical_id)
 			continue
 		var unit_kind: StringName = SCRIPTED_INVASION_KIND_MAP[historical_id]
@@ -303,6 +315,8 @@ func _spawn_wave_batch() -> void:
 		unit.ai_rally_point = spawn["rally_slot"]
 		unit.army_formation = str(spawn["formation"])
 	if not has_pending_wave_spawns():
+		GameLogger.perf("Волна заспавнена", "ai/waves",
+				{"юнитов": wave_spawn_index, "generals": generals.size()})
 		wave_spawn_queue.clear()
 		wave_spawn_index = 0
 		for general in generals:
@@ -542,6 +556,7 @@ func on_general_broke(general: AIGeneral) -> void:
 ## ---------- Конец волны / загрузка ----------
 
 func wave_cleared() -> void:
+	GameLogger.info("Волна зачищена", "ai/waves", {"wave": current_wave})
 	wave_active = false
 	wave_spawn_queue.clear()
 	wave_spawn_index = 0

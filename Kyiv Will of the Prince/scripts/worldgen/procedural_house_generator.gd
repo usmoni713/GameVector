@@ -3,66 +3,15 @@ extends Node2D
 ## Размещает цельные спрайты домов из листа и соединяет входы с улицами.
 
 const HOUSE_TEXTURE_PATHS := {
-	"atlas": "res://assets_improved/pixel_native/structures/houses/houses_sheet_2x.png",
-	"farmhouse": "res://assets_improved/pixel_native/structures/houses/house2_farmhouse.png",
-	"diamond": "res://assets_improved/pixel_native/structures/houses/house_diamond_1x.png",
-	"chamfered": "res://assets_improved/pixel_native/structures/houses/house_chamfer_1x.png",
-	"diagonal_forward": "res://assets_improved/pixel_native/structures/houses/house_diagonal_fwd_1x.png",
-	"diagonal_backward": "res://assets_improved/pixel_native/structures/houses/house_diagonal_back_1x.png",
+	"farmhouse": "res://Textures/Buildings/Houses/Legacy/house2_farmhouse.png",
 }
 const HOUSE_TEXTURE_SIZES := {
-	"atlas": Vector2i(1856, 928),
 	"farmhouse": Vector2i(128, 112),
-	"diamond": Vector2i(256, 256),
-	"chamfered": Vector2i(448, 256),
-	"diagonal_forward": Vector2i(320, 320),
-	"diagonal_backward": Vector2i(320, 320),
 }
 const HOUSE_DEFINITIONS := [
-	{"source": "atlas", "region": Rect2i(64, 104, 128, 184),
-		"shape": "cottage", "weight": 5, "door": Vector2i(64, 184),
-		"collision_regions": [Rect2i(8, 142, 44, 42), Rect2i(76, 142, 44, 42)]},
-	{"source": "atlas", "region": Rect2i(288, 64, 256, 224),
-		"shape": "two_story", "weight": 3, "door": Vector2i(160, 224),
-		"collision_regions": [Rect2i(16, 188, 132, 36), Rect2i(172, 188, 68, 36)]},
-	{"source": "atlas", "region": Rect2i(640, 104, 512, 184),
-		"shape": "longhall", "weight": 2, "door": Vector2i(160, 184),
-		"collision_regions": [Rect2i(0, 140, 148, 44), Rect2i(172, 140, 340, 44)]},
-	{"source": "atlas", "region": Rect2i(64, 384, 384, 480),
-		"shape": "compound_l", "weight": 1, "door": Vector2i(304, 220),
-		"collision_regions": [
-			Rect2i(128, 184, 164, 36), Rect2i(316, 184, 68, 36),
-			Rect2i(0, 438, 52, 42), Rect2i(76, 438, 52, 42),
-		]},
-	{"source": "atlas", "region": Rect2i(544, 384, 640, 440),
-		"shape": "compound_t", "weight": 1, "door": Vector2i(320, 440),
-		"collision_regions": [
-			Rect2i(0, 188, 188, 36), Rect2i(212, 188, 44, 36),
-			Rect2i(384, 188, 32, 36), Rect2i(440, 188, 200, 36),
-			Rect2i(256, 408, 52, 32), Rect2i(332, 408, 52, 32),
-		]},
-	{"source": "atlas", "region": Rect2i(1280, 384, 512, 480),
-		"shape": "compound_u", "weight": 1, "door": Vector2i(64, 480),
-		"collision_regions": [
-			Rect2i(128, 184, 32, 40), Rect2i(184, 184, 200, 40),
-			Rect2i(0, 438, 52, 42), Rect2i(76, 438, 52, 42),
-			Rect2i(384, 438, 52, 42), Rect2i(460, 438, 52, 42),
-		]},
 	{"source": "farmhouse", "region": Rect2i(0, 0, 128, 112),
-		"shape": "farmhouse", "weight": 6, "door": Vector2i(64, 112),
+		"shape": "farmhouse", "weight": 1, "door": Vector2i(64, 112),
 		"collision_regions": [Rect2i(8, 74, 44, 38), Rect2i(76, 74, 44, 38)]},
-	{"source": "diamond", "region": Rect2i(0, 0, 256, 256),
-		"shape": "diamond_roof", "weight": 1, "door": Vector2i(128, 256),
-		"collision_regions": [Rect2i(48, 224, 160, 32)]},
-	{"source": "chamfered", "region": Rect2i(0, 0, 448, 256),
-		"shape": "chamfered_roof", "weight": 1, "door": Vector2i(224, 256),
-		"collision_regions": [Rect2i(96, 224, 256, 32)]},
-	{"source": "diagonal_forward", "region": Rect2i(0, 0, 320, 320),
-		"shape": "diagonal_forward", "weight": 1, "door": Vector2i(64, 320),
-		"collision_regions": [Rect2i(32, 288, 64, 32)]},
-	{"source": "diagonal_backward", "region": Rect2i(0, 0, 320, 320),
-		"shape": "diagonal_backward", "weight": 1, "door": Vector2i(256, 320),
-		"collision_regions": [Rect2i(224, 288, 64, 32)]},
 ]
 const ATTEMPTS_PER_HOUSE := 180
 const HOUSE_Z_INDEX := -9
@@ -108,12 +57,38 @@ var _house_regions: Array[Rect2i] = []
 var _house_shapes: Array[String] = []
 var _house_weights: Array[int] = []
 var _generated_sprites: Array[Sprite2D] = []
+var _generated_shadows: Array[Polygon2D] = []
 var _changed_tiles: Dictionary = {}
 var _connected_roads: Dictionary = {}
 var _prop_collision_bounds: Array[Rect2] = []
 var _navigation_blocked_cells: Array[Vector2i] = []
 var _active_map: WorldMap
 var _active_map_revision := -1
+
+
+static func sectors_for_map(map: WorldMap) -> Dictionary:
+	var sectors: Array[Rect2i] = [map.castle_cell_bounds()]
+	var sector_ids: Array[String] = ["residential_castle"]
+	for index in range(1, map.cities.size()):
+		var city: Dictionary = map.cities[index]
+		var center: Vector2i = city.get("cell", Vector2i(-1, -1))
+		if center.x < 0 or center.y < 0:
+			continue
+		var radius := 7 if str(city.get("layout", "")) == "town" else 6
+		var start := Vector2i(maxi(0, center.x - radius),
+				maxi(0, center.y - radius))
+		var finish := Vector2i(mini(map.columns, center.x + radius + 1),
+				mini(map.rows, center.y + radius + 1))
+		if finish.x <= start.x or finish.y <= start.y:
+			continue
+		sectors.append(Rect2i(start, finish - start))
+		sector_ids.append("settlement_%d" % index)
+	return {"sectors": sectors, "sector_ids": sector_ids}
+
+
+func _ready() -> void:
+	if not SettingsManager.settings_changed.is_connected(_on_user_settings_changed):
+		SettingsManager.settings_changed.connect(_on_user_settings_changed)
 
 
 ## sectors задаются прямоугольниками жилых районов в клетках карты.
@@ -195,6 +170,11 @@ func generate(map: WorldMap, sectors: Array[Rect2i],
 	if placed_cells.size() < mini(5, requested_count):
 		push_warning("ProceduralHouseGenerator: удалось разместить только %d домов; проверьте площадь жилых секторов" % placed_cells.size())
 	return placed_cells.size()
+
+
+func is_generated_for(map: WorldMap) -> bool:
+	return _active_map == map and _active_map_revision == map.generation_revision \
+			and not _generated_sprites.is_empty()
 
 
 func _load_house_textures() -> bool:
@@ -593,6 +573,21 @@ func _place_house(map: WorldMap, definition_index: int, bounds: Rect2,
 	sprite.offset = Vector2(-bounds.size.x * 0.5, -bounds.size.y)
 	sprite.scale = Vector2.ONE
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var shadow := Polygon2D.new()
+	shadow.name = "HouseShadow_%d" % _generated_shadows.size()
+	shadow.position = sprite.position + Vector2(0.0, -3.0)
+	shadow.color = Color(0.0, 0.0, 0.0, 0.24)
+	shadow.z_index = -1
+	shadow.visible = bool(SettingsManager.get_setting("shadows", true))
+	var shadow_points := PackedVector2Array()
+	for point in 16:
+		var angle := TAU * float(point) / 16.0
+		shadow_points.append(Vector2(
+				cos(angle) * minf(bounds.size.x * 0.32, 38.0),
+				sin(angle) * 6.0))
+	shadow.polygon = shadow_points
+	add_child(shadow)
+	_generated_shadows.append(shadow)
 	add_child(sprite)
 	_generated_sprites.append(sprite)
 
@@ -664,5 +659,16 @@ func _clear_previous_generation(restore_tiles: bool) -> void:
 		if is_instance_valid(sprite):
 			sprite.free()
 	_generated_sprites.clear()
+	for shadow in _generated_shadows:
+		if is_instance_valid(shadow):
+			shadow.free()
+	_generated_shadows.clear()
 	_changed_tiles.clear()
 	_navigation_blocked_cells.clear()
+
+
+func _on_user_settings_changed(settings: Dictionary) -> void:
+	var shadows_enabled := bool(settings.get("shadows", true))
+	for shadow in _generated_shadows:
+		if is_instance_valid(shadow):
+			shadow.visible = shadows_enabled

@@ -3,7 +3,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	var map_script = load("res://scripts/world_map.gd")
-	var map = map_script.new()
+	var map: WorldMap = map_script.new()
 	map.columns = 12
 	map.rows = 10
 	map.tiles.resize(map.rows)
@@ -107,7 +107,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 
-	var river_map = map_script.new()
+	var river_map: WorldMap = map_script.new()
 	river_map.columns = 7
 	river_map.rows = 5
 	river_map.tiles.resize(river_map.rows)

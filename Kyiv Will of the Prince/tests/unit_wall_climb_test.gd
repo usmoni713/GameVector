@@ -222,7 +222,7 @@ func _run() -> void:
 	if ladder == null or not ladder.visible \
 			or ladder_texture == null \
 			or ladder_texture.atlas.resource_path \
-					!= "res://assets_improved/pixel_kit_v3/atlases/siege.png" \
+					!= "res://Textures/Buildings/Siege/Atlases/Siege__Atlases__pixel_kit_v3__Atlases__siege.png" \
 			or ladder_texture.region.size != Vector2(12.0, 40.0) \
 			or ladder.position.distance_to(expected_ladder_position) > 0.01 \
 			or not is_equal_approx(ladder.rotation,

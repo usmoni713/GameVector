@@ -1,6 +1,6 @@
 extends Control
 
-const FONT_TEXTURE := preload("res://assets_improved/pixel_kit_v3/atlases/font_medieval.png")
+const FONT_TEXTURE := preload("res://Textures/UI/Fonts/font_medieval.png")
 const FONT_STYLE := "sm_light/"
 
 var label_text := ""

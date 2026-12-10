@@ -1,5 +1,15 @@
 extends RefCounted
 
+## Названия этапов генерации для логов (индекс = номер стадии).
+const STAGE_TITLES := {
+	0: "рельеф",
+	1: "река",
+	2: "замок",
+	3: "леса",
+	4: "дороги",
+	5: "декор",
+	6: "валидация",
+}
 
 static func begin_generation(map: WorldMap, columns: int, rows: int, seed: int) -> void:
 	map.generation_revision += 1
@@ -37,6 +47,10 @@ static func begin_generation(map: WorldMap, columns: int, rows: int, seed: int) 
 	map._generation_random.seed = map.seed_value
 	map._generation_stage_completed = -1
 	map._configure_castle_shape(map._generation_random)
+	GameLogger.info("Генерация карты начата", "worldgen", {
+		"seed": map.seed_value,
+		"размер": "%dx%d" % [columns, rows],
+	})
 	var terrain_script := _load_generator("terrain_generator.gd")
 	var river_script := _load_generator("river_generator.gd")
 	var castle_script := _load_generator("castle_generator.gd")
@@ -46,12 +60,17 @@ static func begin_generation(map: WorldMap, columns: int, rows: int, seed: int) 
 
 
 static func generate_stage(map: WorldMap, stage: int) -> bool:
+	var stage_started_ms := Time.get_ticks_msec()
 	if stage != map._generation_stage_completed + 1 or stage < 0 or stage > 6:
 		push_error("WorldMap: generation stage %d is out of order." % stage)
+		GameLogger.error("Этап генерации нарушает порядок", "worldgen",
+				{"этап": stage, "ожидался": map._generation_stage_completed + 1})
 		return false
 	if not map._generation_uses_subsystems:
 		if stage == 0:
 			map._legacy_generate(map._generation_random)
+		GameLogger.perf("Генерация завершена (легаси)", "worldgen",
+				{"ms": Time.get_ticks_msec() - stage_started_ms})
 		map._generation_stage_completed = stage
 		return true
 	match stage:
@@ -90,8 +109,22 @@ static func generate_stage(map: WorldMap, stage: int) -> bool:
 			if validator_script != null:
 				var validator = validator_script.new()
 				validator.generate(map, map._generation_random)
+	GameLogger.perf("Этап генерации: %s" % STAGE_TITLES.get(stage, str(stage)), "worldgen",
+			{"этап": stage, "ms": Time.get_ticks_msec() - stage_started_ms})
+	if stage == 6:
+		_log_generation_summary(map)
 	map._generation_stage_completed = stage
 	return true
+
+
+static func _log_generation_summary(map: WorldMap) -> void:
+	GameLogger.perf("Генерация карты завершена", "worldgen", {
+		"buildings": map.buildings.size(),
+		"towers": map.towers.size(),
+		"gates": map.gate_cells.size(),
+		"cities": map.cities.size(),
+		"props": map.props.size(),
+	})
 
 
 static func _load_generator(file_name: String) -> Script:

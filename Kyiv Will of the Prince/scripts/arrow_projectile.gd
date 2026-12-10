@@ -6,8 +6,8 @@ const BOLT_SPEED := 680.0
 const STONE_SPEED := 220.0
 const BOULDER_SPEED := 155.0
 const TARGET_OFFSET := Vector2(0.0, -6.0)
-const SIEGE_ATLAS_PATH := "res://assets_improved/pixel_kit_v3/atlases/siege.png"
-const SIEGE_ATLAS_JSON_PATH := "res://assets_improved/pixel_kit_v3/atlases/siege.json"
+const SIEGE_ATLAS_PATH := "res://Textures/Buildings/Siege/Atlases/Siege__Atlases__pixel_kit_v3__Atlases__siege.png"
+const SIEGE_ATLAS_JSON_PATH := "res://Textures/Buildings/Siege/Atlases/Siege__Atlases__pixel_kit_v3__Atlases__siege.json"
 
 var target: Node2D
 var damage_amount := 0.0
@@ -142,18 +142,23 @@ func _impact() -> void:
 
 
 func _draw() -> void:
+	var effects_enabled := bool(SettingsManager.get_setting("combat_effects", true))
 	if projectile_kind == "projectile/stone" \
 			or projectile_kind == "projectile/boulder":
 		var frame := _siege_projectile_frame(projectile_kind)
 		if frame.size.x > 0.0 and frame.size.y > 0.0 and _siege_atlas != null:
 			var draw_size := frame.size * 2.0
-			var arc := -sin(flight_progress * PI) * (
-					18.0 if projectile_kind == "projectile/boulder" else 10.0)
+			var arc := 0.0
+			if effects_enabled:
+				arc = -sin(flight_progress * PI) * (
+						18.0 if projectile_kind == "projectile/boulder" else 10.0)
 			draw_texture_rect_region(_siege_atlas, Rect2(
 					Vector2(-draw_size.x * 0.5, arc - draw_size.y * 0.5),
 					draw_size), frame)
 		return
 	var arc_offset := -sin(flight_progress * PI) * 5.0
+	if not effects_enabled:
+		arc_offset = 0.0
 	var shaft_color := Color(0.82, 0.62, 0.31)
 	var tip_color := Color(0.22, 0.2, 0.17)
 	draw_line(Vector2(-10.0, arc_offset), Vector2(6.0, arc_offset),
@@ -163,6 +168,8 @@ func _draw() -> void:
 		Vector2(12.0, arc_offset),
 		Vector2(6.0, arc_offset + 2.5)
 	]), tip_color)
+	if not effects_enabled:
+		return
 	draw_line(Vector2(-9.0, arc_offset), Vector2(-13.0, arc_offset - 3.0),
 			Color(0.78, 0.78, 0.72), 1.6, true)
 	draw_line(Vector2(-9.0, arc_offset), Vector2(-13.0, arc_offset + 3.0),

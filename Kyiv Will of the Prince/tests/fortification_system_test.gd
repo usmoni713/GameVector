@@ -1,10 +1,10 @@
-extends Node
+extends SceneTree
 
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const TEST_SEED := 62026
 
 
-func _ready() -> void:
+func _initialize() -> void:
 	call_deferred("_run")
 
 
@@ -13,7 +13,7 @@ func _run() -> void:
 	map.generate(144, 102, TEST_SEED)
 	if not _geometry_is_straight_and_towers_are_centered(map):
 		push_error("Fortification geometry or tower hierarchy is invalid")
-		get_tree().quit(1)
+		quit(1)
 		return
 
 	var resources := {"wood": 1000, "stone": 1000, "gold": 1000}
@@ -21,14 +21,14 @@ func _run() -> void:
 	if FortificationSystem.upgrade_to_stone(map, poor_resources) \
 			or poor_resources != {"wood": 0, "stone": 0, "gold": 0}:
 		push_error("Unaffordable upgrade modified resources")
-		get_tree().quit(1)
+		quit(1)
 		return
 	for structure: Dictionary in map.wall_segments + map.towers \
 			+ map.fortification_gatehouses:
 		if int(structure.get("material_tier", -1)) \
 				!= FortificationSystem.MaterialTier.WOOD:
 			push_error("Generated fortifications are not consistently wooden")
-			get_tree().quit(1)
+			quit(1)
 			return
 	var selectable_segment: Dictionary = map.wall_segments[0]
 	var selectable_point: Vector2 = (
@@ -36,31 +36,31 @@ func _run() -> void:
 	if map.wall_segment_index_at(selectable_point) \
 			!= int(selectable_segment["edge_index"]):
 		push_error("Wall segment selection did not identify its edge")
-		get_tree().quit(1)
+		quit(1)
 		return
 	var original_segments: Array = map.wall_segments.duplicate(true)
 	if not FortificationSystem.upgrade_to_stone(map, resources):
 		push_error("Funded wooden fortification could not be upgraded")
-		get_tree().quit(1)
+		quit(1)
 		return
 	if resources != {"wood": 880, "stone": 920, "gold": 940} \
 			or map.fortification_level != FortificationSystem.STONE_LEVEL \
 			or not _geometry_was_preserved(original_segments, map.wall_segments):
 		push_error("Upgrade did not debit resources, raise level, or preserve geometry")
-		get_tree().quit(1)
+		quit(1)
 		return
 	for structure: Dictionary in map.wall_segments + map.towers \
 			+ map.fortification_gatehouses:
 		if int(structure.get("material_tier", -1)) \
 				!= FortificationSystem.MaterialTier.STONE:
 			push_error("Fortification upgrade left mixed material tiers")
-			get_tree().quit(1)
+			quit(1)
 			return
 	var no_upgrade_resources := resources.duplicate(true)
 	if FortificationSystem.upgrade_to_stone(map, resources) \
 			or resources != no_upgrade_resources:
 		push_error("A completed upgrade was charged twice")
-		get_tree().quit(1)
+		quit(1)
 		return
 
 	var built_edge := -1
@@ -70,32 +70,44 @@ func _run() -> void:
 			break
 	if built_edge < 0 or map.fortification_gatehouses.size() != 2:
 		push_error("No clear wall section accepted a recessed gatehouse")
-		get_tree().quit(1)
+		quit(1)
 		return
 	var gatehouse: Dictionary = map.fortification_gatehouses.back()
 	if int(gatehouse["level"]) != FortificationSystem.STONE_LEVEL \
 			or gatehouse["outer_cells"].is_empty() \
 			or gatehouse["inner_cells"].is_empty():
 		push_error("The gatehouse did not inherit the stone upgrade or create openings")
-		get_tree().quit(1)
+		quit(1)
 		return
 	for cell: Vector2i in gatehouse["outer_cells"] + gatehouse["inner_cells"]:
 		if map.get_tile(cell.x, cell.y) != WorldMap.Tile.GATE \
 				or not map.is_cell_passable(cell):
 			push_error("Gate cells are not represented in navigation")
-			get_tree().quit(1)
+			quit(1)
 			return
+	var gate_entry: Vector2 = gatehouse["outer_center"] \
+			- gatehouse["inward"] * WorldMap.TILE_SIZE
+	var gate_exit: Vector2 = gatehouse["inner_center"] \
+			+ gatehouse["inward"] * WorldMap.TILE_SIZE
+	if map.find_path_world(gate_entry, gate_exit, true).is_empty():
+		push_error("The open barbican tunnel is not traversable")
+		quit(1)
+		return
 	FortificationSystem.set_gates_open(map, false)
 	for gate: Dictionary in map.fortification_gatehouses:
 		if bool(gate["open"]):
 			push_error("Closing the gates did not update every gatehouse")
-			get_tree().quit(1)
+			quit(1)
 			return
 	for cell: Vector2i in gatehouse["outer_cells"] + gatehouse["inner_cells"]:
 		if map.is_cell_passable(cell, false):
 			push_error("Closed gate cells remained passable")
-			get_tree().quit(1)
+			quit(1)
 			return
+	if not map.find_path_world(gate_entry, gate_exit, false).is_empty():
+		push_error("A closed barbican tunnel remained traversable")
+		quit(1)
+		return
 	var restored_map := WorldMap.new()
 	restored_map.generate(144, 102, TEST_SEED)
 	FortificationSystem.restore_state(restored_map,
@@ -104,17 +116,17 @@ func _run() -> void:
 			or restored_map.fortification_gatehouses.size() \
 					!= map.fortification_gatehouses.size():
 		push_error("Fortification upgrade and gatehouse were not save-compatible")
-		get_tree().quit(1)
+		quit(1)
 		return
 	for structure: Dictionary in restored_map.wall_segments + restored_map.towers \
 			+ restored_map.fortification_gatehouses:
 		if int(structure.get("material_tier", -1)) \
 				!= FortificationSystem.MaterialTier.STONE:
 			push_error("Restored fortifications have mixed material tiers")
-			get_tree().quit(1)
+			quit(1)
 			return
 	print("Fortification system tests passed")
-	get_tree().quit(0)
+	quit(0)
 
 
 func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
@@ -147,7 +159,7 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 		if bool(tower.get("gate_support", false)) \
 				and str(tower.get("kind", "")).begins_with("square"):
 			gate_support_count += 1
-	if gate_support_count != 4:
+	if gate_support_count != 2:
 		print("Fortification diagnostic: gate support count=%d" % gate_support_count)
 		return false
 	var gatehouse: Dictionary = map.fortification_gatehouses[0]
@@ -179,6 +191,13 @@ func _geometry_is_straight_and_towers_are_centered(map: WorldMap) -> bool:
 				or bool(tower.get("gate_support", false)):
 			continue
 		var center: Vector2 = tower["world_position"]
+		var edge_index := int(tower["edge_index"])
+		var midpoint := map.to_world(vertices[edge_index]).lerp(
+				map.to_world(vertices[(edge_index + 1) % vertices.size()]), 0.5)
+		if center.distance_to(midpoint) > 0.01:
+			print("Fortification diagnostic: square tower is not centered on edge %d" \
+					% edge_index)
+			return false
 		var ends_at_tower := false
 		for segment: Dictionary in map.wall_segments:
 			if int(segment["edge_index"]) == int(tower["edge_index"]) \

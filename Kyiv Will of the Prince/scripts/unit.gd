@@ -183,6 +183,7 @@ var fire_at_will := true
 var v2_active := false
 var v2_facing := &"s"
 var v2_team := "blue"
+var v2_anim := "idle0"
 var v2_dying := -1.0  # >= 0 — играет анимацию смерти
 var v2_tint := Color.WHITE
 var v2_scale_mult := 1.0
@@ -332,6 +333,7 @@ func _reset_runtime_state() -> void:
 	fire_at_will = true
 	v2_facing = &"s"
 	v2_team = "blue"
+	v2_anim = "idle0"
 	v2_dying = -1.0
 	v2_tint = Color.WHITE
 	v2_scale_mult = 1.0
@@ -421,16 +423,19 @@ func create_unit_sprite() -> void:
 			&"heavy_cavalry", &"bogatyr", &"enemy_champion", &"enemy_general": legacy = "heavy_cavalry"
 			&"varangian": legacy = "swordsman"
 			_: legacy = "militia"
-		unit_sprite.texture = load("res://assets_improved/pixel_native/units/%s_%s.png" % [legacy, team])
+		unit_sprite.texture = load("res://Textures/Units/Combat/Legacy/Native/%s_%s.png" % [legacy, team])
 		unit_sprite.scale = Vector2.ONE * sprite_scale_override
 		unit_sprite.position = sprite_offset_override
 		return
 	v2_team = team
-	unit_sprite.texture = load(V2_ATLAS_PATH)
+	unit_sprite.texture = load(_v2_atlas_path())
 	unit_sprite.region_enabled = true
-	unit_sprite.region_rect = _v2_rect("idle0")
+	unit_sprite.region_rect = _v2_rect(v2_anim)
 	var base_scale := V2_INFANTRY_SCALE if texture_name in V2_INFANTRY_NAMES else V2_MOUNTED_SCALE
-	unit_sprite.scale = Vector2.ONE * base_scale * v2_scale_mult * sprite_scale_override
+	var quality_scale := 2.0 if int(SettingsManager.get_setting(
+			"texture_quality", 2)) == 0 else 1.0
+	unit_sprite.scale = Vector2.ONE * base_scale * quality_scale \
+			* v2_scale_mult * sprite_scale_override
 	unit_sprite.position = sprite_offset_override
 	v2_active = true
 
@@ -438,8 +443,10 @@ func create_unit_sprite() -> void:
 ## ---------- Атлас спрайтов v2 (пехота 32×32, конница 48×48) ----------
 
 const V2_FRAME_SIZE := 48.0
-const V2_ATLAS_PATH := "res://assets_improved/pixel_kit_v3/atlases/units_atlas.png"
-const V2_ATLAS_JSON_PATH := "res://assets_improved/pixel_kit_v3/atlases/units_atlas.json"
+const V2_ATLAS_PATH := "res://Textures/Units/Combat/Atlases/Combat_Units__Atlases__pixel_kit_v3__Atlases__units_atlas.png"
+const V2_ATLAS_JSON_PATH := "res://Textures/Units/Combat/Atlases/Combat_Units__Atlases__pixel_kit_v3__Atlases__units_atlas.json"
+const V2_LOD_ATLAS_PATH := "res://Textures/Units/Combat/Atlases/Combat_Units__Atlases__pixel_kit_v3__Atlases__units_lod.png"
+const V2_LOD_ATLAS_JSON_PATH := "res://Textures/Units/Combat/Atlases/Combat_Units__Atlases__pixel_kit_v3__Atlases__units_lod.json"
 ## Пехота v2: фигура ~21px против ~27px у старых спрайтов 32×32 (замер по
 ## непрозрачным пикселям) — увеличиваем, чтобы размер на поле сохранился.
 ## Конница/обозы v2 рисованы в тех же 48×48 клетках, что и старые файлы.
@@ -447,6 +454,9 @@ const V2_INFANTRY_SCALE := 1.25
 const V2_MOUNTED_SCALE := 1.0
 const V2_INFANTRY_NAMES := ["militia", "swordsman", "spearman", "archer", "crossbowman"]
 static var _v2_frames: Dictionary = {}
+static var _v2_lod_frames: Dictionary = {}
+static var _v2_lod_atlas_checked := false
+static var _v2_lod_atlas_available := false
 static var _v2_atlas_checked := false
 static var _v2_atlas_available := false
 static var _unit_balance_cache: Dictionary = {}
@@ -482,8 +492,54 @@ static func _v2_atlas_exists() -> bool:
 	return _v2_atlas_available
 
 
+static func _v2_atlas_path() -> String:
+	if int(SettingsManager.get_setting("texture_quality", 2)) == 0 \
+			and ResourceLoader.exists(V2_LOD_ATLAS_PATH) \
+			and FileAccess.file_exists(V2_LOD_ATLAS_JSON_PATH):
+		return V2_LOD_ATLAS_PATH
+	return V2_ATLAS_PATH
+
+
+static func _v2_lod_atlas_exists() -> bool:
+	if not _v2_lod_atlas_checked:
+		_v2_lod_atlas_checked = true
+		_v2_lod_atlas_available = ResourceLoader.exists(V2_LOD_ATLAS_PATH) \
+				and FileAccess.file_exists(V2_LOD_ATLAS_JSON_PATH)
+	return _v2_lod_atlas_available
+
+
+static func _v2_lod_frame(key: String) -> Rect2:
+	if _v2_lod_frames.is_empty() and _v2_lod_atlas_exists():
+		var file := FileAccess.open(V2_LOD_ATLAS_JSON_PATH, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			if parsed is Dictionary:
+				var frames: Dictionary = parsed.get("frames", {})
+				for frame_key in frames:
+					var rect: Variant = frames[frame_key]
+					if not (rect is Array) or rect.size() < 4:
+						continue
+					_v2_lod_frames[frame_key] = Rect2(float(rect[0]), float(rect[1]),
+							float(rect[2]), float(rect[3]))
+	var found: Variant = _v2_lod_frames.get(key)
+	return found if found is Rect2 else Rect2()
+
+
 ## Прямоугольник кадра «тип/направление/анимация» из JSON-атласа (кэш один на класс).
 static func _v2_frame(key: String) -> Rect2:
+	if int(SettingsManager.get_setting("texture_quality", 2)) == 0 \
+			and _v2_lod_atlas_exists():
+		var parts := key.split("/")
+		if parts.size() == 4:
+			var lod_anim := "idle"
+			if parts[3].begins_with("walk"):
+				lod_anim = "walk%d" % (int(parts[3].trim_prefix("walk")) % 2)
+			elif parts[3].begins_with("attack") or parts[3].begins_with("hurt"):
+				lod_anim = "attack"
+			var lod_rect := _v2_lod_frame("%s/%s/%s/%s" % [
+					parts[0], parts[1], parts[2], lod_anim])
+			if lod_rect.size.x > 0.0 and lod_rect.size.y > 0.0:
+				return lod_rect
 	if _v2_frames.is_empty():
 		var file := FileAccess.open(V2_ATLAS_JSON_PATH, FileAccess.READ)
 		if file != null:
@@ -505,6 +561,23 @@ static func _v2_frame(key: String) -> Rect2:
 
 func _v2_rect(anim: String) -> Rect2:
 	return _v2_frame("%s/%s/%s/%s" % [_v2_texture_name(), v2_team, v2_facing, anim])
+
+
+func apply_user_settings(_settings: Dictionary) -> void:
+	if not v2_active or unit_sprite == null:
+		return
+	var texture_name := _v2_texture_name()
+	if texture_name.is_empty():
+		return
+	unit_sprite.texture = load(_v2_atlas_path())
+	var quality_scale := 2.0 if int(SettingsManager.get_setting(
+			"texture_quality", 2)) == 0 else 1.0
+	var base_scale := V2_INFANTRY_SCALE if texture_name in V2_INFANTRY_NAMES \
+			else V2_MOUNTED_SCALE
+	wall_climb_base_scale = Vector2.ONE * base_scale * quality_scale \
+			* v2_scale_mult * sprite_scale_override
+	unit_sprite.scale = wall_climb_base_scale
+	unit_sprite.region_rect = _v2_rect(v2_anim)
 
 
 func load_balance() -> Dictionary:
@@ -1081,10 +1154,15 @@ func _tick_bombard(delta: float) -> void:
 
 func _draw() -> void:
 	var health_ratio := clampf(hp / max_hp, 0.0, 1.0)
+	if bool(SettingsManager.get_setting("shadows", true)) and not on_wall:
+		draw_circle(Vector2(2.0, 5.0), 6.0, Color(0.0, 0.0, 0.0, 0.22))
+	var show_health := SettingsManager.should_show_health_bar(selected, hp, max_hp)
 	if unit_kind in [&"enemy_catapult", &"enemy_trebuchet"]:
 		# Тело машины рисует спрайт из siege/; здесь только полоса здоровья.
-		draw_rect(Rect2(-11.0, -30.0, 22.0, 2.5), Color(0.12, 0.12, 0.12))
-		draw_rect(Rect2(-11.0, -30.0, 22.0 * health_ratio, 2.5), Color(0.9, 0.5, 0.2))
+		if show_health:
+			draw_rect(Rect2(-11.0, -30.0, 22.0, 2.5), Color(0.12, 0.12, 0.12))
+			draw_rect(Rect2(-11.0, -30.0, 22.0 * health_ratio, 2.5),
+					Color(0.9, 0.5, 0.2))
 		return
 	if selected and _is_ranged_kind(unit_kind):
 		draw_arc(Vector2.ZERO, effective_range(), 0.0, TAU, 96,
@@ -1100,14 +1178,17 @@ func _draw() -> void:
 			Vector2(0.0, -26.0), Vector2(16.0, -22.0), Vector2(0.0, -18.0)
 		]), PackedColorArray([Color(0.75, 0.15, 0.12)]))
 		draw_circle(Vector2(0.0, -26.0), 3.0, Color(0.95, 0.85, 0.3))
-		draw_rect(Rect2(-9.0, -16.0, 18.0, 3.5), Color(0.12, 0.12, 0.12))
-		draw_rect(Rect2(-9.0, -16.0, 18.0 * health_ratio, 3.5), Color(0.95, 0.8, 0.25))
+		if show_health:
+			draw_rect(Rect2(-9.0, -16.0, 18.0, 3.5), Color(0.12, 0.12, 0.12))
+			draw_rect(Rect2(-9.0, -16.0, 18.0 * health_ratio, 3.5),
+					Color(0.95, 0.8, 0.25))
 	elif unit_kind == &"enemy_general":
 		pass
 	else:
-		var bar_y := -17.0 if v2_active else -12.0  # у v2 фигура выше — полоса над головой
-		draw_rect(Rect2(-7.0, bar_y, bar_width, 2.5), Color(0.12, 0.12, 0.12))
-		draw_rect(Rect2(-7.0, bar_y, bar_width * health_ratio, 2.5), bar_color)
+		if show_health:
+			var bar_y := -17.0 if v2_active else -12.0
+			draw_rect(Rect2(-7.0, bar_y, bar_width, 2.5), Color(0.12, 0.12, 0.12))
+			draw_rect(Rect2(-7.0, bar_y, bar_width * health_ratio, 2.5), bar_color)
 	if selected:
 		draw_circle(Vector2.ZERO, 10.0, Color(1.0, 0.82, 0.25, 0.15), false, 2.0)
 	if shields_raised:
@@ -1434,7 +1515,7 @@ func _tick_visuals(delta: float) -> void:
 			if climbing_wall else 1.0
 	unit_sprite.scale = wall_climb_base_scale * climb_scale
 	unit_sprite.position = sprite_offset_override + Vector2(0.0, bob + lift) + lunge
-	if hit_flash > 0.0:
+	if hit_flash > 0.0 and bool(SettingsManager.get_setting("combat_effects", true)):
 		unit_sprite.modulate = Color(1.8, 0.5, 0.5)
 	else:
 		unit_sprite.modulate = v2_tint if v2_active else Color(1.0, 1.0, 1.0)
@@ -1461,12 +1542,14 @@ func _update_v2_frame(walking: bool) -> void:
 		# Выпад: 6 кадров за 0.18 с.
 		var phase := 1.0 - attack_anim / 0.18
 		anim = "attack%d" % clampi(int(phase * 6.0), 0, 5)
-	elif hit_flash > 0.0:
+	elif hit_flash > 0.0 \
+			and bool(SettingsManager.get_setting("combat_effects", true)):
 		anim = "hurt0"
 	elif walking:
 		anim = "walk%d" % clampi(int(fposmod(walk_phase / TAU, 1.0) * 8.0), 0, 7)
 	else:
 		anim = "idle%d" % clampi(int(fposmod(walk_phase / TAU, 1.0) * 4.0), 0, 3)
+	v2_anim = anim
 	var rect := _v2_rect(anim)
 	if unit_sprite.region_rect != rect:
 		unit_sprite.region_rect = rect  # спрайт перерисуется сам, без redraw родителя
@@ -1576,7 +1659,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 		var route_penalty := float(assigned_routes.get(climb_cell, 0)) \
 				* CLIMB_ROUTE_LOAD_PENALTY
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
-		var is_tower := wm.is_tower_climb_cell(climb_cell)
+		var is_tower: bool = wm.is_tower_climb_cell(climb_cell)
 		if tile != WorldMap.Tile.WALL \
 				or (not is_tower and not wm.is_wall_climb_cell(climb_cell)):
 			continue
@@ -1584,7 +1667,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 				and (map_renderer == null or not map_renderer.siege_ladders.has(climb_cell)):
 			continue
 		if is_tower:
-			var approach := wm.tower_entry_point(climb_cell,
+			var approach: Vector2 = wm.tower_entry_point(climb_cell,
 					inside_castle, navigation_collision_radius())
 			if approach == Vector2.ZERO or not _tile_passable(approach):
 				continue
@@ -1656,7 +1739,7 @@ func _should_scale_wall(target: BattleUnit) -> bool:
 func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	var wm: WorldMap = game_ref.world_map
 	var cell := wm.to_grid(point)
-	var is_tower := wm.is_tower_climb_cell(cell)
+	var is_tower: bool = wm.is_tower_climb_cell(cell)
 	if not is_tower and not wm.is_wall_climb_cell(cell):
 		return false
 	var map_renderer := game_ref.get("map_renderer") as MapRenderer
@@ -1667,11 +1750,10 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 	if not is_tower and absi(approach_offset.x) + absi(approach_offset.y) != 1:
 		return false
 	if is_tower:
-		var approach_inside := wm.is_tower_inner_side(cell, global_position)
-		var doorway := wm.tower_entry_point(cell, approach_inside,
+		var approach_inside: bool = wm.is_tower_inner_side(cell, global_position)
+		var doorway: Vector2 = wm.tower_entry_point(cell, approach_inside,
 				navigation_collision_radius())
-		var doorway_limit := navigation_collision_radius() \
-				+ WorldMap.NAV_CELL_SIZE * 2.0
+		var doorway_limit := navigation_collision_radius() + WorldMap.TILE_SIZE
 		if doorway == Vector2.ZERO \
 				or global_position.distance_squared_to(doorway) \
 						> doorway_limit * doorway_limit:
@@ -1721,10 +1803,10 @@ func _tick_wall_climb(delta: float) -> void:
 		_abort_tower_traversal()
 		return
 	var approach_offset := wall_climb_approach_cell - wall_climb_cell
-	var is_tower := wm.is_tower_climb_cell(wall_climb_cell)
-	var has_valid_approach := is_tower \
+	var is_tower: bool = wm.is_tower_climb_cell(wall_climb_cell)
+	var has_valid_approach: bool = is_tower \
 			or absi(approach_offset.x) + absi(approach_offset.y) == 1
-	var can_finish_climb := has_valid_approach and (
+	var can_finish_climb: bool = has_valid_approach and (
 			is_tower or (wm.is_wall_climb_cell(wall_climb_cell)
 					and map_renderer != null
 					and map_renderer.siege_ladders.has(wall_climb_cell)))
@@ -1883,7 +1965,7 @@ func _descend_toward(delta: float, goal: Vector2) -> void:
 		_release_climb_claim_if_clear()
 		return
 	var inside := wm.castle_contains_cell(wm.to_grid(goal))
-	var doorway := wm.tower_entry_point(best_tower, inside,
+	var doorway: Vector2 = wm.tower_entry_point(best_tower, inside,
 			navigation_collision_radius())
 	if doorway == Vector2.ZERO:
 		return
@@ -1933,7 +2015,7 @@ func _fall_from_destroyed_wall(wm: WorldMap) -> void:
 	wall_exit_after_climb = false
 	visible = true
 	visual_lift = 0.0
-	var safe_point := wm.nearest_navigation_position(fall_point,
+	var safe_point: Vector2 = wm.nearest_navigation_position(fall_point,
 			navigation_collision_radius(), bool(game_ref.get("gate_open")),
 			faction == &"enemy")
 	if safe_point.x >= 0.0:

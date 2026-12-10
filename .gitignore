@@ -16,3 +16,6 @@
 *.docx
 *.pdf
 /Report/Report _game_from_ai/
+
+# Логи GameLogger (зеркало latest.log в папке проекта; основные в user://)
+logs/

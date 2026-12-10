@@ -1,27 +1,22 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/menu_castle.tscn" id="2_castle"]
 [ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="5_theme"]
+[ext_resource type="Texture2D" path="res://Textures/UI/Buttons/Aldmark/btn_dark_normal.png" id="6_button"]
+[ext_resource type="Texture2D" path="res://Textures/UI/Buttons/Aldmark/btn_dark_hover.png" id="7_button_hover"]
+[ext_resource type="Texture2D" path="res://Textures/UI/Buttons/Aldmark/btn_dark_pressed.png" id="8_button_pressed"]
+[ext_resource type="Texture2D" path="res://Textures/UI/Buttons/Aldmark/btn_dark_disabled.png" id="9_button_disabled"]
 
 [sub_resource type="StyleBoxFlat" id="MainPanelStyle"]
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.82, 0.67, 0.42, 0.95)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
 shadow_color = Color(0, 0, 0, 0)
 shadow_size = 0
-content_margin_left = 18.0
-content_margin_top = 18.0
-content_margin_right = 18.0
-content_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxFlat" id="LoadingBarBackground"]
 bg_color = Color(0.04, 0.045, 0.075, 0.9)
@@ -42,146 +37,107 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[sub_resource type="StyleBoxFlat" id="MenuButtonNormal"]
-bg_color = Color(0.12, 0.15, 0.2, 0.34)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.76, 0.63, 0.4, 0.48)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MenuButtonNormal"]
+texture = ExtResource("6_button")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MenuButtonHover"]
-bg_color = Color(0.31, 0.25, 0.15, 0.66)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.8, 0.49, 0.96)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MenuButtonHover"]
+modulate_color = Color(1.15, 1.15, 1.15, 1)
+texture = ExtResource("7_button_hover")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MenuButtonPressed"]
-bg_color = Color(0.38, 0.28, 0.15, 0.78)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.73, 0.38, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MenuButtonPressed"]
+modulate_color = Color(0.78, 0.78, 0.78, 1)
+texture = ExtResource("8_button_pressed")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MenuButtonDisabled"]
-bg_color = Color(0.08, 0.09, 0.11, 0.24)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.5, 0.49, 0.45, 0.28)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MenuButtonDisabled"]
+modulate_color = Color(0.55, 0.55, 0.55, 0.85)
+texture = ExtResource("9_button_disabled")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MainMenuButtonNormal"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.82, 0.67, 0.42, 0.56)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MainMenuButtonNormal"]
+texture = ExtResource("6_button")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MainMenuButtonHover"]
-bg_color = Color(0.82, 0.67, 0.42, 0.1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.82, 0.54, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MainMenuButtonHover"]
+modulate_color = Color(1.15, 1.15, 1.15, 1)
+texture = ExtResource("7_button_hover")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MainMenuButtonPressed"]
-bg_color = Color(0.82, 0.67, 0.42, 0.18)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.73, 0.38, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MainMenuButtonPressed"]
+modulate_color = Color(0.78, 0.78, 0.78, 1)
+texture = ExtResource("8_button_pressed")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="MainMenuButtonDisabled"]
-bg_color = Color(0, 0, 0, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.5, 0.49, 0.45, 0.28)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 14.0
+[sub_resource type="StyleBoxTexture" id="MainMenuButtonDisabled"]
+modulate_color = Color(0.55, 0.55, 0.55, 0.85)
+texture = ExtResource("9_button_disabled")
+texture_margin_left = 32.0
+texture_margin_top = 16.0
+texture_margin_right = 32.0
+texture_margin_bottom = 16.0
+content_margin_left = 20.0
 content_margin_top = 8.0
-content_margin_right = 14.0
+content_margin_right = 20.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="ButtonGroupStyle"]
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.82, 0.67, 0.42, 0.62)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -209,8 +165,11 @@ mouse_filter = 2
 color = Color(0.015, 0.025, 0.045, 0.08)
 
 [node name="MainPanel" type="PanelContainer" parent="."]
-offset_right = 470.0
-offset_bottom = 560.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("MainPanelStyle")
 
 [node name="Margin" type="MarginContainer" parent="MainPanel"]
@@ -220,33 +179,37 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 26
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
 
 [node name="Layout" type="VBoxContainer" parent="MainPanel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 36
 theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
-text = "PRINCES' ROOSTER RUMBLE"
+text = "KUEV CALL OF THE KING"
+horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="MainPanel/Margin/Layout"]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 theme_override_colors/font_color = Color(0.82, 0.72, 0.54, 1)
 text = "CALLS FOR AID"
 
 [node name="Divider" type="ColorRect" parent="MainPanel/Margin/Layout"]
+visible = false
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 color = Color(0.68, 0.43, 0.2, 0.9)
 
 [node name="IntroLabel" type="Label" parent="MainPanel/Margin/Layout"]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.83, 0.82, 0.76, 1)
@@ -254,8 +217,8 @@ text = "Замок ждёт своего защитника.\nВыберите �
 autowrap_mode = 3
 
 [node name="MenuSpace" type="Control" parent="MainPanel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="ButtonGroup" type="PanelContainer" parent="MainPanel/Margin/Layout"]
 layout_mode = 2
@@ -264,19 +227,22 @@ theme_override_styles/panel = SubResource("ButtonGroupStyle")
 
 [node name="GroupMargin" type="MarginContainer" parent="MainPanel/Margin/Layout/ButtonGroup"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
-[node name="ButtonsLayout" type="VBoxContainer" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="NewGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
-custom_minimum_size = Vector2(0, 56)
+[node name="ButtonsLayout" type="HBoxContainer" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="NewGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
+custom_minimum_size = Vector2(190, 56)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(1, 0.84, 0.53, 1)
 theme_override_colors/font_hover_color = Color(1, 0.93, 0.7, 1)
@@ -289,12 +255,12 @@ theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Новая игра"
-alignment = 0
+alignment = 1
 
 [node name="LoadGameButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(190, 56)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
@@ -307,12 +273,12 @@ theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Загрузить игру"
-alignment = 0
+alignment = 1
 
 [node name="ExitButton" type="Button" parent="MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(190, 56)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.97, 0.86, 1)
@@ -325,13 +291,15 @@ theme_override_styles/pressed = SubResource("MainMenuButtonPressed")
 theme_override_styles/disabled = SubResource("MainMenuButtonDisabled")
 theme_override_styles/focus = SubResource("MainMenuButtonHover")
 text = "Выход"
-alignment = 0
+alignment = 1
 
 [node name="FooterSpace" type="Control" parent="MainPanel/Margin/Layout"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
 [node name="DayClockLabel" type="Label" parent="MainPanel/Margin/Layout"]
+visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 theme_override_colors/font_color = Color(0.67, 0.63, 0.55, 1)

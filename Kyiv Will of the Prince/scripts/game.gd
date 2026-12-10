@@ -11,6 +11,7 @@ const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const HistoricalEventManagerScript = preload("res://scripts/historical_event_manager.gd")
 const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
 const ComicCutsceneManagerScript = preload("res://scripts/comic_cutscene_manager.gd")
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const PoliticalCourseWindowScene = preload("res://scenes/ui/political_course_window.tscn")
 const DiplomaticWindowScene = preload("res://scenes/ui/diplomatic_window.tscn")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
@@ -27,8 +28,12 @@ const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 8
 const UI_REFRESH_INTERVAL := 0.2
+## Лимит пула переиспользуемых BattleUnit на пару «faction|kind»: погибшие
+## юниты скрываются и переиспользуются spawn_unit вместо queue_free.
+const BATTLE_UNIT_POOL_LIMIT_PER_KIND := 24
 
 var world_map: WorldMap
+var prepared_procedural_houses: Node2D
 var save_manager: SaveManager
 var director: AIDirector
 var council: ReinforcementCouncil
@@ -40,6 +45,7 @@ var diplomatic_manager: DiplomaticManager
 var comic_cutscene_manager: ComicCutsceneManager
 var political_course_window: CanvasLayer
 var diplomatic_window: CanvasLayer
+var _hud_gate_context_warning_emitted := false
 ## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
 var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
 ## Прокачка из Военного совета: уровни улучшений на всю партию.
@@ -102,7 +108,9 @@ const UPGRADE_CATALOG := [
 ]
 var rng := RandomNumberGenerator.new()
 
-var resources := {"gold": 120, "food": STARTING_FOOD, "population": 30}
+var resources := {
+	"gold": 120, "food": STARTING_FOOD, "population": 30, "wood": 120, "stone": 80
+}
 
 var wave := 0
 var build_time := 45.0
@@ -126,6 +134,7 @@ var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
 var ui_refresh_timer := 0.0
 var unit_spatial_hash: Dictionary = {}
+var _battle_unit_pool: Dictionary = {}  # «faction|kind» → Array[BattleUnit] (вне группы battle_units)
 var unit_path_requests: Array[int] = []
 var unit_path_request_head := 0
 var queued_unit_path_units: Dictionary = {}
@@ -135,7 +144,7 @@ var ui: CanvasLayer
 var status_label: Label
 var resource_label: Label
 var phase_label: Label
-var save_bar: HBoxContainer
+var save_bar: GridContainer
 var pause_panel: PanelContainer
 var map_renderer: MapRenderer
 var unit_commands: UnitCommandController
@@ -149,6 +158,7 @@ var _boot_ms := 0
 
 
 func _boot_log(message: String) -> void:
+	GameLogger.info(message, "game/boot", {"ms": Time.get_ticks_msec() - _boot_ms})
 	print("[ЗАГРУЗКА +%5d мс] %s" % [Time.get_ticks_msec() - _boot_ms, message])
 
 
@@ -175,8 +185,16 @@ func _ready() -> void:
 	camera.position = world_map.to_world(world_map.castle_position)
 	camera.zoom = Vector2(0.55, 0.55)
 	map_renderer = get_node("MapRenderer") as MapRenderer
+	if is_instance_valid(prepared_procedural_houses):
+		var old_parent := prepared_procedural_houses.get_parent()
+		if old_parent != null:
+			old_parent.remove_child(prepared_procedural_houses)
+		prepared_procedural_houses.name = "ProceduralHouses"
+		prepared_procedural_houses.visible = true
+		map_renderer.add_child(prepared_procedural_houses)
+		map_renderer.procedural_houses = prepared_procedural_houses
 	_boot_log("настройка рендерера карты...")
-	map_renderer.setup(world_map.columns, world_map.rows)
+	map_renderer.setup(world_map)
 	_boot_log("рендерер готов")
 	unit_commands = get_node("UnitCommandController") as UnitCommandController
 	unit_commands.setup(self)
@@ -192,6 +210,8 @@ func _ready() -> void:
 	historical_event_manager.name = "HistoricalEventManager"
 	add_child(historical_event_manager)
 	if not historical_event_manager.setup(self, course_manager):
+		GameLogger.error("Не удалось инициализировать события кампании", "game",
+				{"scene": "game"})
 		push_error("Game: historical campaign events could not be initialized")
 	diplomatic_manager = DiplomaticManagerScript.new() as DiplomaticManager
 	diplomatic_manager.setup(self, course_manager)
@@ -305,6 +325,9 @@ func apply_pending_setup() -> void:
 	var prepared_map: Variant = config.get("world_map")
 	if prepared_map is WorldMap:
 		world_map = prepared_map
+	var prepared_houses: Variant = config.get("procedural_houses_node")
+	if prepared_houses is Node2D:
+		prepared_procedural_houses = prepared_houses
 	difficulty_level = int(config["difficulty"])
 	game_map_size = int(config["map_size"])
 	configured_save_slot = int(config["save_slot"])
@@ -371,6 +394,17 @@ func get_wagons() -> Array:
 
 
 func get_units_near(position: Vector2, radius: float, faction: StringName = &"") -> Array:
+	var nearby: Array = []
+	get_units_near_into(position, radius, nearby, faction)
+	return nearby
+
+
+## Заполняет переданный results без выделения нового массива. Вызывается из
+## горячих циклов BattleUnit (сепарация, поиск целей, навигация) — используется
+## при наличии (unit.gd проверяет has_method и падает обратно на get_units_near).
+func get_units_near_into(position: Vector2, radius: float, results: Array,
+		faction: StringName = &"") -> void:
+	results.clear()
 	if unit_spatial_hash.is_empty():
 		_refresh_unit_spatial_hash()
 	var min_cell := Vector2i(
@@ -381,7 +415,6 @@ func get_units_near(position: Vector2, radius: float, faction: StringName = &"")
 		floori((position.x + radius) / UNIT_SPATIAL_CELL_SIZE),
 		floori((position.y + radius) / UNIT_SPATIAL_CELL_SIZE)
 	)
-	var nearby: Array = []
 	var radius_squared := radius * radius
 	for cell_y in range(min_cell.y, max_cell.y + 1):
 		for cell_x in range(min_cell.x, max_cell.x + 1):
@@ -392,8 +425,7 @@ func get_units_near(position: Vector2, radius: float, faction: StringName = &"")
 				if faction != &"" and unit.faction != faction:
 					continue
 				if position.distance_squared_to(unit.global_position) <= radius_squared:
-					nearby.append(unit)
-	return nearby
+					results.append(unit)
 
 
 func _refresh_unit_spatial_hash() -> void:
@@ -488,7 +520,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif event.is_action_pressed("camera_move_right"):
 				direction.x += 1
 			if direction != Vector2.ZERO:
-				camera.position += direction * 55.0
+				camera.position += direction * 55.0 \
+						* SettingsManager.get_camera_speed_multiplier()
 
 
 ## ---------- DEV-режим (проверка нововведений без ожидания) ----------
@@ -547,6 +580,9 @@ func start_siege() -> void:
 	if current_phase == &"siege":
 		status_label.text = "Осада уже идёт"
 		return
+	if bool(SettingsManager.get_setting("autosave", false)) and active_save_slot > 0:
+		if not save_slot(active_save_slot) and hud != null:
+			hud.add_warning("Автосохранение перед волной не удалось.")
 	current_phase = &"siege"
 	wave += 1
 	build_time = 0.0
@@ -615,9 +651,17 @@ func _spawn_town_residents() -> void:
 
 
 func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> BattleUnit:
-	var unit := BattleUnitScene.instantiate() as BattleUnit
-	unit.configure(faction, kind)
-	unit.game_ref = self
+	var unit := _pop_pooled_unit(faction, kind)
+	if unit == null:
+		unit = BattleUnitScene.instantiate() as BattleUnit
+		unit.configure(faction, kind)
+		unit.game_ref = self
+		add_child(unit)
+	else:
+		# Повторное использование из пула: _ready уже отработал при первом
+		# спавне, configure сбрасывает боевое состояние и восстанавливает спрайт.
+		unit.game_ref = self
+		unit.configure(faction, kind)
 	if (
 		faction == &"enemy"
 		and course_manager != null
@@ -630,13 +674,58 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 		unit.order_mode = &"hold"
 		unit.morale_mult = 0.85 if starving else 1.0
 	unit.add_to_group("battle_units")
-	add_child(unit)
 	unit_spatial_timer = 0.0
 	return unit
 
 
+## Возврат погибшего юнита в пул вместо queue_free: prepare_for_pool()
+## отключает узел от группы, сигналов и заявок на подъём по стене, скрывает
+## его; следующий spawn_unit той же пары faction|kind переиспользует узел.
+func recycle_battle_unit(unit: BattleUnit) -> void:
+	if unit == null or not is_instance_valid(unit) or unit.in_object_pool:
+		return
+	if get_tree() == null:
+		unit.queue_free()
+		return
+	var pool_key := "%s|%s" % [unit.faction, unit.unit_kind]
+	var pool: Array = _battle_unit_pool.get(pool_key, [])
+	if pool.size() >= BATTLE_UNIT_POOL_LIMIT_PER_KIND:
+		unit.queue_free()
+		return
+	unit.prepare_for_pool()
+	pool.append(unit)
+	_battle_unit_pool[pool_key] = pool
+
+
+func _pop_pooled_unit(faction: StringName, kind: StringName) -> BattleUnit:
+	var pool_key := "%s|%s" % [faction, kind]
+	var pool: Array = _battle_unit_pool.get(pool_key, [])
+	var unit: BattleUnit = null
+	while not pool.is_empty() and unit == null:
+		var candidate: BattleUnit = pool.pop_back()
+		if is_instance_valid(candidate):
+			unit = candidate
+	if pool.is_empty():
+		_battle_unit_pool.erase(pool_key)
+	return unit
+
+
+func get_defender_unit_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for node in get_tree().get_nodes_in_group("battle_units"):
+		if not is_instance_valid(node) or not node is BattleUnit:
+			continue
+		var unit := node as BattleUnit
+		if unit.faction != &"defender" or unit.v2_dying >= 0.0:
+			continue
+		counts[unit.unit_kind] = int(counts.get(unit.unit_kind, 0)) + 1
+	return counts
+
+
 func spawn_campaign_invasion(unit_counts: Dictionary, faction: String) -> int:
 	if director == null:
+		GameLogger.error("Невозможно заспавнить Invasion: нет AIDirector", "game/invasion",
+				{"faction": faction})
 		push_error("Game: cannot spawn a campaign invasion without the AI director")
 		return 0
 	return director.spawn_scripted_invasion(unit_counts, faction)
@@ -703,11 +792,40 @@ func toggle_gate() -> void:
 	gate_open = not gate_open
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
-	if hud != null:
-		hud.update_gate_context()
+	_refresh_gate_hud_context()
 	var text := "Ворота закрыты — враг не пройдёт" if not gate_open else "Ворота открыты"
 	status_label.text = text
 	hud.add_warning("🚪 " + text)
+
+
+func _refresh_gate_hud_context() -> void:
+	if not is_instance_valid(hud):
+		return
+	for method_name in [
+		"update_gate_context",
+		"update_status_indicators",
+		"_refresh_context_panel",
+		"_refresh_gate_panel",
+	]:
+		if hud.has_method(method_name):
+			hud.call(method_name)
+			return
+	var gate_item := hud.get_node_or_null(
+			"HUDRoot/CommandPanel/CommandBar/GateCommand") as Control
+	if gate_item != null:
+		var is_open := bool(gate_open)
+		var gate_label := gate_item.get_node_or_null("Label") as Label
+		var gate_button := gate_item.get_node_or_null("Button") as TextureButton
+		if gate_label != null:
+			gate_label.text = "Закрыть" if is_open else "Открыть"
+		if gate_button != null:
+			gate_button.tooltip_text = "Открыть ворота" if not is_open \
+					else "Закрыть ворота"
+		return
+	if not _hud_gate_context_warning_emitted:
+		_hud_gate_context_warning_emitted = true
+		push_warning("Game: HUD script has no gate-context refresh method; "
+				+ "gate state changed, but gate controls could not be refreshed.")
 
 
 func open_political_courses() -> void:
@@ -1017,6 +1135,13 @@ func _set_starving(value: bool) -> void:
 			unit.morale_mult = morale
 
 
+## Текущий множитель морали гарнизона (голод → −15%). Источник правды для
+## HUD: game_hud._update_top_bar_gauges() вызывает этот метод каждый тик
+## обновления интерфейса.
+func _current_morale_multiplier() -> float:
+	return 0.85 if starving else 1.0
+
+
 func _count_faction(faction: StringName) -> int:
 	var count := 0
 	for unit in get_tree().get_nodes_in_group("battle_units"):
@@ -1234,12 +1359,15 @@ func restart_current_game() -> void:
 		hud.update_pause_button()
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
 	world_map.generate(selected_size.x, selected_size.y, 0)
-	map_renderer.setup(world_map.columns, world_map.rows)
+	map_renderer.setup(world_map)
 	if supply_routes_menu != null:
 		supply_routes_menu.reset_routes()
 	gate_open = true
 	map_renderer.set_gate_closed(false)
-	resources = {"gold": 120, "food": STARTING_FOOD, "population": 30}
+	resources = {
+		"gold": 120, "food": STARTING_FOOD, "population": 30,
+		"wood": 120, "stone": 80
+	}
 	supply_stocks = {"arrows": 0, "armor": 0, "weapons": 0}
 	upgrade_levels = {
 		"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0
@@ -1271,7 +1399,7 @@ func restart_current_game() -> void:
 	update_ui()
 
 
-func save_slot(slot: int) -> void:
+func save_slot(slot: int) -> bool:
 	active_save_slot = slot
 	var units_data: Array = []
 	for unit in get_tree().get_nodes_in_group("battle_units"):
@@ -1302,6 +1430,7 @@ func save_slot(slot: int) -> void:
 		"resources": resources,
 		"supplies": supply_stocks.duplicate(true),
 		"upgrades": upgrade_levels.duplicate(true),
+		"fortifications": FortificationSystem.save_state(world_map),
 		"council": council.get_save_data() if council != null else {},
 		"course": course_manager.get_save_data() if course_manager != null else {},
 		"historical_events":
@@ -1310,8 +1439,12 @@ func save_slot(slot: int) -> void:
 		"supply_routes": supply_routes_menu.get_save_data() if supply_routes_menu != null else {},
 		"units": units_data
 	}
-	if save_manager.save_game(slot, data):
+	var saved := save_manager.save_game(slot, data)
+	if saved:
 		status_label.text = "Игра сохранена в слот %d" % slot
+	else:
+		status_label.text = "Не удалось сохранить игру в слот %d" % slot
+	return saved
 
 
 func load_slot(slot: int) -> void:
@@ -1324,8 +1457,12 @@ func load_slot(slot: int) -> void:
 	profile_name = str(data.get("profile_name", profile_name))
 	tutorial_enabled = bool(data.get("tutorial", tutorial_enabled))
 	var selected_size: Vector2i = MAP_SIZES[game_map_size]
-	world_map.generate(selected_size.x, selected_size.y, int(data["seed"]))
-	map_renderer.setup(world_map.columns, world_map.rows)
+	var saved_seed := int(data.get("seed", 1))
+	if saved_seed == 0:
+		saved_seed = 1
+	world_map.generate(selected_size.x, selected_size.y, saved_seed)
+	FortificationSystem.restore_state(world_map, data.get("fortifications", {}))
+	map_renderer.setup(world_map)
 	for ladder_data in data.get("siege_ladders", []):
 		if ladder_data is Dictionary:
 			deploy_siege_ladder(
@@ -1336,6 +1473,8 @@ func load_slot(slot: int) -> void:
 	gate_open = true
 	map_renderer.set_gate_closed(false)
 	resources = data["resources"].duplicate(true)
+	resources["wood"] = int(resources.get("wood", 0))
+	resources["stone"] = int(resources.get("stone", 0))
 	if data.has("supplies"):
 		supply_stocks = data["supplies"].duplicate(true)
 	if data.has("upgrades"):
@@ -1356,8 +1495,6 @@ func load_slot(slot: int) -> void:
 		historical_event_manager.load_save_data(data.get("historical_events", {}))
 	if diplomatic_manager != null:
 		diplomatic_manager.load_save_data(data.get("diplomacy", {}))
-	if historical_event_manager != null:
-		historical_event_manager.load_save_data(data.get("historical_events", {}))
 	if council != null:
 		council.refresh_campaign_tab()
 	for unit in get_tree().get_nodes_in_group("battle_units"):

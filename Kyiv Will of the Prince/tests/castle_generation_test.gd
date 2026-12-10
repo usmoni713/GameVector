@@ -31,7 +31,7 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var map := WorldMap.new()
 	map.generate(test_map["width"], test_map["height"], test_map["seed"])
 	shapes_seen[map.castle_shape] = true
-	var atlas_file := FileAccess.open("res://assets_improved/pixel_kit/buildings.json",
+	var atlas_file := FileAccess.open("res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__buildings.json",
 			FileAccess.READ)
 	if atlas_file == null:
 		push_error("Buildings atlas metadata is missing")
@@ -42,7 +42,7 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 		push_error("Buildings atlas metadata is invalid")
 		return false
 	var atlas_frames: Dictionary = atlas_json.get("frames", {})
-	var structures_file := FileAccess.open("res://assets_improved/pixel_kit/structures.json",
+	var structures_file := FileAccess.open("res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__structures.json",
 			FileAccess.READ)
 	if structures_file == null:
 		push_error("Structures atlas metadata is missing")
@@ -108,9 +108,31 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 	var vertices := map.castle_wall_vertices()
 	var midpoint_towers := CastleGenerator.new()._midpoint_wall_tower_cells(map)
 	if vertices.size() < 4 \
-			or map.towers.size() != vertices.size() + midpoint_towers.size() + 4:
+			or map.towers.size() != vertices.size() + midpoint_towers.size() + 2:
 		push_error("Every castle corner, wall midpoint, and gatehouse must have towers")
 		return false
+	var gate_edge := FortificationSystem._nearest_edge(map,
+			map.to_world(map.gate_cells[0]))
+	for edge_index in vertices.size():
+		var start := map.to_world(vertices[edge_index])
+		var finish := map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		var qualifies := edge_index != gate_edge \
+				and start.distance_to(finish) \
+						>= CastleGenerator.MIN_WALL_LENGTH_FOR_SQUARE_TOWER
+		var towers_on_edge := 0
+		for tower: Dictionary in map.towers:
+			if int(tower.get("edge_index", -1)) == edge_index \
+					and str(tower.get("kind", "")).begins_with("square") \
+					and not bool(tower.get("gate_support", false)):
+				towers_on_edge += 1
+				if not qualifies or Vector2(tower.get("world_position", Vector2.ZERO)) \
+						.distance_to(start.lerp(finish, 0.5)) > 0.01:
+					push_error("A square tower overlaps the corner towers on edge %d" % edge_index)
+					return false
+		if towers_on_edge != (1 if qualifies else 0):
+			push_error("Square tower count does not match the wall length on edge %d" \
+					% edge_index)
+			return false
 	if map.cities[0].get("shape", "") != map.castle_shape:
 		push_error("Castle city metadata does not match its generated shape")
 		return false
@@ -160,12 +182,13 @@ func _check_map(test_map: Dictionary, shapes_seen: Dictionary) -> bool:
 				or not map.castle_contains_cell(cell):
 			push_error("Castle inner gate is missing or outside the wall")
 			return false
-	var gate_tower_cells := []
-	for depth in [0, GATEHOUSE_DEPTH]:
-		gate_tower_cells.append(Vector2i(
-				map.gate_cells[0].x - 3, map.gate_cells[0].y - depth))
-		gate_tower_cells.append(Vector2i(
-				map.gate_cells[1].x + 3, map.gate_cells[1].y - depth))
+	var gate_tower_cells: Array[Vector2i] = []
+	for tower: Dictionary in map.towers:
+		if bool(tower.get("gate_support", false)):
+			gate_tower_cells.append(tower["cell"])
+	if gate_tower_cells.size() != 2:
+		push_error("The barbican must have exactly two flanking support towers")
+		return false
 	for tower_cell in gate_tower_cells:
 		var found_tower := false
 		for tower in map.towers:

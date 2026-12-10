@@ -1,0 +1,560 @@
+{
+ "meta": {
+  "image": "HUD_and_Windows__Atlases__pixel_kit_v2__atlases__icons.png",
+  "size": {
+   "w": 256,
+   "h": 93
+  },
+  "scale": 1
+ },
+ "frames": {
+  "icon/play": {
+   "frame": {
+    "x": 225,
+    "y": 1,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/pause": {
+   "frame": {
+    "x": 1,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/stop": {
+   "frame": {
+    "x": 17,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/fast": {
+   "frame": {
+    "x": 34,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/settings": {
+   "frame": {
+    "x": 51,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/close": {
+   "frame": {
+    "x": 68,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/plus": {
+   "frame": {
+    "x": 85,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/minus": {
+   "frame": {
+    "x": 102,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/check": {
+   "frame": {
+    "x": 119,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/arrow_left": {
+   "frame": {
+    "x": 136,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/arrow_up": {
+   "frame": {
+    "x": 153,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/arrow_right": {
+   "frame": {
+    "x": 170,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/arrow_down": {
+   "frame": {
+    "x": 187,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/home": {
+   "frame": {
+    "x": 204,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/battle": {
+   "frame": {
+    "x": 221,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/sword": {
+   "frame": {
+    "x": 238,
+    "y": 25,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/shield": {
+   "frame": {
+    "x": 1,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/bow": {
+   "frame": {
+    "x": 17,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/castle": {
+   "frame": {
+    "x": 34,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/flag": {
+   "frame": {
+    "x": 51,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/gold": {
+   "frame": {
+    "x": 68,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/wood": {
+   "frame": {
+    "x": 85,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/stone": {
+   "frame": {
+    "x": 102,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/food": {
+   "frame": {
+    "x": 119,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/heart": {
+   "frame": {
+    "x": 136,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/skull": {
+   "frame": {
+    "x": 153,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/star": {
+   "frame": {
+    "x": 170,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/lock": {
+   "frame": {
+    "x": 187,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/sound_on": {
+   "frame": {
+    "x": 204,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/sound_off": {
+   "frame": {
+    "x": 221,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/music": {
+   "frame": {
+    "x": 238,
+    "y": 42,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/fullscreen": {
+   "frame": {
+    "x": 1,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/trophy": {
+   "frame": {
+    "x": 17,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/scroll": {
+   "frame": {
+    "x": 34,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/hammer": {
+   "frame": {
+    "x": 51,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/helmet": {
+   "frame": {
+    "x": 68,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/info": {
+   "frame": {
+    "x": 85,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/help": {
+   "frame": {
+    "x": 102,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/population": {
+   "frame": {
+    "x": 119,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/crown": {
+   "frame": {
+    "x": 136,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/tower": {
+   "frame": {
+    "x": 153,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/save": {
+   "frame": {
+    "x": 170,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/menu": {
+   "frame": {
+    "x": 187,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/cavalry": {
+   "frame": {
+    "x": 204,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/siege": {
+   "frame": {
+    "x": 221,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/arrows": {
+   "frame": {
+    "x": 238,
+    "y": 59,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/warehouse": {
+   "frame": {
+    "x": 1,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/load": {
+   "frame": {
+    "x": 17,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/exit": {
+   "frame": {
+    "x": 34,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/trade": {
+   "frame": {
+    "x": 51,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/map": {
+   "frame": {
+    "x": 68,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "icon/fog": {
+   "frame": {
+    "x": 85,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   }
+  },
+  "cursor_arrow": {
+   "frame": {
+    "x": 102,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   },
+   "hotspot": [
+    0,
+    0
+   ]
+  },
+  "cursor_hand": {
+   "frame": {
+    "x": 119,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   },
+   "hotspot": [
+    6,
+    1
+   ]
+  },
+  "cursor_attack": {
+   "frame": {
+    "x": 136,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   },
+   "hotspot": [
+    13,
+    2
+   ]
+  },
+  "cursor_target": {
+   "frame": {
+    "x": 153,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   },
+   "hotspot": [
+    8,
+    8
+   ]
+  },
+  "cursor_move": {
+   "frame": {
+    "x": 170,
+    "y": 76,
+    "w": 16,
+    "h": 16
+   },
+   "hotspot": [
+    8,
+    8
+   ]
+  },
+  "portrait/militia": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/swordsman": {
+   "frame": {
+    "x": 25,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/spearman": {
+   "frame": {
+    "x": 50,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/archer": {
+   "frame": {
+    "x": 75,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/crossbowman": {
+   "frame": {
+    "x": 100,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/light_cavalry": {
+   "frame": {
+    "x": 125,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/heavy_cavalry": {
+   "frame": {
+    "x": 150,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/supply_cart": {
+   "frame": {
+    "x": 175,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  },
+  "portrait/supply_cart_empty": {
+   "frame": {
+    "x": 200,
+    "y": 1,
+    "w": 24,
+    "h": 24
+   }
+  }
+ }
+}

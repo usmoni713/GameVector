@@ -4,6 +4,7 @@ const MainScene = preload("res://scenes/main.tscn")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CASTLE_WALL_BUILDING_CLEARANCE := 3
 const GATE_TOWER_BUILDING_CLEARANCE := 3
+const HOUSE_TEXTURE_SIZE := Vector2(128.0, 112.0)
 
 
 func _ready() -> void:
@@ -26,7 +27,7 @@ func _run_test() -> void:
 		get_tree().quit(1)
 		return
 	if not _procedural_houses_are_native(renderer):
-		push_error("Procedural houses must use whole native-resolution sprites")
+		push_error("Procedural houses must use the native farmhouse sprite")
 		get_tree().quit(1)
 		return
 	if not _political_points_use_compact_resource_stat(game):
@@ -849,9 +850,7 @@ func _water_cells_are_connected(cells: Array) -> bool:
 func _castle_midpoint_towers_are_present(world_map: WorldMap) -> bool:
 	var midpoint_cells := CastleGenerator.new()._midpoint_wall_tower_cells(world_map)
 	var vertices := world_map.castle_wall_vertices()
-	if world_map.towers.size() != vertices.size() + midpoint_cells.size() + 4:
-		return false
-	if world_map.castle_shape in ["square", "rectangle"] and midpoint_cells.is_empty():
+	if world_map.towers.size() != vertices.size() + midpoint_cells.size() + 2:
 		return false
 	var wall_cells := world_map.castle_wall_cells()
 	for cell in midpoint_cells:
@@ -865,6 +864,27 @@ func _castle_midpoint_towers_are_present(world_map: WorldMap) -> bool:
 				found_tower = true
 				break
 		if not found_tower:
+			return false
+	var gate_edge := FortificationSystem._nearest_edge(world_map,
+			world_map.to_world(world_map.gate_cells[0]))
+	for edge_index in vertices.size():
+		var start := world_map.to_world(vertices[edge_index])
+		var finish := world_map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		var qualifies := edge_index != gate_edge \
+				and start.distance_to(finish) \
+						>= CastleGenerator.MIN_WALL_LENGTH_FOR_SQUARE_TOWER
+		var square_towers_on_edge := 0
+		for tower: Dictionary in world_map.towers:
+			if int(tower.get("edge_index", -1)) == edge_index \
+					and str(tower.get("kind", "")).begins_with("square") \
+					and not bool(tower.get("gate_support", false)):
+				square_towers_on_edge += 1
+				var midpoint := start.lerp(finish, 0.5)
+				if not qualifies \
+						or Vector2(tower.get("world_position", Vector2.ZERO)) \
+								.distance_to(midpoint) > 0.01:
+					return false
+		if square_towers_on_edge != (1 if qualifies else 0):
 			return false
 	return true
 
@@ -893,14 +913,7 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 		return false
 	if not generator.y_sort_enabled:
 		return false
-	var allowed_house_regions: Array[Rect2] = [
-		Rect2(64, 104, 128, 184), Rect2(288, 64, 256, 224),
-		Rect2(640, 104, 512, 184), Rect2(64, 384, 384, 480),
-		Rect2(544, 384, 640, 440), Rect2(1280, 384, 512, 480),
-		Rect2(0, 0, 128, 112),
-		Rect2(0, 0, 256, 256), Rect2(0, 0, 448, 256),
-		Rect2(0, 0, 320, 320),
-	]
+	var farmhouse_region := Rect2(Vector2.ZERO, HOUSE_TEXTURE_SIZE)
 	var house_count := 0
 	var house_bounds: Array[Rect2] = []
 	for child in generator.get_children():
@@ -911,14 +924,9 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 			house_count += 1
 			if sprite.texture == null or not sprite.region_enabled \
 					or sprite.scale != Vector2.ONE \
+					or sprite.region_rect != farmhouse_region \
 					or sprite.texture_filter != CanvasItem.TEXTURE_FILTER_NEAREST \
-					or sprite.texture.resource_path.get_file() \
-							not in [
-								"houses_sheet_2x.png", "house2_farmhouse.png",
-								"house_diamond_1x.png", "house_chamfer_1x.png",
-								"house_diagonal_fwd_1x.png", "house_diagonal_back_1x.png",
-							] \
-					or not allowed_house_regions.has(sprite.region_rect):
+					or sprite.texture.resource_path.get_file() != "house2_farmhouse.png":
 				return false
 			var house_texture_size := Vector2(sprite.texture.get_size())
 			if not Rect2(Vector2.ZERO, house_texture_size).encloses(
@@ -935,6 +943,8 @@ func _procedural_houses_are_native(renderer: MapRenderer) -> bool:
 		if not bool(building.get("procedural_house", false)):
 			continue
 		var bounds: Rect2 = building["visual_bounds"]
+		if not bounds.size.is_equal_approx(HOUSE_TEXTURE_SIZE):
+			return false
 		for placed_bounds in house_bounds:
 			if bounds.intersects(placed_bounds):
 				return false

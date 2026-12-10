@@ -29,7 +29,10 @@ func setup(game_node: Node2D, controller: UnitCommandController) -> void:
 	screen.theme = PixelThemeScript.create_theme()
 	var panel := get_node("Screen/Panel") as PanelContainer
 	panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/minimap_frame"))
+			PixelThemeScript.panel_style(&"ui", "panel/dark"))
+	var title := get_node("Screen/Panel/Margin/Layout/Title") as Label
+	title.add_theme_font_override("font", PixelThemeScript.bitmap_font("lg_gold"))
+	title.add_theme_color_override("font_color", Color("#e0b050"))
 	backdrop = get_node("Screen/Backdrop") as ColorRect
 	backdrop.gui_input.connect(_on_backdrop_gui_input)
 	swordsman_button = get_node("Screen/Panel/Margin/Layout/SwordsmanButton") as Button
@@ -165,6 +168,7 @@ func _process(delta: float) -> void:
 	if direction == Vector2.ZERO:
 		return
 	game.camera.position += direction.normalized() * CAMERA_PAN_SPEED * delta \
+			* SettingsManager.get_camera_speed_multiplier() \
 			/ maxf(game.camera.zoom.x, 0.001)
 	game.camera.force_update_scroll()
 
@@ -206,11 +210,12 @@ func _fit_panel() -> void:
 	if panel == null:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
-	var panel_width := minf(288.0, maxf(0.0, viewport_size.x - 32.0))
-	var panel_height := minf(408.0, maxf(0.0, viewport_size.y - 88.0))
-	panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	var panel_width := minf(350.0, maxf(0.0, viewport_size.x - 32.0))
+	var panel_height := minf(560.0, maxf(0.0, viewport_size.y * 0.72))
+	var panel_top := minf(92.0, maxf(24.0, viewport_size.y * 0.12))
+	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.custom_minimum_size = Vector2(panel_width, 0.0)
-	panel.offset_left = -panel_width - 16.0
-	panel.offset_top = 64.0
-	panel.offset_right = -16.0
-	panel.offset_bottom = 64.0 + panel_height
+	panel.offset_left = 16.0
+	panel.offset_top = panel_top
+	panel.offset_right = 16.0 + panel_width
+	panel.offset_bottom = panel_top + panel_height

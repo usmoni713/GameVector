@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://04tgnwefvlqs"
+path="res://.godot/imported/rampart_gold.fnt-1979dc63756f5bb87f484d8596b9ce35.fontdata"
+
+[deps]
+
+source_file="res://Textures/UI/Fonts/rampart_gold.fnt"
+dest_files=["res://.godot/imported/rampart_gold.fnt-1979dc63756f5bb87f484d8596b9ce35.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

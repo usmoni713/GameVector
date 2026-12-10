@@ -2,6 +2,9 @@ class_name UnitCommandController
 extends Node2D
 
 signal reserve_changed(kind: StringName, remaining: int)
+signal selection_changed
+signal gate_selection_changed
+signal command_state_changed
 
 var game
 var reserve_units: Dictionary = {
@@ -12,6 +15,7 @@ const DEPLOYMENT_SPACING := 22.0
 var selected_reserve_kind: StringName = &""
 var selected_units: Array[BattleUnit] = []
 var selected_formation: StringName = &"rectangle"
+var selected_gate_index := -1
 var right_button_held := false
 var right_dragging := false
 var drag_start := Vector2.ZERO
@@ -27,9 +31,10 @@ func setup(game_node: Node) -> void:
 
 
 func reset_deployment_reserve() -> void:
+	var battle_scale := SettingsManager.get_battle_scale_multiplier()
 	reserve_units = {
-		&"swordsman": 50,
-		&"archer": 50,
+		&"swordsman": roundi(50.0 * battle_scale),
+		&"archer": roundi(50.0 * battle_scale),
 	}
 	selected_reserve_kind = &""
 
@@ -228,8 +233,18 @@ func _clear_selection() -> void:
 		if is_instance_valid(unit):
 			unit.set_selected(false)
 	selected_units.clear()
+	selected_gate_index = -1
 	suppress_next_right_order = false
 	_update_selection_hud()
+
+
+func select_gatehouse(index: int) -> void:
+	if game == null or game.world_map == null \
+			or index < 0 or index >= game.world_map.fortification_gatehouses.size():
+		return
+	_clear_selection()
+	selected_gate_index = index
+	gate_selection_changed.emit()
 
 
 func _select_all_of_kind(kind: StringName) -> void:
@@ -254,8 +269,7 @@ func _complete_box_selection(end_position: Vector2) -> void:
 
 
 func _update_selection_hud() -> void:
-	if game != null and game.hud != null:
-		game.hud.set_selected_squad_active(not selected_units.is_empty())
+	selection_changed.emit()
 
 
 func _issue_move_order(destination: Vector2) -> void:
@@ -328,6 +342,7 @@ func set_formation(formation: StringName) -> void:
 		if is_instance_valid(unit):
 			unit.set_shields_raised(formation == &"shields")
 	game.status_label.text = "Строй: " + str(formation)
+	command_state_changed.emit()
 
 
 func set_order(order: StringName) -> void:
@@ -338,6 +353,7 @@ func set_order(order: StringName) -> void:
 			if order != &"garrison":
 				unit.garrison_point = Vector2.ZERO
 	game.status_label.text = "Приказ: " + str(order)
+	command_state_changed.emit()
 
 
 ## ---------- Команды войск (кнопки HUD) ----------
@@ -398,6 +414,7 @@ func command_garrison_walls() -> void:
 			unit.order_mode = &"garrison"
 	game.status_label.text = "Гарнизон: на стены! (%d)" % selected_units.size()
 	game.hud.add_warning("🏰 Гарнизон на стены — по башням на периметр!")
+	command_state_changed.emit()
 
 
 ## «Сойти со стен»: спускаются к двору и снова в свободный поиск.
@@ -412,8 +429,10 @@ func command_dismount_walls() -> void:
 			unit.move_destination = unit.global_position + to_center * 56.0
 			unit.move_destination_active = true
 	game.status_label.text = "Гарнизон сошёл со стен"
+	command_state_changed.emit()
 
 
 ## «Ворота»: закрыть/открыть створы.
 func command_toggle_gate() -> void:
 	game.toggle_gate()
+	gate_selection_changed.emit()

@@ -19,7 +19,8 @@ func _ready() -> void:
 		_fail("No squad selected must show the gate control without troop commands")
 		return
 	hud.set_selected_squad_active(true)
-	if not hud.command_bar.get_node("HoldCommand").visible:
+	if not hud.command_panel.visible \
+			or not hud.command_bar.get_node("HoldCommand").visible:
 		_fail("Selecting a squad must show its contextual commands")
 		return
 	hud.set_selected_squad_active(false)

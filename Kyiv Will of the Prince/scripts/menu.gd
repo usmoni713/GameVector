@@ -4,15 +4,24 @@ extends Control
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const ProfileSelectScreenScript = preload("res://scripts/profile_select_screen.gd")
 const AldmarkLoadingScreenScript = preload("res://scripts/aldmark_loading_screen.gd")
+const StartupSplashScript = preload("res://scripts/startup_splash.gd")
 const MenuBackgroundScript = preload("res://scripts/menu_background.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
+const SettingsScreenScript = preload("res://scripts/settings_screen.gd")
 const MAIN_MENU_BUTTON_PATH := "MainPanel/Margin/Layout/ButtonGroup/GroupMargin/ButtonsLayout/"
 const MAIN_SCENE_PATH := "res://scenes/main.tscn"
+## Если загрузка не сдвигается дольше этого времени — сообщаем об ошибке,
+## а не оставляем игрока с «намертво» зависшим прогресс-баром.
+const LOAD_STALL_TIMEOUT_MS := 60000
+const DAY_CYCLE_SECONDS := 180.0
+const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
+static var pending_config: Dictionary = {}
 
 var slot_panel: PanelContainer
 var setup_panel: PanelContainer
 var main_panel: PanelContainer
 var profile_screen: Control
+var settings_screen: Control
 var new_game_load_screen: Control
 var modal_shade: ColorRect
 var difficulty_button: OptionButton
@@ -30,23 +39,17 @@ var loading_error_label: Label
 var loading_back_button: Button
 var castle_layer: Node2D
 var menu_background: Control
-var sky_elapsed := 130.0
+var sky_elapsed := 80.0
 var sky_redraw_timer := 0.0
 var pending_slot_load := 0
+var scene_loading := false
+var scene_load_finishing := false
 var _profile_name_for_new_game := ""
 var _profile_name_is_valid := false
 var _return_to_profiles_from_setup := false
-var scene_loading := false
-var scene_load_finishing := false
 var _load_start_ms := 0
 var _load_last_change_ms := 0
 var _load_last_value := -1.0
-## Если загрузка не сдвигается дольше этого времени — сообщаем об ошибке,
-## а не оставляем игрока с «намертво» зависшим прогресс-баром.
-const LOAD_STALL_TIMEOUT_MS := 60000
-const DAY_CYCLE_SECONDS := 180.0
-const MENU_SCENE_SIZE := Vector2(384.0, 216.0)
-static var pending_config: Dictionary = {}
 
 
 func _ready() -> void:
@@ -64,6 +67,12 @@ func _ready() -> void:
 	castle_layer.hide()
 	menu_background.call("set_cycle_phase", sky_elapsed / DAY_CYCLE_SECONDS)
 	main_panel = get_node("MainPanel")
+	PixelThemeScript.apply_button_skin(
+			get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton") as Button, "wood")
+	var load_game_button := get_node(MAIN_MENU_BUTTON_PATH + "LoadGameButton") as Button
+	load_game_button.hide()
+	PixelThemeScript.apply_button_skin(
+			get_node(MAIN_MENU_BUTTON_PATH + "ExitButton") as Button, "red")
 	modal_shade = get_node("ModalShade")
 	day_clock_label = get_node("MainPanel/Margin/Layout/DayClockLabel")
 	loading_overlay = get_node("LoadingOverlay")
@@ -105,6 +114,7 @@ func _ready() -> void:
 	profile_screen.hide()
 	profile_screen.connect(&"cancelled", _close_profile_select)
 	profile_screen.connect(&"profile_started", _start_profile_game)
+	profile_screen.connect(&"profile_continue_requested", _continue_profile_game)
 	profile_screen.connect(&"settings_requested", _open_profile_settings)
 	profile_screen.connect(&"feedback_requested", _show_feedback_unavailable)
 	profile_screen.connect(&"exit_requested", quit_game)
@@ -124,14 +134,17 @@ func _ready() -> void:
 	get_node("SetupPanel/Margin/Layout/Actions/StartButton").pressed.connect(confirm_new_game)
 	get_node("SetupPanel/Margin/Layout/Actions/BackButton").pressed.connect(_close_dialogs)
 	loading_back_button.pressed.connect(_cancel_scene_loading)
-	get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton").pressed.connect(start_new_game)
-	get_node(MAIN_MENU_BUTTON_PATH + "LoadGameButton").pressed.connect(show_slots)
-	get_node(MAIN_MENU_BUTTON_PATH + "ExitButton").pressed.connect(quit_game)
+	var new_game_button := get_node(MAIN_MENU_BUTTON_PATH + "NewGameButton") as Button
+	var exit_button := get_node(MAIN_MENU_BUTTON_PATH + "ExitButton") as Button
+	new_game_button.pressed.connect(start_new_game)
+	exit_button.pressed.connect(quit_game)
 	get_viewport().size_changed.connect(_layout_dialogs)
 	get_viewport().size_changed.connect(_fit_castle_layer)
 	_layout_dialogs()
 	_fit_castle_layer()
 	_update_day_clock()
+	GameLogger.info("Главное меню инициализировано", "menu")
+	StartupSplashScript.show_once(self)
 
 
 func _populate_setup_options() -> void:
@@ -367,39 +380,40 @@ func _apply_menu_theme() -> void:
 			theme.set_stylebox(
 				state,
 				control_type,
-				PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/%s" % state)
+				PixelThemeScript.button_style("wood", state)
 			)
 		theme.set_stylebox(
 			"focus",
 			control_type,
-			PixelThemeScript.panel_style(&"game_buttons", "blank/rect/brown/hover")
+			PixelThemeScript.button_style("wood", "hover")
 		)
-		theme.set_color("font_color", control_type, Color(1.0, 0.95, 0.84))
-		theme.set_color("font_hover_color", control_type, Color(1.0, 0.91, 0.69))
-		theme.set_color("font_pressed_color", control_type, Color(1.0, 0.86, 0.57))
-		theme.set_color("font_disabled_color", control_type, Color(0.48, 0.47, 0.43))
-	theme.set_color("font_color", "Button", Color(0.91, 0.87, 0.78))
-	theme.set_color("font_hover_color", "Button", Color(1.0, 0.91, 0.69))
-	theme.set_color("font_pressed_color", "Button", Color(1.0, 0.86, 0.57))
+		theme.set_color("font_color", control_type, PixelThemeScript.BUTTON_TEXT_COLOR)
+		theme.set_color(
+				"font_hover_color", control_type, PixelThemeScript.BUTTON_HOVER_TEXT_COLOR)
+		theme.set_color(
+				"font_pressed_color", control_type, PixelThemeScript.BUTTON_PRESSED_TEXT_COLOR)
+		theme.set_color(
+				"font_disabled_color", control_type, PixelThemeScript.BUTTON_DISABLED_TEXT_COLOR)
 	theme.set_color("font_color", "Label", Color(1.0, 0.95, 0.84))
 	theme.set_color("font_color", "CheckButton", Color(1.0, 0.95, 0.84))
-	theme.set_color("font_hover_color", "CheckButton", Color(1.0, 0.98, 0.9))
-	theme.set_color("font_pressed_color", "CheckButton", Color(1.0, 0.84, 0.53))
 
 
 func _layout_dialogs() -> void:
 	var viewport_size := get_viewport_rect().size
 	var available_width := maxf(1.0, viewport_size.x - 32.0)
 	var available_height := maxf(1.0, viewport_size.y - 32.0)
-	var main_size := Vector2(
-		minf(470.0, maxf(1.0, viewport_size.x - 48.0)),
-		minf(560.0, maxf(1.0, viewport_size.y - 32.0))
-	)
-	main_panel.custom_minimum_size = main_size
-	main_panel.size = main_size
-	main_panel.position = Vector2(
-		maxf(24.0, viewport_size.x * 0.06), (viewport_size.y - main_size.y) * 0.5
-	)
+	main_panel.custom_minimum_size = viewport_size
+	main_panel.size = viewport_size
+	main_panel.position = Vector2.ZERO
+	var menu_button_width := maxf(92.0, minf(190.0, (viewport_size.x - 84.0) / 3.0))
+	for button_name in ["NewGameButton", "ExitButton"]:
+		var menu_button := get_node_or_null(MAIN_MENU_BUTTON_PATH + button_name) as Button
+		if menu_button != null:
+			menu_button.custom_minimum_size = Vector2(menu_button_width, 56.0)
+	var load_game_button := get_node_or_null(
+			MAIN_MENU_BUTTON_PATH + "LoadGameButton") as Button
+	if load_game_button != null:
+		load_game_button.hide()
 	var slot_size := Vector2(minf(460.0, available_width), minf(300.0, available_height))
 	slot_panel.custom_minimum_size = slot_size
 	slot_panel.size = slot_size
@@ -427,7 +441,7 @@ func add_menu_button(
 	button.custom_minimum_size = Vector2(0, 56 if primary else 50)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_font_size_override("font_size", 18 if primary else 16)
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if primary:
 		button.add_theme_color_override("font_color", Color(1.0, 0.84, 0.53))
 		button.add_theme_color_override("font_hover_color", Color(1.0, 0.93, 0.7))
@@ -491,8 +505,6 @@ func _start_profile_game(slot: int, profile_name: String) -> void:
 
 
 func _open_new_game_loading(slot: int, profile_name: String) -> void:
-	if is_instance_valid(new_game_load_screen):
-		new_game_load_screen.queue_free()
 	var save_manager := SaveManagerScript.new()
 	var has_previous_game := false
 	for save_slot_index in range(1, 4):
@@ -510,6 +522,42 @@ func _open_new_game_loading(slot: int, profile_name: String) -> void:
 		"profile_name": profile_name,
 		"seed": randi()
 	}
+	_show_profile_loading_screen(settings)
+
+
+func _continue_profile_game(slot: int, profile_name: String) -> void:
+	var save_manager := SaveManagerScript.new()
+	var save_data := save_manager.load_game(slot)
+	if save_data.is_empty():
+		profile_screen.call("show_profile_error", "Сохранение не найдено.")
+		return
+	_profile_name_for_new_game = profile_name
+	_profile_name_is_valid = true
+	slot_button.select(clampi(slot - 1, 0, slot_button.item_count - 1))
+	profile_screen.hide()
+	main_panel.visible = false
+	modal_shade.visible = false
+	slot_panel.visible = false
+	setup_panel.visible = false
+	var victory_wave_target := int(save_data.get("victory_wave_target", 10))
+	var settings := {
+		"difficulty": int(save_data.get("difficulty", difficulty_button.selected)),
+		"map_size": clampi(int(save_data.get("map_size", 0)), 0, 2),
+		"save_slot": slot,
+		"wave_count": 0 if victory_wave_target >= 999 else victory_wave_target,
+		"tutorial": bool(save_data.get("tutorial", false)),
+		"fast_resources": false,
+		"campaign_mode": bool(save_data.get("campaign_mode", false)),
+		"profile_name": profile_name,
+		"seed": int(save_data.get("seed", 0)),
+		"continue_slot": slot
+	}
+	_show_profile_loading_screen(settings)
+
+
+func _show_profile_loading_screen(settings: Dictionary) -> void:
+	if is_instance_valid(new_game_load_screen):
+		new_game_load_screen.queue_free()
 	new_game_load_screen = AldmarkLoadingScreenScript.new()
 	new_game_load_screen.name = "AldmarkLoadingScreen"
 	new_game_load_screen.z_index = 15
@@ -521,8 +569,18 @@ func _open_new_game_loading(slot: int, profile_name: String) -> void:
 
 func _start_prepared_game(world_map: WorldMap, settings: Dictionary) -> void:
 	pending_config = settings.duplicate()
+	pending_slot_load = int(settings.get("continue_slot", 0))
+	pending_config.erase("continue_slot")
 	pending_config["world_map"] = world_map
-	pending_slot_load = 0
+	pending_config["seed"] = world_map.seed_value
+	var prepared_houses: Node2D = settings.get("procedural_houses_node") as Node2D
+	if is_instance_valid(prepared_houses):
+		var old_parent := prepared_houses.get_parent()
+		if old_parent != get_tree().root:
+			if old_parent != null:
+				old_parent.remove_child(prepared_houses)
+			get_tree().root.add_child(prepared_houses)
+		prepared_houses.hide()
 	_return_to_profiles_from_setup = false
 	new_game_load_screen.call("set_scene_loading_progress", 0.0)
 	_begin_scene_loading()
@@ -532,6 +590,12 @@ func _cancel_new_game_loading() -> void:
 	scene_loading = false
 	scene_load_finishing = false
 	pending_slot_load = 0
+	var prepared_houses: Node2D = pending_config.get(
+			"procedural_houses_node") as Node2D
+	if is_instance_valid(prepared_houses) \
+			and prepared_houses.get_parent() == get_tree().root:
+		prepared_houses.queue_free()
+	pending_config.clear()
 	loading_overlay.visible = false
 	if is_instance_valid(new_game_load_screen):
 		new_game_load_screen.queue_free()
@@ -542,13 +606,20 @@ func _cancel_new_game_loading() -> void:
 
 
 func _open_profile_settings() -> void:
-	var profile_data: Dictionary = profile_screen.call("get_active_profile_data")
-	_profile_name_for_new_game = str(profile_data.get("name", ""))
-	_profile_name_is_valid = bool(profile_data.get("is_valid", false))
-	var slot := int(profile_data.get("slot", 1))
-	slot_button.select(clampi(slot - 1, 0, slot_button.item_count - 1))
-	_return_to_profiles_from_setup = true
-	_show_dialog(setup_panel)
+	_open_settings_screen()
+
+
+func _open_settings_screen() -> void:
+	if is_instance_valid(settings_screen):
+		return
+	settings_screen = SettingsScreenScript.new()
+	settings_screen.name = "SettingsScreen"
+	settings_screen.closed.connect(_on_settings_screen_closed)
+	add_child(settings_screen)
+
+
+func _on_settings_screen_closed() -> void:
+	settings_screen = null
 
 
 func _show_feedback_unavailable() -> void:
@@ -719,7 +790,7 @@ func show_slots() -> void:
 
 
 func load_slot(slot: int) -> void:
-	var save_manager: SaveManager = load("res://scripts/save_manager.gd").new()
+	var save_manager := SaveManagerScript.new()
 	if save_manager.load_game(slot).is_empty():
 		return
 	pending_config.clear()
@@ -728,7 +799,7 @@ func load_slot(slot: int) -> void:
 
 
 func delete_slot(slot: int) -> void:
-	var save_manager: SaveManager = load("res://scripts/save_manager.gd").new()
+	var save_manager := SaveManagerScript.new()
 	save_manager.delete_game(slot)
 
 

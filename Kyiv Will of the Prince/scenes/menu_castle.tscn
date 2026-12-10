@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" path="res://assets_improved/pixel_kit_v3/menu_layers/16_castle.png" id="1_castle"]
+[ext_resource type="Texture2D" path="res://Textures/UI/MainMenu/Background/Main_Menu__Background__layers__pixel_kit_v3__menu_layers__16_castle.png" id="1_castle"]
 
 [node name="MenuCastle" type="Node2D"]
 

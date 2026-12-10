@@ -6,20 +6,36 @@ extends Node2D
 ## Старая статичная карта castle_map_wood.png полностью удалена.
 
 const TILE_SIZE := 32.0
-const KIT_ROOT := "res://assets_improved/pixel_kit"
-const SIEGE_ROOT := "res://assets_improved/pixel_native/siege"
-const LADDER_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/siege/ladder.png")
+const ATLAS_PATHS := {
+	"terrain": [
+		"res://Textures/Environment/Terrain/Atlases/Terrain__Atlases__pixel_kit__terrain.png",
+		"res://Textures/Environment/Terrain/Atlases/Terrain__Atlases__pixel_kit__terrain.json",
+	],
+	"props": [
+		"res://Textures/Environment/Props/Atlases/Props__Atlases__pixel_kit__props.png",
+		"res://Textures/Environment/Props/Atlases/Props__Atlases__pixel_kit__props.json",
+	],
+	"structures": [
+		"res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__structures.png",
+		"res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__structures.json",
+	],
+	"buildings": [
+		"res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__buildings.png",
+		"res://Textures/Buildings/Structures/Atlases/Structures__Atlases__pixel_kit__buildings.json",
+	],
+}
+const SIEGE_ROOT := "res://Textures/Buildings/Siege/Legacy/Native"
+const SIEGE_ATLAS_PATH := "res://Textures/Buildings/Siege/Atlases/Siege__Atlases__pixel_kit_v3__Atlases__siege.png"
 const ProceduralHouseGeneratorScript = preload(
 		"res://scripts/worldgen/procedural_house_generator.gd")
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 const CELL := 16
 const WALL_RENDER_SCALE := 1.5
-const TOWER_RENDER_SCALE := 1.75
-const GATE_RENDER_SCALE := 1.25
 
 var map_sprite: Sprite2D
 var gate_overlay: Sprite2D
 var inner_gate_overlay: Sprite2D
+var fortification_renderer: FortificationRenderer
 var siege_ladder_layer: Node2D
 var procedural_houses: Node2D
 var fog_overlay: Sprite2D
@@ -34,11 +50,25 @@ var water_frame := 0
 var anim_timer := 0.0
 var map_width := 0
 var map_height := 0
+var climb_cell_claims: Dictionary = {}
+var _last_render_quality := -1
+var _last_shadow_setting := true
 
 
-func setup(p_width: int, p_height: int) -> void:
-	map_width = p_width
-	map_height = p_height
+func setup(p_world_map: Variant, p_rows: int = -1) -> void:
+	if p_world_map is WorldMap:
+		world_map = p_world_map
+	else:
+		map_width = int(p_world_map)
+		map_height = p_rows
+		var parent := get_parent()
+		if parent != null:
+			world_map = parent.get("world_map") as WorldMap
+	if world_map == null:
+		push_error("MapRenderer: нельзя настроить рендерер без WorldMap.")
+		return
+	map_width = world_map.columns
+	map_height = world_map.rows
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	map_sprite = get_node("MapSprite") as Sprite2D
 	gate_overlay = get_node("GateOverlay") as Sprite2D
@@ -47,16 +77,24 @@ func setup(p_width: int, p_height: int) -> void:
 	for ladder in siege_ladder_layer.get_children():
 		ladder.free()
 	siege_ladders.clear()
-	world_map = null
-	var parent := get_parent()
-	if parent != null:
-		var candidate: Variant = parent.get("world_map")
-		if candidate is WorldMap:
-			world_map = candidate
-	if world_map == null:
-		push_warning("MapRenderer: рядом нет WorldMap — карта не нарисована")
-		return
+	climb_cell_claims.clear()
+	world_map.refresh_navigation_obstacles()
 	_load_atlases()
+	fortification_renderer = get_node_or_null("FortificationLayer") \
+			as FortificationRenderer
+	if fortification_renderer == null:
+		push_error("MapRenderer: отсутствует слой FortificationLayer")
+	elif not atlas_textures.has("structures"):
+		push_error("MapRenderer: невозможно подключить слой укреплений без атласа")
+	else:
+		fortification_renderer.configure(world_map,
+				atlas_textures["structures"], frames)
+	if not world_map.fortifications_changed.is_connected(_on_fortifications_changed):
+		world_map.fortifications_changed.connect(_on_fortifications_changed)
+	if not SettingsManager.settings_changed.is_connected(_on_user_settings_changed):
+		SettingsManager.settings_changed.connect(_on_user_settings_changed)
+	_last_render_quality = int(SettingsManager.get_setting("texture_quality", 2))
+	_last_shadow_setting = bool(SettingsManager.get_setting("shadows", true))
 	_generate_procedural_houses()
 	_render_static()
 	_render_fog_of_war()
@@ -74,43 +112,71 @@ func _generate_procedural_houses() -> void:
 		procedural_houses.z_index = -9
 		add_child(procedural_houses)
 
-	var sectors: Array[Rect2i] = [world_map.castle_cell_bounds()]
-	var sector_ids: Array[String] = ["residential_castle"]
-	for index in range(1, world_map.cities.size()):
-		var city: Dictionary = world_map.cities[index]
-		var center: Vector2i = city.get("cell", Vector2i(-1, -1))
-		if center.x < 0 or center.y < 0:
-			continue
-		var radius := 7 if str(city.get("layout", "")) == "town" else 6
-		var start := Vector2i(maxi(0, center.x - radius),
-				maxi(0, center.y - radius))
-		var finish := Vector2i(mini(world_map.columns, center.x + radius + 1),
-				mini(world_map.rows, center.y + radius + 1))
-		if finish.x <= start.x or finish.y <= start.y:
-			continue
-		sectors.append(Rect2i(start, finish - start))
-		sector_ids.append("settlement_%d" % index)
-	procedural_houses.call("generate", world_map, sectors, 30,
-			world_map.seed_value, sector_ids)
+	if procedural_houses.call("is_generated_for", world_map):
+		procedural_houses.visible = true
+		return
+	var layout: Dictionary = ProceduralHouseGeneratorScript.sectors_for_map(world_map)
+	procedural_houses.call("generate", world_map, layout["sectors"], 30,
+			world_map.seed_value, layout["sector_ids"])
 
 
 func add_siege_ladder(cell: Vector2i,
 		approach_cell: Vector2i = Vector2i.ZERO) -> void:
 	if world_map == null or siege_ladders.has(cell):
 		return
-	if world_map.get_tile(cell.x, cell.y) not in [WorldMap.Tile.WALL, WorldMap.Tile.GATE]:
+	if world_map.get_tile(cell.x, cell.y) != WorldMap.Tile.WALL \
+			or not world_map.is_wall_climb_cell(cell):
 		return
+	var atlas := load(SIEGE_ATLAS_PATH) as Texture2D
+	if atlas == null:
+		push_error("MapRenderer: отсутствует атлас осадной лестницы %s" % SIEGE_ATLAS_PATH)
+		return
+	var ladder_texture := AtlasTexture.new()
+	ladder_texture.atlas = atlas
+	ladder_texture.region = Rect2(344.0, 1.0, 12.0, 40.0)
+	var approach_direction := Vector2(approach_cell - cell).normalized()
+	if approach_direction == Vector2.ZERO:
+		approach_direction = Vector2.DOWN
 	var ladder := Sprite2D.new()
 	ladder.name = "Ladder_%d_%d" % [cell.x, cell.y]
-	ladder.texture = LADDER_TEXTURE
-	ladder.position = world_map.to_world(cell)
-	var approach_direction := approach_cell - cell
-	if abs(approach_direction.x) > abs(approach_direction.y):
-		ladder.rotation = PI * 0.5
-	ladder.z_index = 1
+	ladder.texture = ladder_texture
+	ladder.position = world_map.to_world(cell) + approach_direction * 4.0
+	ladder.rotation = (-approach_direction).angle() + PI * 0.5
+	ladder.z_index = -1
 	ladder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	ladder.material = ShaderMaterial.new()
 	siege_ladder_layer.add_child(ladder)
 	siege_ladders[cell] = ladder
+	var shadow := Sprite2D.new()
+	shadow.name = "LadderShadow_%d_%d" % [cell.x, cell.y]
+	shadow.texture = ladder_texture
+	shadow.position = ladder.position + Vector2(8.0, 10.0) + approach_direction * 4.0
+	shadow.z_index = -9
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.35)
+	shadow.visible = bool(SettingsManager.get_setting("shadows", true))
+	shadow.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	siege_ladder_layer.add_child(shadow)
+
+
+func try_claim_climb_cell(cell: Vector2i, unit: Node) -> bool:
+	var current: Node = climb_cell_claims.get(cell)
+	if is_instance_valid(current) and current != unit:
+		return false
+	climb_cell_claims[cell] = unit
+	return true
+
+
+func is_climb_cell_busy(cell: Vector2i, unit: Node = null) -> bool:
+	var current: Node = climb_cell_claims.get(cell)
+	if not is_instance_valid(current):
+		climb_cell_claims.erase(cell)
+		return false
+	return current != unit
+
+
+func release_climb_cell(cell: Vector2i, unit: Node) -> void:
+	if climb_cell_claims.get(cell) == unit:
+		climb_cell_claims.erase(cell)
 
 
 func _load_atlases() -> void:
@@ -118,8 +184,9 @@ func _load_atlases() -> void:
 	atlas_textures.clear()
 	blob_lookup.clear()
 	for atlas_name in ["terrain", "props", "structures", "buildings"]:
-		var texture_path := "%s/%s.png" % [KIT_ROOT, atlas_name]
-		var json_path := "%s/%s.json" % [KIT_ROOT, atlas_name]
+		var atlas_paths: Array = ATLAS_PATHS[atlas_name]
+		var texture_path: String = atlas_paths[0]
+		var json_path: String = atlas_paths[1]
 		if not ResourceLoader.exists(texture_path) or not FileAccess.file_exists(json_path):
 			push_warning("MapRenderer: нет атласа %s" % atlas_name)
 			continue
@@ -134,7 +201,7 @@ func _load_atlases() -> void:
 			var f: Dictionary = atlas_frames[key].get("frame", {})
 			frames[str(key)] = Rect2(float(f.get("x", 0)), float(f.get("y", 0)),
 					float(f.get("w", 0)), float(f.get("h", 0)))
-	var terrain_json := "%s/terrain.json" % KIT_ROOT
+	var terrain_json: String = ATLAS_PATHS["terrain"][1]
 	if FileAccess.file_exists(terrain_json):
 		var file := FileAccess.open(terrain_json, FileAccess.READ)
 		var parsed: Variant = JSON.parse_string(file.get_as_text())
@@ -161,10 +228,20 @@ func _render_static() -> void:
 		_blit_walls_and_castle(img, structures_img, buildings_img)
 	if props_img != null:
 		_blit_props(img, props_img)
+	var output_cell := CELL
+	match int(SettingsManager.get_setting("texture_quality", 2)):
+		0:
+			output_cell = 8
+		1:
+			output_cell = 12
+	if output_cell != CELL:
+		img.resize(map_width * output_cell, map_height * output_cell,
+				Image.INTERPOLATE_NEAREST)
 	var tex := ImageTexture.create_from_image(img)
 	map_sprite.texture = tex
 	map_sprite.centered = false
-	map_sprite.scale = Vector2(TILE_SIZE / float(CELL), TILE_SIZE / float(CELL))
+	map_sprite.scale = Vector2(TILE_SIZE / float(output_cell),
+			TILE_SIZE / float(output_cell))
 	map_sprite.z_index = -10
 	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -265,11 +342,19 @@ func _blit_decal(img: Image, terrain_img: Image, rng: RandomNumberGenerator, dst
 
 func _blit_walls_and_castle(img: Image, structures_img: Image,
 		buildings_img: Image) -> void:
-	# Стены: 4-битная маска (N=1 E=2 S=4 W=8) по соседям; палисад — своей маской.
+	var fortification_cells: Dictionary = {}
+	for cell in world_map.castle_wall_cells():
+		fortification_cells[cell] = true
+	for cell in world_map.wall_geometry_cells:
+		fortification_cells[cell] = true
+	for tower: Dictionary in world_map.towers:
+		fortification_cells[tower.get("cell", Vector2i(-1, -1))] = true
 	for y in map_height:
 		for x in map_width:
 			var tile: int = world_map.get_tile(x, y)
 			if tile == WorldMap.Tile.WALL:
+				if fortification_cells.has(Vector2i(x, y)):
+					continue
 				var mask := 0
 				if world_map.get_tile(x, y - 1) == WorldMap.Tile.WALL:
 					mask += 1
@@ -292,7 +377,7 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 				if world_map.get_tile(x - 1, y) == WorldMap.Tile.PALISADE:
 					mask += 8
 				_blit_key(img, structures_img, "palisade/%d" % mask, Vector2i(x * CELL, y * CELL))
-	# Обе пары замковых ворот используют деревянные створки.
+	# Замковые ворота рисует отдельный слой с актуальными тиром и состоянием.
 	var player_gates := {}
 	var gate_groups: Array = [world_map.gate_cells, world_map.inner_gate_cells]
 	for gate_group in gate_groups:
@@ -303,34 +388,6 @@ func _blit_walls_and_castle(img: Image, structures_img: Image,
 			var gate_tile: int = world_map.get_tile(x, y)
 			if gate_tile == WorldMap.Tile.GATE and not player_gates.has(Vector2i(x, y)):
 				_blit_key(img, structures_img, "gate_palisade/open", Vector2i(x * CELL, y * CELL))
-	# Башни по карте: круглые у замка игрока, деревянные у внешних.
-	for tower in world_map.towers:
-		var tower_cell: Vector2i = tower["cell"]
-		var tower_kind := str(tower.get("kind", "round_stone"))
-		var tower_key := "tower_std/square" if tower_kind == "square_wood" \
-				else ("tower_exp/round" if str(tower.get("size", "standard")) == "large" \
-						else "tower_std/round")
-		if not frames.has(tower_key):
-			push_error("MapRenderer: отсутствует спрайт башни %s" % tower_key)
-			continue
-		var tower_frame: Rect2 = frames[tower_key]
-		var tower_image := structures_img.get_region(Rect2i(
-				int(tower_frame.position.x), int(tower_frame.position.y),
-				int(tower_frame.size.x), int(tower_frame.size.y)))
-		if tower_key == "tower_exp/round":
-			tower_image.resize(roundi(tower_frame.size.x * TOWER_RENDER_SCALE),
-					roundi(tower_frame.size.y * TOWER_RENDER_SCALE), Image.INTERPOLATE_NEAREST)
-		var tower_size := tower_image.get_size()
-		var tower_offset := Vector2i(
-				int((tower_size.x - CELL) / 2.0),
-				int((tower_size.y - CELL) / 2.0) + 4)
-		img.blend_rect(tower_image, Rect2i(Vector2i.ZERO, tower_size),
-				Vector2i(tower_cell.x * CELL, tower_cell.y * CELL) - tower_offset)
-	for gate_group in gate_groups:
-		if gate_group.size() >= 2:
-			var gate: Vector2i = gate_group[0]
-			_blit_scaled_key(img, structures_img, "gate_std/wood_open",
-					Vector2i(gate.x * CELL, gate.y * CELL), GATE_RENDER_SCALE)
 	# Все замковые здания используют готовые спрайты атласа buildings.
 	for building in world_map.buildings:
 		_blit_building_sprite(img, buildings_img, building)
@@ -354,7 +411,33 @@ func _blit_building_sprite(img: Image, buildings_img: Image,
 				str(building.get("kind", "unknown")), key])
 		return
 	var cell: Vector2i = building["cell"]
+	if bool(SettingsManager.get_setting("shadows", true)):
+		_draw_building_shadow(img, Vector2i(cell.x * CELL, cell.y * CELL),
+				frames[key])
 	_safe_blit(img, buildings_img, frames[key], Vector2i(cell.x * CELL, cell.y * CELL))
+
+
+func _draw_building_shadow(img: Image, destination: Vector2i, frame: Rect2) -> void:
+	var radius_x := clampi(int(frame.size.x * 0.32), 4, 20)
+	var radius_y := 2
+	var center := Vector2i(
+			destination.x + int(frame.size.x * 0.5),
+			destination.y + int(frame.size.y) - radius_y - 1)
+	for y in range(center.y - radius_y, center.y + radius_y + 1):
+		for x in range(center.x - radius_x, center.x + radius_x + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			var dx := float(x - center.x) / float(radius_x)
+			var dy := float(y - center.y) / float(radius_y + 1)
+			var distance := dx * dx + dy * dy
+			if distance > 1.0:
+				continue
+			var color := img.get_pixel(x, y)
+			var strength := 0.28 * (1.0 - distance * 0.45)
+			img.set_pixel(x, y, Color(
+					color.r * (1.0 - strength),
+					color.g * (1.0 - strength),
+					color.b * (1.0 - strength), color.a))
 
 
 func _blit_props(img: Image, props_img: Image) -> void:
@@ -371,12 +454,26 @@ func _blit_props(img: Image, props_img: Image) -> void:
 		var dst := Vector2i(cell.x * CELL + int((CELL - rect.size.x) / 2.0),
 				cell.y * CELL + CELL - int(rect.size.y))
 		# Тень под деревьями и большими объектами.
-		if base_key.begins_with("tree/") and frames.has("shadow/medium"):
+		if bool(SettingsManager.get_setting("shadows", true)) \
+				and base_key.begins_with("tree/") and frames.has("shadow/medium"):
 			var shadow: Rect2 = frames["shadow/medium"]
 			_safe_blit(img, props_img, shadow, Vector2i(
 					cell.x * CELL + int((CELL - shadow.size.x) / 2.0),
 					cell.y * CELL + CELL - int(shadow.size.y)))
 		_safe_blit(img, props_img, rect, dst)
+
+
+func _on_user_settings_changed(settings: Dictionary) -> void:
+	var quality := int(settings.get("texture_quality", 2))
+	var shadows := bool(settings.get("shadows", true))
+	if quality != _last_render_quality or shadows != _last_shadow_setting:
+		_last_render_quality = quality
+		_last_shadow_setting = shadows
+		if world_map != null and map_sprite != null:
+			_render_static()
+	for child in siege_ladder_layer.get_children():
+		if child.name.begins_with("LadderShadow_"):
+			child.visible = shadows
 
 
 func _blit_key(img: Image, src: Image, key: String, dst: Vector2i) -> void:
@@ -482,33 +579,22 @@ func _draw() -> void:
 func set_gate_closed(closed: bool) -> void:
 	if world_map == null or world_map.gate_cells.is_empty():
 		return
-	if closed:
-		if gate_overlay.texture == null:
-			var atlas := AtlasTexture.new()
-			atlas.atlas = load(KIT_ROOT + "/structures.png")
-			if frames.has("gate_std/wood_closed"):
-				atlas.region = frames["gate_std/wood_closed"]
-			gate_overlay.texture = atlas
-		inner_gate_overlay.texture = gate_overlay.texture
-		var gate_groups: Array = [world_map.gate_cells, world_map.inner_gate_cells]
-		var overlays: Array[Sprite2D] = [gate_overlay, inner_gate_overlay]
-		for index in overlays.size():
-			var overlay: Sprite2D = overlays[index]
-			var gate_cells: Array = gate_groups[index]
-			if gate_cells.is_empty():
-				overlay.visible = false
-				continue
-			var gate: Vector2i = gate_cells[0]
-			var base_size := Vector2(2.0 * TILE_SIZE, TILE_SIZE)
-			var scaled_size := base_size * GATE_RENDER_SCALE
-			overlay.position = Vector2(gate.x * TILE_SIZE, gate.y * TILE_SIZE) \
-					- (scaled_size - base_size) * 0.5
-			overlay.scale = Vector2(TILE_SIZE / float(CELL) * GATE_RENDER_SCALE,
-					TILE_SIZE / float(CELL) * GATE_RENDER_SCALE)
-			overlay.visible = true
-	else:
-		gate_overlay.visible = false
-		inner_gate_overlay.visible = false
+	world_map.set_gate_open(not closed)
+	for gatehouse: Dictionary in world_map.fortification_gatehouses:
+		gatehouse["open"] = not closed
+	gate_overlay.visible = false
+	inner_gate_overlay.visible = false
+	if fortification_renderer != null:
+		fortification_renderer.refresh()
+
+
+func _on_fortifications_changed() -> void:
+	if world_map == null:
+		return
+	world_map.refresh_navigation_obstacles()
+	if fortification_renderer != null:
+		fortification_renderer.refresh()
+	_render_static()
 
 
 ## ---------- Осадные машины / бывшие здания ----------

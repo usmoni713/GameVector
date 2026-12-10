@@ -1,0 +1,3001 @@
+{
+ "meta": {
+  "image": "Buttons__Source__Texture_for_game__Interface__Buttons__game_buttons.png",
+  "size": {
+   "w": 1024,
+   "h": 283
+  },
+  "scale": 1,
+  "shapes": {
+   "round": [
+    32,
+    32
+   ],
+   "square": [
+    30,
+    30
+   ],
+   "shield": [
+    30,
+    36
+   ],
+   "rect": [
+    44,
+    26
+   ]
+  },
+  "colors": [
+   "black",
+   "white",
+   "brown"
+  ],
+  "states": [
+   "normal",
+   "hover",
+   "pressed",
+   "disabled"
+  ],
+  "commands": {
+   "attack": "\u0430\u0442\u0430\u043a\u0430 (\u043c\u0435\u0447)",
+   "defend": "\u0437\u0430\u0449\u0438\u0442\u0430 (\u0449\u0438\u0442)",
+   "gather": "\u0441\u0431\u043e\u0440 \u0432 \u043a\u0443\u0447\u0443",
+   "scatter": "\u0432\u0440\u0430\u0441\u0441\u044b\u043f\u043d\u0443\u044e"
+  },
+  "note": "blank/<shape>/<color>/<state> = empty button to assemble menus. cmd/<command>/<shape>/<color>/<state> = ready command buttons: attack (sword), defend (shield), gather (to a heap), scatter. All have a gold rim.",
+  "normal_map": "game_buttons_n.png"
+ },
+ "frames": {
+  "blank/round/black/normal": {
+   "frame": {
+    "x": 837,
+    "y": 37,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/black/hover": {
+   "frame": {
+    "x": 870,
+    "y": 37,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/black/pressed": {
+   "frame": {
+    "x": 903,
+    "y": 37,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/black/disabled": {
+   "frame": {
+    "x": 936,
+    "y": 37,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/white/normal": {
+   "frame": {
+    "x": 969,
+    "y": 37,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/white/hover": {
+   "frame": {
+    "x": 1,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/white/pressed": {
+   "frame": {
+    "x": 33,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/white/disabled": {
+   "frame": {
+    "x": 66,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/brown/normal": {
+   "frame": {
+    "x": 99,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/brown/hover": {
+   "frame": {
+    "x": 132,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/brown/pressed": {
+   "frame": {
+    "x": 165,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/round/brown/disabled": {
+   "frame": {
+    "x": 198,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   }
+  },
+  "blank/square/black/normal": {
+   "frame": {
+    "x": 792,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/black/hover": {
+   "frame": {
+    "x": 823,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/black/pressed": {
+   "frame": {
+    "x": 854,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/black/disabled": {
+   "frame": {
+    "x": 885,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/white/normal": {
+   "frame": {
+    "x": 916,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/white/hover": {
+   "frame": {
+    "x": 947,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/white/pressed": {
+   "frame": {
+    "x": 978,
+    "y": 107,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/white/disabled": {
+   "frame": {
+    "x": 1,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/brown/normal": {
+   "frame": {
+    "x": 31,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/brown/hover": {
+   "frame": {
+    "x": 62,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/brown/pressed": {
+   "frame": {
+    "x": 93,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/square/brown/disabled": {
+   "frame": {
+    "x": 124,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   }
+  },
+  "blank/shield/black/normal": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/black/hover": {
+   "frame": {
+    "x": 31,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/black/pressed": {
+   "frame": {
+    "x": 62,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/black/disabled": {
+   "frame": {
+    "x": 93,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/white/normal": {
+   "frame": {
+    "x": 124,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/white/hover": {
+   "frame": {
+    "x": 155,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/white/pressed": {
+   "frame": {
+    "x": 186,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/white/disabled": {
+   "frame": {
+    "x": 217,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/brown/normal": {
+   "frame": {
+    "x": 248,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/brown/hover": {
+   "frame": {
+    "x": 279,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/brown/pressed": {
+   "frame": {
+    "x": 310,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/shield/brown/disabled": {
+   "frame": {
+    "x": 341,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   }
+  },
+  "blank/rect/black/normal": {
+   "frame": {
+    "x": 360,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/black/normal": {
+   "frame": {
+    "x": 620,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/black/hover": {
+   "frame": {
+    "x": 385,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/black/hover": {
+   "frame": {
+    "x": 665,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/black/pressed": {
+   "frame": {
+    "x": 410,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/black/pressed": {
+   "frame": {
+    "x": 710,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/black/disabled": {
+   "frame": {
+    "x": 435,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/black/disabled": {
+   "frame": {
+    "x": 755,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/white/normal": {
+   "frame": {
+    "x": 460,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/white/normal": {
+   "frame": {
+    "x": 800,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/white/hover": {
+   "frame": {
+    "x": 485,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/white/hover": {
+   "frame": {
+    "x": 845,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/white/pressed": {
+   "frame": {
+    "x": 510,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/white/pressed": {
+   "frame": {
+    "x": 890,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/white/disabled": {
+   "frame": {
+    "x": 535,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/white/disabled": {
+   "frame": {
+    "x": 935,
+    "y": 171,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/brown/normal": {
+   "frame": {
+    "x": 560,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/brown/normal": {
+   "frame": {
+    "x": 1,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/brown/hover": {
+   "frame": {
+    "x": 585,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/brown/hover": {
+   "frame": {
+    "x": 45,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/brown/pressed": {
+   "frame": {
+    "x": 610,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/brown/pressed": {
+   "frame": {
+    "x": 90,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "blank/rect/brown/disabled": {
+   "frame": {
+    "x": 635,
+    "y": 256,
+    "w": 24,
+    "h": 20
+   },
+   "slice": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "center": "stretch",
+   "note": "9-slice, any width/height"
+  },
+  "blank/rect_fixed/brown/disabled": {
+   "frame": {
+    "x": 135,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   }
+  },
+  "icon/attack/light": {
+   "frame": {
+    "x": 660,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "icon/attack/dark": {
+   "frame": {
+    "x": 681,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "cmd/attack/round/black/normal": {
+   "frame": {
+    "x": 231,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/attack/round/black/hover": {
+   "frame": {
+    "x": 264,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/attack/round/black/pressed": {
+   "frame": {
+    "x": 297,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/attack/round/black/disabled": {
+   "frame": {
+    "x": 330,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/attack/round/white/normal": {
+   "frame": {
+    "x": 363,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/attack/round/white/hover": {
+   "frame": {
+    "x": 396,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/attack/round/white/pressed": {
+   "frame": {
+    "x": 429,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/attack/round/white/disabled": {
+   "frame": {
+    "x": 462,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/attack/round/brown/normal": {
+   "frame": {
+    "x": 495,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/attack/round/brown/hover": {
+   "frame": {
+    "x": 528,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/attack/round/brown/pressed": {
+   "frame": {
+    "x": 561,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/attack/round/brown/disabled": {
+   "frame": {
+    "x": 594,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "attack",
+   "shape": "round",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/attack/square/black/normal": {
+   "frame": {
+    "x": 155,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/attack/square/black/hover": {
+   "frame": {
+    "x": 186,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/attack/square/black/pressed": {
+   "frame": {
+    "x": 217,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/attack/square/black/disabled": {
+   "frame": {
+    "x": 248,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/attack/square/white/normal": {
+   "frame": {
+    "x": 279,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/attack/square/white/hover": {
+   "frame": {
+    "x": 310,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/attack/square/white/pressed": {
+   "frame": {
+    "x": 341,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/attack/square/white/disabled": {
+   "frame": {
+    "x": 372,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/attack/square/brown/normal": {
+   "frame": {
+    "x": 403,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/attack/square/brown/hover": {
+   "frame": {
+    "x": 434,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/attack/square/brown/pressed": {
+   "frame": {
+    "x": 465,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/attack/square/brown/disabled": {
+   "frame": {
+    "x": 496,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "attack",
+   "shape": "square",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/attack/shield/black/normal": {
+   "frame": {
+    "x": 372,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/attack/shield/black/hover": {
+   "frame": {
+    "x": 403,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/attack/shield/black/pressed": {
+   "frame": {
+    "x": 434,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/attack/shield/black/disabled": {
+   "frame": {
+    "x": 465,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/attack/shield/white/normal": {
+   "frame": {
+    "x": 496,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/attack/shield/white/hover": {
+   "frame": {
+    "x": 527,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/attack/shield/white/pressed": {
+   "frame": {
+    "x": 558,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/attack/shield/white/disabled": {
+   "frame": {
+    "x": 589,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/attack/shield/brown/normal": {
+   "frame": {
+    "x": 620,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/attack/shield/brown/hover": {
+   "frame": {
+    "x": 651,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/attack/shield/brown/pressed": {
+   "frame": {
+    "x": 682,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/attack/shield/brown/disabled": {
+   "frame": {
+    "x": 713,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "attack",
+   "shape": "shield",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/attack/rect/black/normal": {
+   "frame": {
+    "x": 180,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/attack/rect/black/hover": {
+   "frame": {
+    "x": 225,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/attack/rect/black/pressed": {
+   "frame": {
+    "x": 270,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/attack/rect/black/disabled": {
+   "frame": {
+    "x": 315,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/attack/rect/white/normal": {
+   "frame": {
+    "x": 360,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/attack/rect/white/hover": {
+   "frame": {
+    "x": 405,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/attack/rect/white/pressed": {
+   "frame": {
+    "x": 450,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/attack/rect/white/disabled": {
+   "frame": {
+    "x": 495,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/attack/rect/brown/normal": {
+   "frame": {
+    "x": 540,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/attack/rect/brown/hover": {
+   "frame": {
+    "x": 585,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/attack/rect/brown/pressed": {
+   "frame": {
+    "x": 630,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/attack/rect/brown/disabled": {
+   "frame": {
+    "x": 675,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "attack",
+   "shape": "rect",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "icon/defend/light": {
+   "frame": {
+    "x": 702,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "icon/defend/dark": {
+   "frame": {
+    "x": 723,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "cmd/defend/round/black/normal": {
+   "frame": {
+    "x": 627,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/defend/round/black/hover": {
+   "frame": {
+    "x": 660,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/defend/round/black/pressed": {
+   "frame": {
+    "x": 693,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/defend/round/black/disabled": {
+   "frame": {
+    "x": 726,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/defend/round/white/normal": {
+   "frame": {
+    "x": 759,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/defend/round/white/hover": {
+   "frame": {
+    "x": 792,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/defend/round/white/pressed": {
+   "frame": {
+    "x": 825,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/defend/round/white/disabled": {
+   "frame": {
+    "x": 858,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/defend/round/brown/normal": {
+   "frame": {
+    "x": 891,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/defend/round/brown/hover": {
+   "frame": {
+    "x": 924,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/defend/round/brown/pressed": {
+   "frame": {
+    "x": 957,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/defend/round/brown/disabled": {
+   "frame": {
+    "x": 990,
+    "y": 74,
+    "w": 32,
+    "h": 32
+   },
+   "command": "defend",
+   "shape": "round",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/defend/square/black/normal": {
+   "frame": {
+    "x": 527,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/defend/square/black/hover": {
+   "frame": {
+    "x": 558,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/defend/square/black/pressed": {
+   "frame": {
+    "x": 589,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/defend/square/black/disabled": {
+   "frame": {
+    "x": 620,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/defend/square/white/normal": {
+   "frame": {
+    "x": 651,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/defend/square/white/hover": {
+   "frame": {
+    "x": 682,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/defend/square/white/pressed": {
+   "frame": {
+    "x": 713,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/defend/square/white/disabled": {
+   "frame": {
+    "x": 744,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/defend/square/brown/normal": {
+   "frame": {
+    "x": 775,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/defend/square/brown/hover": {
+   "frame": {
+    "x": 806,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/defend/square/brown/pressed": {
+   "frame": {
+    "x": 837,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/defend/square/brown/disabled": {
+   "frame": {
+    "x": 868,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "defend",
+   "shape": "square",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/defend/shield/black/normal": {
+   "frame": {
+    "x": 744,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/defend/shield/black/hover": {
+   "frame": {
+    "x": 775,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/defend/shield/black/pressed": {
+   "frame": {
+    "x": 806,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/defend/shield/black/disabled": {
+   "frame": {
+    "x": 837,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/defend/shield/white/normal": {
+   "frame": {
+    "x": 868,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/defend/shield/white/hover": {
+   "frame": {
+    "x": 899,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/defend/shield/white/pressed": {
+   "frame": {
+    "x": 930,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/defend/shield/white/disabled": {
+   "frame": {
+    "x": 961,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/defend/shield/brown/normal": {
+   "frame": {
+    "x": 992,
+    "y": 1,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/defend/shield/brown/hover": {
+   "frame": {
+    "x": 1,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/defend/shield/brown/pressed": {
+   "frame": {
+    "x": 31,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/defend/shield/brown/disabled": {
+   "frame": {
+    "x": 62,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "defend",
+   "shape": "shield",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/defend/rect/black/normal": {
+   "frame": {
+    "x": 720,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/defend/rect/black/hover": {
+   "frame": {
+    "x": 765,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/defend/rect/black/pressed": {
+   "frame": {
+    "x": 810,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/defend/rect/black/disabled": {
+   "frame": {
+    "x": 855,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/defend/rect/white/normal": {
+   "frame": {
+    "x": 900,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/defend/rect/white/hover": {
+   "frame": {
+    "x": 945,
+    "y": 202,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/defend/rect/white/pressed": {
+   "frame": {
+    "x": 1,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/defend/rect/white/disabled": {
+   "frame": {
+    "x": 45,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/defend/rect/brown/normal": {
+   "frame": {
+    "x": 90,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/defend/rect/brown/hover": {
+   "frame": {
+    "x": 135,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/defend/rect/brown/pressed": {
+   "frame": {
+    "x": 180,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/defend/rect/brown/disabled": {
+   "frame": {
+    "x": 225,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "defend",
+   "shape": "rect",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "icon/gather/light": {
+   "frame": {
+    "x": 744,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "icon/gather/dark": {
+   "frame": {
+    "x": 765,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "cmd/gather/round/black/normal": {
+   "frame": {
+    "x": 1,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/gather/round/black/hover": {
+   "frame": {
+    "x": 33,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/gather/round/black/pressed": {
+   "frame": {
+    "x": 66,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/gather/round/black/disabled": {
+   "frame": {
+    "x": 99,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/gather/round/white/normal": {
+   "frame": {
+    "x": 132,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/gather/round/white/hover": {
+   "frame": {
+    "x": 165,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/gather/round/white/pressed": {
+   "frame": {
+    "x": 198,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/gather/round/white/disabled": {
+   "frame": {
+    "x": 231,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/gather/round/brown/normal": {
+   "frame": {
+    "x": 264,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/gather/round/brown/hover": {
+   "frame": {
+    "x": 297,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/gather/round/brown/pressed": {
+   "frame": {
+    "x": 330,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/gather/round/brown/disabled": {
+   "frame": {
+    "x": 363,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "gather",
+   "shape": "round",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/gather/square/black/normal": {
+   "frame": {
+    "x": 899,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/gather/square/black/hover": {
+   "frame": {
+    "x": 930,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/gather/square/black/pressed": {
+   "frame": {
+    "x": 961,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/gather/square/black/disabled": {
+   "frame": {
+    "x": 992,
+    "y": 140,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/gather/square/white/normal": {
+   "frame": {
+    "x": 1,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/gather/square/white/hover": {
+   "frame": {
+    "x": 31,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/gather/square/white/pressed": {
+   "frame": {
+    "x": 62,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/gather/square/white/disabled": {
+   "frame": {
+    "x": 93,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/gather/square/brown/normal": {
+   "frame": {
+    "x": 124,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/gather/square/brown/hover": {
+   "frame": {
+    "x": 155,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/gather/square/brown/pressed": {
+   "frame": {
+    "x": 186,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/gather/square/brown/disabled": {
+   "frame": {
+    "x": 217,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "gather",
+   "shape": "square",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/gather/shield/black/normal": {
+   "frame": {
+    "x": 93,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/gather/shield/black/hover": {
+   "frame": {
+    "x": 124,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/gather/shield/black/pressed": {
+   "frame": {
+    "x": 155,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/gather/shield/black/disabled": {
+   "frame": {
+    "x": 186,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/gather/shield/white/normal": {
+   "frame": {
+    "x": 217,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/gather/shield/white/hover": {
+   "frame": {
+    "x": 248,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/gather/shield/white/pressed": {
+   "frame": {
+    "x": 279,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/gather/shield/white/disabled": {
+   "frame": {
+    "x": 310,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/gather/shield/brown/normal": {
+   "frame": {
+    "x": 341,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/gather/shield/brown/hover": {
+   "frame": {
+    "x": 372,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/gather/shield/brown/pressed": {
+   "frame": {
+    "x": 403,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/gather/shield/brown/disabled": {
+   "frame": {
+    "x": 434,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "gather",
+   "shape": "shield",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/gather/rect/black/normal": {
+   "frame": {
+    "x": 270,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/gather/rect/black/hover": {
+   "frame": {
+    "x": 315,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/gather/rect/black/pressed": {
+   "frame": {
+    "x": 360,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/gather/rect/black/disabled": {
+   "frame": {
+    "x": 405,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/gather/rect/white/normal": {
+   "frame": {
+    "x": 450,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/gather/rect/white/hover": {
+   "frame": {
+    "x": 495,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/gather/rect/white/pressed": {
+   "frame": {
+    "x": 540,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/gather/rect/white/disabled": {
+   "frame": {
+    "x": 585,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/gather/rect/brown/normal": {
+   "frame": {
+    "x": 630,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/gather/rect/brown/hover": {
+   "frame": {
+    "x": 675,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/gather/rect/brown/pressed": {
+   "frame": {
+    "x": 720,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/gather/rect/brown/disabled": {
+   "frame": {
+    "x": 765,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "gather",
+   "shape": "rect",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "icon/scatter/light": {
+   "frame": {
+    "x": 786,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "icon/scatter/dark": {
+   "frame": {
+    "x": 807,
+    "y": 256,
+    "w": 20,
+    "h": 20
+   },
+   "note": "light on black/brown, dark on white"
+  },
+  "cmd/scatter/round/black/normal": {
+   "frame": {
+    "x": 396,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/scatter/round/black/hover": {
+   "frame": {
+    "x": 429,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/scatter/round/black/pressed": {
+   "frame": {
+    "x": 462,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/scatter/round/black/disabled": {
+   "frame": {
+    "x": 495,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/scatter/round/white/normal": {
+   "frame": {
+    "x": 528,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/scatter/round/white/hover": {
+   "frame": {
+    "x": 561,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/scatter/round/white/pressed": {
+   "frame": {
+    "x": 594,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/scatter/round/white/disabled": {
+   "frame": {
+    "x": 627,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/scatter/round/brown/normal": {
+   "frame": {
+    "x": 660,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/scatter/round/brown/hover": {
+   "frame": {
+    "x": 693,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/scatter/round/brown/pressed": {
+   "frame": {
+    "x": 726,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/scatter/round/brown/disabled": {
+   "frame": {
+    "x": 759,
+    "y": 107,
+    "w": 32,
+    "h": 32
+   },
+   "command": "scatter",
+   "shape": "round",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/scatter/square/black/normal": {
+   "frame": {
+    "x": 248,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/scatter/square/black/hover": {
+   "frame": {
+    "x": 279,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/scatter/square/black/pressed": {
+   "frame": {
+    "x": 310,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/scatter/square/black/disabled": {
+   "frame": {
+    "x": 341,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/scatter/square/white/normal": {
+   "frame": {
+    "x": 372,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/scatter/square/white/hover": {
+   "frame": {
+    "x": 403,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/scatter/square/white/pressed": {
+   "frame": {
+    "x": 434,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/scatter/square/white/disabled": {
+   "frame": {
+    "x": 465,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/scatter/square/brown/normal": {
+   "frame": {
+    "x": 496,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/scatter/square/brown/hover": {
+   "frame": {
+    "x": 527,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/scatter/square/brown/pressed": {
+   "frame": {
+    "x": 558,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/scatter/square/brown/disabled": {
+   "frame": {
+    "x": 589,
+    "y": 171,
+    "w": 30,
+    "h": 30
+   },
+   "command": "scatter",
+   "shape": "square",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/scatter/shield/black/normal": {
+   "frame": {
+    "x": 465,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/scatter/shield/black/hover": {
+   "frame": {
+    "x": 496,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/scatter/shield/black/pressed": {
+   "frame": {
+    "x": 527,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/scatter/shield/black/disabled": {
+   "frame": {
+    "x": 558,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/scatter/shield/white/normal": {
+   "frame": {
+    "x": 589,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/scatter/shield/white/hover": {
+   "frame": {
+    "x": 620,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/scatter/shield/white/pressed": {
+   "frame": {
+    "x": 651,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/scatter/shield/white/disabled": {
+   "frame": {
+    "x": 682,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/scatter/shield/brown/normal": {
+   "frame": {
+    "x": 713,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/scatter/shield/brown/hover": {
+   "frame": {
+    "x": 744,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/scatter/shield/brown/pressed": {
+   "frame": {
+    "x": 775,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/scatter/shield/brown/disabled": {
+   "frame": {
+    "x": 806,
+    "y": 37,
+    "w": 30,
+    "h": 36
+   },
+   "command": "scatter",
+   "shape": "shield",
+   "color": "brown",
+   "state": "disabled"
+  },
+  "cmd/scatter/rect/black/normal": {
+   "frame": {
+    "x": 810,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "black",
+   "state": "normal"
+  },
+  "cmd/scatter/rect/black/hover": {
+   "frame": {
+    "x": 855,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "black",
+   "state": "hover"
+  },
+  "cmd/scatter/rect/black/pressed": {
+   "frame": {
+    "x": 900,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "black",
+   "state": "pressed"
+  },
+  "cmd/scatter/rect/black/disabled": {
+   "frame": {
+    "x": 945,
+    "y": 229,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "black",
+   "state": "disabled"
+  },
+  "cmd/scatter/rect/white/normal": {
+   "frame": {
+    "x": 1,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "white",
+   "state": "normal"
+  },
+  "cmd/scatter/rect/white/hover": {
+   "frame": {
+    "x": 45,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "white",
+   "state": "hover"
+  },
+  "cmd/scatter/rect/white/pressed": {
+   "frame": {
+    "x": 90,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "white",
+   "state": "pressed"
+  },
+  "cmd/scatter/rect/white/disabled": {
+   "frame": {
+    "x": 135,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "white",
+   "state": "disabled"
+  },
+  "cmd/scatter/rect/brown/normal": {
+   "frame": {
+    "x": 180,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "brown",
+   "state": "normal"
+  },
+  "cmd/scatter/rect/brown/hover": {
+   "frame": {
+    "x": 225,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "brown",
+   "state": "hover"
+  },
+  "cmd/scatter/rect/brown/pressed": {
+   "frame": {
+    "x": 270,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "brown",
+   "state": "pressed"
+  },
+  "cmd/scatter/rect/brown/disabled": {
+   "frame": {
+    "x": 315,
+    "y": 256,
+    "w": 44,
+    "h": 26
+   },
+   "command": "scatter",
+   "shape": "rect",
+   "color": "brown",
+   "state": "disabled"
+  }
+ }
+}

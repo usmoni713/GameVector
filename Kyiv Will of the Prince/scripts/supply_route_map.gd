@@ -50,7 +50,7 @@ func set_world(world_data: Dictionary) -> void:
 
 
 func _load_masked_frames() -> void:
-	var metadata_path := "res://assets_improved/pixel_kit_v3/pause_trade/pause_trade.json"
+	var metadata_path := "res://Textures/UI/HUD/Atlases/HUD_and_Windows__Atlases__pixel_kit_v3__pause_trade__pause_trade.json"
 	var file := FileAccess.open(metadata_path, FileAccess.READ)
 	if file == null:
 		push_error("Could not open map atlas metadata: " + metadata_path)

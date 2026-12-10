@@ -1,0 +1,8854 @@
+{
+ "meta": {
+  "image": "Structures__Atlases__pixel_kit_v2__atlases__buildings.png",
+  "size": {
+   "w": 1024,
+   "h": 479
+  },
+  "scale": 1,
+  "tile": 16,
+  "facade_px": 6,
+  "shadow_margin_px": 4,
+  "blob": {
+   "note": "same bit layout/lookup as terrain.json: meta.blob.lookup_256_to_index. Frame key roof_auto/<material>/<index>."
+  },
+  "note": "Buildings are drawn facing SOUTH. Sprite = roof tiles (footprint*16) + facade strip + 4px shadow. `footprint` lists occupied tiles, `entrance` is the door point in sprite px. Warehouses add a 2-tile loading yard with `stock_slots`."
+ },
+ "frames": {
+  "roof_auto/red/0": {
+   "frame": {
+    "x": 487,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "red"
+  },
+  "roof_auto/red/1": {
+   "frame": {
+    "x": 504,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "red"
+  },
+  "roof_auto/red/2": {
+   "frame": {
+    "x": 521,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "red"
+  },
+  "roof_auto/red/3": {
+   "frame": {
+    "x": 538,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "red"
+  },
+  "roof_auto/red/4": {
+   "frame": {
+    "x": 555,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "red"
+  },
+  "roof_auto/red/5": {
+   "frame": {
+    "x": 572,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "red"
+  },
+  "roof_auto/red/6": {
+   "frame": {
+    "x": 589,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "red"
+  },
+  "roof_auto/red/7": {
+   "frame": {
+    "x": 606,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "red"
+  },
+  "roof_auto/red/8": {
+   "frame": {
+    "x": 623,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "red"
+  },
+  "roof_auto/red/9": {
+   "frame": {
+    "x": 640,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "red"
+  },
+  "roof_auto/red/10": {
+   "frame": {
+    "x": 657,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "red"
+  },
+  "roof_auto/red/11": {
+   "frame": {
+    "x": 674,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "red"
+  },
+  "roof_auto/red/12": {
+   "frame": {
+    "x": 691,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "red"
+  },
+  "roof_auto/red/13": {
+   "frame": {
+    "x": 708,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "red"
+  },
+  "roof_auto/red/14": {
+   "frame": {
+    "x": 725,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "red"
+  },
+  "roof_auto/red/15": {
+   "frame": {
+    "x": 742,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "red"
+  },
+  "roof_auto/red/16": {
+   "frame": {
+    "x": 759,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "red"
+  },
+  "roof_auto/red/17": {
+   "frame": {
+    "x": 776,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "red"
+  },
+  "roof_auto/red/18": {
+   "frame": {
+    "x": 793,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "red"
+  },
+  "roof_auto/red/19": {
+   "frame": {
+    "x": 810,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "red"
+  },
+  "roof_auto/red/20": {
+   "frame": {
+    "x": 827,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "red"
+  },
+  "roof_auto/red/21": {
+   "frame": {
+    "x": 844,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "red"
+  },
+  "roof_auto/red/22": {
+   "frame": {
+    "x": 861,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "red"
+  },
+  "roof_auto/red/23": {
+   "frame": {
+    "x": 878,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "red"
+  },
+  "roof_auto/red/24": {
+   "frame": {
+    "x": 895,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "red"
+  },
+  "roof_auto/red/25": {
+   "frame": {
+    "x": 912,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "red"
+  },
+  "roof_auto/red/26": {
+   "frame": {
+    "x": 929,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "red"
+  },
+  "roof_auto/red/27": {
+   "frame": {
+    "x": 946,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "red"
+  },
+  "roof_auto/red/28": {
+   "frame": {
+    "x": 963,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "red"
+  },
+  "roof_auto/red/29": {
+   "frame": {
+    "x": 980,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "red"
+  },
+  "roof_auto/red/30": {
+   "frame": {
+    "x": 997,
+    "y": 351,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "red"
+  },
+  "roof_auto/red/31": {
+   "frame": {
+    "x": 1,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "red"
+  },
+  "roof_auto/red/32": {
+   "frame": {
+    "x": 17,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "red"
+  },
+  "roof_auto/red/33": {
+   "frame": {
+    "x": 34,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "red"
+  },
+  "roof_auto/red/34": {
+   "frame": {
+    "x": 51,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "red"
+  },
+  "roof_auto/red/35": {
+   "frame": {
+    "x": 68,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "red"
+  },
+  "roof_auto/red/36": {
+   "frame": {
+    "x": 85,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "red"
+  },
+  "roof_auto/red/37": {
+   "frame": {
+    "x": 102,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "red"
+  },
+  "roof_auto/red/38": {
+   "frame": {
+    "x": 119,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "red"
+  },
+  "roof_auto/red/39": {
+   "frame": {
+    "x": 136,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "red"
+  },
+  "roof_auto/red/40": {
+   "frame": {
+    "x": 153,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "red"
+  },
+  "roof_auto/red/41": {
+   "frame": {
+    "x": 170,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "red"
+  },
+  "roof_auto/red/42": {
+   "frame": {
+    "x": 187,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "red"
+  },
+  "roof_auto/red/43": {
+   "frame": {
+    "x": 204,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "red"
+  },
+  "roof_auto/red/44": {
+   "frame": {
+    "x": 221,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "red"
+  },
+  "roof_auto/red/45": {
+   "frame": {
+    "x": 238,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "red"
+  },
+  "roof_auto/red/46": {
+   "frame": {
+    "x": 255,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "red"
+  },
+  "roof_auto/brown/0": {
+   "frame": {
+    "x": 272,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "brown"
+  },
+  "roof_auto/brown/1": {
+   "frame": {
+    "x": 289,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "brown"
+  },
+  "roof_auto/brown/2": {
+   "frame": {
+    "x": 306,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "brown"
+  },
+  "roof_auto/brown/3": {
+   "frame": {
+    "x": 323,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "brown"
+  },
+  "roof_auto/brown/4": {
+   "frame": {
+    "x": 340,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "brown"
+  },
+  "roof_auto/brown/5": {
+   "frame": {
+    "x": 357,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "brown"
+  },
+  "roof_auto/brown/6": {
+   "frame": {
+    "x": 374,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "brown"
+  },
+  "roof_auto/brown/7": {
+   "frame": {
+    "x": 391,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "brown"
+  },
+  "roof_auto/brown/8": {
+   "frame": {
+    "x": 408,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "brown"
+  },
+  "roof_auto/brown/9": {
+   "frame": {
+    "x": 425,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "brown"
+  },
+  "roof_auto/brown/10": {
+   "frame": {
+    "x": 442,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "brown"
+  },
+  "roof_auto/brown/11": {
+   "frame": {
+    "x": 459,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "brown"
+  },
+  "roof_auto/brown/12": {
+   "frame": {
+    "x": 476,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "brown"
+  },
+  "roof_auto/brown/13": {
+   "frame": {
+    "x": 493,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "brown"
+  },
+  "roof_auto/brown/14": {
+   "frame": {
+    "x": 510,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "brown"
+  },
+  "roof_auto/brown/15": {
+   "frame": {
+    "x": 527,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "brown"
+  },
+  "roof_auto/brown/16": {
+   "frame": {
+    "x": 544,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "brown"
+  },
+  "roof_auto/brown/17": {
+   "frame": {
+    "x": 561,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "brown"
+  },
+  "roof_auto/brown/18": {
+   "frame": {
+    "x": 578,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "brown"
+  },
+  "roof_auto/brown/19": {
+   "frame": {
+    "x": 595,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "brown"
+  },
+  "roof_auto/brown/20": {
+   "frame": {
+    "x": 612,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "brown"
+  },
+  "roof_auto/brown/21": {
+   "frame": {
+    "x": 629,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "brown"
+  },
+  "roof_auto/brown/22": {
+   "frame": {
+    "x": 646,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "brown"
+  },
+  "roof_auto/brown/23": {
+   "frame": {
+    "x": 663,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "brown"
+  },
+  "roof_auto/brown/24": {
+   "frame": {
+    "x": 680,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "brown"
+  },
+  "roof_auto/brown/25": {
+   "frame": {
+    "x": 697,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "brown"
+  },
+  "roof_auto/brown/26": {
+   "frame": {
+    "x": 714,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "brown"
+  },
+  "roof_auto/brown/27": {
+   "frame": {
+    "x": 731,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "brown"
+  },
+  "roof_auto/brown/28": {
+   "frame": {
+    "x": 748,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "brown"
+  },
+  "roof_auto/brown/29": {
+   "frame": {
+    "x": 765,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "brown"
+  },
+  "roof_auto/brown/30": {
+   "frame": {
+    "x": 782,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "brown"
+  },
+  "roof_auto/brown/31": {
+   "frame": {
+    "x": 799,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "brown"
+  },
+  "roof_auto/brown/32": {
+   "frame": {
+    "x": 816,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "brown"
+  },
+  "roof_auto/brown/33": {
+   "frame": {
+    "x": 833,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "brown"
+  },
+  "roof_auto/brown/34": {
+   "frame": {
+    "x": 850,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "brown"
+  },
+  "roof_auto/brown/35": {
+   "frame": {
+    "x": 867,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "brown"
+  },
+  "roof_auto/brown/36": {
+   "frame": {
+    "x": 884,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "brown"
+  },
+  "roof_auto/brown/37": {
+   "frame": {
+    "x": 901,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "brown"
+  },
+  "roof_auto/brown/38": {
+   "frame": {
+    "x": 918,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "brown"
+  },
+  "roof_auto/brown/39": {
+   "frame": {
+    "x": 935,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "brown"
+  },
+  "roof_auto/brown/40": {
+   "frame": {
+    "x": 952,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "brown"
+  },
+  "roof_auto/brown/41": {
+   "frame": {
+    "x": 969,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "brown"
+  },
+  "roof_auto/brown/42": {
+   "frame": {
+    "x": 986,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "brown"
+  },
+  "roof_auto/brown/43": {
+   "frame": {
+    "x": 1003,
+    "y": 394,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "brown"
+  },
+  "roof_auto/brown/44": {
+   "frame": {
+    "x": 1,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "brown"
+  },
+  "roof_auto/brown/45": {
+   "frame": {
+    "x": 17,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "brown"
+  },
+  "roof_auto/brown/46": {
+   "frame": {
+    "x": 34,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "brown"
+  },
+  "roof_auto/thatch/0": {
+   "frame": {
+    "x": 51,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/1": {
+   "frame": {
+    "x": 68,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/2": {
+   "frame": {
+    "x": 85,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/3": {
+   "frame": {
+    "x": 102,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/4": {
+   "frame": {
+    "x": 119,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/5": {
+   "frame": {
+    "x": 136,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/6": {
+   "frame": {
+    "x": 153,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/7": {
+   "frame": {
+    "x": 170,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/8": {
+   "frame": {
+    "x": 187,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/9": {
+   "frame": {
+    "x": 204,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/10": {
+   "frame": {
+    "x": 221,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/11": {
+   "frame": {
+    "x": 238,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/12": {
+   "frame": {
+    "x": 255,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/13": {
+   "frame": {
+    "x": 272,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/14": {
+   "frame": {
+    "x": 289,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/15": {
+   "frame": {
+    "x": 306,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/16": {
+   "frame": {
+    "x": 323,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/17": {
+   "frame": {
+    "x": 340,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/18": {
+   "frame": {
+    "x": 357,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/19": {
+   "frame": {
+    "x": 374,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/20": {
+   "frame": {
+    "x": 391,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/21": {
+   "frame": {
+    "x": 408,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/22": {
+   "frame": {
+    "x": 425,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/23": {
+   "frame": {
+    "x": 442,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/24": {
+   "frame": {
+    "x": 459,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/25": {
+   "frame": {
+    "x": 476,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/26": {
+   "frame": {
+    "x": 493,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/27": {
+   "frame": {
+    "x": 510,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/28": {
+   "frame": {
+    "x": 527,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/29": {
+   "frame": {
+    "x": 544,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/30": {
+   "frame": {
+    "x": 561,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/31": {
+   "frame": {
+    "x": 578,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/32": {
+   "frame": {
+    "x": 595,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/33": {
+   "frame": {
+    "x": 612,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/34": {
+   "frame": {
+    "x": 629,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/35": {
+   "frame": {
+    "x": 646,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/36": {
+   "frame": {
+    "x": 663,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/37": {
+   "frame": {
+    "x": 680,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/38": {
+   "frame": {
+    "x": 697,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/39": {
+   "frame": {
+    "x": 714,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/40": {
+   "frame": {
+    "x": 731,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/41": {
+   "frame": {
+    "x": 748,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/42": {
+   "frame": {
+    "x": 765,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/43": {
+   "frame": {
+    "x": 782,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/44": {
+   "frame": {
+    "x": 799,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/45": {
+   "frame": {
+    "x": 816,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "thatch"
+  },
+  "roof_auto/thatch/46": {
+   "frame": {
+    "x": 833,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "thatch"
+  },
+  "roof_auto/slate/0": {
+   "frame": {
+    "x": 850,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "slate"
+  },
+  "roof_auto/slate/1": {
+   "frame": {
+    "x": 867,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "slate"
+  },
+  "roof_auto/slate/2": {
+   "frame": {
+    "x": 884,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "slate"
+  },
+  "roof_auto/slate/3": {
+   "frame": {
+    "x": 901,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "slate"
+  },
+  "roof_auto/slate/4": {
+   "frame": {
+    "x": 918,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "slate"
+  },
+  "roof_auto/slate/5": {
+   "frame": {
+    "x": 935,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "slate"
+  },
+  "roof_auto/slate/6": {
+   "frame": {
+    "x": 952,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "slate"
+  },
+  "roof_auto/slate/7": {
+   "frame": {
+    "x": 969,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "slate"
+  },
+  "roof_auto/slate/8": {
+   "frame": {
+    "x": 986,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "slate"
+  },
+  "roof_auto/slate/9": {
+   "frame": {
+    "x": 1003,
+    "y": 411,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "slate"
+  },
+  "roof_auto/slate/10": {
+   "frame": {
+    "x": 1,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "slate"
+  },
+  "roof_auto/slate/11": {
+   "frame": {
+    "x": 17,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "slate"
+  },
+  "roof_auto/slate/12": {
+   "frame": {
+    "x": 34,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "slate"
+  },
+  "roof_auto/slate/13": {
+   "frame": {
+    "x": 51,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "slate"
+  },
+  "roof_auto/slate/14": {
+   "frame": {
+    "x": 68,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "slate"
+  },
+  "roof_auto/slate/15": {
+   "frame": {
+    "x": 85,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "slate"
+  },
+  "roof_auto/slate/16": {
+   "frame": {
+    "x": 102,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "slate"
+  },
+  "roof_auto/slate/17": {
+   "frame": {
+    "x": 119,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "slate"
+  },
+  "roof_auto/slate/18": {
+   "frame": {
+    "x": 136,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "slate"
+  },
+  "roof_auto/slate/19": {
+   "frame": {
+    "x": 153,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "slate"
+  },
+  "roof_auto/slate/20": {
+   "frame": {
+    "x": 170,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "slate"
+  },
+  "roof_auto/slate/21": {
+   "frame": {
+    "x": 187,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "slate"
+  },
+  "roof_auto/slate/22": {
+   "frame": {
+    "x": 204,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "slate"
+  },
+  "roof_auto/slate/23": {
+   "frame": {
+    "x": 221,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "slate"
+  },
+  "roof_auto/slate/24": {
+   "frame": {
+    "x": 238,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "slate"
+  },
+  "roof_auto/slate/25": {
+   "frame": {
+    "x": 255,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "slate"
+  },
+  "roof_auto/slate/26": {
+   "frame": {
+    "x": 272,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "slate"
+  },
+  "roof_auto/slate/27": {
+   "frame": {
+    "x": 289,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "slate"
+  },
+  "roof_auto/slate/28": {
+   "frame": {
+    "x": 306,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "slate"
+  },
+  "roof_auto/slate/29": {
+   "frame": {
+    "x": 323,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "slate"
+  },
+  "roof_auto/slate/30": {
+   "frame": {
+    "x": 340,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "slate"
+  },
+  "roof_auto/slate/31": {
+   "frame": {
+    "x": 357,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "slate"
+  },
+  "roof_auto/slate/32": {
+   "frame": {
+    "x": 374,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "slate"
+  },
+  "roof_auto/slate/33": {
+   "frame": {
+    "x": 391,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "slate"
+  },
+  "roof_auto/slate/34": {
+   "frame": {
+    "x": 408,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "slate"
+  },
+  "roof_auto/slate/35": {
+   "frame": {
+    "x": 425,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "slate"
+  },
+  "roof_auto/slate/36": {
+   "frame": {
+    "x": 442,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "slate"
+  },
+  "roof_auto/slate/37": {
+   "frame": {
+    "x": 459,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "slate"
+  },
+  "roof_auto/slate/38": {
+   "frame": {
+    "x": 476,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "slate"
+  },
+  "roof_auto/slate/39": {
+   "frame": {
+    "x": 493,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "slate"
+  },
+  "roof_auto/slate/40": {
+   "frame": {
+    "x": 510,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "slate"
+  },
+  "roof_auto/slate/41": {
+   "frame": {
+    "x": 527,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "slate"
+  },
+  "roof_auto/slate/42": {
+   "frame": {
+    "x": 544,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "slate"
+  },
+  "roof_auto/slate/43": {
+   "frame": {
+    "x": 561,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "slate"
+  },
+  "roof_auto/slate/44": {
+   "frame": {
+    "x": 578,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "slate"
+  },
+  "roof_auto/slate/45": {
+   "frame": {
+    "x": 595,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "slate"
+  },
+  "roof_auto/slate/46": {
+   "frame": {
+    "x": 612,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "slate"
+  },
+  "roof_auto/blue/0": {
+   "frame": {
+    "x": 629,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "blue"
+  },
+  "roof_auto/blue/1": {
+   "frame": {
+    "x": 646,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "blue"
+  },
+  "roof_auto/blue/2": {
+   "frame": {
+    "x": 663,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "blue"
+  },
+  "roof_auto/blue/3": {
+   "frame": {
+    "x": 680,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "blue"
+  },
+  "roof_auto/blue/4": {
+   "frame": {
+    "x": 697,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "blue"
+  },
+  "roof_auto/blue/5": {
+   "frame": {
+    "x": 714,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "blue"
+  },
+  "roof_auto/blue/6": {
+   "frame": {
+    "x": 731,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "blue"
+  },
+  "roof_auto/blue/7": {
+   "frame": {
+    "x": 748,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "blue"
+  },
+  "roof_auto/blue/8": {
+   "frame": {
+    "x": 765,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "blue"
+  },
+  "roof_auto/blue/9": {
+   "frame": {
+    "x": 782,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "blue"
+  },
+  "roof_auto/blue/10": {
+   "frame": {
+    "x": 799,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "blue"
+  },
+  "roof_auto/blue/11": {
+   "frame": {
+    "x": 816,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "blue"
+  },
+  "roof_auto/blue/12": {
+   "frame": {
+    "x": 833,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "blue"
+  },
+  "roof_auto/blue/13": {
+   "frame": {
+    "x": 850,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "blue"
+  },
+  "roof_auto/blue/14": {
+   "frame": {
+    "x": 867,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "blue"
+  },
+  "roof_auto/blue/15": {
+   "frame": {
+    "x": 884,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "blue"
+  },
+  "roof_auto/blue/16": {
+   "frame": {
+    "x": 901,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "blue"
+  },
+  "roof_auto/blue/17": {
+   "frame": {
+    "x": 918,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "blue"
+  },
+  "roof_auto/blue/18": {
+   "frame": {
+    "x": 935,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "blue"
+  },
+  "roof_auto/blue/19": {
+   "frame": {
+    "x": 952,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "blue"
+  },
+  "roof_auto/blue/20": {
+   "frame": {
+    "x": 969,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "blue"
+  },
+  "roof_auto/blue/21": {
+   "frame": {
+    "x": 986,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "blue"
+  },
+  "roof_auto/blue/22": {
+   "frame": {
+    "x": 1003,
+    "y": 428,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "blue"
+  },
+  "roof_auto/blue/23": {
+   "frame": {
+    "x": 1,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "blue"
+  },
+  "roof_auto/blue/24": {
+   "frame": {
+    "x": 17,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "blue"
+  },
+  "roof_auto/blue/25": {
+   "frame": {
+    "x": 34,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "blue"
+  },
+  "roof_auto/blue/26": {
+   "frame": {
+    "x": 51,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "blue"
+  },
+  "roof_auto/blue/27": {
+   "frame": {
+    "x": 68,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "blue"
+  },
+  "roof_auto/blue/28": {
+   "frame": {
+    "x": 85,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "blue"
+  },
+  "roof_auto/blue/29": {
+   "frame": {
+    "x": 102,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "blue"
+  },
+  "roof_auto/blue/30": {
+   "frame": {
+    "x": 119,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "blue"
+  },
+  "roof_auto/blue/31": {
+   "frame": {
+    "x": 136,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "blue"
+  },
+  "roof_auto/blue/32": {
+   "frame": {
+    "x": 153,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "blue"
+  },
+  "roof_auto/blue/33": {
+   "frame": {
+    "x": 170,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "blue"
+  },
+  "roof_auto/blue/34": {
+   "frame": {
+    "x": 187,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "blue"
+  },
+  "roof_auto/blue/35": {
+   "frame": {
+    "x": 204,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "blue"
+  },
+  "roof_auto/blue/36": {
+   "frame": {
+    "x": 221,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "blue"
+  },
+  "roof_auto/blue/37": {
+   "frame": {
+    "x": 238,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "blue"
+  },
+  "roof_auto/blue/38": {
+   "frame": {
+    "x": 255,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "blue"
+  },
+  "roof_auto/blue/39": {
+   "frame": {
+    "x": 272,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "blue"
+  },
+  "roof_auto/blue/40": {
+   "frame": {
+    "x": 289,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "blue"
+  },
+  "roof_auto/blue/41": {
+   "frame": {
+    "x": 306,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "blue"
+  },
+  "roof_auto/blue/42": {
+   "frame": {
+    "x": 323,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "blue"
+  },
+  "roof_auto/blue/43": {
+   "frame": {
+    "x": 340,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "blue"
+  },
+  "roof_auto/blue/44": {
+   "frame": {
+    "x": 357,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "blue"
+  },
+  "roof_auto/blue/45": {
+   "frame": {
+    "x": 374,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "blue"
+  },
+  "roof_auto/blue/46": {
+   "frame": {
+    "x": 391,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "blue"
+  },
+  "roof_auto/green/0": {
+   "frame": {
+    "x": 408,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 0,
+   "material": "green"
+  },
+  "roof_auto/green/1": {
+   "frame": {
+    "x": 425,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 1,
+   "material": "green"
+  },
+  "roof_auto/green/2": {
+   "frame": {
+    "x": 442,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 4,
+   "material": "green"
+  },
+  "roof_auto/green/3": {
+   "frame": {
+    "x": 459,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 5,
+   "material": "green"
+  },
+  "roof_auto/green/4": {
+   "frame": {
+    "x": 476,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 7,
+   "material": "green"
+  },
+  "roof_auto/green/5": {
+   "frame": {
+    "x": 493,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 16,
+   "material": "green"
+  },
+  "roof_auto/green/6": {
+   "frame": {
+    "x": 510,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 17,
+   "material": "green"
+  },
+  "roof_auto/green/7": {
+   "frame": {
+    "x": 527,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 20,
+   "material": "green"
+  },
+  "roof_auto/green/8": {
+   "frame": {
+    "x": 544,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 21,
+   "material": "green"
+  },
+  "roof_auto/green/9": {
+   "frame": {
+    "x": 561,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 23,
+   "material": "green"
+  },
+  "roof_auto/green/10": {
+   "frame": {
+    "x": 578,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 28,
+   "material": "green"
+  },
+  "roof_auto/green/11": {
+   "frame": {
+    "x": 595,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 29,
+   "material": "green"
+  },
+  "roof_auto/green/12": {
+   "frame": {
+    "x": 612,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 31,
+   "material": "green"
+  },
+  "roof_auto/green/13": {
+   "frame": {
+    "x": 629,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 64,
+   "material": "green"
+  },
+  "roof_auto/green/14": {
+   "frame": {
+    "x": 646,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 65,
+   "material": "green"
+  },
+  "roof_auto/green/15": {
+   "frame": {
+    "x": 663,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 68,
+   "material": "green"
+  },
+  "roof_auto/green/16": {
+   "frame": {
+    "x": 680,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 69,
+   "material": "green"
+  },
+  "roof_auto/green/17": {
+   "frame": {
+    "x": 697,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 71,
+   "material": "green"
+  },
+  "roof_auto/green/18": {
+   "frame": {
+    "x": 714,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 80,
+   "material": "green"
+  },
+  "roof_auto/green/19": {
+   "frame": {
+    "x": 731,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 81,
+   "material": "green"
+  },
+  "roof_auto/green/20": {
+   "frame": {
+    "x": 748,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 84,
+   "material": "green"
+  },
+  "roof_auto/green/21": {
+   "frame": {
+    "x": 765,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 85,
+   "material": "green"
+  },
+  "roof_auto/green/22": {
+   "frame": {
+    "x": 782,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 87,
+   "material": "green"
+  },
+  "roof_auto/green/23": {
+   "frame": {
+    "x": 799,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 92,
+   "material": "green"
+  },
+  "roof_auto/green/24": {
+   "frame": {
+    "x": 816,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 93,
+   "material": "green"
+  },
+  "roof_auto/green/25": {
+   "frame": {
+    "x": 833,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 95,
+   "material": "green"
+  },
+  "roof_auto/green/26": {
+   "frame": {
+    "x": 850,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 112,
+   "material": "green"
+  },
+  "roof_auto/green/27": {
+   "frame": {
+    "x": 867,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 113,
+   "material": "green"
+  },
+  "roof_auto/green/28": {
+   "frame": {
+    "x": 884,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 116,
+   "material": "green"
+  },
+  "roof_auto/green/29": {
+   "frame": {
+    "x": 901,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 117,
+   "material": "green"
+  },
+  "roof_auto/green/30": {
+   "frame": {
+    "x": 918,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 119,
+   "material": "green"
+  },
+  "roof_auto/green/31": {
+   "frame": {
+    "x": 935,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 124,
+   "material": "green"
+  },
+  "roof_auto/green/32": {
+   "frame": {
+    "x": 952,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 125,
+   "material": "green"
+  },
+  "roof_auto/green/33": {
+   "frame": {
+    "x": 969,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 127,
+   "material": "green"
+  },
+  "roof_auto/green/34": {
+   "frame": {
+    "x": 986,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 193,
+   "material": "green"
+  },
+  "roof_auto/green/35": {
+   "frame": {
+    "x": 1003,
+    "y": 445,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 197,
+   "material": "green"
+  },
+  "roof_auto/green/36": {
+   "frame": {
+    "x": 1,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 199,
+   "material": "green"
+  },
+  "roof_auto/green/37": {
+   "frame": {
+    "x": 17,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 209,
+   "material": "green"
+  },
+  "roof_auto/green/38": {
+   "frame": {
+    "x": 34,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 213,
+   "material": "green"
+  },
+  "roof_auto/green/39": {
+   "frame": {
+    "x": 51,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 215,
+   "material": "green"
+  },
+  "roof_auto/green/40": {
+   "frame": {
+    "x": 68,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 221,
+   "material": "green"
+  },
+  "roof_auto/green/41": {
+   "frame": {
+    "x": 85,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 223,
+   "material": "green"
+  },
+  "roof_auto/green/42": {
+   "frame": {
+    "x": 102,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 241,
+   "material": "green"
+  },
+  "roof_auto/green/43": {
+   "frame": {
+    "x": 119,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 245,
+   "material": "green"
+  },
+  "roof_auto/green/44": {
+   "frame": {
+    "x": 136,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 247,
+   "material": "green"
+  },
+  "roof_auto/green/45": {
+   "frame": {
+    "x": 153,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 253,
+   "material": "green"
+  },
+  "roof_auto/green/46": {
+   "frame": {
+    "x": 170,
+    "y": 462,
+    "w": 16,
+    "h": 16
+   },
+   "mask": 255,
+   "material": "green"
+  },
+  "house/hut/red": {
+   "frame": {
+    "x": 265,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/hut/brown": {
+   "frame": {
+    "x": 302,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/hut/thatch": {
+   "frame": {
+    "x": 339,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/hut/slate": {
+   "frame": {
+    "x": 376,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/hut/blue": {
+   "frame": {
+    "x": 413,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/hut/green": {
+   "frame": {
+    "x": 450,
+    "y": 351,
+    "w": 36,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "size_tiles": [
+    2,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "hut"
+  },
+  "house/house_3x2/red": {
+   "frame": {
+    "x": 919,
+    "y": 308,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_3x2/brown": {
+   "frame": {
+    "x": 1,
+    "y": 351,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_3x2/thatch": {
+   "frame": {
+    "x": 53,
+    "y": 351,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_3x2/slate": {
+   "frame": {
+    "x": 106,
+    "y": 351,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_3x2/blue": {
+   "frame": {
+    "x": 159,
+    "y": 351,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_3x2/green": {
+   "frame": {
+    "x": 212,
+    "y": 351,
+    "w": 52,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "size_tiles": [
+    3,
+    2
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    38
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_3x2"
+  },
+  "house/house_4x2/red": {
+   "frame": {
+    "x": 505,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_4x2/brown": {
+   "frame": {
+    "x": 574,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_4x2/thatch": {
+   "frame": {
+    "x": 643,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_4x2/slate": {
+   "frame": {
+    "x": 712,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_4x2/blue": {
+   "frame": {
+    "x": 781,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_4x2/green": {
+   "frame": {
+    "x": 850,
+    "y": 308,
+    "w": 68,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    2
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    38
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_4x2"
+  },
+  "house/house_3x3/red": {
+   "frame": {
+    "x": 563,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_3x3/brown": {
+   "frame": {
+    "x": 616,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_3x3/thatch": {
+   "frame": {
+    "x": 669,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_3x3/slate": {
+   "frame": {
+    "x": 722,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_3x3/blue": {
+   "frame": {
+    "x": 775,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_3x3/green": {
+   "frame": {
+    "x": 828,
+    "y": 245,
+    "w": 52,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "door_x": 1,
+   "facade_h": 6,
+   "entrance": [
+    24,
+    54
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_3x3"
+  },
+  "house/house_L/red": {
+   "frame": {
+    "x": 340,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_L/brown": {
+   "frame": {
+    "x": 409,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_L/thatch": {
+   "frame": {
+    "x": 478,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_L/slate": {
+   "frame": {
+    "x": 547,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_L/blue": {
+   "frame": {
+    "x": 616,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_L/green": {
+   "frame": {
+    "x": 685,
+    "y": 170,
+    "w": 68,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 0,
+   "facade_h": 6,
+   "entrance": [
+    8,
+    70
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_L"
+  },
+  "house/house_T/red": {
+   "frame": {
+    "x": 813,
+    "y": 93,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_T/brown": {
+   "frame": {
+    "x": 898,
+    "y": 93,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_T/thatch": {
+   "frame": {
+    "x": 1,
+    "y": 170,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_T/slate": {
+   "frame": {
+    "x": 85,
+    "y": 170,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_T/blue": {
+   "frame": {
+    "x": 170,
+    "y": 170,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_T/green": {
+   "frame": {
+    "x": 255,
+    "y": 170,
+    "w": 84,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ]
+   ],
+   "size_tiles": [
+    5,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_T"
+  },
+  "house/house_U/red": {
+   "frame": {
+    "x": 207,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/house_U/brown": {
+   "frame": {
+    "x": 308,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/house_U/thatch": {
+   "frame": {
+    "x": 409,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/house_U/slate": {
+   "frame": {
+    "x": 510,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/house_U/blue": {
+   "frame": {
+    "x": 611,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/house_U/green": {
+   "frame": {
+    "x": 712,
+    "y": 93,
+    "w": 100,
+    "h": 74
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ],
+    [
+     5,
+     2
+    ],
+    [
+     5,
+     3
+    ]
+   ],
+   "size_tiles": [
+    6,
+    4
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    70
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "house_U"
+  },
+  "house/long_hall/red": {
+   "frame": {
+    "x": 881,
+    "y": 245,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/long_hall/brown": {
+   "frame": {
+    "x": 1,
+    "y": 308,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/long_hall/thatch": {
+   "frame": {
+    "x": 101,
+    "y": 308,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/long_hall/slate": {
+   "frame": {
+    "x": 202,
+    "y": 308,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/long_hall/blue": {
+   "frame": {
+    "x": 303,
+    "y": 308,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/long_hall/green": {
+   "frame": {
+    "x": 404,
+    "y": 308,
+    "w": 100,
+    "h": 42
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     0
+    ],
+    [
+     5,
+     1
+    ]
+   ],
+   "size_tiles": [
+    6,
+    2
+   ],
+   "door_x": 3,
+   "facade_h": 6,
+   "entrance": [
+    56,
+    38
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "long_hall"
+  },
+  "house/inn/red": {
+   "frame": {
+    "x": 53,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "inn"
+  },
+  "house/inn/brown": {
+   "frame": {
+    "x": 138,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "inn"
+  },
+  "house/inn/thatch": {
+   "frame": {
+    "x": 223,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "inn"
+  },
+  "house/inn/slate": {
+   "frame": {
+    "x": 308,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "house",
+   "shape": "inn"
+  },
+  "house/inn/blue": {
+   "frame": {
+    "x": 393,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "blue",
+   "wall": "plaster",
+   "category": "house",
+   "shape": "inn"
+  },
+  "house/inn/green": {
+   "frame": {
+    "x": 478,
+    "y": 245,
+    "w": 84,
+    "h": 58
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 6,
+   "entrance": [
+    40,
+    54
+   ],
+   "material": "green",
+   "wall": "stone",
+   "category": "house",
+   "shape": "inn"
+  },
+  "civic/chapel/slate": {
+   "frame": {
+    "x": 1,
+    "y": 93,
+    "w": 68,
+    "h": 76
+   },
+   "footprint": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 1,
+   "facade_h": 8,
+   "entrance": [
+    24,
+    72
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "note": "cross-shaped chapel with a pyramid bell-tower roof",
+   "category": "civic",
+   "shape": "chapel"
+  },
+  "civic/chapel/red": {
+   "frame": {
+    "x": 69,
+    "y": 93,
+    "w": 68,
+    "h": 76
+   },
+   "footprint": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 1,
+   "facade_h": 8,
+   "entrance": [
+    24,
+    72
+   ],
+   "material": "red",
+   "wall": "plaster",
+   "note": "cross-shaped chapel with a pyramid bell-tower roof",
+   "category": "civic",
+   "shape": "chapel"
+  },
+  "civic/chapel/brown": {
+   "frame": {
+    "x": 138,
+    "y": 93,
+    "w": 68,
+    "h": 76
+   },
+   "footprint": [
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ]
+   ],
+   "size_tiles": [
+    4,
+    4
+   ],
+   "door_x": 1,
+   "facade_h": 8,
+   "entrance": [
+    24,
+    72
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "note": "cross-shaped chapel with a pyramid bell-tower roof",
+   "category": "civic",
+   "shape": "chapel"
+  },
+  "house/round/thatch": {
+   "frame": {
+    "x": 754,
+    "y": 170,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "house/round/slate": {
+   "frame": {
+    "x": 807,
+    "y": 170,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "slate",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "house/round/red": {
+   "frame": {
+    "x": 860,
+    "y": 170,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "red",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "house/round/brown": {
+   "frame": {
+    "x": 913,
+    "y": 170,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "house/round/green": {
+   "frame": {
+    "x": 966,
+    "y": 170,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "green",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "house/round/blue": {
+   "frame": {
+    "x": 1,
+    "y": 245,
+    "w": 52,
+    "h": 62
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ],
+   "size_tiles": [
+    3,
+    3
+   ],
+   "entrance": [
+    24,
+    53
+   ],
+   "material": "blue",
+   "wall": "timber",
+   "category": "house",
+   "shape": "round"
+  },
+  "warehouse/food/empty": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "food",
+   "state": 0,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "empty"
+  },
+  "warehouse/food/half": {
+   "frame": {
+    "x": 85,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "food",
+   "state": 1,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "half"
+  },
+  "warehouse/food/full": {
+   "frame": {
+    "x": 170,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "thatch",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "food",
+   "state": 2,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "full"
+  },
+  "warehouse/equipment/empty": {
+   "frame": {
+    "x": 255,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "equipment",
+   "state": 0,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "empty"
+  },
+  "warehouse/equipment/half": {
+   "frame": {
+    "x": 340,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "equipment",
+   "state": 1,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "half"
+  },
+  "warehouse/equipment/full": {
+   "frame": {
+    "x": 425,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "slate",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "equipment",
+   "state": 2,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "full"
+  },
+  "warehouse/arrows/empty": {
+   "frame": {
+    "x": 510,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "arrows",
+   "state": 0,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "empty"
+  },
+  "warehouse/arrows/half": {
+   "frame": {
+    "x": 595,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "arrows",
+   "state": 1,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "half"
+  },
+  "warehouse/arrows/full": {
+   "frame": {
+    "x": 680,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "brown",
+   "wall": "timber",
+   "category": "warehouse",
+   "resource": "arrows",
+   "state": 2,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "full"
+  },
+  "warehouse/swords/empty": {
+   "frame": {
+    "x": 765,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "blue",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "swords",
+   "state": 0,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "empty"
+  },
+  "warehouse/swords/half": {
+   "frame": {
+    "x": 850,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "blue",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "swords",
+   "state": 1,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "half"
+  },
+  "warehouse/swords/full": {
+   "frame": {
+    "x": 935,
+    "y": 1,
+    "w": 84,
+    "h": 92
+   },
+   "footprint": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ]
+   ],
+   "size_tiles": [
+    5,
+    3
+   ],
+   "door_x": 2,
+   "facade_h": 8,
+   "entrance": [
+    40,
+    56
+   ],
+   "material": "blue",
+   "wall": "stone",
+   "category": "warehouse",
+   "resource": "swords",
+   "state": 2,
+   "yard": [
+    0,
+    56,
+    80,
+    32
+   ],
+   "stock_slots": [
+    [
+     8,
+     62
+    ],
+    [
+     21,
+     62
+    ],
+    [
+     34,
+     62
+    ],
+    [
+     47,
+     62
+    ],
+    [
+     60,
+     62
+    ],
+    [
+     73,
+     62
+    ],
+    [
+     8,
+     75
+    ],
+    [
+     21,
+     75
+    ],
+    [
+     34,
+     75
+    ],
+    [
+     47,
+     75
+    ],
+    [
+     60,
+     75
+    ],
+    [
+     73,
+     75
+    ]
+   ],
+   "size": [
+    84,
+    92
+   ],
+   "stock_state": "full"
+  }
+ }
+}

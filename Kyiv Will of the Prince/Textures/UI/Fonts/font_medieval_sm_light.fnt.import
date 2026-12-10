@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://dv203dmgl3ula"
+path="res://.godot/imported/font_medieval_sm_light.fnt-fb283928960136a0b9762016169499f8.fontdata"
+
+[deps]
+
+source_file="res://Textures/UI/Fonts/font_medieval_sm_light.fnt"
+dest_files=["res://.godot/imported/font_medieval_sm_light.fnt-fb283928960136a0b9762016169499f8.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=2

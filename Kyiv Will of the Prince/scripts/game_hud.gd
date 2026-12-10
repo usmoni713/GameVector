@@ -1,11 +1,14 @@
 @tool
 class_name GameHUD
 extends CanvasLayer
+
+const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
 ## HUD без кнопок на старте: ресурсы, фаза, лента событий, пауза (Esc).
 ## DEV: F3 — панель отладки, F1 — справка по горячим клавишам.
 
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CampaignAtlasScript = preload("res://scripts/campaign_atlas.gd")
+const SettingsScreenScript = preload("res://scripts/settings_screen.gd")
 const WarningLineScene = preload("res://scenes/ui/hud_warning_line.tscn")
 const EXPANDED_NOTIFICATION_DURATION := 5.0
 const WAVE_START_NOTIFICATION_DURATION := 5.0
@@ -16,6 +19,7 @@ var resource_label: Label
 var phase_label: Label
 var save_bar: GridContainer
 var pause_panel: PanelContainer
+var settings_screen: Control
 var pixel_theme: Theme
 var warning_feed: VBoxContainer
 var warning_panel: PanelContainer
@@ -67,6 +71,7 @@ var gate_status_label: Label
 var gate_hp_label: Label
 var gate_open_button: Button
 var gate_shut_button: Button
+var gate_upgrade_button: Button
 var gate_select_button: Button
 var fire_command_label: Label
 var game_time_label: Label
@@ -109,6 +114,8 @@ var _modal_previous_pause_panel_visible := false
 enum ContextMode { FREE, UNITS, GATE }
 
 var context_mode := ContextMode.FREE
+var _selected_squad_active_override := false
+var _has_selected_squad_active_override := false
 var _deployment_visibility_snapshot: Dictionary = {}
 
 const UNIT_KIND_LABELS := {
@@ -192,6 +199,9 @@ func _apply_editor_preview() -> void:
 		if button.texture_disabled == null:
 			button.texture_disabled = PixelThemeScript.frame_texture(
 					&"game_buttons", frame_prefix + "disabled")
+		PixelThemeScript.apply_texture_button_skin(button,
+				PixelThemeScript.frame_texture(
+						&"game_buttons", "icon/%s/dark" % entry[1]))
 	var icon_buttons := {
 		"RoutesButton": "icon/map",
 		"HelpButton": "icon/help",
@@ -215,6 +225,7 @@ func _apply_editor_preview() -> void:
 			button = get_node("HUDRoot/SpeedPanel/SpeedLayout/SpeedRow/PauseButton") as Button
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons", icon_buttons[button_path])
+		PixelThemeScript.apply_square_button_skin(button)
 	for entry in [
 		["ContinueButton", "icon/play"], ["RoutesButton", "icon/trade"],
 		["SaveButton", "icon/save"], ["RestartButton", "icon/battle"]
@@ -270,6 +281,16 @@ func set_initial_deployment_mode(enabled: bool) -> void:
 	_layout_overlays()
 
 
+func set_selected_squad_active(active: bool) -> void:
+	_selected_squad_active_override = active
+	_has_selected_squad_active_override = true
+	_refresh_context_panel()
+
+
+func update_gate_context() -> void:
+	_refresh_context_panel()
+
+
 func _build() -> void:
 	var hud_root := get_node("HUDRoot") as Control
 	hud_root.theme = pixel_theme
@@ -303,9 +324,9 @@ func _build() -> void:
 	game_time_label.hide()
 	status_label = get_node("HUDRoot/MainMargin/MainLayout/StatusLabel") as Label
 
+	_build_action_dock()
 	_build_unit_bar(get_node("HUDRoot/SquadPanel/UnitBar") as Container)
 	_build_command_bar()
-	_build_action_dock()
 	_build_routes_button()
 	_build_warning_feed()
 	_build_debug_panel()
@@ -319,7 +340,7 @@ func _build() -> void:
 	_build_top_bar(hud_root)
 	_build_context_panels(hud_root)
 	if game.unit_commands != null:
-		game.unit_commands.selection_changed.connect(_refresh_context_panel)
+		game.unit_commands.selection_changed.connect(_on_selection_changed)
 		game.unit_commands.gate_selection_changed.connect(_refresh_context_panel)
 		game.unit_commands.command_state_changed.connect(_refresh_context_panel)
 	get_viewport().size_changed.connect(_layout_overlays)
@@ -678,11 +699,11 @@ func _reparent_to(control: Control, new_parent: Container) -> void:
 
 func _build_top_bar_gauges() -> void:
 	var morale_panel := _create_top_bar_gauge("Боевой дух")
-	morale_label = morale_panel.get_node("Layout/Value") as Label
+	morale_label = morale_panel.get_node("Layout/Header/Value") as Label
 	morale_bar = morale_panel.get_node("Layout/Bar") as ProgressBar
 	top_bar_center.add_child(morale_panel)
 	var fortification_panel := _create_top_bar_gauge("Укрепления")
-	fortification_label = fortification_panel.get_node("Layout/Value") as Label
+	fortification_label = fortification_panel.get_node("Layout/Header/Value") as Label
 	fortification_bar = fortification_panel.get_node("Layout/Bar") as ProgressBar
 	top_bar_center.add_child(fortification_panel)
 
@@ -700,6 +721,7 @@ func _create_top_bar_gauge(title_text: String) -> PanelContainer:
 	layout.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	panel.add_child(layout)
 	var header := HBoxContainer.new()
+	header.name = "Header"
 	header.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	layout.add_child(header)
 	var title := Label.new()
@@ -769,6 +791,16 @@ func _build_context_panels(hud_root: Control) -> void:
 	PixelThemeScript.apply_button_skin(gate_shut_button, "red")
 	gate_shut_button.pressed.connect(_set_gate_open.bind(false))
 	gate_row.add_child(gate_shut_button)
+	gate_upgrade_button = Button.new()
+	gate_upgrade_button.text = "Улучшить до камня"
+	gate_upgrade_button.tooltip_text = "Цена: %d дерева, %d камня, %d золота" % [
+		FortificationSystem.UPGRADE_COST["wood"],
+		FortificationSystem.UPGRADE_COST["stone"],
+		FortificationSystem.UPGRADE_COST["gold"],
+	]
+	PixelThemeScript.apply_button_skin(gate_upgrade_button, "gold")
+	gate_upgrade_button.pressed.connect(_upgrade_gatehouse_to_stone)
+	gate_row.add_child(gate_upgrade_button)
 
 
 func _select_main_gate() -> void:
@@ -788,12 +820,28 @@ func _set_gate_open(open: bool) -> void:
 	_refresh_gate_panel()
 
 
+func _upgrade_gatehouse_to_stone() -> void:
+	if game == null or game.world_map == null or game.unit_commands == null:
+		return
+	var index: int = game.unit_commands.selected_gate_index
+	if index < 0 or index >= game.world_map.fortification_gatehouses.size():
+		return
+	if not FortificationSystem.upgrade_to_stone(
+			game.world_map, game.resources):
+		return
+	game.update_ui()
+	_refresh_gate_panel()
+
+
 func _refresh_context_panel() -> void:
 	if game == null or game.unit_commands == null:
 		return
 	var commands: UnitCommandController = game.unit_commands
 	var mode := ContextMode.FREE
-	if not commands.selected_units.is_empty():
+	var squad_active := not commands.selected_units.is_empty()
+	if _has_selected_squad_active_override:
+		squad_active = _selected_squad_active_override
+	if squad_active:
 		mode = ContextMode.UNITS
 	elif commands.selected_gate_index >= 0:
 		mode = ContextMode.GATE
@@ -804,12 +852,17 @@ func _refresh_context_panel() -> void:
 	command_panel.visible = context_mode == ContextMode.UNITS
 	selection_summary_panel.visible = context_mode == ContextMode.UNITS
 	gate_panel.visible = context_mode == ContextMode.GATE
-	if context_mode == ContextMode.UNITS:
+	if context_mode == ContextMode.UNITS and not commands.selected_units.is_empty():
 		_update_selection_summary(commands)
 	elif context_mode == ContextMode.GATE:
 		_refresh_gate_panel()
 	if mode_changed:
 		_layout_overlays()
+
+
+func _on_selection_changed() -> void:
+	_has_selected_squad_active_override = false
+	_refresh_context_panel()
 
 
 func _update_selection_summary(commands: UnitCommandController) -> void:
@@ -873,6 +926,9 @@ func _refresh_gate_panel() -> void:
 		gate_open_button.button_pressed = is_open
 	if gate_shut_button.button_pressed != should_shut_be_pressed:
 		gate_shut_button.button_pressed = should_shut_be_pressed
+	if gate_upgrade_button != null:
+		gate_upgrade_button.disabled = not FortificationSystem.can_upgrade_to_stone(
+				game.world_map, game.resources)
 
 
 func _update_top_bar_gauges() -> void:
@@ -938,22 +994,10 @@ func _build_unit_bar(parent: Container) -> void:
 		&"horse_archer": "HorseArcherButton",
 		&"bogatyr": "BogatyrButton",
 	}
-	var button_skins := {
-		&"shield": "green",
-		&"archer": "red",
-		&"pikeman": "green",
-		&"light_sword": "wood",
-		&"crossbow": "red",
-		&"light_cavalry": "wood",
-		&"heavy_cavalry": "wood",
-		&"varangian": "green",
-		&"horse_archer": "red",
-		&"bogatyr": "wood",
-	}
 	for entry in DEFENDER_KINDS:
 		var kind: StringName = entry[0]
 		var button := unit_bar.get_node(button_nodes[kind]) as Button
-		PixelThemeScript.apply_button_skin(button, str(button_skins[kind]))
+		PixelThemeScript.apply_square_button_skin(button)
 		button.custom_minimum_size = Vector2(48.0, 48.0)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -961,7 +1005,6 @@ func _build_unit_bar(parent: Container) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-		button.icon_max_width = 24
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons",
 					"portrait/%s" % _portrait_for_kind(kind))
@@ -988,7 +1031,7 @@ func _build_unit_bar(parent: Container) -> void:
 		button.add_child(count_label)
 		unit_count_labels[kind] = count_label
 	gate_select_button = unit_bar.get_node("GateSelectButton") as Button
-	PixelThemeScript.apply_button_skin(gate_select_button, "wood")
+	PixelThemeScript.apply_square_button_skin(gate_select_button)
 	gate_select_button.custom_minimum_size = Vector2(48.0, 48.0)
 	gate_select_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	gate_select_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -996,7 +1039,6 @@ func _build_unit_bar(parent: Container) -> void:
 	gate_select_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gate_select_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gate_select_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
-	gate_select_button.icon_max_width = 24
 	if gate_select_button.icon == null:
 		gate_select_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
 	gate_select_button.tooltip_text = "Выбрать и показать главные ворота"
@@ -1004,16 +1046,6 @@ func _build_unit_bar(parent: Container) -> void:
 	var counts_hint := unit_bar.get_node("CountsHint") as Label
 	counts_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	counts_hint.hide()
-	council_button = right_action_dock.get_node("CouncilButton") as Button
-	PixelThemeScript.apply_button_skin(council_button, "wood")
-	if council_button.icon == null:
-		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
-	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
-	council_button.pressed.connect(func(): game.toggle_council())
-	council_button.visible = false
-	council_button.visibility_changed.connect(_layout_overlays)
-
-
 func _portrait_for_kind(kind: StringName) -> String:
 	match kind:
 		&"light_sword":
@@ -1120,6 +1152,9 @@ func _build_command_bar() -> void:
 		if button.texture_disabled == null:
 			button.texture_disabled = PixelThemeScript.frame_texture(&"game_buttons",
 					sprite_prefix + "disabled")
+		PixelThemeScript.apply_texture_button_skin(button,
+				PixelThemeScript.frame_texture(
+						&"game_buttons", "icon/%s/dark" % command[2]))
 		button.tooltip_text = "%s\nРаботает с выделенными отрядами" % command[0]
 		button.pressed.connect(command[3])
 		var label := item.get_node("Label") as Label
@@ -1162,6 +1197,9 @@ func _add_command_button(label_text: String, icon_group: String,
 			&"game_buttons", frame_prefix + "pressed")
 	button.texture_disabled = PixelThemeScript.frame_texture(
 			&"game_buttons", frame_prefix + "disabled")
+	PixelThemeScript.apply_texture_button_skin(button,
+			PixelThemeScript.frame_texture(
+					&"game_buttons", "icon/%s/dark" % icon_group))
 	button.tooltip_text = tooltip_text if not tooltip_text.is_empty() else label_text
 	button.pressed.connect(action)
 	item.add_child(button)
@@ -1182,14 +1220,13 @@ func _add_command_button(label_text: String, icon_group: String,
 func _build_routes_button() -> void:
 	routes_button = right_action_dock.get_node("RoutesButton") as Button
 	routes_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(routes_button, "wood")
+	PixelThemeScript.apply_square_button_skin(routes_button)
 	if routes_button.icon == null:
 		routes_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/map")
 	routes_button.custom_minimum_size = Vector2(44.0, 44.0)
 	routes_button.text = ""
 	routes_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	routes_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	routes_button.icon_max_width = 24
 	routes_button.tooltip_text = "Карта поставок между городами (M)"
 	routes_button.pressed.connect(game.toggle_supply_routes)
 
@@ -1200,6 +1237,14 @@ func _build_action_dock() -> void:
 	_apply_hud_panel_style(right_action_panel)
 	right_action_dock = get_node(
 			"HUDRoot/RightActionPanel/RightActionDock") as GridContainer
+	council_button = right_action_dock.get_node("CouncilButton") as Button
+	PixelThemeScript.apply_square_button_skin(council_button)
+	if council_button.icon == null:
+		council_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/castle")
+	council_button.tooltip_text = "Военный совет: прокачка замка, наём отрядов и припасов"
+	council_button.pressed.connect(func(): game.toggle_council())
+	council_button.visible = false
+	council_button.visibility_changed.connect(_layout_overlays)
 	right_action_dock.columns = 3
 	right_action_dock.add_theme_constant_override("h_separation", 5)
 	right_action_dock.add_theme_constant_override("v_separation", 5)
@@ -1212,38 +1257,35 @@ func _build_action_dock() -> void:
 	right_action_layout.add_child(right_action_dock)
 	help_button = right_action_dock.get_node("HelpButton") as Button
 	help_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(help_button, "wood")
+	PixelThemeScript.apply_square_button_skin(help_button)
 	if help_button.icon == null:
 		help_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/help")
 	help_button.custom_minimum_size = Vector2(44.0, 44.0)
 	help_button.text = ""
 	help_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help_button.icon_max_width = 24
 	help_button.tooltip_text = "Открыть справку по игре (F1)"
 	help_button.pressed.connect(toggle_help)
 
 	units_button = right_action_dock.get_node("UnitsButton") as Button
 	units_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(units_button, "wood")
+	PixelThemeScript.apply_square_button_skin(units_button)
 	if units_button.icon == null:
 		units_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/population")
 	units_button.custom_minimum_size = Vector2(44.0, 44.0)
 	units_button.text = ""
 	units_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	units_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	units_button.icon_max_width = 24
 	units_button.tooltip_text = "Показать все типы юнитов на карте"
 	units_button.pressed.connect(open_unit_roster)
 
 	political_course_button.get_parent().remove_child(political_course_button)
-	PixelThemeScript.apply_button_skin(political_course_button, "wood")
+	PixelThemeScript.apply_square_button_skin(political_course_button)
 	political_course_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/scroll")
 	political_course_button.text = ""
 	political_course_button.custom_minimum_size = Vector2(44.0, 44.0)
 	political_course_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	political_course_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	political_course_button.icon_max_width = 24
 	political_course_button.tooltip_text = "Политические курсы"
 	political_course_button.visibility_changed.connect(_layout_overlays)
 	right_action_dock.add_child(political_course_button)
@@ -1251,19 +1293,17 @@ func _build_action_dock() -> void:
 	council_button.text = ""
 	council_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	council_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	council_button.icon_max_width = 24
 
 	diplomacy_button = Button.new()
 	diplomacy_button.name = "DiplomacyButton"
 	diplomacy_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(diplomacy_button, "wood")
+	PixelThemeScript.apply_square_button_skin(diplomacy_button)
 	diplomacy_button.icon = CampaignAtlasScript.frame_texture(
 			"portraits", "portrait/vladimir")
 	diplomacy_button.custom_minimum_size = Vector2(44.0, 44.0)
 	diplomacy_button.text = ""
 	diplomacy_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	diplomacy_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	diplomacy_button.icon_max_width = 30
 	diplomacy_button.tooltip_text = "Дипломатия и посольства"
 	diplomacy_button.pressed.connect(_open_diplomacy_window)
 	right_action_dock.add_child(diplomacy_button)
@@ -1329,7 +1369,7 @@ func _build_expanded_notification() -> void:
 
 func _apply_hud_panel_style(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel",
-			PixelThemeScript.panel_style(&"ui", "panel/minimap_frame"))
+			PixelThemeScript.panel_style(&"ui", "panel/dark"))
 
 
 func add_warning(text: String) -> void:
@@ -1476,14 +1516,13 @@ func _build_message_center() -> void:
 	var hud_root := get_node("HUDRoot") as Control
 	message_inbox_button = right_action_dock.get_node("MessageInboxButton") as Button
 	message_inbox_button.theme = pixel_theme
-	PixelThemeScript.apply_button_skin(message_inbox_button, "wood")
+	PixelThemeScript.apply_square_button_skin(message_inbox_button)
 	if message_inbox_button.icon == null:
 		message_inbox_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/scroll")
 	message_inbox_button.custom_minimum_size = Vector2(44.0, 44.0)
 	message_inbox_button.text = ""
 	message_inbox_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_inbox_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	message_inbox_button.icon_max_width = 24
 	message_inbox_button.pressed.connect(_toggle_saved_messages_panel)
 	_build_saved_messages_panel(hud_root)
 	_update_message_inbox()
@@ -2067,7 +2106,7 @@ func _layout_overlays() -> void:
 	if pause_panel != null:
 		var pause_size := Vector2(
 				minf(380.0, maxf(240.0, viewport_size.x - 32.0)),
-				minf(320.0, maxf(220.0, viewport_size.y - 32.0)))
+				minf(380.0, maxf(220.0, viewport_size.y - 32.0)))
 		pause_panel.custom_minimum_size = pause_size
 		pause_panel.size = pause_size
 		pause_panel.position = (viewport_size - pause_size) * 0.5
@@ -2120,7 +2159,7 @@ func _build_save_panel() -> void:
 	save_bar.custom_minimum_size = Vector2(0.0, 0.0)
 	for slot in range(1, 4):
 		var save_button := save_bar.get_node("SaveSlot%d" % slot) as Button
-		PixelThemeScript.apply_button_skin(save_button, "green")
+		PixelThemeScript.apply_square_button_skin(save_button)
 		save_button.custom_minimum_size = Vector2(44.0, 44.0)
 		save_button.text = ""
 		save_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2130,7 +2169,7 @@ func _build_save_panel() -> void:
 			save_button.icon = PixelThemeScript.frame_texture(&"icons", "icon/save")
 		save_button.pressed.connect(game.save_slot.bind(slot))
 		var load_button := save_bar.get_node("LoadSlot%d" % slot) as Button
-		PixelThemeScript.apply_button_skin(load_button, "wood")
+		PixelThemeScript.apply_square_button_skin(load_button)
 		load_button.custom_minimum_size = Vector2(44.0, 44.0)
 		load_button.text = ""
 		load_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2151,12 +2190,21 @@ func _build_pause_panel() -> void:
 	pause_panel.theme = pixel_theme
 	_apply_hud_panel_style(pause_panel)
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	pause_panel.custom_minimum_size = Vector2(380, 320)
+	pause_panel.custom_minimum_size = Vector2(380, 380)
 	var layout := get_node("HUDRoot/PausePanel/Layout") as VBoxContainer
+	var settings_button := layout.get_node_or_null("SettingsButton") as Button
+	if settings_button == null:
+		settings_button = Button.new()
+		settings_button.name = "SettingsButton"
+		settings_button.text = "Настройки"
+		settings_button.custom_minimum_size = Vector2(0, 44)
+		layout.add_child(settings_button)
+		layout.move_child(settings_button, maxi(0, layout.get_child_count() - 2))
 	var buttons := [
 		["ContinueButton", "icon/play", game.toggle_pause],
 		["RoutesButton", "icon/trade", game.toggle_supply_routes],
 		["SaveButton", "icon/save", game.toggle_save_menu],
+		["SettingsButton", "icon/settings", _open_settings_screen],
 		["RestartButton", "icon/battle", game.restart_current_game],
 	]
 	for entry in buttons:
@@ -2170,3 +2218,16 @@ func _build_pause_panel() -> void:
 		if button.icon == null:
 			button.icon = PixelThemeScript.frame_texture(&"icons", entry[1])
 		button.pressed.connect(entry[2])
+
+
+func _open_settings_screen() -> void:
+	if is_instance_valid(settings_screen):
+		return
+	settings_screen = SettingsScreenScript.new()
+	settings_screen.name = "SettingsScreen"
+	settings_screen.closed.connect(_on_settings_screen_closed)
+	add_child(settings_screen)
+
+
+func _on_settings_screen_closed() -> void:
+	settings_screen = null
