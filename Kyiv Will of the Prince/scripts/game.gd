@@ -18,6 +18,8 @@ const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
 const TownResidentScene = preload("res://scenes/units/town_resident.tscn")
 const ArrowProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const DevMenuGalleryScript = preload("res://scripts/dev_menu_gallery.gd")
+const WaveReportScript = preload("res://scripts/wave_report.gd")
+const WaveIntelMarkersScript = preload("res://scripts/wave_intel_markers.gd")
 const STARTING_FOOD := 1200.0
 const MAP_SIZES := [
 	Vector2i(128, 92),
@@ -36,6 +38,9 @@ var world_map: WorldMap
 var prepared_procedural_houses: Node2D
 var save_manager: SaveManager
 var director: AIDirector
+## Счётчики текущей волны для окна итога: убитые, потери, ресурсы и укрепления на старте.
+var _wave_stats: Dictionary = {}
+var _night_tint: CanvasModulate
 var council: ReinforcementCouncil
 var supply_routes_menu: SupplyRoutesMenu
 var deployment_menu: InitialDeploymentMenu
@@ -204,6 +209,7 @@ func _ready() -> void:
 	director = get_node("AIDirector") as AIDirector
 	director.setup(self)
 	director.warning.connect(hud.add_warning)
+	director.modifier_changed.connect(_on_wave_modifier_changed)
 	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
 	course_manager.setup(self)
 	historical_event_manager = HistoricalEventManagerScript.new() as HistoricalEventManager
@@ -247,6 +253,11 @@ func _ready() -> void:
 	Sfx.music_for("build", "", false, 1, map_ambience)
 	_setup_menu_gallery()
 	deployment_menu.begin_deployment()
+	var intel_markers := WaveIntelMarkersScript.new()
+	intel_markers.name = "WaveIntelMarkers"
+	add_child(intel_markers)
+	intel_markers.setup(self)
+	director.plan_next_wave(wave + 1)
 	_boot_log("игровой мир полностью готов")
 
 
@@ -599,6 +610,7 @@ func start_siege() -> void:
 	status_label.text = "Волна %d началась!" % wave
 	if director != null:
 		director.launch_wave(wave)
+	_begin_wave_stats()
 	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
 	update_ui()
@@ -673,6 +685,8 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	if faction == &"defender":
 		unit.order_mode = &"hold"
 		unit.morale_mult = 0.85 if starving else 1.0
+	if not unit.died.is_connected(_on_battle_unit_died):
+		unit.died.connect(_on_battle_unit_died)
 	unit.add_to_group("battle_units")
 	unit_spatial_timer = 0.0
 	return unit
@@ -1175,6 +1189,7 @@ func check_siege_end() -> void:
 		return
 	if director != null:
 		director.wave_cleared()
+	var wave_reward: Dictionary = director.take_wave_reward() if director != null else {}
 	if supply_routes_menu != null:
 		supply_routes_menu.on_wave_cleared()
 	score += 100
@@ -1213,6 +1228,8 @@ func check_siege_end() -> void:
 		+ 30.0 * float(upgrade_levels.get("granary", 0))
 		+ float(course_modifiers.get("wave_food_add", 0.0))
 	)
+	resources["gold"] = int(resources["gold"]) + int(wave_reward.get("gold", 0))
+	resources["food"] = float(resources["food"]) + float(wave_reward.get("food", 0))
 	var between_wave_healing := float(course_modifiers.get("between_wave_healing", 0.0))
 	if between_wave_healing > 0.0:
 		for unit in get_tree().get_nodes_in_group("battle_units"):
@@ -1228,10 +1245,117 @@ func check_siege_end() -> void:
 	_set_starving(false)
 	status_label.text = "Волна отражена. Началось время подготовки."
 	update_ui()
+	if bool(SettingsManager.get_setting("autosave", false)) and active_save_slot > 0:
+		if not save_slot(active_save_slot) and hud != null:
+			hud.add_warning("Автосохранение после волны не удалось.")
+	if director != null:
+		director.plan_next_wave(wave + 1)
+	_show_wave_report(wave_reward)
+
+
+## ---------- Итог волны, разведка и модификаторы ----------
+
+
+func _begin_wave_stats() -> void:
+	_wave_stats = {
+		"enemy_killed": 0,
+		"defender_lost": 0,
+		"gold": int(resources["gold"]),
+		"food": float(resources["food"]),
+		"walls": world_map.wall_segments.size(),
+		"towers": world_map.towers.size(),
+		"time": elapsed_time,
+		"score": score,
+		"modifier": director.active_modifier if director != null else "",
+	}
+
+
+func _on_battle_unit_died(unit: BattleUnit) -> void:
+	if current_phase != &"siege" or unit == null:
+		return
+	if unit.faction == &"enemy":
+		_wave_stats["enemy_killed"] = int(_wave_stats.get("enemy_killed", 0)) + 1
+	elif unit.faction == &"defender":
+		_wave_stats["defender_lost"] = int(_wave_stats.get("defender_lost", 0)) + 1
+
+
+func _on_wave_modifier_changed(modifier_id: String) -> void:
+	if modifier_id == "night":
+		if _night_tint == null or not is_instance_valid(_night_tint):
+			_night_tint = CanvasModulate.new()
+			_night_tint.name = "NightTint"
+			_night_tint.color = Color.WHITE
+			add_child(_night_tint)
+		create_tween().tween_property(_night_tint, "color", Color(0.5, 0.56, 0.82), 2.5)
+	elif _night_tint != null and is_instance_valid(_night_tint):
+		var tint := _night_tint
+		_night_tint = null
+		var tween := create_tween()
+		tween.tween_property(tint, "color", Color.WHITE, 1.5)
+		tween.tween_callback(tint.queue_free)
+
+
+func _show_wave_report(reward: Dictionary) -> void:
+	if not bool(SettingsManager.get_setting("wave_report", true)):
+		_finish_wave_cleanup()
+		return
+	var report := WaveReportScript.new()
+	report.name = "WaveReport"
+	add_child(report)
+	report.closed.connect(_finish_wave_cleanup)
+	report.show_data(_build_wave_report(reward))
+
+
+## После итога волны открываем военный совет и выпускаем отложенные события.
+func _finish_wave_cleanup() -> void:
+	if current_phase != &"build":
+		return
 	if council != null:
 		council.open_for_wave()
 	if course_manager != null:
 		course_manager.release_queued_events()
+
+
+func _build_wave_report(reward: Dictionary) -> Dictionary:
+	var modifier_id := str(_wave_stats.get("modifier", ""))
+	return {
+		"wave": wave,
+		"enemy_killed": int(_wave_stats.get("enemy_killed", 0)),
+		"defender_lost": int(_wave_stats.get("defender_lost", 0)),
+		"defenders_now": _count_faction(&"defender"),
+		"walls_lost": maxi(0, int(_wave_stats.get("walls", 0)) - world_map.wall_segments.size()),
+		"towers_lost": maxi(0, int(_wave_stats.get("towers", 0)) - world_map.towers.size()),
+		"gold_delta": int(resources["gold"]) - int(_wave_stats.get("gold", 0)),
+		"food_delta": int(round(float(resources["food"]) - float(_wave_stats.get("food", 0.0)))),
+		"duration": elapsed_time - float(_wave_stats.get("time", elapsed_time)),
+		"score_delta": score - int(_wave_stats.get("score", score)),
+		"modifier_label": director.modifier_label(modifier_id) if director != null else "",
+		"reward_text": _reward_text(reward),
+		"next_text": _next_wave_text(),
+	}
+
+
+func _reward_text(reward: Dictionary) -> String:
+	var parts: Array[String] = []
+	if int(reward.get("gold", 0)) > 0:
+		parts.append("%d золота" % int(reward["gold"]))
+	if int(reward.get("food", 0)) > 0:
+		parts.append("%d еды" % int(reward["food"]))
+	return ", ".join(parts) if not parts.is_empty() else "—"
+
+
+func _next_wave_text() -> String:
+	if director == null or director.planned_wave.is_empty():
+		return ""
+	var info: Dictionary = director.planned_wave
+	var side_names: Array[String] = []
+	for side in info.get("sides", []):
+		side_names.append(AIDirector.SIDE_NAMES[int(side)])
+	var text := "Разведка: волна %d ударит на %s" % [int(info.get("wave", 0)), " и ".join(side_names)]
+	var modifier_id := str(info.get("modifier", ""))
+	if modifier_id != "":
+		text += ". %s: %s" % [director.modifier_label(modifier_id), director.modifier_description(modifier_id)]
+	return text
 
 
 func defeat() -> void:
@@ -1504,6 +1628,8 @@ func load_slot(slot: int) -> void:
 		var unit := BattleUnitScene.instantiate() as BattleUnit
 		unit.configure(StringName(unit_data["faction"]), StringName(unit_data["kind"]))
 		unit.game_ref = self
+		if not unit.died.is_connected(_on_battle_unit_died):
+			unit.died.connect(_on_battle_unit_died)
 		unit.position = Vector2(float(unit_data["x"]), float(unit_data["y"]))
 		unit.hp = float(unit_data["hp"])
 		if unit.faction == &"defender":
@@ -1514,6 +1640,8 @@ func load_slot(slot: int) -> void:
 	if current_phase == &"siege" and director != null:
 		director.current_wave = wave
 		director.adopt_existing_enemies()
+	if current_phase == &"build" and director != null:
+		director.plan_next_wave(wave + 1)
 	status_label.text = "Игра загружена из слота %d" % slot
 	queue_redraw()
 	update_ui()

@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 
 ## ============================================================================
 ## GameLogger — единый глобальный модуль логирования (Autoload).
@@ -370,7 +370,8 @@ func _ensure_overlay() -> void:
 	_overlay = CanvasLayer.new()
 	_overlay.name = "LoggerOverlay"
 	_overlay.layer = 10000
-	_overlay.top_level = true
+	_overlay.layer = 100
+
 
 	var container := MarginContainer.new()
 	container.anchor_left = 0.0

@@ -436,3 +436,77 @@ func command_dismount_walls() -> void:
 func command_toggle_gate() -> void:
 	game.toggle_gate()
 	gate_selection_changed.emit()
+
+
+## «Стена копий»: копейщики/щитоносцы встают плотным фронтом со щитами.
+func command_pike_wall() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	set_formation(&"shields")
+	set_order(&"hold")
+	game.hud.add_warning("🛡 Стена копий и щитов!")
+
+
+## «Рассыпаться»: распустить строй и перейти в свободный поиск.
+func command_break_ranks() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	selected_formation = &"line"
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.set_shields_raised(false)
+			unit.garrison_point = Vector2.ZERO
+			unit.order_mode = &"search"
+	game.status_label.text = "Отряд рассыпался в свободный поиск"
+	game.hud.add_warning("💨 Ряды рассыпаны")
+	command_state_changed.emit()
+
+
+## «Огонь»: переключить разрешение на стрельбу по усмотрению.
+func command_toggle_fire() -> void:
+	_purge_dead()
+	if selected_units.is_empty():
+		return
+	var any_firing := false
+	for unit in selected_units:
+		if is_instance_valid(unit) and unit.fire_at_will:
+			any_firing = true
+			break
+	var new_state := not any_firing
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.fire_at_will = new_state
+	var msg := "🏹 Огонь по усмотрению разрешён" if new_state else "🚫 Приказ: не стрелять!"
+	game.status_label.text = msg
+	game.hud.add_warning(msg)
+	command_state_changed.emit()
+
+
+## «Стоп»: мгновенно остановить отряд и отменить движение.
+func command_halt() -> void:
+	_purge_dead()
+	for unit in selected_units:
+		if is_instance_valid(unit):
+			unit.move_destination_active = false
+			unit.garrison_point = Vector2.ZERO
+			unit.order_mode = &"stop"
+	game.status_label.text = "Отряд остановлен"
+	game.hud.add_warning("✋ Стоп!")
+	command_state_changed.emit()
+
+
+## «Разделить»: оставить выделенной ровно половину текущего отряда.
+func command_split_selection() -> void:
+	_purge_dead()
+	if selected_units.size() <= 1:
+		return
+	var keep_count := ceili(float(selected_units.size()) * 0.5)
+	for i in range(selected_units.size() - 1, keep_count - 1, -1):
+		var unit := selected_units[i]
+		if is_instance_valid(unit):
+			unit.set_selected(false)
+		selected_units.remove_at(i)
+	game.status_label.text = "Отряд разделён: выбрано %d" % selected_units.size()
+	_update_selection_hud()

@@ -595,6 +595,7 @@ func _set_current_stage(index: int) -> void:
 func _finish_loading() -> void:
 	_status_label.text = "поле боя готово"
 	_load_finished = true
+	Sfx.play("ui_open_panel")
 	_ready_to_start = true
 	_retry_kind = ""
 	_start_button.text = "Продолжить"

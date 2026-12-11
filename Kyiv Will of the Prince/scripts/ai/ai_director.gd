@@ -9,11 +9,40 @@ extends Node
 ## ТАКТИКИ: 7 исторических; на партию не повторяются.
 
 signal warning(text: String)
+## План ближайшей волны готов (для маркеров разведки на карте).
+signal wave_planned(info: Dictionary)
+## Включился/выключился модификатор текущей волны ("" — без модификатора).
+signal modifier_changed(modifier_id: String)
 
 const GeneralScene = preload("res://scenes/units/ai_general.tscn")
 const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
+
+## ---------- Модификаторы волн ----------
+## Объявляются разведкой за волну вперёд. Меняют только бюджет и состав фронтов,
+## за победу над ними игрок получает награду. Выключаются настройкой «wave_modifiers».
+const ENABLE_WAVE_MODIFIERS := true
+const MODIFIERS_FROM_WAVE := 3
+const MODIFIER_CHANCE := 0.4
+const WAVE_MODIFIERS := {
+	"heavy": {
+		"label": "Мощный натиск", "desc": "войско на четверть больше",
+		"budget_mult": 1.25, "reward": {"gold": 40},
+	},
+	"double": {
+		"label": "Двойной удар", "desc": "два фронта с противоположных сторон",
+		"budget_mult": 1.1, "opposite_sides": true, "reward": {"gold": 30, "food": 20},
+	},
+	"scatter": {
+		"label": "Рассыпной натиск", "desc": "больше отрядов, но слабее",
+		"budget_mult": 0.9, "general_add": 1, "reward": {"food": 40},
+	},
+	"night": {
+		"label": "Ночной штурм", "desc": "темнота и войско на 15% больше",
+		"budget_mult": 1.15, "night": true, "reward": {"gold": 35},
+	},
+}
 const TILE := 32
 const ENEMY_WAVE_UNIT_LIMIT := 100
 const ENEMY_SPAWNS_PER_FRAME := 16
@@ -37,6 +66,10 @@ var used_names: Array = []
 var _unit_costs: Dictionary = {}
 var wave_spawn_queue: Array[Dictionary] = []
 var wave_spawn_index := 0
+## План ближайшей волны: {wave, count, sides, tactics, modifier, budget_mult}.
+var planned_wave: Dictionary = {}
+var active_modifier := ""
+var last_wave_reward: Dictionary = {}
 
 
 func setup(p_game: Node2D) -> void:
@@ -159,14 +192,10 @@ func wave_budget(wave: int) -> int:
 	return maxi(4, budget)
 
 
-## ---------- Запуск волны ----------
+## ---------- Разведка и план волны ----------
 
-func launch_wave(wave: int) -> void:
-	current_wave = wave
-	wave_active = true
-	wave_spawn_queue.clear()
-	wave_spawn_index = 0
-	var idx := clampi(game.difficulty_level, 0, 3)
+## Число генералов и принудительные фланги финальных волн (логика прежняя, вынесена в функцию).
+func _wave_layout(wave: int) -> Dictionary:
 	var per_wave_generals: Array = _cfg("generals_per_wave", [1, 1, 1, 2, 2, 2, 2, 2, 3, 3])
 	var general_count := 1
 	if wave - 1 < per_wave_generals.size():
@@ -185,10 +214,106 @@ func launch_wave(wave: int) -> void:
 		elif bool(game.course_manager.flags.get("final_north_front", false)):
 			general_count = 2
 			final_sides = [2, 3]
-	var veteran_mult := _veteran_mult(wave)
-	var sides := final_sides if not final_sides.is_empty() else _pick_sides(general_count)
+	return {"count": general_count, "final_sides": final_sides}
 
-	var total_budget := wave_budget(wave)
+
+func _roll_modifier(wave: int) -> String:
+	if not ENABLE_WAVE_MODIFIERS or wave < MODIFIERS_FROM_WAVE:
+		return ""
+	if bool(game.get("tutorial_enabled")):
+		return ""
+	if wave >= int(game.get("victory_wave_target")):
+		return ""
+	if not bool(SettingsManager.get_setting("wave_modifiers", true)):
+		return ""
+	if randf() > MODIFIER_CHANCE:
+		return ""
+	var ids: Array = WAVE_MODIFIERS.keys()
+	return str(ids[randi() % ids.size()])
+
+
+func modifier_label(modifier_id: String) -> String:
+	return str((WAVE_MODIFIERS.get(modifier_id, {}) as Dictionary).get("label", ""))
+
+
+func modifier_description(modifier_id: String) -> String:
+	return str((WAVE_MODIFIERS.get(modifier_id, {}) as Dictionary).get("desc", ""))
+
+
+## Планирует волну заранее: фланги, тактики генералов и модификатор.
+## announce=true — это разведка для игрока (сообщения и маркеры), false — запасной план при запуске.
+func plan_next_wave(next_wave: int, announce: bool = true) -> void:
+	planned_wave = {}
+	if game == null or next_wave < 1:
+		return
+	var layout := _wave_layout(next_wave)
+	var count := int(layout["count"])
+	var forced: Array = layout["final_sides"]
+	var modifier_id := _roll_modifier(next_wave) if announce and forced.is_empty() else ""
+	var modifier: Dictionary = WAVE_MODIFIERS.get(modifier_id, {})
+	var sides: Array
+	if not forced.is_empty():
+		sides = forced.duplicate()
+		count = sides.size()
+	elif bool(modifier.get("opposite_sides", false)):
+		var first_side := int(_pick_sides(1)[0])
+		sides = [first_side, first_side ^ 1]
+		count = 2
+	else:
+		count = clampi(count + int(modifier.get("general_add", 0)), 1, 3)
+		sides = _pick_sides(count)
+	var tactics: Array = []
+	for _i in count:
+		tactics.append(_pick_tactic())
+	planned_wave = {
+		"wave": next_wave,
+		"count": count,
+		"sides": sides,
+		"tactics": tactics,
+		"modifier": modifier_id,
+		"budget_mult": float(modifier.get("budget_mult", 1.0)),
+	}
+	if not announce:
+		return
+	wave_planned.emit(planned_wave)
+	var parts: Array[String] = []
+	for index in sides.size():
+		var tactic_name := str(tactic_config(str(tactics[index])).get("название", tactics[index]))
+		parts.append("на %s — «%s»" % [SIDE_NAMES[int(sides[index])], tactic_name])
+	var text := "👁 Разведка: волна %d, удар %s" % [next_wave, "; ".join(parts)]
+	if modifier_id != "":
+		text += ". %s: %s" % [modifier_label(modifier_id), modifier_description(modifier_id)]
+	warning.emit(text)
+
+
+## Награда за победу над волной с модификатором. Забирается один раз.
+func take_wave_reward() -> Dictionary:
+	var reward := last_wave_reward
+	last_wave_reward = {}
+	return reward
+
+
+## ---------- Запуск волны ----------
+
+func launch_wave(wave: int) -> void:
+	current_wave = wave
+	wave_active = true
+	wave_spawn_queue.clear()
+	wave_spawn_index = 0
+	# Если игрок не получал разведку (загрузка сохранения), план строим на лету и без модификатора.
+	if int(planned_wave.get("wave", -1)) != wave:
+		plan_next_wave(wave, false)
+	var plan_info := planned_wave
+	var general_count := int(plan_info["count"])
+	var sides: Array = plan_info["sides"]
+	var planned_tactics: Array = plan_info["tactics"]
+	var veteran_mult := _veteran_mult(wave)
+	active_modifier = str(plan_info.get("modifier", ""))
+	modifier_changed.emit(active_modifier)
+
+	var total_budget := int(round(float(wave_budget(wave)) * float(plan_info.get("budget_mult", 1.0))))
+	if total_budget % 2 != 0:
+		total_budget += 1
 	# Бюджет делится поровну и чётно между генералами.
 	var share := total_budget / general_count
 	share -= share % 2
@@ -198,7 +323,7 @@ func launch_wave(wave: int) -> void:
 		var general := GeneralScene.instantiate() as AIGeneral
 		general.set_process(false)
 		var side: int = sides[i]
-		var tactic_id := _pick_tactic()
+		var tactic_id: String = str(planned_tactics[i]) if i < planned_tactics.size() else _pick_tactic()
 		var general_name := _next_general_name()
 		general.setup(game, self, general_name, tactic_id, side,
 				_rally_point(side), _advance_point(side), _edge_point(side))
@@ -557,6 +682,12 @@ func on_general_broke(general: AIGeneral) -> void:
 
 func wave_cleared() -> void:
 	GameLogger.info("Волна зачищена", "ai/waves", {"wave": current_wave})
+	if active_modifier != "":
+		last_wave_reward = ((WAVE_MODIFIERS.get(active_modifier, {}) as Dictionary)
+				.get("reward", {}) as Dictionary).duplicate()
+		active_modifier = ""
+		modifier_changed.emit("")
+	planned_wave = {}
 	wave_active = false
 	wave_spawn_queue.clear()
 	wave_spawn_index = 0

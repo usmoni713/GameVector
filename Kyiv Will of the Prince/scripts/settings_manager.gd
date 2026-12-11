@@ -21,6 +21,8 @@ const DEFAULTS := {
 	"camera_speed": 0,
 	"health_bars": 0,
 	"autosave": false,
+	"wave_modifiers": true,
+	"wave_report": true,
 }
 
 var settings: Dictionary = DEFAULTS.duplicate(true)
@@ -135,7 +137,7 @@ func _normalize_value(key: String, value: Variant) -> Variant:
 		"resolution":
 			var resolution := str(value)
 			return resolution if resolution in RESOLUTIONS else DEFAULTS[key]
-		"fullscreen", "shadows", "combat_effects", "autosave":
+		"fullscreen", "shadows", "combat_effects", "autosave", "wave_modifiers", "wave_report":
 			if typeof(value) != TYPE_BOOL:
 				return DEFAULTS[key]
 			return bool(value)

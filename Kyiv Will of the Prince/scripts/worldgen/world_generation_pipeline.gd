@@ -87,6 +87,13 @@ static func generate_stage(map: WorldMap, stage: int) -> bool:
 			var castle_script := _load_generator("castle_generator.gd")
 			var castle_generator = castle_script.new()
 			castle_generator.generate(map, map._generation_random)
+			if map.gate_cells.size() != 2 or map.inner_gate_cells.size() != 2:
+				# Без ворот следующие этапы работать не могут — честно сообщаем об ошибке,
+				# чтобы вызывающий код (экран загрузки) взял другой сид.
+				push_error("WorldMap: замок «%s» (сид %d) построен без ворот." % [map.castle_shape, map.seed_value])
+				GameLogger.error("Замок построен без ворот", "worldgen",
+						{"форма": map.castle_shape, "сид": map.seed_value})
+				return false
 		3:
 			var forest_script := _load_generator("forest_generator.gd")
 			if forest_script != null:

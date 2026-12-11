@@ -124,7 +124,9 @@ func _add_gameplay_tab(tabs: TabContainer) -> void:
 		["Всегда показывать", 0], ["Только при ранении", 1],
 		["При выделении", 2],
 	])
-	_add_toggle_row(page, "Автосохранение перед волнами", "autosave")
+	_add_toggle_row(page, "Автосохранение до и после волн", "autosave")
+	_add_toggle_row(page, "Модификаторы волн (ночь, двойной удар…)", "wave_modifiers")
+	_add_toggle_row(page, "Окно итога после волны", "wave_report")
 
 
 func _new_tab(tabs: TabContainer, title: String) -> VBoxContainer:
