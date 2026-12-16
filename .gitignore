@@ -10,7 +10,7 @@
 /_tools/png_probe.js
 /Отчоты/
 /_tools/отчёт_*.md
-
+/Kyiv Will of the Prince/.godot
 # Do not publish office reports or planning documents
 *.doc
 *.docx
