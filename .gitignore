@@ -10,9 +10,21 @@
 /_tools/png_probe.js
 /Отчоты/
 /_tools/отчёт_*.md
+/Report/
+/Kyiv Will of the Prince/assets_improved/
 
 # Do not publish office reports or planning documents
 *.doc
 *.docx
 *.pdf
 /Report/Report _game_from_ai/
+
+**/.godot/
+
+**/*.tmp
+**/*.swp
+**/*.exe
+**/*.pck
+**/*.apk
+**.DS_Store
+**.thumbs.db
