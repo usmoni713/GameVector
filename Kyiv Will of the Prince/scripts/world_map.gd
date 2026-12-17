@@ -1072,7 +1072,7 @@ func wall_segment_index_at(world_position: Vector2) -> int:
 
 
 ## Проходима ли клетка для наземного движения (стены — только через ворота).
-func is_cell_passable(cell: Vector2i, p_gate_open: Variant = null) -> bool:
+func is_cell_passable(cell: Vector2i, p_gate_open: bool = true) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 		return false
 	var tile: int = tiles[cell.y][cell.x]
@@ -1085,7 +1085,7 @@ func is_cell_passable(cell: Vector2i, p_gate_open: Variant = null) -> bool:
 	):
 		return false
 	if tile == Tile.GATE:
-		return gate_open if p_gate_open == null else bool(p_gate_open)
+		return p_gate_open
 	return true
 
 

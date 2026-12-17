@@ -553,7 +553,7 @@ func dev_next_wave() -> void:
 func dev_clear_enemies() -> void:
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"enemy" and is_instance_valid(unit):
-			unit.queue_free()
+			recycle_battle_unit(unit)
 	status_label.text = "DEV: враги зачищены"
 
 
@@ -709,6 +709,44 @@ func recycle_battle_unit(unit: BattleUnit) -> void:
 	unit.prepare_for_pool()
 	pool.append(unit)
 	_battle_unit_pool[pool_key] = pool
+
+
+func _clear_battle_unit_state() -> void:
+	for unit in get_tree().get_nodes_in_group("battle_units"):
+		if unit is BattleUnit and is_instance_valid(unit):
+			recycle_battle_unit(unit)
+	for pool_key in _battle_unit_pool:
+		var pool: Array = _battle_unit_pool[pool_key]
+		for unit in pool:
+			if is_instance_valid(unit):
+				unit.queue_free()
+	_battle_unit_pool.clear()
+	unit_spatial_hash.clear()
+	queued_unit_path_units.clear()
+	unit_path_requests.clear()
+	unit_path_request_head = 0
+	while not ranged_projectile_pool.is_empty():
+		var projectile: ArrowProjectile = ranged_projectile_pool.pop_back()
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+	for child in get_children():
+		if child is ArrowProjectile:
+			child.queue_free()
+
+
+func _reset_temporary_game_state() -> void:
+	_clear_battle_unit_state()
+	starving = false
+	unit_spatial_timer = 0.0
+	ui_refresh_timer = 0.0
+	course_aura_timer = 0.0
+	_wave_stats.clear()
+	var report := get_node_or_null("WaveReport")
+	if report != null:
+		report.queue_free()
+	if _night_tint != null and is_instance_valid(_night_tint):
+		_night_tint.queue_free()
+	_night_tint = null
 
 
 func _pop_pooled_unit(faction: StringName, kind: StringName) -> BattleUnit:
@@ -882,14 +920,24 @@ func apply_upgrade(id: String) -> bool:
 			spec = entry
 			break
 	if spec.is_empty():
+		status_label.text = "Неизвестное улучшение: %s" % id
 		return false
 	var level := int(upgrade_levels.get(id, 0))
 	if level >= int(spec["levels"]):
+		status_label.text = "Улучшение уже максимального уровня"
+		if hud != null:
+			hud.add_warning("◈ " + status_label.text)
 		return false
 	if not upgrade_requirements_met(id):
+		status_label.text = "Не выполнены требования ветки улучшения"
+		if hud != null:
+			hud.add_warning("◈ " + status_label.text)
 		return false
 	var price := int(spec["cost"][level])
 	if int(resources["gold"]) < price:
+		status_label.text = "Не хватает золота: нужно %d" % price
+		if hud != null:
+			hud.add_warning("◈ " + status_label.text)
 		return false
 	resources["gold"] = int(resources["gold"]) - price
 	upgrade_levels[id] = level + 1
@@ -1051,7 +1099,9 @@ func garrison_archers_on_walls() -> int:
 		return 0
 	var points := wall_garrison_points(archers.size())
 	if points.size() != archers.size():
-		push_error("Game: failed to allocate wall positions for all archers")
+		status_label.text = "Нет свободных позиций на стенах"
+		if hud != null:
+			hud.add_warning("🏰 " + status_label.text)
 		return 0
 	for index in archers.size():
 		var unit := archers[index]
@@ -1178,7 +1228,7 @@ func check_siege_defeat() -> void:
 			has_defenders = true
 		if has_enemies and has_defenders:
 			return
-	if has_enemies:
+	if not has_defenders:
 		defeat()
 
 
@@ -1474,6 +1524,7 @@ func toggle_pause() -> void:
 
 
 func restart_current_game() -> void:
+	_reset_temporary_game_state()
 	get_tree().paused = false
 	paused = false
 	pause_panel.visible = false
@@ -1506,9 +1557,6 @@ func restart_current_game() -> void:
 		director.carryover_points = 0
 		director.used_tactics.clear()
 		director.used_names.clear()
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if is_instance_valid(unit):
-			unit.queue_free()
 	unit_commands.reset_deployment_reserve()
 	if council != null:
 		council.reset_run()
@@ -1577,6 +1625,7 @@ func load_slot(slot: int) -> void:
 		status_label.text = "Слот %d пуст" % slot
 		return
 	active_save_slot = slot
+	_reset_temporary_game_state()
 	game_map_size = int(data.get("map_size", 1))
 	profile_name = str(data.get("profile_name", profile_name))
 	tutorial_enabled = bool(data.get("tutorial", tutorial_enabled))
@@ -1621,9 +1670,6 @@ func load_slot(slot: int) -> void:
 		diplomatic_manager.load_save_data(data.get("diplomacy", {}))
 	if council != null:
 		council.refresh_campaign_tab()
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if is_instance_valid(unit):
-			unit.queue_free()
 	for unit_data in data["units"]:
 		var unit := BattleUnitScene.instantiate() as BattleUnit
 		unit.configure(StringName(unit_data["faction"]), StringName(unit_data["kind"]))

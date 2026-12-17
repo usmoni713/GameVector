@@ -35,6 +35,8 @@ var rally_point := Vector2.ZERO
 var advance_point := Vector2.ZERO
 var retreat_point := Vector2.ZERO
 var gather_deadline := 0.0
+var gather_stuck_seconds := 0.0
+var gather_last_centroid := Vector2.ZERO
 var advance_deadline := 0.0
 var initial_strength := 1
 var initial_value := 0
@@ -483,7 +485,15 @@ func _tick_gathering() -> void:
 			gathered += 1
 	var fraction := float(gathered) / float(maxi(1, alive))
 	var gather_threshold := clampf(float(tactic.get("gather_threshold", 0.85)), 0.0, 1.0)
-	if fraction >= gather_threshold or now >= gather_deadline:
+	var centroid := _army_centroid()
+	if gather_last_centroid == Vector2.ZERO:
+		gather_last_centroid = centroid
+	elif centroid.distance_squared_to(gather_last_centroid) < 64.0:
+		gather_stuck_seconds += TACTIC_UPDATE_INTERVAL
+	else:
+		gather_stuck_seconds = 0.0
+		gather_last_centroid = centroid
+	if fraction >= gather_threshold or now >= gather_deadline or gather_stuck_seconds >= 12.0:
 		_begin_advance()
 
 
