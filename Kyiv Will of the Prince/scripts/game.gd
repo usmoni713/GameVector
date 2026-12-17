@@ -6,12 +6,20 @@ extends Node2D
 ## F9 скорость времени, F10 обоз, F12 рестарт.
 ## U — галерея меню (все сразу), I — меню по одному, P — код позиций.
 
+signal resources_changed(resources: Dictionary, supply_stocks: Dictionary)
+signal phase_changed(phase: StringName)
+signal gate_toggled(is_open: bool)
+signal starving_changed(is_starving: bool)
+signal status_message_changed(message: String)
+
 const WorldMapScript = preload("res://scripts/world_map.gd")
 const SaveManagerScript = preload("res://scripts/save_manager.gd")
 const HistoricalEventManagerScript = preload("res://scripts/historical_event_manager.gd")
 const DiplomaticManagerScript = preload("res://scripts/diplomatic_manager.gd")
 const ComicCutsceneManagerScript = preload("res://scripts/comic_cutscene_manager.gd")
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
+const EconomyManagerScript = preload("res://scripts/systems/economy_manager.gd")
+const SupplyConvoyManagerScript = preload("res://scripts/systems/supply_convoy_manager.gd")
 const PoliticalCourseWindowScene = preload("res://scenes/ui/political_course_window.tscn")
 const DiplomaticWindowScene = preload("res://scenes/ui/diplomatic_window.tscn")
 const BattleUnitScene = preload("res://scenes/units/battle_unit.tscn")
@@ -38,6 +46,8 @@ var world_map: WorldMap
 var prepared_procedural_houses: Node2D
 var save_manager: SaveManager
 var director: AIDirector
+var convoy_manager: SupplyConvoyManager
+var economy_manager: EconomyManager = EconomyManagerScript.new()
 ## Счётчики текущей волны для окна итога: убитые, потери, ресурсы и укрепления на старте.
 var _wave_stats: Dictionary = {}
 var _night_tint: CanvasModulate
@@ -50,72 +60,26 @@ var diplomatic_manager: DiplomaticManager
 var comic_cutscene_manager: ComicCutsceneManager
 var political_course_window: CanvasLayer
 var diplomatic_window: CanvasLayer
-var _hud_gate_context_warning_emitted := false
-## Припасы из совета: стрелы/броня/оружие — стековые бонусы гарнизону.
-var supply_stocks := {"arrows": 0, "armor": 0, "weapons": 0}
-## Прокачка из Военного совета: уровни улучшений на всю партию.
-var upgrade_levels := {
-	"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0
-}
-## Каталог улучшений: id, метка, описание, макс. уровень, цена за уровень.
-const UPGRADE_CATALOG := [
-	{
-		"id": "walls",
-		"branch": "defense",
-		"label": "Защита от лестниц",
-		"desc": "Вражеским отрядам нужно на 15% больше времени для подъёма за уровень",
-		"levels": 3,
-		"cost": [60, 100, 160]
-	},
-	{
-		"id": "garrison",
-		"branch": "defense",
-		"label": "Щиты гарнизона",
-		"desc": "Защитники +3% блока за уровень",
-		"requires": {"walls": 1},
-		"levels": 3,
-		"cost": [50, 90, 140]
-	},
-	{
-		"id": "smithy",
-		"branch": "army",
-		"label": "Кузница",
-		"desc": "Всё войско +5% урона за уровень",
-		"levels": 2,
-		"cost": [80, 140]
-	},
-	{
-		"id": "marksmen",
-		"branch": "army",
-		"label": "Стрельба",
-		"desc": "Лучники и арбалетчики +10% урона за уровень",
-		"requires": {"smithy": 1},
-		"levels": 3,
-		"cost": [55, 95, 150]
-	},
-	{
-		"id": "spirit",
-		"branch": "army",
-		"label": "Боевой дух",
-		"desc": "Скорость атаки +8% за уровень",
-		"requires": {"marksmen": 1},
-		"levels": 2,
-		"cost": [70, 120]
-	},
-	{
-		"id": "granary",
-		"branch": "economy",
-		"label": "Амбар",
-		"desc": "+30 еды после каждой волны за уровень",
-		"levels": 2,
-		"cost": [40, 70]
-	},
-]
 var rng := RandomNumberGenerator.new()
 
-var resources := {
-	"gold": 120, "food": STARTING_FOOD, "population": 30, "wood": 120, "stone": 80
-}
+var resources: Dictionary:
+	get:
+		return economy_manager.resources
+	set(value):
+		economy_manager.resources = value
+var supply_stocks: Dictionary:
+	get:
+		return economy_manager.supply_stocks
+	set(value):
+		economy_manager.supply_stocks = value
+var upgrade_levels: Dictionary:
+	get:
+		return economy_manager.upgrade_levels
+	set(value):
+		economy_manager.upgrade_levels = value
+var UPGRADE_CATALOG: Array[Dictionary]:
+	get:
+		return EconomyManagerScript.UPGRADE_CATALOG
 
 var wave := 0
 var build_time := 45.0
@@ -133,8 +97,13 @@ var profile_name := ""
 var tutorial_enabled := true
 var fast_resources_enabled := false
 var campaign_mode := false
+var status_message := ""
 var map_ambience: Array[String] = []
-var starving := false
+var starving: bool:
+	get:
+		return economy_manager.starving
+	set(value):
+		economy_manager.set_starving(value)
 var course_aura_timer := 0.0
 var unit_spatial_timer := 0.0
 var ui_refresh_timer := 0.0
@@ -169,6 +138,7 @@ func _boot_log(message: String) -> void:
 
 func _ready() -> void:
 	_boot_ms = Time.get_ticks_msec()
+	economy_manager.starving_changed.connect(_on_economy_starving_changed)
 	_boot_log("старт _ready")
 	rng.randomize()
 	save_manager = SaveManagerScript.new()
@@ -210,6 +180,11 @@ func _ready() -> void:
 	director.setup(self)
 	director.warning.connect(hud.add_warning)
 	director.modifier_changed.connect(_on_wave_modifier_changed)
+	convoy_manager = SupplyConvoyManagerScript.new() as SupplyConvoyManager
+	convoy_manager.name = "SupplyConvoyManager"
+	add_child(convoy_manager)
+	convoy_manager.setup(self, director, director.config)
+	convoy_manager.warning.connect(hud.add_warning)
 	course_manager = get_node("PoliticalCourseManager") as PoliticalCourseManager
 	course_manager.setup(self)
 	historical_event_manager = HistoricalEventManagerScript.new() as HistoricalEventManager
@@ -362,6 +337,16 @@ func create_ui() -> void:
 	update_ui()
 
 
+func set_status_message(message: String) -> void:
+	status_message = message
+	status_message_changed.emit(message)
+
+
+func set_current_phase(phase: StringName) -> void:
+	current_phase = phase
+	phase_changed.emit(phase)
+
+
 func castle_center() -> Vector2:
 	return world_map.to_world(world_map.castle_position)
 
@@ -400,8 +385,8 @@ func enemy_ladder_climb_multiplier() -> float:
 	return 1.0 + 0.15 * float(upgrade_levels.get("walls", 0))
 
 
-func get_wagons() -> Array:
-	return director.get_wagons() if director != null else []
+func get_wagons() -> Array[SupplyWagon]:
+	return convoy_manager.get_wagons() if convoy_manager != null else []
 
 
 func get_units_near(position: Vector2, radius: float, faction: StringName = &"") -> Array:
@@ -547,20 +532,20 @@ func dev_next_wave() -> void:
 	if current_phase == &"build":
 		start_siege()
 	else:
-		status_label.text = "DEV: осада уже идёт"
+		set_status_message("DEV: осада уже идёт")
 
 
 func dev_clear_enemies() -> void:
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"enemy" and is_instance_valid(unit):
 			recycle_battle_unit(unit)
-	status_label.text = "DEV: враги зачищены"
+	set_status_message("DEV: враги зачищены")
 
 
 func dev_resources() -> void:
 	resources["food"] = float(resources["food"]) + 1000.0
 	resources["gold"] = int(resources["gold"]) + 500
-	status_label.text = "DEV: +1000 еды, +500 золота"
+	set_status_message("DEV: +1000 еды, +500 золота")
 
 
 func dev_timescale() -> void:
@@ -568,13 +553,13 @@ func dev_timescale() -> void:
 	Engine.time_scale = scale
 	if hud != null:
 		hud.update_speed_buttons()
-	status_label.text = "DEV: скорость времени ×%d" % int(scale)
+	set_status_message("DEV: скорость времени ×%d" % int(scale))
 
 
 func dev_spawn_wagon() -> void:
-	if director != null:
-		director._spawn_wagon()
-		status_label.text = "DEV: обоз отправлен"
+	if convoy_manager != null:
+		convoy_manager.spawn_wagon()
+		set_status_message("DEV: обоз отправлен")
 
 
 func toggle_fullscreen() -> void:
@@ -589,12 +574,12 @@ func toggle_fullscreen() -> void:
 
 func start_siege() -> void:
 	if current_phase == &"siege":
-		status_label.text = "Осада уже идёт"
+		set_status_message("Осада уже идёт")
 		return
 	if bool(SettingsManager.get_setting("autosave", false)) and active_save_slot > 0:
 		if not save_slot(active_save_slot) and hud != null:
 			hud.add_warning("Автосохранение перед волной не удалось.")
-	current_phase = &"siege"
+	set_current_phase(&"siege")
 	wave += 1
 	build_time = 0.0
 	if course_manager != null:
@@ -607,9 +592,11 @@ func start_siege() -> void:
 	)
 	Sfx.music_for("siege", "", steppe_wave, wave, map_ambience)
 	Sfx.wave_start("pecheneg" if steppe_wave else "rus", wave >= victory_wave_target)
-	status_label.text = "Волна %d началась!" % wave
+	set_status_message("Волна %d началась!" % wave)
 	if director != null:
 		director.launch_wave(wave)
+	if convoy_manager != null:
+		convoy_manager.start_wave()
 	_begin_wave_stats()
 	apply_supply_buffs()
 	map_renderer.add_siege_equipment(wave, world_map.columns, world_map.rows)
@@ -736,7 +723,9 @@ func _clear_battle_unit_state() -> void:
 
 func _reset_temporary_game_state() -> void:
 	_clear_battle_unit_state()
-	starving = false
+	if convoy_manager != null:
+		convoy_manager.reset()
+	_set_starving(false)
 	unit_spatial_timer = 0.0
 	ui_refresh_timer = 0.0
 	course_aura_timer = 0.0
@@ -844,40 +833,10 @@ func toggle_gate() -> void:
 	gate_open = not gate_open
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
-	_refresh_gate_hud_context()
+	gate_toggled.emit(gate_open)
 	var text := "Ворота закрыты — враг не пройдёт" if not gate_open else "Ворота открыты"
-	status_label.text = text
+	set_status_message(text)
 	hud.add_warning("🚪 " + text)
-
-
-func _refresh_gate_hud_context() -> void:
-	if not is_instance_valid(hud):
-		return
-	for method_name in [
-		"update_gate_context",
-		"update_status_indicators",
-		"_refresh_context_panel",
-		"_refresh_gate_panel",
-	]:
-		if hud.has_method(method_name):
-			hud.call(method_name)
-			return
-	var gate_item := hud.get_node_or_null(
-			"HUDRoot/CommandPanel/CommandBar/GateCommand") as Control
-	if gate_item != null:
-		var is_open := bool(gate_open)
-		var gate_label := gate_item.get_node_or_null("Label") as Label
-		var gate_button := gate_item.get_node_or_null("Button") as TextureButton
-		if gate_label != null:
-			gate_label.text = "Закрыть" if is_open else "Открыть"
-		if gate_button != null:
-			gate_button.tooltip_text = "Открыть ворота" if not is_open \
-					else "Закрыть ворота"
-		return
-	if not _hud_gate_context_warning_emitted:
-		_hud_gate_context_warning_emitted = true
-		push_warning("Game: HUD script has no gate-context refresh method; "
-				+ "gate state changed, but gate controls could not be refreshed.")
 
 
 func open_political_courses() -> void:
@@ -897,7 +856,7 @@ func toggle_council() -> void:
 	if council == null:
 		return
 	if current_phase != &"build":
-		status_label.text = "Военный совет доступен только между волнами (C)"
+		set_status_message("Военный совет доступен только между волнами (C)")
 		return
 	if council.visible:
 		council.close()
@@ -914,78 +873,28 @@ func toggle_supply_routes() -> void:
 
 ## Покупка улучшения: true — куплено (золото списано, эффект применён).
 func apply_upgrade(id: String) -> bool:
-	var spec: Dictionary = {}
-	for entry in UPGRADE_CATALOG:
-		if str(entry["id"]) == id:
-			spec = entry
-			break
-	if spec.is_empty():
-		status_label.text = "Неизвестное улучшение: %s" % id
-		return false
-	var level := int(upgrade_levels.get(id, 0))
-	if level >= int(spec["levels"]):
-		status_label.text = "Улучшение уже максимального уровня"
+	var failure_reason := economy_manager.upgrade_failure_reason(id)
+	if not failure_reason.is_empty():
+		set_status_message(failure_reason)
 		if hud != null:
-			hud.add_warning("◈ " + status_label.text)
+			hud.add_warning("◈ " + status_message)
 		return false
-	if not upgrade_requirements_met(id):
-		status_label.text = "Не выполнены требования ветки улучшения"
-		if hud != null:
-			hud.add_warning("◈ " + status_label.text)
+	if not economy_manager.apply_upgrade(id):
 		return false
-	var price := int(spec["cost"][level])
-	if int(resources["gold"]) < price:
-		status_label.text = "Не хватает золота: нужно %d" % price
-		if hud != null:
-			hud.add_warning("◈ " + status_label.text)
-		return false
-	resources["gold"] = int(resources["gold"]) - price
-	upgrade_levels[id] = level + 1
-	_apply_upgrade_effects(id, level + 1)
+	apply_supply_buffs()
+	update_ui()
 	return true
 
 
 func upgrade_requirements_met(id: String) -> bool:
-	var current_level := int(upgrade_levels.get(id, 0))
-	if current_level > 0:
-		return true
-	for spec in UPGRADE_CATALOG:
-		if str(spec["id"]) != id:
-			continue
-		var requirements: Dictionary = spec.get("requires", {})
-		for prerequisite_id in requirements:
-			if (
-				int(upgrade_levels.get(str(prerequisite_id), 0))
-				< int(requirements[prerequisite_id])
-			):
-				return false
-		return true
-	return false
-
-
-func _apply_upgrade_effects(id: String, level: int) -> void:
-	match id:
-		"granary":
-			resources["food"] = float(resources["food"]) + 30.0 * float(level)
-	# Боевые улучшения бойцам применяет apply_supply_buffs.
-	apply_supply_buffs()
+	return economy_manager.upgrade_requirements_met(id)
 
 
 func apply_course_upgrade(id: String, levels: int) -> void:
-	var spec: Dictionary = {}
-	for entry: Dictionary in UPGRADE_CATALOG:
-		if str(entry["id"]) == id:
-			spec = entry
-			break
-	if spec.is_empty():
-		push_error("Unknown political-course upgrade: %s" % id)
-		return
-	for _index in maxi(0, levels):
-		var current_level := int(upgrade_levels.get(id, 0))
-		if current_level >= int(spec["levels"]):
-			return
-		upgrade_levels[id] = current_level + 1
-		_apply_upgrade_effects(id, current_level + 1)
+	var applied_levels := economy_manager.apply_course_upgrade(id, levels)
+	if applied_levels > 0:
+		apply_supply_buffs()
+		update_ui()
 
 
 ## Точка входа подкреплений: южный конец дороги у ворот (зп карты).
@@ -1032,44 +941,7 @@ func apply_supply_buffs() -> void:
 	var course_modifiers: Dictionary = {}
 	if course_manager != null and course_manager.enabled:
 		course_modifiers = course_manager.get_modifiers()
-	var enemy_cavalry_speed := float(course_modifiers.get("enemy_cavalry_speed_mult", 1.0))
-	var smithy_l := float(upgrade_levels.get("smithy", 0))
-	var marksmen_l := float(upgrade_levels.get("marksmen", 0))
-	var garrison_l := float(upgrade_levels.get("garrison", 0))
-	var spirit_l := float(upgrade_levels.get("spirit", 0))
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if not unit is BattleUnit or not is_instance_valid(unit):
-			continue
-		unit.course_speed_mult = (
-			enemy_cavalry_speed
-			if (
-				unit.faction == &"enemy"
-				and unit.unit_kind in [&"enemy_cav", &"enemy_champion", &"enemy_general"]
-			)
-			else 1.0
-		)
-		if unit.faction == &"defender":
-			var mult := 1.0 + 0.05 * minf(float(supply_stocks["weapons"]), 10.0) + 0.05 * smithy_l
-			if unit.unit_kind in [&"archer", &"crossbow", &"horse_archer"]:
-				mult += 0.08 * minf(float(supply_stocks["arrows"]), 8.0) + 0.10 * marksmen_l
-				mult *= float(course_modifiers.get("ranged_damage_mult", 1.0))
-			else:
-				mult *= float(course_modifiers.get("melee_damage_mult", 1.0))
-			mult *= float(course_modifiers.get("damage_mult", 1.0))
-			unit.damage_mult = minf(mult, 2.2)
-			unit.extra_block = minf(
-				(
-					0.03 * float(supply_stocks["armor"])
-					+ 0.03 * garrison_l
-					+ float(course_modifiers.get("block_add", 0.0))
-				),
-				0.45
-			)
-			unit.cooldown_mult = (
-				maxf(0.6, 1.0 - 0.08 * spirit_l)
-				/ maxf(0.5, float(course_modifiers.get("attack_speed_mult", 1.0)))
-			)
-			unit.aura_damage_mult = 1.0
+	economy_manager.apply_supply_buffs(self, course_modifiers)
 
 
 ## Точки на стенах, равномерно раскиданные по периметру (для гарнизона).
@@ -1099,9 +971,9 @@ func garrison_archers_on_walls() -> int:
 		return 0
 	var points := wall_garrison_points(archers.size())
 	if points.size() != archers.size():
-		status_label.text = "Нет свободных позиций на стенах"
+		set_status_message("Нет свободных позиций на стенах")
 		if hud != null:
-			hud.add_warning("🏰 " + status_label.text)
+			hud.add_warning("🏰 " + status_message)
 		return 0
 	for index in archers.size():
 		var unit := archers[index]
@@ -1176,24 +1048,23 @@ func _tick_starvation(delta: float) -> void:
 	var drain_rate := 0.12
 	if director != null:
 		drain_rate = float(director._cfg("starvation/food_per_second_per_pop", 0.12))
-	var drain := drain_rate * float(resources["population"])
+	var food_multiplier := 1.0
 	if fast_resources_enabled:
-		drain *= 0.5
+		food_multiplier *= 0.5
 	if course_manager != null and course_manager.enabled:
-		drain *= course_manager.get_modifier("hunger_mult")
-	resources["food"] = maxf(0.0, float(resources["food"]) - drain * delta)
-	var was_starving := starving
-	_set_starving(float(resources["food"]) <= 0.0)
-	if starving and not was_starving:
-		status_label.text = "ГОЛОД! Гарнизон ослаблен"
+		food_multiplier *= course_manager.get_modifier("hunger_mult")
+	if economy_manager.tick_starvation(delta, drain_rate, food_multiplier):
+		set_status_message("ГОЛОД! Гарнизон ослаблен")
 		hud.add_warning("💀 Продовольствие кончилось — гарнизон дерётся на 15% слабее!")
 
 
 func _set_starving(value: bool) -> void:
-	if starving == value:
-		return
-	starving = value
-	var morale := 0.85 if starving else 1.0
+	economy_manager.set_starving(value)
+
+
+func _on_economy_starving_changed(value: bool) -> void:
+	starving_changed.emit(value)
+	var morale := 0.85 if value else 1.0
 	for unit in get_tree().get_nodes_in_group("battle_units"):
 		if unit is BattleUnit and unit.faction == &"defender":
 			unit.morale_mult = morale
@@ -1239,6 +1110,8 @@ func check_siege_end() -> void:
 		return
 	if director != null:
 		director.wave_cleared()
+	if convoy_manager != null:
+		convoy_manager.wave_cleared()
 	var wave_reward: Dictionary = director.take_wave_reward() if director != null else {}
 	if supply_routes_menu != null:
 		supply_routes_menu.on_wave_cleared()
@@ -1246,15 +1119,15 @@ func check_siege_end() -> void:
 	if course_manager != null:
 		course_manager.on_wave_cleared(wave)
 	if wave >= victory_wave_target:
-		current_phase = &"victory"
+		set_current_phase(&"victory")
 		Sfx.wave_end("victory_campaign")
 		Sfx.music_for("epilogue", "", false, wave, map_ambience)
-		status_label.text = "Победа: замок выдержал все %d волн" % victory_wave_target
+		set_status_message("Победа: замок выдержал все %d волн" % victory_wave_target)
 		update_ui()
 		if course_manager != null:
 			course_manager.release_queued_events()
 		return
-	current_phase = &"build"
+	set_current_phase(&"build")
 	Sfx.wave_end("repelled")
 	Sfx.music_for("build", "", false, 1, map_ambience)
 	var course_modifiers: Dictionary = {}
@@ -1293,7 +1166,7 @@ func check_siege_end() -> void:
 			castle_center() + Vector2(rng.randf_range(-48.0, 48.0), rng.randf_range(-32.0, 32.0))
 		)
 	_set_starving(false)
-	status_label.text = "Волна отражена. Началось время подготовки."
+	set_status_message("Волна отражена. Началось время подготовки.")
 	update_ui()
 	if bool(SettingsManager.get_setting("autosave", false)) and active_save_slot > 0:
 		if not save_slot(active_save_slot) and hud != null:
@@ -1411,68 +1284,37 @@ func _next_wave_text() -> String:
 func defeat() -> void:
 	if current_phase == &"defeat":
 		return
-	current_phase = &"defeat"
+	set_current_phase(&"defeat")
 	Sfx.wave_end("defeat")
 	Sfx.music_for("epilogue", "", false, wave, map_ambience)
 	if council != null and council.visible:
 		council.close()
 	if director != null:
 		director.wave_cleared()
-	status_label.text = "Гарнизон разбит"
+	if convoy_manager != null:
+		convoy_manager.wave_cleared()
+	set_status_message("Гарнизон разбит")
 	update_ui()
 
 
 func update_ui() -> void:
-	if resource_label == null:
+	resources_changed.emit(resources, supply_stocks)
+	phase_changed.emit(current_phase)
+	starving_changed.emit(starving)
+	if not is_instance_valid(hud):
 		return
-	var supplies_text := ""
-	if (
-		int(supply_stocks["arrows"]) > 0
-		or int(supply_stocks["armor"]) > 0
-		or int(supply_stocks["weapons"]) > 0
-	):
-		supplies_text = (
-			"  |  🏹%d 🛡%d ⚔%d"
-			% [
-				int(supply_stocks["arrows"]),
-				int(supply_stocks["armor"]),
-				int(supply_stocks["weapons"])
-			]
-		)
-	resource_label.text = (
-		"Золото: %d  Еда: %d  Население: %d%s"
-		% [int(resources["gold"]), int(resources["food"]), resources["population"], supplies_text]
-	)
-	var phase_text := ""
-	if deployment_menu != null and deployment_menu.visible:
-		phase_text = "Расстановка войск · игра на паузе"
-	elif current_phase == &"build":
-		phase_text = "Подготовка к следующей волне"
-	elif current_phase == &"siege":
-		phase_text = "ОСАДА"
-	elif current_phase == &"defeat":
-		phase_text = "Замок взят"
-	elif current_phase == &"victory":
-		phase_text = "Победа | Очки: %d" % score
-	if course_manager != null and course_manager.enabled:
-		phase_text += " | %d год" % course_manager.get_available_year()
-	if starving:
-		phase_text += " | ⚠ ГОЛОД"
-	phase_label.text = phase_text
 	if debug_visible:
 		hud.update_debug(_build_debug_info())
-	if hud != null:
-		hud.update_resource_display()
-		hud.update_unit_counts()
-		hud.update_course_display()
-		hud.update_game_status(elapsed_time)
-		hud.update_wave_display(
-			wave + 1 if current_phase == &"build" else maxi(1, wave),
-			ceili(build_time),
-			current_phase == &"build"
-		)
-		if hud.council_button != null:
-			hud.council_button.visible = current_phase == &"build"
+	hud.update_unit_counts()
+	hud.update_course_display()
+	hud.update_game_status(elapsed_time)
+	hud.update_wave_display(
+		wave + 1 if current_phase == &"build" else maxi(1, wave),
+		ceili(build_time),
+		current_phase == &"build"
+	)
+	if hud.council_button != null:
+		hud.council_button.visible = current_phase == &"build"
 
 
 func _build_debug_info() -> String:
@@ -1490,7 +1332,7 @@ func _build_debug_info() -> String:
 				% [director.carryover_points, ", ".join(director.used_tactics)]
 			)
 		)
-		lines.append("Обозов в пути: %d" % director.wagons.size())
+		lines.append("Обозов в пути: %d" % get_wagons().size())
 		for general in director.generals:
 			if is_instance_valid(general):
 				var state_text: String = state_names[clampi(int(general.state), 0, 4)]
@@ -1518,7 +1360,7 @@ func toggle_pause() -> void:
 	pause_panel.visible = paused
 	save_bar.visible = false
 	get_tree().paused = paused
-	status_label.text = "Игра на паузе" if paused else "Игра продолжена"
+	set_status_message("Игра на паузе" if paused else "Игра продолжена")
 	if hud != null:
 		hud.update_pause_button()
 
@@ -1539,6 +1381,7 @@ func restart_current_game() -> void:
 		supply_routes_menu.reset_routes()
 	gate_open = true
 	map_renderer.set_gate_closed(false)
+	gate_toggled.emit(gate_open)
 	resources = {
 		"gold": 120, "food": STARTING_FOOD, "population": 30,
 		"wood": 120, "stone": 80
@@ -1551,7 +1394,7 @@ func restart_current_game() -> void:
 	score = 0
 	build_time = 45.0
 	_set_starving(false)
-	current_phase = &"build"
+	set_current_phase(&"build")
 	if director != null:
 		director.wave_cleared()
 		director.carryover_points = 0
@@ -1613,16 +1456,16 @@ func save_slot(slot: int) -> bool:
 	}
 	var saved := save_manager.save_game(slot, data)
 	if saved:
-		status_label.text = "Игра сохранена в слот %d" % slot
+		set_status_message("Игра сохранена в слот %d" % slot)
 	else:
-		status_label.text = "Не удалось сохранить игру в слот %d" % slot
+		set_status_message("Не удалось сохранить игру в слот %d" % slot)
 	return saved
 
 
 func load_slot(slot: int) -> void:
 	var data := save_manager.load_game(slot)
 	if data.is_empty():
-		status_label.text = "Слот %d пуст" % slot
+		set_status_message("Слот %d пуст" % slot)
 		return
 	active_save_slot = slot
 	_reset_temporary_game_state()
@@ -1645,6 +1488,7 @@ func load_slot(slot: int) -> void:
 		supply_routes_menu.rebuild_routes(data.get("supply_routes", {}))
 	gate_open = true
 	map_renderer.set_gate_closed(false)
+	gate_toggled.emit(gate_open)
 	resources = data["resources"].duplicate(true)
 	resources["wood"] = int(resources.get("wood", 0))
 	resources["stone"] = int(resources.get("stone", 0))
@@ -1657,7 +1501,7 @@ func load_slot(slot: int) -> void:
 	wave = int(data["wave"])
 	score = int(data.get("score", 0))
 	elapsed_time = float(data.get("elapsed_time", 0.0))
-	current_phase = StringName(data["phase"])
+	set_current_phase(StringName(data["phase"]))
 	build_time = float(data["build_time"])
 	difficulty_level = int(data.get("difficulty", 1))
 	victory_wave_target = int(data.get("victory_wave_target", 10))
@@ -1686,9 +1530,11 @@ func load_slot(slot: int) -> void:
 	if current_phase == &"siege" and director != null:
 		director.current_wave = wave
 		director.adopt_existing_enemies()
+		if convoy_manager != null:
+			convoy_manager.start_wave()
 	if current_phase == &"build" and director != null:
 		director.plan_next_wave(wave + 1)
-	status_label.text = "Игра загружена из слота %d" % slot
+	set_status_message("Игра загружена из слота %d" % slot)
 	queue_redraw()
 	update_ui()
 

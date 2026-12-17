@@ -240,6 +240,16 @@ func setup(game_node: Node, _commands) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	pixel_theme = PixelThemeScript.create_theme()
 	_build()
+	game.resources_changed.connect(_on_resources_changed)
+	game.phase_changed.connect(_on_phase_changed)
+	game.gate_toggled.connect(_on_gate_toggled)
+	game.starving_changed.connect(_on_starving_changed)
+	game.status_message_changed.connect(_on_status_message_changed)
+	_on_resources_changed(game.resources, game.supply_stocks)
+	_on_phase_changed(game.current_phase)
+	_on_gate_toggled(game.gate_open)
+	_on_starving_changed(game.starving)
+	_on_status_message_changed(game.status_message)
 
 
 func set_initial_deployment_mode(enabled: bool) -> void:
@@ -522,6 +532,71 @@ func update_resource_display() -> void:
 	_set_label_value(arrows_value_label, str(int(game.supply_stocks["arrows"])))
 	_set_label_value(armor_value_label, str(int(game.supply_stocks["armor"])))
 	_set_label_value(weapons_value_label, str(int(game.supply_stocks["weapons"])))
+
+
+func _on_resources_changed(resources: Dictionary, supply_stocks: Dictionary) -> void:
+	var supplies_text := ""
+	if (
+		int(supply_stocks["arrows"]) > 0
+		or int(supply_stocks["armor"]) > 0
+		or int(supply_stocks["weapons"]) > 0
+	):
+		supplies_text = (
+			"  |  🏹%d 🛡%d ⚔%d"
+			% [
+				int(supply_stocks["arrows"]),
+				int(supply_stocks["armor"]),
+				int(supply_stocks["weapons"])
+			]
+		)
+	_set_label_value(
+		resource_label,
+		"Золото: %d  Еда: %d  Население: %d%s"
+		% [
+			int(resources["gold"]),
+			int(resources["food"]),
+			int(resources["population"]),
+			supplies_text
+		]
+	)
+	update_resource_display()
+
+
+func _on_phase_changed(_phase: StringName) -> void:
+	_refresh_phase_display()
+
+
+func _on_starving_changed(_is_starving: bool) -> void:
+	_refresh_phase_display()
+
+
+func _on_gate_toggled(_is_open: bool) -> void:
+	update_gate_context()
+
+
+func _on_status_message_changed(message: String) -> void:
+	_set_label_value(status_label, message)
+
+
+func _refresh_phase_display() -> void:
+	if game == null or phase_label == null:
+		return
+	var phase_text := ""
+	if game.deployment_menu != null and game.deployment_menu.visible:
+		phase_text = "Расстановка войск · игра на паузе"
+	elif game.current_phase == &"build":
+		phase_text = "Подготовка к следующей волне"
+	elif game.current_phase == &"siege":
+		phase_text = "ОСАДА"
+	elif game.current_phase == &"defeat":
+		phase_text = "Замок взят"
+	elif game.current_phase == &"victory":
+		phase_text = "Победа | Очки: %d" % game.score
+	if game.course_manager != null and game.course_manager.enabled:
+		phase_text += " | %d год" % game.course_manager.get_available_year()
+	if game.starving:
+		phase_text += " | ⚠ ГОЛОД"
+	_set_label_value(phase_label, phase_text)
 
 
 func _set_label_value(label: Label, value: String) -> void:

@@ -15,7 +15,6 @@ signal wave_planned(info: Dictionary)
 signal modifier_changed(modifier_id: String)
 
 const GeneralScene = preload("res://scenes/units/ai_general.tscn")
-const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
 
@@ -56,10 +55,8 @@ const RANGED_PRICE_MULT := 2.2
 var game: Node2D
 var config: Dictionary = {}
 var generals: Array = []
-var wagons: Array = []
 var wave_active := false
 var current_wave := 0
-var wagon_timer := 0.0
 var carryover_points := 0
 var used_tactics: Array = []
 var used_names: Array = []
@@ -379,8 +376,6 @@ func launch_wave(wave: int) -> void:
 
 	_spawn_wave_batch()
 
-	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
-
 
 func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
 	if faction != "pecheneg":
@@ -616,52 +611,13 @@ func assault_point(side: int) -> Vector2:
 			castle_world() + direction * distance, bool(game.get("gate_open")))
 
 
-## ---------- Обозы с едой ----------
+## ---------- Появление вражеской волны ----------
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not wave_active or game.current_phase != &"siege":
 		return
 	if has_pending_wave_spawns():
 		_spawn_wave_batch()
-		if has_pending_wave_spawns():
-			return
-	wagon_timer -= delta
-	if wagon_timer <= 0.0:
-		_spawn_wagon()
-		var base := float(_cfg("supply/wagon_interval", 26.0))
-		var jitter := float(_cfg("supply/wagon_interval_jitter", 6.0))
-		var interval := base + randf_range(-jitter, jitter)
-		if game.course_manager != null and game.course_manager.enabled:
-			interval *= game.course_manager.get_modifier("wagon_interval_mult")
-		wagon_timer = maxf(4.0, interval)
-
-
-func _spawn_wagon() -> void:
-	var wagon := WagonScene.instantiate() as SupplyWagon
-	game.add_child(wagon)
-	wagon.global_position = _edge_point(randi_range(0, 3))
-	wagon.configure(game, castle_world() + Vector2(randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)),
-			float(_cfg("supply/wagon_food", 35.0)), float(_cfg("supply/wagon_hp", 140.0)),
-			float(_cfg("supply/wagon_speed", 60.0)))
-	wagon.arrived.connect(_on_wagon_arrived)
-	wagon.destroyed.connect(_on_wagon_destroyed)
-	wagons.append(wagon)
-	warning.emit("🛒 Обоз с продовольствием идёт к замку!")
-
-
-func _on_wagon_arrived(wagon: SupplyWagon) -> void:
-	wagons.erase(wagon)
-	if game != null:
-		game.on_wagon_arrived(wagon.cargo_food)
-
-
-func _on_wagon_destroyed(_wagon: SupplyWagon) -> void:
-	wagons.erase(_wagon)
-	warning.emit("🔥 Обоз перехвачен! Продовольствие потеряно.")
-
-
-func get_wagons() -> Array:
-	return wagons
 
 
 ## ---------- События генералов ----------
@@ -691,10 +647,6 @@ func wave_cleared() -> void:
 	wave_active = false
 	wave_spawn_queue.clear()
 	wave_spawn_index = 0
-	for wagon in wagons:
-		if is_instance_valid(wagon):
-			wagon.queue_free()
-	wagons.clear()
 	for general in generals:
 		if is_instance_valid(general):
 			general.queue_free()
