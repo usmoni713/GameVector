@@ -46,6 +46,7 @@ var frames: Dictionary = {}          # ключ кадра -> Rect2 (по все
 var atlas_textures: Dictionary = {}  # atlas name -> Texture2D
 var blob_lookup: Array = []          # маска 256 -> индекс 0..46
 var water_cells: Array[Vector2i] = []
+var _water_frame_source_rects: Array[Array] = [[], [], [], []]
 var water_frame := 0
 var anim_timer := 0.0
 var map_width := 0
@@ -212,6 +213,8 @@ func _load_atlases() -> void:
 
 func _render_static() -> void:
 	water_cells.clear()
+	for frame_rects: Array in _water_frame_source_rects:
+		frame_rects.clear()
 	var terrain_img := _atlas_image("terrain")
 	var props_img := _atlas_image("props")
 	var structures_img := _atlas_image("structures")
@@ -244,6 +247,18 @@ func _render_static() -> void:
 			TILE_SIZE / float(output_cell))
 	map_sprite.z_index = -10
 	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_prepare_water_frame_rects()
+
+
+func _prepare_water_frame_rects() -> void:
+	if not atlas_textures.has("terrain"):
+		return
+	for cell: Vector2i in water_cells:
+		var blob_index := _blob_index(cell, &"water")
+		for frame_index in _water_frame_source_rects.size():
+			var key := "auto/water_on_grass/%d/f%d" % [blob_index, frame_index]
+			var frame_rects: Array = _water_frame_source_rects[frame_index]
+			frame_rects.append(frames.get(key, Rect2()))
 
 
 func _render_fog_of_war() -> void:
@@ -553,7 +568,7 @@ func _process(delta: float) -> void:
 		return
 	anim_timer += delta
 	if anim_timer >= 0.28:
-		anim_timer = 0.0
+		anim_timer = fposmod(anim_timer, 0.28)
 		water_frame = (water_frame + 1) % 4
 		queue_redraw()
 
@@ -562,12 +577,12 @@ func _draw() -> void:
 	if water_cells.is_empty() or not atlas_textures.has("terrain"):
 		return
 	var tex: Texture2D = atlas_textures["terrain"]
-	for cell in water_cells:
-		var index := _blob_index(cell, &"water")
-		var key := "auto/water_on_grass/%d/f%d" % [index, water_frame]
-		if not frames.has(key):
+	var frame_rects: Array = _water_frame_source_rects[water_frame]
+	for index in water_cells.size():
+		var rect: Rect2 = frame_rects[index]
+		if rect.size == Vector2.ZERO:
 			continue
-		var rect: Rect2 = frames[key]
+		var cell: Vector2i = water_cells[index]
 		draw_texture_rect_region(tex,
 				Rect2(Vector2(cell.x * TILE_SIZE, cell.y * TILE_SIZE),
 						rect.size * (TILE_SIZE / float(CELL))),

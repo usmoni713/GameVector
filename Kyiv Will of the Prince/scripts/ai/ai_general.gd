@@ -18,13 +18,16 @@ const PHALANX_SPACING := 18.0
 const DETACHMENT_GAP := 48.0
 const GATHER_RADIUS := 46.0
 const ADVANCE_ARRIVE := 100.0
+const ASSAULT_STUCK_TIMEOUT := 5.0
+const FAST_BLOCKADE_INFANTRY_SPEED := 32.0
 const WEDGE_COUNTS := [6, 10, 28, 36]  # чётные треугольные числа
 
 var game: Node2D
-var director: Node
+var director: AIDirector
 var display_name := "Генерал"
 var tactic_id := "escalade"
 var tactic: Dictionary = {}
+var defense_profile: Dictionary = {}
 var side := 0
 var army: Array[BattleUnit] = []
 var raiders: Array[BattleUnit] = []
@@ -52,13 +55,14 @@ var tactic_update_timer := 0.0
 var tactic_elapsed := 0.0
 
 
-func setup(p_game: Node2D, p_director: Node, p_name: String, p_tactic_id: String,
+func setup(p_game: Node2D, p_director: AIDirector, p_name: String, p_tactic_id: String,
 		p_side: int, p_rally: Vector2, p_advance: Vector2, p_retreat: Vector2) -> void:
 	game = p_game
 	director = p_director
 	display_name = p_name
 	tactic_id = p_tactic_id
 	tactic = p_director.tactic_config(p_tactic_id)
+	defense_profile = p_director.analyze_defense()
 	side = p_side
 	rally_point = p_rally
 	advance_point = p_advance
@@ -167,6 +171,11 @@ func _apply_counter_weights(weights: Dictionary) -> void:
 		weights["spear"] = int(weights["spear"]) + mini(4, ceili(float(cav) / 3.0))
 	if ranged >= 6 and int(weights.get("cav", 0)) > 0:
 		weights["cav"] = int(weights["cav"]) + mini(3, ceili(float(ranged) / 6.0))
+	if int(defense_profile.get("wall_archers", 0)) >= 4:
+		if int(weights.get("catapult", 0)) > 0:
+			weights["catapult"] = int(weights["catapult"]) + 2
+		if int(weights.get("trebuchet", 0)) > 0:
+			weights["trebuchet"] = int(weights["trebuchet"]) + 2
 
 
 func _weighted_slot(weights: Dictionary, remaining: int, costs: Dictionary) -> String:
@@ -204,6 +213,8 @@ func _choose_formation(slot: String, count: int) -> String:
 	var preferred: String = tactic.get("prefers_formation", "acies")
 	match slot:
 		"infantry":
+			if count >= 4 and int(defense_profile.get("wall_archers", 0)) >= 4:
+				return "testudo"
 			if preferred == "testudo" and count >= 4 and _defense_ranged_count() >= 6:
 				return "testudo"
 			if preferred == "cuneus" and count in WEDGE_COUNTS:
@@ -401,6 +412,9 @@ func _recruit(unit: BattleUnit) -> void:
 	unit.game_ref = game
 	unit.ai_aggro_range = float(tactic.get("aggro_range", 110.0))
 	unit.ai_assault_point = director.assault_point(side)
+	unit.assault_progress_position = unit.global_position
+	unit.assault_stuck_seconds = 0.0
+	unit.assault_recovery_count = 0
 	match state:
 		State.GATHERING:
 			unit.order_mode = &"rally"
@@ -440,8 +454,8 @@ func _process(delta: float) -> void:
 	tactic_update_timer = TACTIC_UPDATE_INTERVAL
 	var elapsed := tactic_elapsed
 	tactic_elapsed = 0.0
-	army = army.filter(func(unit): return is_instance_valid(unit))
-	raiders = raiders.filter(func(unit): return is_instance_valid(unit))
+	_prune_invalid_units(army)
+	_prune_invalid_units(raiders)
 	match state:
 		State.GATHERING:
 			_tick_gathering()
@@ -453,6 +467,12 @@ func _process(delta: float) -> void:
 			_tick_retreat()
 	if is_instance_valid(banner) and not is_instance_valid(banner.target):
 		banner.ai_rally_point = _army_centroid()
+
+
+func _prune_invalid_units(units: Array[BattleUnit]) -> void:
+	for index in range(units.size() - 1, -1, -1):
+		if not is_instance_valid(units[index]):
+			units.remove_at(index)
 
 
 func army_strength() -> int:
@@ -546,16 +566,16 @@ func _begin_advance() -> void:
 
 
 func _tick_advance() -> void:
-	var formation_units: Array[BattleUnit] = []
-	for unit in army:
-		if unit != banner:
-			formation_units.append(unit)
 	var arrived := 0
-	for unit in formation_units:
+	var formation_count := 0
+	for unit: BattleUnit in army:
+		if unit == banner:
+			continue
+		formation_count += 1
 		if unit.global_position.distance_to(unit.ai_rally_point) <= ADVANCE_ARRIVE:
 			arrived += 1
-	var required := ceili(float(formation_units.size()) * 0.9)
-	var formation_ready := formation_units.is_empty() or arrived >= required
+	var required := ceili(float(formation_count) * 0.9)
+	var formation_ready := formation_count == 0 or arrived >= required
 	# Блокада ждёт истощения, но только после того, как войско заняло строй.
 	if bool(tactic.get("hold_until_starvation", false)):
 		var now := Time.get_ticks_msec() * 0.001
@@ -614,8 +634,11 @@ func _formation_russian(formation: String) -> String:
 
 func _tick_assault(delta: float) -> void:
 	_check_raid_fold_in()
+	_monitor_assault_progress(delta)
 	var strength := float(army_strength()) / float(maxi(1, initial_strength))
 	var retreat_at := float(tactic.get("retreat_at", 0.32))
+	if int(defense_profile.get("gate_defenders", 0)) <= 2:
+		retreat_at *= 0.7
 
 	if tactic.has("feign_at") and not feigned and strength <= float(tactic["feign_at"]):
 		feigned = true
@@ -654,6 +677,40 @@ func _send_probe(size: int) -> bool:
 		unit.ai_rally_point = advance_point
 		sent += 1
 	return sent > 0
+
+
+func _monitor_assault_progress(delta: float) -> void:
+	for unit: BattleUnit in army:
+		if not is_instance_valid(unit) or unit == banner:
+			continue
+		if unit.on_wall or unit.climbing_wall:
+			unit.assault_progress_position = unit.global_position
+			unit.assault_stuck_seconds = 0.0
+			continue
+		if is_instance_valid(unit.target) \
+				and unit.global_position.distance_squared_to(unit.target.global_position) \
+				<= unit.effective_range() * unit.effective_range():
+			unit.assault_progress_position = unit.global_position
+			unit.assault_stuck_seconds = 0.0
+			continue
+		if unit.global_position.distance_squared_to(unit.assault_progress_position) >= 25.0:
+			unit.assault_progress_position = unit.global_position
+			unit.assault_stuck_seconds = 0.0
+			unit.assault_recovery_count = 0
+			continue
+		unit.assault_stuck_seconds += delta
+		if unit.assault_stuck_seconds < ASSAULT_STUCK_TIMEOUT:
+			continue
+		unit.assault_stuck_seconds = 0.0
+		if unit.assault_recovery_count >= 2:
+			unit.redirect_assault(director.assault_point(side))
+			unit.assault_recovery_count = 0
+			continue
+		if unit.recover_stalled_assault():
+			unit.assault_recovery_count += 1
+		else:
+			unit.redirect_assault(director.assault_point(side))
+			unit.assault_recovery_count += 1
 
 
 func _tick_retreat() -> void:
@@ -725,7 +782,11 @@ func try_assign_raiders(count: int) -> int:
 		if assigned >= count:
 			break
 		var unit := army[i]
-		if unit.unit_kind in [&"enemy_cav", &"enemy_champion"]:
+		var is_mounted_or_champion := unit.unit_kind in [&"enemy_cav", &"enemy_champion"]
+		var is_fast_blockade_infantry := tactic_id == "blockade" \
+				and unit.unit_kind in [&"enemy_infantry", &"enemy_spear", &"enemy_archer"] \
+				and unit.speed >= FAST_BLOCKADE_INFANTRY_SPEED
+		if is_mounted_or_champion or is_fast_blockade_infantry:
 			army.remove_at(i)
 			raiders.append(unit)
 			unit.order_mode = &"raid"

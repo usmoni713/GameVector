@@ -45,6 +45,9 @@ const WAVE_MODIFIERS := {
 const TILE := 32
 const ENEMY_WAVE_UNIT_LIMIT := 100
 const ENEMY_SPAWNS_PER_FRAME := 16
+const WALL_ARCHER_PRESSURE_THRESHOLD := 4
+const WEAK_GATE_DEFENDER_THRESHOLD := 2
+const GATE_DEFENSE_RADIUS := 144.0
 const SCRIPTED_INVASION_KIND_MAP := {
 	"pecheneg_raider": &"enemy_infantry",
 	"pecheneg_horse_archer": &"enemy_archer",
@@ -67,6 +70,7 @@ var wave_spawn_index := 0
 var planned_wave: Dictionary = {}
 var active_modifier := ""
 var last_wave_reward: Dictionary = {}
+var _wave_defense_profile: Dictionary = {}
 
 
 func setup(p_game: Node2D) -> void:
@@ -247,6 +251,7 @@ func plan_next_wave(next_wave: int, announce: bool = true) -> void:
 	planned_wave = {}
 	if game == null or next_wave < 1:
 		return
+	_wave_defense_profile = analyze_defense()
 	var layout := _wave_layout(next_wave)
 	var count := int(layout["count"])
 	var forced: Array = layout["final_sides"]
@@ -451,7 +456,8 @@ func _spawn_wave_batch() -> void:
 
 func _pick_tactic() -> String:
 	var idx := clampi(game.difficulty_level, 0, 3)
-	var pool: Array = _cfg("tactic_weights_by_difficulty", {}).get(str(idx + 1), ["escalade"])
+	var tactic_weights: Dictionary = _cfg("tactic_weights_by_difficulty", {})
+	var pool: Array = tactic_weights.get(str(idx + 1), ["escalade"])
 	# Тактики не повторяются в партии.
 	var fresh: Array = []
 	for id in pool:
@@ -464,9 +470,61 @@ func _pick_tactic() -> String:
 				fresh.append(id)
 		if fresh.is_empty():
 			fresh = pool.duplicate()
-	var tactic_id: String = fresh[randi_range(0, fresh.size() - 1)]
+	var total_weight := 0
+	for candidate in fresh:
+		total_weight += _tactic_adaptation_weight(str(candidate), _wave_defense_profile)
+	var roll := randi_range(1, maxi(1, total_weight))
+	var tactic_id := str(fresh[0])
+	for candidate in fresh:
+		roll -= _tactic_adaptation_weight(str(candidate), _wave_defense_profile)
+		if roll <= 0:
+			tactic_id = str(candidate)
+			break
 	used_tactics.append(tactic_id)
 	return tactic_id
+
+
+func _tactic_adaptation_weight(tactic_id: String, profile: Dictionary) -> int:
+	var weight := 100
+	var wall_archers := int(profile.get("wall_archers", 0))
+	var gate_defenders := int(profile.get("gate_defenders", 0))
+	if wall_archers >= WALL_ARCHER_PRESSURE_THRESHOLD \
+			and tactic_id in ["wall_fire", "siege_engines", "sapping"]:
+		weight *= 3
+	if gate_defenders <= WEAK_GATE_DEFENDER_THRESHOLD \
+			and tactic_id in ["escalade", "sapping"]:
+		weight *= 2
+	return weight
+
+
+func analyze_defense() -> Dictionary:
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
+	var wall_archers := 0
+	for unit: BattleUnit in defenders:
+		if is_instance_valid(unit) and unit.on_wall and unit.attack_range >= 120.0:
+			wall_archers += 1
+
+	var weakest_gate_cell := Vector2i.ZERO
+	var weakest_gate_defenders := 2147483647
+	var world_map: WorldMap = game.world_map
+	for gate_cell: Vector2i in world_map.gate_cells:
+		var gate_position := world_map.to_world(gate_cell)
+		var gate_defenders := 0
+		for unit: BattleUnit in defenders:
+			if is_instance_valid(unit) \
+					and unit.global_position.distance_squared_to(gate_position) \
+					<= GATE_DEFENSE_RADIUS * GATE_DEFENSE_RADIUS:
+				gate_defenders += 1
+		if gate_defenders < weakest_gate_defenders:
+			weakest_gate_defenders = gate_defenders
+			weakest_gate_cell = gate_cell
+	if weakest_gate_defenders == 2147483647:
+		weakest_gate_defenders = 0
+	return {
+		"wall_archers": wall_archers,
+		"gate_defenders": weakest_gate_defenders,
+		"weak_gate_cell": weakest_gate_cell,
+	}
 
 
 func _next_general_name() -> String:
@@ -606,6 +664,12 @@ func _advance_point(side: int) -> Vector2:
 
 
 func assault_point(side: int) -> Vector2:
+	if int(_wave_defense_profile.get("gate_defenders", 0)) \
+			<= WEAK_GATE_DEFENDER_THRESHOLD \
+			and not game.world_map.gate_cells.is_empty():
+		var weak_gate_cell: Vector2i = _wave_defense_profile.get(
+				"weak_gate_cell", game.world_map.gate_cells[0])
+		return game.world_map.to_world(weak_gate_cell)
 	var direction := _side_direction(side)
 	var distance := _castle_wall_distance(direction) + float(WorldMap.TILE_SIZE)
 	return game.world_map.nearest_passable_world(

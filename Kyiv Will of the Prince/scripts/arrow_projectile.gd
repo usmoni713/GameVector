@@ -16,6 +16,7 @@ var pierce_ratio := 0.0
 var projectile_kind := "projectile/arrow"
 var damage_kind: StringName = &"ranged"
 var flight_progress := 0.0
+var draw_flight_progress := 0.0
 var flight_duration := 0.1
 var flight_elapsed := 0.0
 var active := false
@@ -64,6 +65,7 @@ func launch(p_target: Node2D, p_damage: float, p_pierce_ratio: float,
 	projectile_kind = p_projectile_kind
 	damage_kind = p_damage_kind
 	flight_progress = 0.0
+	draw_flight_progress = 0.0
 	flight_elapsed = 0.0
 	active = true
 	show()
@@ -97,7 +99,9 @@ func _process(delta: float) -> void:
 	rotation = direction.angle()
 	flight_elapsed += delta
 	flight_progress = clampf(flight_elapsed / flight_duration, 0.0, 1.0)
-	queue_redraw()
+	if absf(flight_progress - draw_flight_progress) >= 0.04:
+		draw_flight_progress = flight_progress
+		queue_redraw()
 
 
 func deactivate() -> bool:
@@ -111,6 +115,7 @@ func deactivate() -> bool:
 	projectile_kind = "projectile/arrow"
 	damage_kind = &"ranged"
 	flight_progress = 0.0
+	draw_flight_progress = 0.0
 	flight_elapsed = 0.0
 	rotation = 0.0
 	hide()
@@ -150,13 +155,13 @@ func _draw() -> void:
 			var draw_size := frame.size * 2.0
 			var arc := 0.0
 			if effects_enabled:
-				arc = -sin(flight_progress * PI) * (
+				arc = -sin(draw_flight_progress * PI) * (
 						18.0 if projectile_kind == "projectile/boulder" else 10.0)
 			draw_texture_rect_region(_siege_atlas, Rect2(
 					Vector2(-draw_size.x * 0.5, arc - draw_size.y * 0.5),
 					draw_size), frame)
 		return
-	var arc_offset := -sin(flight_progress * PI) * 5.0
+	var arc_offset := -sin(draw_flight_progress * PI) * 5.0
 	if not effects_enabled:
 		arc_offset = 0.0
 	var shaft_color := Color(0.82, 0.62, 0.31)

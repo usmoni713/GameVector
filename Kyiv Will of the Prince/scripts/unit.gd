@@ -86,6 +86,9 @@ var ai_aggro_range: float = 110.0
 var retreat_point: Vector2 = Vector2.ZERO
 var game_ref: Node = null
 var morale_mult: float = 1.0
+var assault_progress_position: Vector2 = Vector2.ZERO
+var assault_stuck_seconds: float = 0.0
+var assault_recovery_count: int = 0
 ## Припасы из совета подкреплений: оружие/стрелы (урон) и броня (блок).
 var damage_mult: float = 1.0
 var extra_block: float = 0.0
@@ -271,6 +274,9 @@ func _reset_runtime_state() -> void:
 	ai_aggro_range = 110.0
 	retreat_point = Vector2.ZERO
 	morale_mult = 1.0
+	assault_progress_position = Vector2.ZERO
+	assault_stuck_seconds = 0.0
+	assault_recovery_count = 0
 	damage_mult = 1.0
 	extra_block = 0.0
 	wall_archer_range_mult = 1.0
@@ -1715,6 +1721,30 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	return {"climb": best_climb, "approach": best_approach}
+
+
+func recover_stalled_assault() -> bool:
+	if faction != &"enemy" or game_ref == null:
+		return false
+	var route: Dictionary = nearest_climb_route(global_position)
+	if route.is_empty():
+		return false
+	wall_entry_point = route["climb"]
+	wall_approach_point = route["approach"]
+	ai_assault_point = wall_approach_point
+	destination = ai_assault_point
+	_drop_path()
+	path_cooldown = 0.0
+	return true
+
+
+func redirect_assault(point: Vector2) -> void:
+	ai_assault_point = point
+	destination = point
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
+	_drop_path()
+	path_cooldown = 0.0
 
 
 func _add_assigned_climb_routes(
