@@ -1,6 +1,6 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene format=3 uid="uid://cw0vgbmvpr5sx"]
 
-[ext_resource type="Script" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://cw0pl2ccd5idi" path="res://scripts/game.gd" id="1_game"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="2_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reinforcement_council.tscn" id="3_council"]
 [ext_resource type="PackedScene" path="res://scenes/ui/supply_routes_menu.tscn" id="4_routes"]
@@ -13,34 +13,34 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/political_course_window.tscn" id="11_course_window"]
 [ext_resource type="PackedScene" path="res://scenes/ui/diplomatic_window.tscn" id="12_diplomatic_window"]
 
-[node name="Main" type="Node2D"]
+[node name="Main" type="Node2D" unique_id=697850862]
 script = ExtResource("1_game")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1884070196]
 
-[node name="MapRenderer" parent="." instance=ExtResource("5_map")]
+[node name="MapRenderer" parent="." unique_id=1726501490 instance=ExtResource("5_map")]
 
-[node name="UnitCommandController" parent="." instance=ExtResource("6_commands")]
+[node name="UnitCommandController" parent="." unique_id=1000686684 instance=ExtResource("6_commands")]
 
-[node name="AIDirector" parent="." instance=ExtResource("7_director")]
+[node name="AIDirector" parent="." unique_id=994553765 instance=ExtResource("7_director")]
 
-[node name="PoliticalCourseManager" parent="." instance=ExtResource("8_course")]
+[node name="PoliticalCourseManager" parent="." unique_id=436428696 instance=ExtResource("8_course")]
 
-[node name="UI" type="Node" parent="."]
+[node name="UI" type="Node" parent="." unique_id=1894458709]
 
-[node name="GameHUD" parent="UI" instance=ExtResource("2_hud")]
+[node name="GameHUD" parent="UI" unique_id=1545020902 instance=ExtResource("2_hud")]
 
-[node name="ReinforcementCouncil" parent="UI" instance=ExtResource("3_council")]
+[node name="ReinforcementCouncil" parent="UI" unique_id=1882409182 instance=ExtResource("3_council")]
 visible = false
 
-[node name="SupplyRoutesMenu" parent="UI" instance=ExtResource("4_routes")]
+[node name="SupplyRoutesMenu" parent="UI" unique_id=967990002 instance=ExtResource("4_routes")]
 visible = false
 
-[node name="PoliticalEventPopup" parent="UI" instance=ExtResource("9_political_event")]
+[node name="PoliticalEventPopup" parent="UI" unique_id=252587131 instance=ExtResource("9_political_event")]
 
-[node name="PoliticalCourseWindow" parent="UI" instance=ExtResource("11_course_window")]
+[node name="PoliticalCourseWindow" parent="UI" unique_id=2112232086 instance=ExtResource("11_course_window")]
 
-[node name="DiplomaticWindow" parent="UI" instance=ExtResource("12_diplomatic_window")]
+[node name="DiplomaticWindow" parent="UI" unique_id=1488440338 instance=ExtResource("12_diplomatic_window")]
 
-[node name="DeploymentMenu" parent="UI" instance=ExtResource("10_deployment")]
+[node name="DeploymentMenu" parent="UI" unique_id=44329553 instance=ExtResource("10_deployment")]
 visible = false
