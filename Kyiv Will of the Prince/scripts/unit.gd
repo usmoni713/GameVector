@@ -1646,14 +1646,11 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	var best_available_distance := INF
 	var assigned_routes: Dictionary = {}
 	if is_inside_tree():
-		for other in get_tree().get_nodes_in_group("battle_units"):
-			if not other is BattleUnit or other == self \
-					or other.on_wall or other.climbing_wall \
-					or other.wall_entry_point == Vector2.ZERO:
-				continue
-			var assigned_cell: Vector2i = wm.to_grid(other.wall_entry_point)
-			assigned_routes[assigned_cell] = int(
-					assigned_routes.get(assigned_cell, 0)) + 1
+		if is_instance_valid(game_ref) and game_ref.has_method("get_active_defenders"):
+			var defenders: Array[BattleUnit] = game_ref.call("get_active_defenders")
+			var enemies: Array[BattleUnit] = game_ref.call("get_active_enemies")
+			_add_assigned_climb_routes(defenders, assigned_routes, wm)
+			_add_assigned_climb_routes(enemies, assigned_routes, wm)
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
 		var route_penalty := float(assigned_routes.get(climb_cell, 0)) \
@@ -1718,6 +1715,20 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	return {"climb": best_climb, "approach": best_approach}
+
+
+func _add_assigned_climb_routes(
+	units: Array[BattleUnit],
+	assigned_routes: Dictionary,
+	world_map: WorldMap
+) -> void:
+	for other: BattleUnit in units:
+		if not is_instance_valid(other) or other == self \
+				or other.on_wall or other.climbing_wall \
+				or other.wall_entry_point == Vector2.ZERO:
+			continue
+		var assigned_cell: Vector2i = world_map.to_grid(other.wall_entry_point)
+		assigned_routes[assigned_cell] = int(assigned_routes.get(assigned_cell, 0)) + 1
 
 
 ## Прямой путь перекрыт, а обхода по сетке нет — цель за сплошным кольцом стен.

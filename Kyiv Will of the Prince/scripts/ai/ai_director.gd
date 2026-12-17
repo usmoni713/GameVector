@@ -95,6 +95,10 @@ func _cfg(path: String, fallback: Variant) -> Variant:
 	return node
 
 
+func config_value(path: String, fallback: Variant) -> Variant:
+	return _cfg(path, fallback)
+
+
 func tactic_config(id: String) -> Dictionary:
 	return _cfg("tactics/%s" % id, {"название": id, "gather_timeout": 45.0,
 			"gather_threshold": 0.85, "retreat_at": 0.32, "raid_chance": 0.4,
@@ -329,7 +333,7 @@ func launch_wave(wave: int) -> void:
 		generals.append(general)
 
 		var banner: BattleUnit = game.spawn_unit(&"enemy_general", &"enemy",
-				general.rally_point + general._world_offset(Vector2(-28.0, 0.0)))
+				general.rally_point + general.world_offset(Vector2(-28.0, 0.0)))
 		if banner != null:
 			banner.max_hp *= (1.0 + float(_cfg("general_hp_bonus", 0.6))) * veteran_mult
 			banner.hp = banner.max_hp
@@ -357,7 +361,7 @@ func launch_wave(wave: int) -> void:
 			var lateral_offset := float(layout["lateral"])
 			for u in int(detachment["count"]):
 				var local_offset: Vector2 = offsets[u] + Vector2(0.0, lateral_offset)
-				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
+				var rally_slot: Vector2 = general.rally_point + general.world_offset(local_offset)
 				var spawn_position := rally_slot \
 						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
 				wave_spawn_queue.append({
@@ -489,10 +493,7 @@ func _veteran_mult(wave: int) -> float:
 
 
 func _pick_sides(count: int) -> Array:
-	var defenders: Array[BattleUnit] = []
-	for unit in game.get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
-			defenders.append(unit)
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
 	var sides: Array = []
 	for side in 4:
 		sides.append({"side": side, "score": _flank_defense_score(side, defenders)})
@@ -654,16 +655,19 @@ func wave_cleared() -> void:
 
 
 func adopt_existing_enemies() -> void:
-	var survivors: Array[BattleUnit] = []
-	for node in game.get_tree().get_nodes_in_group("battle_units"):
-		if node is BattleUnit and node.faction == &"enemy" and is_instance_valid(node):
-			survivors.append(node)
+	var survivors: Array[BattleUnit] = game.get_active_enemies()
 	if survivors.is_empty():
 		return
 	var centroid := Vector2.ZERO
+	var survivor_count := 0
 	for unit in survivors:
+		if not is_instance_valid(unit):
+			continue
 		centroid += unit.global_position
-	centroid /= float(survivors.size())
+		survivor_count += 1
+	if survivor_count == 0:
+		return
+	centroid /= float(survivor_count)
 	var best_side := 0
 	var best_distance := INF
 	for side in 4:

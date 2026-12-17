@@ -70,7 +70,7 @@ func setup(p_game: Node2D, p_director: Node, p_name: String, p_tactic_id: String
 	# Вероятность, что генерал вообще займётся перерезанием подвоза.
 	# Рейды начинаются не раньше волны из ТЗ (ai_generals.json → raid/start_wave = 3).
 	var wave_num := int(game.get("wave")) if game != null else 999
-	var raid_from_wave := int(p_director._cfg("raid/start_wave", 3))
+	var raid_from_wave := int(p_director.config_value("raid/start_wave", 3))
 	raid_enabled = wave_num >= raid_from_wave and randf() < float(tactic.get("raid_chance", 0.3))
 
 
@@ -155,13 +155,14 @@ func _has_slot(slot: String) -> bool:
 func _apply_counter_weights(weights: Dictionary) -> void:
 	var cav := 0
 	var ranged := 0
-	for unit in game.get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender":
-			if unit.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"horse_archer"]:
-				cav += 1
-			elif unit.unit_kind in [&"archer", &"crossbow"] \
-					or unit.attack_range >= 120.0:
-				ranged += 1
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
+	for unit: BattleUnit in defenders:
+		if not is_instance_valid(unit):
+			continue
+		if unit.unit_kind in [&"light_cavalry", &"heavy_cavalry", &"horse_archer"]:
+			cav += 1
+		elif unit.unit_kind in [&"archer", &"crossbow"] or unit.attack_range >= 120.0:
+			ranged += 1
 	if cav >= 3 and int(weights.get("spear", 0)) > 0:
 		weights["spear"] = int(weights["spear"]) + mini(4, ceili(float(cav) / 3.0))
 	if ranged >= 6 and int(weights.get("cav", 0)) > 0:
@@ -223,8 +224,9 @@ func _choose_formation(slot: String, count: int) -> String:
 
 func _defense_ranged_count() -> int:
 	var count := 0
-	for unit in game.get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender" and unit.attack_range >= 120.0:
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
+	for unit: BattleUnit in defenders:
+		if is_instance_valid(unit) and unit.attack_range >= 120.0:
 			count += 1
 	return count
 
@@ -360,7 +362,7 @@ func _column_offsets(count: int) -> Array[Vector2]:
 	return offsets
 
 
-func _world_offset(local: Vector2) -> Vector2:
+func world_offset(local: Vector2) -> Vector2:
 	return local.rotated(_facing_angle())
 
 
@@ -423,7 +425,7 @@ func _assign_rally_slot(unit: BattleUnit) -> void:
 	var local := Vector2(
 		float(index / columns) * 26.0,
 		(float(index % columns) - float(columns - 1) * 0.5) * 26.0)
-	unit.ai_rally_point = rally_point + _world_offset(local)
+	unit.ai_rally_point = rally_point + world_offset(local)
 
 
 ## ---------- Стадии боя ----------
@@ -521,9 +523,9 @@ func _begin_advance() -> void:
 			var unit := formation_units[index]
 			unit.order_mode = &"rally"
 			var offset: Vector2 = offsets[i] + Vector2(0.0, lateral_offset)
-			unit.ai_rally_point = advance_point + _world_offset(offset)
+			unit.ai_rally_point = advance_point + world_offset(offset)
 			unit.ai_assault_point = assault_center \
-					+ _world_offset(Vector2(-offsets[i].x, offsets[i].y + lateral_offset))
+					+ world_offset(Vector2(-offsets[i].x, offsets[i].y + lateral_offset))
 			unit.army_formation = formation
 			_apply_formation_mods(unit, formation, &"advance")
 			if detachment["slot"] in ["catapult", "trebuchet"]:
@@ -659,8 +661,9 @@ func _tick_retreat() -> void:
 	if feigned:
 		var pursuers := Vector2.ZERO
 		var count := 0
-		for unit in game.get_tree().get_nodes_in_group("battle_units"):
-			if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
+		var defenders: Array[BattleUnit] = game.get_active_defenders()
+		for unit: BattleUnit in defenders:
+			if is_instance_valid(unit):
 				pursuers += unit.global_position
 				count += 1
 		if count > 0:
@@ -707,7 +710,7 @@ func _raid_targets_exist() -> bool:
 
 
 func _try_dispatch_raid() -> void:
-	var squad_size := int(director._cfg("raid/squad_size_max", 4))
+	var squad_size := int(director.config_value("raid/squad_size_max", 4))
 	if bool(tactic.get("all_cav_raid", false)):
 		squad_size = army.size()  # блокада: вся конница на перехват
 	var assigned := try_assign_raiders(squad_size)

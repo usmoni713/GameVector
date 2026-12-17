@@ -65,7 +65,6 @@ var upgrade_levels: Dictionary = {
 	"walls": 0, "garrison": 0, "marksmen": 0, "smithy": 0, "spirit": 0, "granary": 0
 }
 var starving: bool = false
-var _unit_buffer: Array[BattleUnit] = []
 
 
 func set_starving(value: bool) -> void:
@@ -138,26 +137,25 @@ func apply_course_upgrade(id: String, levels: int) -> int:
 	return applied
 
 
-func apply_supply_buffs(game: Node, course_modifiers: Dictionary) -> void:
-	_unit_buffer.clear()
-	for candidate: Node in game.get_tree().get_nodes_in_group("battle_units"):
-		if candidate is BattleUnit and is_instance_valid(candidate):
-			_unit_buffer.append(candidate)
+func apply_supply_buffs(
+	active_defenders: Array[BattleUnit],
+	active_enemies: Array[BattleUnit],
+	course_modifiers: Dictionary
+) -> void:
 	var enemy_cavalry_speed := float(course_modifiers.get("enemy_cavalry_speed_mult", 1.0))
 	var smithy_level := float(upgrade_levels.get("smithy", 0))
 	var marksmen_level := float(upgrade_levels.get("marksmen", 0))
 	var garrison_level := float(upgrade_levels.get("garrison", 0))
 	var spirit_level := float(upgrade_levels.get("spirit", 0))
-	for unit: BattleUnit in _unit_buffer:
-		unit.course_speed_mult = (
-			enemy_cavalry_speed
-			if (
-				unit.faction == &"enemy"
-				and unit.unit_kind in [&"enemy_cav", &"enemy_champion", &"enemy_general"]
+	for unit: BattleUnit in active_enemies:
+		if is_instance_valid(unit):
+			unit.course_speed_mult = (
+				enemy_cavalry_speed
+				if unit.unit_kind in [&"enemy_cav", &"enemy_champion", &"enemy_general"]
+				else 1.0
 			)
-			else 1.0
-		)
-		if unit.faction != &"defender":
+	for unit: BattleUnit in active_defenders:
+		if not is_instance_valid(unit):
 			continue
 		var mult := (
 			1.0
@@ -182,7 +180,6 @@ func apply_supply_buffs(game: Node, course_modifiers: Dictionary) -> void:
 			/ maxf(0.5, float(course_modifiers.get("attack_speed_mult", 1.0)))
 		)
 		unit.aura_damage_mult = 1.0
-	_unit_buffer.clear()
 
 
 func _get_upgrade_spec(id: String) -> Dictionary:

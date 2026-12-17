@@ -48,6 +48,8 @@ var save_manager: SaveManager
 var director: AIDirector
 var convoy_manager: SupplyConvoyManager
 var economy_manager: EconomyManager = EconomyManagerScript.new()
+var active_defenders: Array[BattleUnit] = []
+var active_enemies: Array[BattleUnit] = []
 ## Счётчики текущей волны для окна итога: убитые, потери, ресурсы и укрепления на старте.
 var _wave_stats: Dictionary = {}
 var _night_tint: CanvasModulate
@@ -426,16 +428,22 @@ func get_units_near_into(position: Vector2, radius: float, results: Array,
 
 func _refresh_unit_spatial_hash() -> void:
 	unit_spatial_hash.clear()
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if not unit is BattleUnit or not is_instance_valid(unit) or unit.v2_dying >= 0.0:
-			continue
-		var cell := Vector2i(
-			floori(unit.global_position.x / UNIT_SPATIAL_CELL_SIZE),
-			floori(unit.global_position.y / UNIT_SPATIAL_CELL_SIZE)
-		)
-		var cell_units: Array = unit_spatial_hash.get(cell, [])
-		cell_units.append(unit)
-		unit_spatial_hash[cell] = cell_units
+	for unit: BattleUnit in active_defenders:
+		_add_unit_to_spatial_hash(unit)
+	for unit: BattleUnit in active_enemies:
+		_add_unit_to_spatial_hash(unit)
+
+
+func _add_unit_to_spatial_hash(unit: BattleUnit) -> void:
+	if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
+		return
+	var cell := Vector2i(
+		floori(unit.global_position.x / UNIT_SPATIAL_CELL_SIZE),
+		floori(unit.global_position.y / UNIT_SPATIAL_CELL_SIZE)
+	)
+	var cell_units: Array = unit_spatial_hash.get(cell, [])
+	cell_units.append(unit)
+	unit_spatial_hash[cell] = cell_units
 
 
 func on_wagon_arrived(food: float) -> void:
@@ -536,9 +544,8 @@ func dev_next_wave() -> void:
 
 
 func dev_clear_enemies() -> void:
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"enemy" and is_instance_valid(unit):
-			recycle_battle_unit(unit)
+	while not active_enemies.is_empty():
+		recycle_battle_unit(active_enemies.back())
 	set_status_message("DEV: враги зачищены")
 
 
@@ -675,6 +682,7 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 	if not unit.died.is_connected(_on_battle_unit_died):
 		unit.died.connect(_on_battle_unit_died)
 	unit.add_to_group("battle_units")
+	_register_active_unit(unit)
 	unit_spatial_timer = 0.0
 	return unit
 
@@ -683,8 +691,12 @@ func spawn_unit(kind: StringName, faction: StringName, position: Vector2) -> Bat
 ## отключает узел от группы, сигналов и заявок на подъём по стене, скрывает
 ## его; следующий spawn_unit той же пары faction|kind переиспользует узел.
 func recycle_battle_unit(unit: BattleUnit) -> void:
-	if unit == null or not is_instance_valid(unit) or unit.in_object_pool:
+	if unit == null:
 		return
+	if not is_instance_valid(unit) or unit.in_object_pool:
+		_unregister_active_unit(unit)
+		return
+	_unregister_active_unit(unit)
 	if get_tree() == null:
 		unit.queue_free()
 		return
@@ -699,15 +711,22 @@ func recycle_battle_unit(unit: BattleUnit) -> void:
 
 
 func _clear_battle_unit_state() -> void:
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and is_instance_valid(unit):
-			recycle_battle_unit(unit)
+	while not active_defenders.is_empty():
+		recycle_battle_unit(active_defenders.back())
+	while not active_enemies.is_empty():
+		recycle_battle_unit(active_enemies.back())
+	# Release units still playing death animations; they have left the live registry.
+	for child in get_children():
+		if child is BattleUnit and not child.in_object_pool:
+			child.queue_free()
 	for pool_key in _battle_unit_pool:
 		var pool: Array = _battle_unit_pool[pool_key]
 		for unit in pool:
 			if is_instance_valid(unit):
 				unit.queue_free()
 	_battle_unit_pool.clear()
+	active_defenders.clear()
+	active_enemies.clear()
 	unit_spatial_hash.clear()
 	queued_unit_path_units.clear()
 	unit_path_requests.clear()
@@ -753,14 +772,35 @@ func _pop_pooled_unit(faction: StringName, kind: StringName) -> BattleUnit:
 
 func get_defender_unit_counts() -> Dictionary:
 	var counts: Dictionary = {}
-	for node in get_tree().get_nodes_in_group("battle_units"):
-		if not is_instance_valid(node) or not node is BattleUnit:
-			continue
-		var unit := node as BattleUnit
-		if unit.faction != &"defender" or unit.v2_dying >= 0.0:
+	for unit: BattleUnit in active_defenders:
+		if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
 			continue
 		counts[unit.unit_kind] = int(counts.get(unit.unit_kind, 0)) + 1
 	return counts
+
+
+func get_active_defenders() -> Array[BattleUnit]:
+	return active_defenders
+
+
+func get_active_enemies() -> Array[BattleUnit]:
+	return active_enemies
+
+
+func _register_active_unit(unit: BattleUnit) -> void:
+	if not is_instance_valid(unit):
+		return
+	if unit.faction == &"defender":
+		if not active_defenders.has(unit):
+			active_defenders.append(unit)
+	elif unit.faction == &"enemy":
+		if not active_enemies.has(unit):
+			active_enemies.append(unit)
+
+
+func _unregister_active_unit(unit: BattleUnit) -> void:
+	active_defenders.erase(unit)
+	active_enemies.erase(unit)
 
 
 func spawn_campaign_invasion(unit_counts: Dictionary, faction: String) -> int:
@@ -941,7 +981,7 @@ func apply_supply_buffs() -> void:
 	var course_modifiers: Dictionary = {}
 	if course_manager != null and course_manager.enabled:
 		course_modifiers = course_manager.get_modifiers()
-	economy_manager.apply_supply_buffs(self, course_modifiers)
+	economy_manager.apply_supply_buffs(active_defenders, active_enemies, course_modifiers)
 
 
 ## Точки на стенах, равномерно раскиданные по периметру (для гарнизона).
@@ -959,14 +999,9 @@ func wall_garrison_points(count: int) -> Array[Vector2]:
 
 func garrison_archers_on_walls() -> int:
 	var archers: Array[BattleUnit] = []
-	for node in get_tree().get_nodes_in_group("battle_units"):
-		if (
-			node is BattleUnit
-			and is_instance_valid(node)
-			and node.faction == &"defender"
-			and node.unit_kind == &"archer"
-		):
-			archers.append(node)
+	for unit: BattleUnit in active_defenders:
+		if is_instance_valid(unit) and unit.unit_kind == &"archer":
+			archers.append(unit)
 	if archers.is_empty():
 		return 0
 	var points := wall_garrison_points(archers.size())
@@ -988,13 +1023,8 @@ func garrison_archers_on_walls() -> int:
 
 func _count_kind(kind: StringName) -> int:
 	var count := 0
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if (
-			is_instance_valid(unit)
-			and unit is BattleUnit
-			and unit.faction == &"defender"
-			and unit.unit_kind == kind
-		):
+	for unit: BattleUnit in active_defenders:
+		if is_instance_valid(unit) and unit.unit_kind == kind:
 			count += 1
 	return count
 
@@ -1025,21 +1055,16 @@ func _process(delta: float) -> void:
 
 
 func _update_course_auras() -> void:
-	var defenders: Array = []
-	var heroes: Array = []
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if not unit is BattleUnit or not is_instance_valid(unit) or unit.faction != &"defender":
+	for unit: BattleUnit in active_defenders:
+		if not is_instance_valid(unit):
 			continue
 		unit.aura_damage_mult = 1.0
-		defenders.append(unit)
-		if unit.unit_kind == &"bogatyr":
-			heroes.append(unit)
-	for hero: BattleUnit in heroes:
-		for ally: BattleUnit in defenders:
-			if (
-				ally != hero
-				and ally.global_position.distance_squared_to(hero.global_position) <= 14400.0
-			):
+	for hero: BattleUnit in active_defenders:
+		if not is_instance_valid(hero) or hero.unit_kind != &"bogatyr":
+			continue
+		for ally: BattleUnit in active_defenders:
+			if is_instance_valid(ally) and ally != hero \
+					and ally.global_position.distance_squared_to(hero.global_position) <= 14400.0:
 				ally.aura_damage_mult = 1.1
 
 
@@ -1047,7 +1072,7 @@ func _tick_starvation(delta: float) -> void:
 	# Еда расходуется гарнизоном во время осады; обозы её привозят.
 	var drain_rate := 0.12
 	if director != null:
-		drain_rate = float(director._cfg("starvation/food_per_second_per_pop", 0.12))
+		drain_rate = float(director.config_value("starvation/food_per_second_per_pop", 0.12))
 	var food_multiplier := 1.0
 	if fast_resources_enabled:
 		food_multiplier *= 0.5
@@ -1065,8 +1090,8 @@ func _set_starving(value: bool) -> void:
 func _on_economy_starving_changed(value: bool) -> void:
 	starving_changed.emit(value)
 	var morale := 0.85 if value else 1.0
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender":
+	for unit: BattleUnit in active_defenders:
+		if is_instance_valid(unit):
 			unit.morale_mult = morale
 
 
@@ -1079,8 +1104,9 @@ func _current_morale_multiplier() -> float:
 
 func _count_faction(faction: StringName) -> int:
 	var count := 0
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == faction and is_instance_valid(unit):
+	var units: Array[BattleUnit] = active_defenders if faction == &"defender" else active_enemies
+	for unit: BattleUnit in units:
+		if is_instance_valid(unit):
 			count += 1
 	return count
 
@@ -1088,18 +1114,9 @@ func _count_faction(faction: StringName) -> int:
 func check_siege_defeat() -> void:
 	if current_phase != &"siege":
 		return
-	var has_enemies := false
-	var has_defenders := false
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if not is_instance_valid(unit) or not unit is BattleUnit:
-			continue
-		if unit.faction == &"enemy":
-			has_enemies = true
-		elif unit.faction == &"defender":
-			has_defenders = true
-		if has_enemies and has_defenders:
-			return
-	if not has_defenders:
+	if not active_enemies.is_empty() and not active_defenders.is_empty():
+		return
+	if active_defenders.is_empty():
 		defeat()
 
 
@@ -1155,8 +1172,8 @@ func check_siege_end() -> void:
 	resources["food"] = float(resources["food"]) + float(wave_reward.get("food", 0))
 	var between_wave_healing := float(course_modifiers.get("between_wave_healing", 0.0))
 	if between_wave_healing > 0.0:
-		for unit in get_tree().get_nodes_in_group("battle_units"):
-			if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
+		for unit: BattleUnit in active_defenders:
+			if is_instance_valid(unit):
 				unit.hp = minf(unit.max_hp, unit.hp + unit.max_hp * between_wave_healing)
 	var militia_count := int(course_modifiers.get("militia_after_wave", 0.0))
 	for index in militia_count:
@@ -1194,6 +1211,7 @@ func _begin_wave_stats() -> void:
 
 
 func _on_battle_unit_died(unit: BattleUnit) -> void:
+	_unregister_active_unit(unit)
 	if current_phase != &"siege" or unit == null:
 		return
 	if unit.faction == &"enemy":
@@ -1417,17 +1435,10 @@ func restart_current_game() -> void:
 func save_slot(slot: int) -> bool:
 	active_save_slot = slot
 	var units_data: Array = []
-	for unit in get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit:
-			units_data.append(
-				{
-					"faction": str(unit.faction),
-					"kind": str(unit.unit_kind),
-					"x": unit.global_position.x,
-					"y": unit.global_position.y,
-					"hp": unit.hp
-				}
-			)
+	for unit: BattleUnit in active_defenders:
+		_append_unit_save_data(units_data, unit)
+	for unit: BattleUnit in active_enemies:
+		_append_unit_save_data(units_data, unit)
 	var data := {
 		"seed": world_map.seed_value,
 		"map_size": game_map_size,
@@ -1460,6 +1471,18 @@ func save_slot(slot: int) -> bool:
 	else:
 		set_status_message("Не удалось сохранить игру в слот %d" % slot)
 	return saved
+
+
+func _append_unit_save_data(units_data: Array, unit: BattleUnit) -> void:
+	if not is_instance_valid(unit) or unit.v2_dying >= 0.0:
+		return
+	units_data.append({
+		"faction": str(unit.faction),
+		"kind": str(unit.unit_kind),
+		"x": unit.global_position.x,
+		"y": unit.global_position.y,
+		"hp": unit.hp
+	})
 
 
 func load_slot(slot: int) -> void:
@@ -1526,6 +1549,7 @@ func load_slot(slot: int) -> void:
 			unit.order_mode = &"hold"
 		unit.add_to_group("battle_units")
 		add_child(unit)
+		_register_active_unit(unit)
 	apply_supply_buffs()
 	if current_phase == &"siege" and director != null:
 		director.current_wave = wave
