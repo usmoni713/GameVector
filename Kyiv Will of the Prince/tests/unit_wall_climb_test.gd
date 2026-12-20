@@ -91,7 +91,7 @@ func _run() -> void:
 		return
 	unit.position = map.to_world(Vector2i(2, 0))
 	var outward := (Vector2(outer_tower_cell) - Vector2(map.castle_position)).normalized()
-	var tower_offset := map_renderer._tower_render_offset(
+	var tower_offset: Vector2i = map_renderer._tower_render_offset(
 			outer_tower_cell, outer_wall_lookup)
 	if Vector2(tower_offset).dot(outward) <= 0.0 \
 			or map_renderer._tower_render_offset(inner_tower_cell,

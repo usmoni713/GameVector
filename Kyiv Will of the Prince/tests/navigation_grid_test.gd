@@ -82,6 +82,45 @@ func _initialize() -> void:
 		push_error("A* did not use the wall opening")
 		quit(1)
 		return
+
+	var gate_collision_cells: Array[Vector2i] = []
+	for gate_tile: Vector2i in [Vector2i(6, 5), Vector2i(7, 5)]:
+		for y in range(gate_tile.y * WorldMap.NAV_CELLS_PER_TILE,
+				(gate_tile.y + 1) * WorldMap.NAV_CELLS_PER_TILE):
+			for x in range(gate_tile.x * WorldMap.NAV_CELLS_PER_TILE,
+					(gate_tile.x + 1) * WorldMap.NAV_CELLS_PER_TILE):
+				gate_collision_cells.append(Vector2i(x, y))
+	map.set_navigation_status_cells(gate_collision_cells,
+			WorldMap.NavigationStatus.WALL)
+	var gate_status := map.navigation_status_at(gate_cell)
+	var fortified_open_path := map.find_path_world(start, goal, true)
+	var fortified_closed_path := map.find_path_world(start, goal, false)
+	if gate_status != WorldMap.NavigationStatus.GATE \
+			or fortified_open_path.is_empty() \
+			or not fortified_closed_path.is_empty():
+		push_error("Fortification collision footprints must not override gate navigation")
+		quit(1)
+		return
+	map.set_navigation_status_cells(gate_collision_cells,
+			WorldMap.NavigationStatus.FREE)
+
+	var building_start: Vector2 = map.to_world(Vector2i(8, 8))
+	var building_goal: Vector2 = map.to_world(Vector2i(10, 8))
+	var building_path := map.find_path_world(building_start, building_goal, true)
+	var snapped_building_goal: Vector2 = map.nearest_navigation_position(
+			building_center, 10.0, true)
+	if building_path.is_empty() or snapped_building_goal.x < 0.0 \
+			or not map.is_navigation_position_passable(snapped_building_goal, 10.0):
+		push_error("Units must receive a reachable path or safe endpoint around buildings")
+		quit(1)
+		return
+	for waypoint: Vector2 in building_path:
+		if map.navigation_status_at(map.navigation_grid(waypoint)) \
+				== WorldMap.NavigationStatus.STRUCTURE:
+			push_error("Building navigation must route around occupied cells")
+			quit(1)
+			return
+
 	var gate_revision := map.navigation_revision
 	map.set_gate_open(false)
 	if map.navigation_revision == gate_revision \

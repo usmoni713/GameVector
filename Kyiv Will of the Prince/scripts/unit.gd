@@ -11,7 +11,7 @@ const RIVER_CROSSING_SPEED_MULT := 0.45
 const WALL_CLIMB_DELAY := 5.0
 const TOWER_CLIMB_DELAY := 1.5
 const ENEMY_WALL_CLIMB_DELAY := 1.0
-const CLIMB_ROUTE_LOAD_PENALTY := 12000.0
+const CLIMB_ROUTE_LOAD_PENALTY := 250000.0
 const SHALLOW_WATER_SPEED_MULT := 0.75
 const RangedProjectileScene = preload("res://scenes/units/arrow_projectile.tscn")
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
@@ -622,7 +622,7 @@ func _process(delta: float) -> void:
 	if order_mode == &"stop":
 		return
 	if move_destination_active:
-		if global_position.distance_squared_to(move_destination) > 64.0:
+		if global_position.distance_squared_to(move_destination) > 256.0:
 			_step_toward(move_destination, delta)
 			return
 		move_destination_active = false
@@ -981,6 +981,9 @@ func _calculate_separation() -> Vector2:
 		if not ally is BattleUnit or ally.climbing_wall \
 				or ally.height_layer != height_layer:
 			continue
+		if ally.faction == faction and (move_destination_active \
+				or order_mode == &"garrison" or on_wall):
+			continue
 		var away: Vector2 = global_position - ally.global_position
 		var distance_squared := away.length_squared()
 		if distance_squared >= unit_separation_radius * unit_separation_radius:
@@ -1246,10 +1249,11 @@ func _request_path(point: Vector2) -> void:
 
 func issue_wall_order(point: Vector2) -> void:
 	garrison_point = point
+	move_destination = Vector2.ZERO
+	move_destination_active = false
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	wall_route_retry_timer = 0.0
-	move_destination_active = false
 	wall_descent_pending = false
 	wall_exit_after_climb = false
 	order_mode = &"garrison"
@@ -1257,7 +1261,21 @@ func issue_wall_order(point: Vector2) -> void:
 	_drop_path()
 
 
+func issue_hold_order() -> void:
+	garrison_point = Vector2.ZERO
+	wall_entry_point = Vector2.ZERO
+	wall_approach_point = Vector2.ZERO
+	move_destination = Vector2.ZERO
+	move_destination_active = false
+	wall_descent_pending = false
+	wall_exit_after_climb = false
+	target = null
+	order_mode = &"hold"
+	_drop_path()
+
+
 func issue_ground_order(point: Vector2) -> void:
+	garrison_point = Vector2.ZERO
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	wall_route_retry_timer = 0.0
@@ -1303,7 +1321,8 @@ func resolve_path_request() -> void:
 	path_failed_allow_water = faction == &"enemy"
 	path_failed_revision = wm.navigation_revision
 	var found := wm.find_path_world(global_position, path_goal,
-			path_failed_gate_open, path_failed_allow_water)
+			path_failed_gate_open, path_failed_allow_water,
+			navigation_collision_radius())
 	if not found.is_empty():
 		path_waypoints = _compress_path(found, global_position)
 		path_index = 0
@@ -1378,12 +1397,25 @@ func _try_step(step: Vector2, slow_for_river: bool = true) -> void:
 	var next := global_position + step
 	if _tile_passable(next) and _can_move_without_crossing(next):
 		global_position = next
-	elif _tile_passable(Vector2(next.x, global_position.y)) \
-			and _can_move_without_crossing(Vector2(next.x, global_position.y)):
-		global_position = Vector2(next.x, global_position.y)
-	elif _tile_passable(Vector2(global_position.x, next.y)) \
-			and _can_move_without_crossing(Vector2(global_position.x, next.y)):
-		global_position = Vector2(global_position.x, next.y)
+		return
+	var horizontal_slide := Vector2(next.x, global_position.y)
+	if _tile_passable(horizontal_slide) and _can_move_without_crossing(horizontal_slide):
+		global_position = horizontal_slide
+		return
+	var vertical_slide := Vector2(global_position.x, next.y)
+	if _tile_passable(vertical_slide) and _can_move_without_crossing(vertical_slide):
+		global_position = vertical_slide
+		return
+	var tangent := Vector2(-step.y, step.x).normalized() \
+			* minf(step.length() * 0.5, float(WorldMap.NAV_CELL_SIZE))
+	var forward := step * 0.5
+	var first_slide := global_position + forward + tangent
+	if _tile_passable(first_slide) and _can_move_without_crossing(first_slide):
+		global_position = first_slide
+		return
+	var second_slide := global_position + forward - tangent
+	if _tile_passable(second_slide) and _can_move_without_crossing(second_slide):
+		global_position = second_slide
 
 
 func _can_move_without_crossing(destination: Vector2) -> bool:
@@ -1409,6 +1441,8 @@ func _can_move_without_crossing(destination: Vector2) -> bool:
 		if not is_instance_valid(other) or other == self or not other is BattleUnit \
 				or other.v2_dying >= 0.0 or other.climbing_wall \
 				or other.height_layer != height_layer:
+			continue
+		if other.faction == faction:
 			continue
 		var min_center_distance := maxf(min_unit_center_distance,
 				own_radius + other.navigation_collision_radius())
@@ -1461,7 +1495,10 @@ func _update_wall_state() -> void:
 	wall_state_cell = cell
 	wall_state_revision = wm.navigation_revision
 	var tile: int = wm.get_tile(cell.x, cell.y)
-	on_wall = tile == WorldMap.Tile.WALL or tile == WorldMap.Tile.GATE
+	if tile == WorldMap.Tile.GATE:
+		on_wall = false
+	elif tile != WorldMap.Tile.WALL:
+		on_wall = false
 
 
 ## ---------- Процедурная анимация ----------
@@ -1611,7 +1648,9 @@ func _tick_garrison(delta: float) -> void:
 				return
 			wall_entry_point = route["climb"]
 			wall_approach_point = route["approach"]
-		if global_position.distance_squared_to(wall_approach_point) > 144.0:
+		var approach_radius := maxf(18.0, navigation_collision_radius() * 2.0)
+		if global_position.distance_squared_to(wall_approach_point) \
+				> approach_radius * approach_radius:
 			_step_toward(wall_approach_point, delta)
 			return
 		if wall_route_retry_timer > 0.0:
@@ -1651,6 +1690,11 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	var best_available_approach := Vector2.ZERO
 	var best_available_distance := INF
 	var assigned_routes: Dictionary = {}
+	var perimeter: float = wm.wall_perimeter_length()
+	var route_load_penalty: float = maxf(CLIMB_ROUTE_LOAD_PENALTY,
+			perimeter * perimeter * 0.5)
+	if order_mode == &"garrison":
+		route_load_penalty = maxf(24.0, perimeter * 0.12)
 	if is_inside_tree():
 		if is_instance_valid(game_ref) and game_ref.has_method("get_active_defenders"):
 			var defenders: Array[BattleUnit] = game_ref.call("get_active_defenders")
@@ -1660,7 +1704,7 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	for climb in wm.climb_points_world():
 		var climb_cell := wm.to_grid(climb)
 		var route_penalty := float(assigned_routes.get(climb_cell, 0)) \
-				* CLIMB_ROUTE_LOAD_PENALTY
+				* route_load_penalty
 		var tile: int = wm.get_tile(climb_cell.x, climb_cell.y)
 		var is_tower: bool = wm.is_tower_climb_cell(climb_cell)
 		if tile != WorldMap.Tile.WALL \
@@ -1674,7 +1718,8 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 					inside_castle, navigation_collision_radius())
 			if approach == Vector2.ZERO or not _tile_passable(approach):
 				continue
-			var distance := from_point.distance_squared_to(approach) + route_penalty
+			var distance: float = _climb_route_distance(from_point, approach,
+					climb, route_penalty, wm)
 			if map_renderer != null \
 					and map_renderer.is_climb_cell_busy(climb_cell, self):
 				if distance < best_distance:
@@ -1698,7 +1743,8 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 			var approach := wm.to_world(approach_cell)
 			if not _tile_passable(approach):
 				continue
-			var distance := from_point.distance_squared_to(approach) + route_penalty
+			var distance: float = _climb_route_distance(from_point, approach,
+					climb, route_penalty, wm)
 			if map_renderer != null \
 					and map_renderer.is_climb_cell_busy(climb_cell, self):
 				if distance < best_distance:
@@ -1721,6 +1767,23 @@ func nearest_climb_route(from_point: Vector2) -> Dictionary:
 	wall_entry_point = Vector2.ZERO
 	wall_approach_point = Vector2.ZERO
 	return {"climb": best_climb, "approach": best_approach}
+
+
+func _climb_route_distance(
+	from_point: Vector2,
+	approach: Vector2,
+	climb: Vector2,
+	route_penalty: float,
+	world_map: WorldMap
+) -> float:
+	if order_mode != &"garrison" or garrison_point == Vector2.ZERO:
+		return from_point.distance_squared_to(approach) + route_penalty
+	var perimeter: float = world_map.wall_perimeter_length()
+	var target_t: float = world_map.wall_t(garrison_point)
+	var climb_t: float = world_map.wall_t(climb)
+	var wall_distance: float = absf(fposmod(target_t - climb_t
+			+ perimeter * 0.5, perimeter) - perimeter * 0.5)
+	return from_point.distance_to(approach) + wall_distance + route_penalty
 
 
 func recover_stalled_assault() -> bool:
@@ -1794,7 +1857,8 @@ func _climb_onto_wall(point: Vector2, delay: float = WALL_CLIMB_DELAY) -> bool:
 		var approach_inside: bool = wm.is_tower_inner_side(cell, global_position)
 		var doorway: Vector2 = wm.tower_entry_point(cell, approach_inside,
 				navigation_collision_radius())
-		var doorway_limit := navigation_collision_radius() + WorldMap.TILE_SIZE
+		var doorway_limit := wm.tower_collision_radius(cell) \
+				+ navigation_collision_radius() + WorldMap.TILE_SIZE * 0.5
 		if doorway == Vector2.ZERO \
 				or global_position.distance_squared_to(doorway) \
 						> doorway_limit * doorway_limit:
@@ -1971,8 +2035,7 @@ func _walk_wall_toward(delta: float, goal: Vector2) -> void:
 		var step_amount := signf(diff) * minf(absf(diff),
 				speed * form_speed_mult * course_speed_mult * delta)
 		var next_position := wm.wall_point(my_t + step_amount)
-		if _can_move_without_crossing(next_position):
-			global_position = next_position
+		global_position = next_position
 		_release_climb_claim_if_clear()
 
 

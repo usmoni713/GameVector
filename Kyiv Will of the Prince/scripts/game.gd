@@ -38,6 +38,7 @@ const UNIT_SPATIAL_CELL_SIZE := 128.0
 const UNIT_SPATIAL_REFRESH_INTERVAL := 0.12
 const MAX_UNIT_PATH_REQUESTS_PER_FRAME := 8
 const UI_REFRESH_INTERVAL := 0.2
+const MIN_WALL_GARRISON_SPACING := 24.0
 ## Лимит пула переиспользуемых BattleUnit на пару «faction|kind»: погибшие
 ## юниты скрываются и переиспользуются spawn_unit вместо queue_free.
 const BATTLE_UNIT_POOL_LIMIT_PER_KIND := 24
@@ -871,6 +872,8 @@ func recycle_ranged_projectile(projectile: ArrowProjectile) -> void:
 
 func toggle_gate() -> void:
 	gate_open = not gate_open
+	if world_map != null:
+		world_map.set_gate_open(gate_open)
 	if map_renderer != null:
 		map_renderer.set_gate_closed(not gate_open)
 	gate_toggled.emit(gate_open)
@@ -990,9 +993,13 @@ func wall_garrison_points(count: int) -> Array[Vector2]:
 	if count <= 0:
 		return points
 	var ring := world_map.wall_perimeter_length()
-	for i in count:
+	if ring <= 0.0:
+		return points
+	var available_slots := maxi(1, floori(ring / MIN_WALL_GARRISON_SPACING))
+	var slot_count := mini(count, available_slots)
+	for i in slot_count:
 		# +0.5 — не сажаем первого юнита ровно на угловую башню.
-		var t := ring * (float(i) + 0.5) / float(count)
+		var t := ring * (float(i) + 0.5) / float(slot_count)
 		points.append(world_map.wall_point(t))
 	return points
 
@@ -1005,20 +1012,21 @@ func garrison_archers_on_walls() -> int:
 	if archers.is_empty():
 		return 0
 	var points := wall_garrison_points(archers.size())
-	if points.size() != archers.size():
-		set_status_message("Нет свободных позиций на стенах")
+	for index in points.size():
+		var unit := archers[index]
+		unit.issue_wall_order(points[index])
+	for index in range(points.size(), archers.size()):
+		archers[index].issue_hold_order()
+	if points.size() < archers.size():
+		set_status_message("На стены направлены %d из %d лучников; остальные остаются в резерве" \
+				% [points.size(), archers.size()])
 		if hud != null:
 			hud.add_warning("🏰 " + status_message)
-		return 0
-	for index in archers.size():
-		var unit := archers[index]
-		unit.garrison_point = points[index]
-		unit.wall_entry_point = Vector2.ZERO
-		unit.wall_approach_point = Vector2.ZERO
-		unit.order_mode = &"garrison"
-	if hud != null:
-		hud.add_warning("🏰 Лучники заняли позиции на стенах")
-	return archers.size()
+	else:
+		set_status_message("Лучники занимают позиции на стенах")
+		if hud != null:
+			hud.add_warning("🏰 Лучники заняли позиции на стенах")
+	return points.size()
 
 
 func _count_kind(kind: StringName) -> int:

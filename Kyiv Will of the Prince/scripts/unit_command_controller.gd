@@ -276,14 +276,44 @@ func _issue_move_order(destination: Vector2) -> void:
 	_purge_dead()
 	if selected_units.is_empty():
 		return
+	var world_map: WorldMap = game.world_map
+	var destination_cell := world_map.to_grid(destination)
+	var destination_tile: int = world_map.get_tile(
+			destination_cell.x, destination_cell.y)
+	var wall_order := destination_tile == WorldMap.Tile.WALL \
+			or (destination_tile != WorldMap.Tile.GATE \
+					and world_map.wall_segment_index_at(destination) >= 0)
+	if wall_order:
+		var ring := world_map.wall_perimeter_length()
+		var center_t := world_map.wall_t(destination)
+		var spacing := minf(28.0, ring / float(maxi(1, selected_units.size())))
+		for index in selected_units.size():
+			var unit: BattleUnit = selected_units[index]
+			if not is_instance_valid(unit):
+				continue
+			var offset := (float(index) \
+					- float(selected_units.size() - 1) * 0.5) * spacing
+			unit.issue_wall_order(world_map.wall_point(center_t + offset))
+		game.status_label.text = "Отряд движется на стены"
+		return
+
 	var offsets := _formation_offsets(selected_units.size(), selected_formation)
+	var unreachable_count := 0
 	for index in selected_units.size():
-		var unit := selected_units[index]
-		unit.move_destination = destination + offsets[index]
-		unit.move_destination_active = true
-		unit.garrison_point = Vector2.ZERO
-		if unit.order_mode in [&"stop", &"garrison", &"stand_range"]:
-			unit.order_mode = &"search"
+		var unit: BattleUnit = selected_units[index]
+		if not is_instance_valid(unit):
+			continue
+		var goal := destination + offsets[index]
+		var safe_goal: Vector2 = world_map.nearest_navigation_position(
+				goal, unit.navigation_collision_radius(), bool(game.gate_open))
+		if safe_goal.x < 0.0:
+			unreachable_count += 1
+			continue
+		unit.issue_ground_order(safe_goal)
+	if unreachable_count > 0:
+		game.status_label.text = "Не удалось проложить маршрут для %d юнитов" \
+				% unreachable_count
+		return
 	game.status_label.text = "Отряд движется строем: " + str(selected_formation)
 
 
@@ -407,13 +437,22 @@ func command_garrison_walls() -> void:
 	if selected_units.is_empty():
 		return
 	var points: Array[Vector2] = game.wall_garrison_points(selected_units.size())
-	for index in selected_units.size():
+	for index in points.size():
 		var unit := selected_units[index]
 		if is_instance_valid(unit):
-			unit.garrison_point = points[index]
-			unit.order_mode = &"garrison"
-	game.status_label.text = "Гарнизон: на стены! (%d)" % selected_units.size()
-	game.hud.add_warning("🏰 Гарнизон на стены — по башням на периметр!")
+			unit.issue_wall_order(points[index])
+	for index in range(points.size(), selected_units.size()):
+		var unit: BattleUnit = selected_units[index]
+		if is_instance_valid(unit):
+			unit.issue_hold_order()
+	if points.size() < selected_units.size():
+		game.status_label.text = "На стены: %d; в резерве: %d" % [
+			points.size(), selected_units.size() - points.size(),
+		]
+		game.hud.add_warning("🏰 Стеновых позиций не хватает — лишний отряд оставлен в резерве")
+	else:
+		game.status_label.text = "Гарнизон: на стены! (%d)" % points.size()
+		game.hud.add_warning("🏰 Гарнизон на стены — по башням на периметр!")
 	command_state_changed.emit()
 
 
@@ -422,12 +461,8 @@ func command_dismount_walls() -> void:
 	_purge_dead()
 	for unit in selected_units:
 		if is_instance_valid(unit):
-			unit.garrison_point = Vector2.ZERO
-			if unit.order_mode == &"garrison":
-				unit.order_mode = &"search"
 			var to_center: Vector2 = (game.castle_center() - unit.global_position).normalized()
-			unit.move_destination = unit.global_position + to_center * 56.0
-			unit.move_destination_active = true
+			unit.issue_ground_order(unit.global_position + to_center * 56.0)
 	game.status_label.text = "Гарнизон сошёл со стен"
 	command_state_changed.emit()
 

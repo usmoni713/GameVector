@@ -50,7 +50,7 @@ const DIRECTIONS: Array[Vector2i] = [
 ]
 
 @export_range(0, 8, 1) var path_margin := 1
-@export_range(4, 12, 1) var min_house_spacing_pixels := 8
+@export_range(16, 40, 1) var min_house_spacing_pixels := 24
 
 var _house_textures: Array[Texture2D] = []
 var _house_regions: Array[Rect2i] = []
@@ -278,7 +278,7 @@ func _try_place_house_type(map: WorldMap, sectors: Array[Rect2i],
 		if sector_index < 0:
 			return
 		var sector := sectors[sector_index]
-		var gap := clampi(min_house_spacing_pixels, 4, 12)
+		var gap := clampi(min_house_spacing_pixels, 16, 40)
 		var inset := ceili(float(gap) * 0.5)
 		var min_x := sector.position.x * WorldMap.TILE_SIZE + inset
 		var min_y := sector.position.y * WorldMap.TILE_SIZE + inset
@@ -341,7 +341,7 @@ func _pick_sector_index(random: RandomNumberGenerator,
 	var total_weight := 0.0
 	for index in sector_indices:
 		var sector := sectors[index]
-		var gap := clampi(min_house_spacing_pixels, 4, 12)
+		var gap := clampi(min_house_spacing_pixels, 16, 40)
 		if sector.size.x * WorldMap.TILE_SIZE < house_size.x + gap \
 				or sector.size.y * WorldMap.TILE_SIZE < house_size.y + gap:
 			continue
