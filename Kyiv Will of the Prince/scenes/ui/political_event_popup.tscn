@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="1_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="1_theme"]
 
 [node name="PoliticalEventPopup" type="CanvasLayer"]
 visible = false
@@ -31,7 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="EventRoot/Center"]
-custom_minimum_size = Vector2(560, 300)
+custom_minimum_size = Vector2(720, 640)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="EventRoot/Center/Panel"]
@@ -66,8 +66,16 @@ horizontal_alignment = 1
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="EventIllustration" type="TextureRect" parent="EventRoot/Center/Panel/Margin/Layout"]
+custom_minimum_size = Vector2(320, 150)
+layout_mode = 2
+mouse_filter = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
 [node name="EventText" type="Label" parent="EventRoot/Center/Panel/Margin/Layout"]
-custom_minimum_size = Vector2(0, 82)
+custom_minimum_size = Vector2(0, 76)
 layout_mode = 2
 autowrap_mode = 3
 horizontal_alignment = 1

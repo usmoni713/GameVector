@@ -4,14 +4,14 @@ extends Node2D
 
 const FortificationRenderLayerScript = preload(
 		"res://scripts/fortification_render_layer.gd")
-const WOOD_TOWER_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/structures/tower_wood.png")
-const STONE_TOWER_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/structures/tower.png")
-const WOOD_GATE_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/structures/gate_wood.png")
-const STONE_GATE_TEXTURE: Texture2D = preload(
-		"res://assets_improved/pixel_native/structures/gate_reinforced.png")
+const WOOD_ROUND_TOWER_TEXTURE: Texture2D = preload(
+		"res://Textures/Buildings/Walls/Legacy/tower_wood_round_1x.png")
+const STONE_SQUARE_TOWER_TEXTURE: Texture2D = preload(
+		"res://Textures/Buildings/Walls/Legacy/tower_stone_square_1x.png")
+const WOOD_GATEHOUSE_TEXTURE: Texture2D = preload(
+		"res://Textures/Buildings/Walls/Legacy/barbican_gate_1x.png")
+const STONE_GATEHOUSE_TEXTURE: Texture2D = preload(
+		"res://Textures/Buildings/Walls/Legacy/barbican_gate_stone_1x.png")
 
 const FORTIFICATION_Z_INDEX := -8
 const WALLS_Z_INDEX := 0
@@ -40,8 +40,8 @@ func configure(p_map: WorldMap, p_texture: Texture2D,
 	_ensure_render_layers()
 	for index in render_layers.size():
 		render_layers[index].call("configure", world_map, structures_texture,
-				frames, WOOD_TOWER_TEXTURE, STONE_TOWER_TEXTURE,
-				WOOD_GATE_TEXTURE, STONE_GATE_TEXTURE,
+				frames, WOOD_ROUND_TOWER_TEXTURE, STONE_SQUARE_TOWER_TEXTURE,
+				WOOD_GATEHOUSE_TEXTURE, STONE_GATEHOUSE_TEXTURE,
 				LAYER_PARTS[index], LAYER_Z_INDICES[index])
 
 

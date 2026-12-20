@@ -1,0 +1,658 @@
+{
+ "meta": {
+  "image": "emblems.png",
+  "size": {
+   "w": 512,
+   "h": 146
+  },
+  "scale": 1,
+  "faiths": {
+   "pagan": "\u044f\u0437\u044b\u0447\u0435\u0441\u0442\u0432\u043e (\u041f\u0435\u0440\u0443\u043d)",
+   "orthodox": "\u043f\u0440\u0430\u0432\u043e\u0441\u043b\u0430\u0432\u0438\u0435",
+   "islam": "\u0438\u0441\u043b\u0430\u043c",
+   "judaism": "\u0438\u0443\u0434\u0430\u0438\u0437\u043c",
+   "latin": "\u043b\u0430\u0442\u0438\u043d\u0441\u043a\u043e\u0435 \u0445\u0440\u0438\u0441\u0442\u0438\u0430\u043d\u0441\u0442\u0432\u043e"
+  },
+  "factions": {
+   "rus": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)",
+   "novgorod": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)",
+   "pecheneg": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438",
+   "bulgar": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f",
+   "khazar": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f",
+   "byzantium": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f",
+   "varangian": "\u0412\u0430\u0440\u044f\u0433\u0438",
+   "perun": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  }
+ },
+ "frames": {
+  "faith/pagan/icon": {
+   "frame": {
+    "x": 230,
+    "y": 117,
+    "w": 16,
+    "h": 16
+   },
+   "title": "\u044f\u0437\u044b\u0447\u0435\u0441\u0442\u0432\u043e (\u041f\u0435\u0440\u0443\u043d)"
+  },
+  "faith/pagan/symbol": {
+   "frame": {
+    "x": 125,
+    "y": 117,
+    "w": 20,
+    "h": 20
+   }
+  },
+  "faith/pagan/medal/normal": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/pagan/medal/selected": {
+   "frame": {
+    "x": 41,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/pagan/medal/locked": {
+   "frame": {
+    "x": 82,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/orthodox/icon": {
+   "frame": {
+    "x": 247,
+    "y": 117,
+    "w": 16,
+    "h": 16
+   },
+   "title": "\u043f\u0440\u0430\u0432\u043e\u0441\u043b\u0430\u0432\u0438\u0435"
+  },
+  "faith/orthodox/symbol": {
+   "frame": {
+    "x": 146,
+    "y": 117,
+    "w": 20,
+    "h": 20
+   }
+  },
+  "faith/orthodox/medal/normal": {
+   "frame": {
+    "x": 123,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/orthodox/medal/selected": {
+   "frame": {
+    "x": 164,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/orthodox/medal/locked": {
+   "frame": {
+    "x": 205,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/islam/icon": {
+   "frame": {
+    "x": 264,
+    "y": 117,
+    "w": 16,
+    "h": 16
+   },
+   "title": "\u0438\u0441\u043b\u0430\u043c"
+  },
+  "faith/islam/symbol": {
+   "frame": {
+    "x": 167,
+    "y": 117,
+    "w": 20,
+    "h": 20
+   }
+  },
+  "faith/islam/medal/normal": {
+   "frame": {
+    "x": 246,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/islam/medal/selected": {
+   "frame": {
+    "x": 287,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/islam/medal/locked": {
+   "frame": {
+    "x": 328,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/judaism/icon": {
+   "frame": {
+    "x": 281,
+    "y": 117,
+    "w": 16,
+    "h": 16
+   },
+   "title": "\u0438\u0443\u0434\u0430\u0438\u0437\u043c"
+  },
+  "faith/judaism/symbol": {
+   "frame": {
+    "x": 188,
+    "y": 117,
+    "w": 20,
+    "h": 20
+   }
+  },
+  "faith/judaism/medal/normal": {
+   "frame": {
+    "x": 369,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/judaism/medal/selected": {
+   "frame": {
+    "x": 410,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/judaism/medal/locked": {
+   "frame": {
+    "x": 451,
+    "y": 1,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/latin/icon": {
+   "frame": {
+    "x": 298,
+    "y": 117,
+    "w": 16,
+    "h": 16
+   },
+   "title": "\u043b\u0430\u0442\u0438\u043d\u0441\u043a\u043e\u0435 \u0445\u0440\u0438\u0441\u0442\u0438\u0430\u043d\u0441\u0442\u0432\u043e"
+  },
+  "faith/latin/symbol": {
+   "frame": {
+    "x": 209,
+    "y": 117,
+    "w": 20,
+    "h": 20
+   }
+  },
+  "faith/latin/medal/normal": {
+   "frame": {
+    "x": 1,
+    "y": 41,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/latin/medal/selected": {
+   "frame": {
+    "x": 41,
+    "y": 41,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "faith/latin/medal/locked": {
+   "frame": {
+    "x": 82,
+    "y": 41,
+    "w": 40,
+    "h": 40
+   }
+  },
+  "banner/rus/0": {
+   "frame": {
+    "x": 123,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_rus",
+   "frame_index": 0,
+   "title": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)"
+  },
+  "banner/rus/1": {
+   "frame": {
+    "x": 148,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_rus",
+   "frame_index": 1,
+   "title": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)"
+  },
+  "banner/rus/2": {
+   "frame": {
+    "x": 173,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_rus",
+   "frame_index": 2,
+   "title": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)"
+  },
+  "banner/rus/3": {
+   "frame": {
+    "x": 198,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_rus",
+   "frame_index": 3,
+   "title": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)"
+  },
+  "heraldry/rus": {
+   "frame": {
+    "x": 425,
+    "y": 82,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u0420\u0443\u0441\u044c (\u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440)"
+  },
+  "banner/novgorod/0": {
+   "frame": {
+    "x": 223,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_novgorod",
+   "frame_index": 0,
+   "title": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)"
+  },
+  "banner/novgorod/1": {
+   "frame": {
+    "x": 248,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_novgorod",
+   "frame_index": 1,
+   "title": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)"
+  },
+  "banner/novgorod/2": {
+   "frame": {
+    "x": 273,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_novgorod",
+   "frame_index": 2,
+   "title": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)"
+  },
+  "banner/novgorod/3": {
+   "frame": {
+    "x": 298,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_novgorod",
+   "frame_index": 3,
+   "title": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)"
+  },
+  "heraldry/novgorod": {
+   "frame": {
+    "x": 450,
+    "y": 82,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u041d\u043e\u0432\u0433\u043e\u0440\u043e\u0434 (\u042f\u0440\u043e\u0441\u043b\u0430\u0432)"
+  },
+  "banner/pecheneg/0": {
+   "frame": {
+    "x": 323,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_pecheneg",
+   "frame_index": 0,
+   "title": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438"
+  },
+  "banner/pecheneg/1": {
+   "frame": {
+    "x": 348,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_pecheneg",
+   "frame_index": 1,
+   "title": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438"
+  },
+  "banner/pecheneg/2": {
+   "frame": {
+    "x": 373,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_pecheneg",
+   "frame_index": 2,
+   "title": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438"
+  },
+  "banner/pecheneg/3": {
+   "frame": {
+    "x": 398,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_pecheneg",
+   "frame_index": 3,
+   "title": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438"
+  },
+  "heraldry/pecheneg": {
+   "frame": {
+    "x": 475,
+    "y": 82,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u041f\u0435\u0447\u0435\u043d\u0435\u0433\u0438"
+  },
+  "banner/bulgar/0": {
+   "frame": {
+    "x": 423,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_bulgar",
+   "frame_index": 0,
+   "title": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f"
+  },
+  "banner/bulgar/1": {
+   "frame": {
+    "x": 448,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_bulgar",
+   "frame_index": 1,
+   "title": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f"
+  },
+  "banner/bulgar/2": {
+   "frame": {
+    "x": 473,
+    "y": 41,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_bulgar",
+   "frame_index": 2,
+   "title": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f"
+  },
+  "banner/bulgar/3": {
+   "frame": {
+    "x": 1,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_bulgar",
+   "frame_index": 3,
+   "title": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f"
+  },
+  "heraldry/bulgar": {
+   "frame": {
+    "x": 1,
+    "y": 117,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u0412\u043e\u043b\u0436\u0441\u043a\u0430\u044f \u0411\u0443\u043b\u0433\u0430\u0440\u0438\u044f"
+  },
+  "banner/khazar/0": {
+   "frame": {
+    "x": 25,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_khazar",
+   "frame_index": 0,
+   "title": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f"
+  },
+  "banner/khazar/1": {
+   "frame": {
+    "x": 50,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_khazar",
+   "frame_index": 1,
+   "title": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f"
+  },
+  "banner/khazar/2": {
+   "frame": {
+    "x": 75,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_khazar",
+   "frame_index": 2,
+   "title": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f"
+  },
+  "banner/khazar/3": {
+   "frame": {
+    "x": 100,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_khazar",
+   "frame_index": 3,
+   "title": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f"
+  },
+  "heraldry/khazar": {
+   "frame": {
+    "x": 25,
+    "y": 117,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u0425\u0430\u0437\u0430\u0440\u0438\u044f"
+  },
+  "banner/byzantium/0": {
+   "frame": {
+    "x": 125,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_byzantium",
+   "frame_index": 0,
+   "title": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f"
+  },
+  "banner/byzantium/1": {
+   "frame": {
+    "x": 150,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_byzantium",
+   "frame_index": 1,
+   "title": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f"
+  },
+  "banner/byzantium/2": {
+   "frame": {
+    "x": 175,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_byzantium",
+   "frame_index": 2,
+   "title": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f"
+  },
+  "banner/byzantium/3": {
+   "frame": {
+    "x": 200,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_byzantium",
+   "frame_index": 3,
+   "title": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f"
+  },
+  "heraldry/byzantium": {
+   "frame": {
+    "x": 50,
+    "y": 117,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u0412\u0438\u0437\u0430\u043d\u0442\u0438\u044f"
+  },
+  "banner/varangian/0": {
+   "frame": {
+    "x": 225,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_varangian",
+   "frame_index": 0,
+   "title": "\u0412\u0430\u0440\u044f\u0433\u0438"
+  },
+  "banner/varangian/1": {
+   "frame": {
+    "x": 250,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_varangian",
+   "frame_index": 1,
+   "title": "\u0412\u0430\u0440\u044f\u0433\u0438"
+  },
+  "banner/varangian/2": {
+   "frame": {
+    "x": 275,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_varangian",
+   "frame_index": 2,
+   "title": "\u0412\u0430\u0440\u044f\u0433\u0438"
+  },
+  "banner/varangian/3": {
+   "frame": {
+    "x": 300,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_varangian",
+   "frame_index": 3,
+   "title": "\u0412\u0430\u0440\u044f\u0433\u0438"
+  },
+  "heraldry/varangian": {
+   "frame": {
+    "x": 75,
+    "y": 117,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u0412\u0430\u0440\u044f\u0433\u0438"
+  },
+  "banner/perun/0": {
+   "frame": {
+    "x": 325,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_perun",
+   "frame_index": 0,
+   "title": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  },
+  "banner/perun/1": {
+   "frame": {
+    "x": 350,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_perun",
+   "frame_index": 1,
+   "title": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  },
+  "banner/perun/2": {
+   "frame": {
+    "x": 375,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_perun",
+   "frame_index": 2,
+   "title": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  },
+  "banner/perun/3": {
+   "frame": {
+    "x": 400,
+    "y": 82,
+    "w": 24,
+    "h": 34
+   },
+   "anim": "banner_perun",
+   "frame_index": 3,
+   "title": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  },
+  "heraldry/perun": {
+   "frame": {
+    "x": 100,
+    "y": 117,
+    "w": 24,
+    "h": 28
+   },
+   "title": "\u041a\u0443\u043b\u044c\u0442 \u041f\u0435\u0440\u0443\u043d\u0430"
+  }
+ }
+}

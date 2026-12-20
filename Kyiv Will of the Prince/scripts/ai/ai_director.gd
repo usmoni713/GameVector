@@ -9,14 +9,45 @@ extends Node
 ## ТАКТИКИ: 7 исторических; на партию не повторяются.
 
 signal warning(text: String)
+## План ближайшей волны готов (для маркеров разведки на карте).
+signal wave_planned(info: Dictionary)
+## Включился/выключился модификатор текущей волны ("" — без модификатора).
+signal modifier_changed(modifier_id: String)
 
 const GeneralScene = preload("res://scenes/units/ai_general.tscn")
-const WagonScene = preload("res://scenes/units/supply_wagon.tscn")
 
 const SIDE_NAMES := ["западе", "востоке", "севере", "юге"]
+
+## ---------- Модификаторы волн ----------
+## Объявляются разведкой за волну вперёд. Меняют только бюджет и состав фронтов,
+## за победу над ними игрок получает награду. Выключаются настройкой «wave_modifiers».
+const ENABLE_WAVE_MODIFIERS := true
+const MODIFIERS_FROM_WAVE := 3
+const MODIFIER_CHANCE := 0.4
+const WAVE_MODIFIERS := {
+	"heavy": {
+		"label": "Мощный натиск", "desc": "войско на четверть больше",
+		"budget_mult": 1.25, "reward": {"gold": 40},
+	},
+	"double": {
+		"label": "Двойной удар", "desc": "два фронта с противоположных сторон",
+		"budget_mult": 1.1, "opposite_sides": true, "reward": {"gold": 30, "food": 20},
+	},
+	"scatter": {
+		"label": "Рассыпной натиск", "desc": "больше отрядов, но слабее",
+		"budget_mult": 0.9, "general_add": 1, "reward": {"food": 40},
+	},
+	"night": {
+		"label": "Ночной штурм", "desc": "темнота и войско на 15% больше",
+		"budget_mult": 1.15, "night": true, "reward": {"gold": 35},
+	},
+}
 const TILE := 32
 const ENEMY_WAVE_UNIT_LIMIT := 100
 const ENEMY_SPAWNS_PER_FRAME := 16
+const WALL_ARCHER_PRESSURE_THRESHOLD := 4
+const WEAK_GATE_DEFENDER_THRESHOLD := 2
+const GATE_DEFENSE_RADIUS := 144.0
 const SCRIPTED_INVASION_KIND_MAP := {
 	"pecheneg_raider": &"enemy_infantry",
 	"pecheneg_horse_archer": &"enemy_archer",
@@ -27,16 +58,19 @@ const RANGED_PRICE_MULT := 2.2
 var game: Node2D
 var config: Dictionary = {}
 var generals: Array = []
-var wagons: Array = []
 var wave_active := false
 var current_wave := 0
-var wagon_timer := 0.0
 var carryover_points := 0
 var used_tactics: Array = []
 var used_names: Array = []
 var _unit_costs: Dictionary = {}
 var wave_spawn_queue: Array[Dictionary] = []
 var wave_spawn_index := 0
+## План ближайшей волны: {wave, count, sides, tactics, modifier, budget_mult}.
+var planned_wave: Dictionary = {}
+var active_modifier := ""
+var last_wave_reward: Dictionary = {}
+var _wave_defense_profile: Dictionary = {}
 
 
 func setup(p_game: Node2D) -> void:
@@ -63,6 +97,10 @@ func _cfg(path: String, fallback: Variant) -> Variant:
 			return fallback
 		node = node[part]
 	return node
+
+
+func config_value(path: String, fallback: Variant) -> Variant:
+	return _cfg(path, fallback)
 
 
 func tactic_config(id: String) -> Dictionary:
@@ -153,19 +191,16 @@ func wave_budget(wave: int) -> int:
 	if game.course_manager != null and game.course_manager.enabled:
 		budget = int(round(float(budget)
 				* game.course_manager.get_modifier("enemy_budget_mult")))
+	budget = int(round(float(budget) * SettingsManager.get_battle_scale_multiplier()))
 	if budget % 2 != 0:
 		budget += 1
 	return maxi(4, budget)
 
 
-## ---------- Запуск волны ----------
+## ---------- Разведка и план волны ----------
 
-func launch_wave(wave: int) -> void:
-	current_wave = wave
-	wave_active = true
-	wave_spawn_queue.clear()
-	wave_spawn_index = 0
-	var idx := clampi(game.difficulty_level, 0, 3)
+## Число генералов и принудительные фланги финальных волн (логика прежняя, вынесена в функцию).
+func _wave_layout(wave: int) -> Dictionary:
 	var per_wave_generals: Array = _cfg("generals_per_wave", [1, 1, 1, 2, 2, 2, 2, 2, 3, 3])
 	var general_count := 1
 	if wave - 1 < per_wave_generals.size():
@@ -184,10 +219,107 @@ func launch_wave(wave: int) -> void:
 		elif bool(game.course_manager.flags.get("final_north_front", false)):
 			general_count = 2
 			final_sides = [2, 3]
-	var veteran_mult := _veteran_mult(wave)
-	var sides := final_sides if not final_sides.is_empty() else _pick_sides(general_count)
+	return {"count": general_count, "final_sides": final_sides}
 
-	var total_budget := wave_budget(wave)
+
+func _roll_modifier(wave: int) -> String:
+	if not ENABLE_WAVE_MODIFIERS or wave < MODIFIERS_FROM_WAVE:
+		return ""
+	if bool(game.get("tutorial_enabled")):
+		return ""
+	if wave >= int(game.get("victory_wave_target")):
+		return ""
+	if not bool(SettingsManager.get_setting("wave_modifiers", true)):
+		return ""
+	if randf() > MODIFIER_CHANCE:
+		return ""
+	var ids: Array = WAVE_MODIFIERS.keys()
+	return str(ids[randi() % ids.size()])
+
+
+func modifier_label(modifier_id: String) -> String:
+	return str((WAVE_MODIFIERS.get(modifier_id, {}) as Dictionary).get("label", ""))
+
+
+func modifier_description(modifier_id: String) -> String:
+	return str((WAVE_MODIFIERS.get(modifier_id, {}) as Dictionary).get("desc", ""))
+
+
+## Планирует волну заранее: фланги, тактики генералов и модификатор.
+## announce=true — это разведка для игрока (сообщения и маркеры), false — запасной план при запуске.
+func plan_next_wave(next_wave: int, announce: bool = true) -> void:
+	planned_wave = {}
+	if game == null or next_wave < 1:
+		return
+	_wave_defense_profile = analyze_defense()
+	var layout := _wave_layout(next_wave)
+	var count := int(layout["count"])
+	var forced: Array = layout["final_sides"]
+	var modifier_id := _roll_modifier(next_wave) if announce and forced.is_empty() else ""
+	var modifier: Dictionary = WAVE_MODIFIERS.get(modifier_id, {})
+	var sides: Array
+	if not forced.is_empty():
+		sides = forced.duplicate()
+		count = sides.size()
+	elif bool(modifier.get("opposite_sides", false)):
+		var first_side := int(_pick_sides(1)[0])
+		sides = [first_side, first_side ^ 1]
+		count = 2
+	else:
+		count = clampi(count + int(modifier.get("general_add", 0)), 1, 3)
+		sides = _pick_sides(count)
+	var tactics: Array = []
+	for _i in count:
+		tactics.append(_pick_tactic())
+	planned_wave = {
+		"wave": next_wave,
+		"count": count,
+		"sides": sides,
+		"tactics": tactics,
+		"modifier": modifier_id,
+		"budget_mult": float(modifier.get("budget_mult", 1.0)),
+	}
+	if not announce:
+		return
+	wave_planned.emit(planned_wave)
+	var parts: Array[String] = []
+	for index in sides.size():
+		var tactic_name := str(tactic_config(str(tactics[index])).get("название", tactics[index]))
+		parts.append("на %s — «%s»" % [SIDE_NAMES[int(sides[index])], tactic_name])
+	var text := "👁 Разведка: волна %d, удар %s" % [next_wave, "; ".join(parts)]
+	if modifier_id != "":
+		text += ". %s: %s" % [modifier_label(modifier_id), modifier_description(modifier_id)]
+	warning.emit(text)
+
+
+## Награда за победу над волной с модификатором. Забирается один раз.
+func take_wave_reward() -> Dictionary:
+	var reward := last_wave_reward
+	last_wave_reward = {}
+	return reward
+
+
+## ---------- Запуск волны ----------
+
+func launch_wave(wave: int) -> void:
+	current_wave = wave
+	wave_active = true
+	wave_spawn_queue.clear()
+	wave_spawn_index = 0
+	# Если игрок не получал разведку (загрузка сохранения), план строим на лету и без модификатора.
+	if int(planned_wave.get("wave", -1)) != wave:
+		plan_next_wave(wave, false)
+	var plan_info := planned_wave
+	var general_count := int(plan_info["count"])
+	var sides: Array = plan_info["sides"]
+	var planned_tactics: Array = plan_info["tactics"]
+	var veteran_mult := _veteran_mult(wave)
+	active_modifier = str(plan_info.get("modifier", ""))
+	modifier_changed.emit(active_modifier)
+
+	var total_budget := int(round(float(wave_budget(wave)) * float(plan_info.get("budget_mult", 1.0))))
+	if total_budget % 2 != 0:
+		total_budget += 1
 	# Бюджет делится поровну и чётно между генералами.
 	var share := total_budget / general_count
 	share -= share % 2
@@ -197,7 +329,7 @@ func launch_wave(wave: int) -> void:
 		var general := GeneralScene.instantiate() as AIGeneral
 		general.set_process(false)
 		var side: int = sides[i]
-		var tactic_id := _pick_tactic()
+		var tactic_id: String = str(planned_tactics[i]) if i < planned_tactics.size() else _pick_tactic()
 		var general_name := _next_general_name()
 		general.setup(game, self, general_name, tactic_id, side,
 				_rally_point(side), _advance_point(side), _edge_point(side))
@@ -206,7 +338,7 @@ func launch_wave(wave: int) -> void:
 		generals.append(general)
 
 		var banner: BattleUnit = game.spawn_unit(&"enemy_general", &"enemy",
-				general.rally_point + general._world_offset(Vector2(-28.0, 0.0)))
+				general.rally_point + general.world_offset(Vector2(-28.0, 0.0)))
 		if banner != null:
 			banner.max_hp *= (1.0 + float(_cfg("general_hp_bonus", 0.6))) * veteran_mult
 			banner.hp = banner.max_hp
@@ -234,7 +366,7 @@ func launch_wave(wave: int) -> void:
 			var lateral_offset := float(layout["lateral"])
 			for u in int(detachment["count"]):
 				var local_offset: Vector2 = offsets[u] + Vector2(0.0, lateral_offset)
-				var rally_slot: Vector2 = general.rally_point + general._world_offset(local_offset)
+				var rally_slot: Vector2 = general.rally_point + general.world_offset(local_offset)
 				var spawn_position := rally_slot \
 						+ Vector2(randf_range(-22.0, 22.0), randf_range(-22.0, 22.0))
 				wave_spawn_queue.append({
@@ -245,14 +377,19 @@ func launch_wave(wave: int) -> void:
 					"formation": detachment["formation"],
 					"veteran_mult": veteran_mult,
 				})
+	GameLogger.info("Старт волны %d" % wave, "ai/waves", {
+		"бюджет": total_budget,
+		"generals": generals.size(),
+		"units_queued": wave_spawn_queue.size(),
+	})
 
 	_spawn_wave_batch()
-
-	wagon_timer = float(_cfg("supply/first_wagon_delay", 14.0))
 
 
 func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
 	if faction != "pecheneg":
+		GameLogger.error("Скриптованное вторжение: не поддерживаемая фракция", "ai/invasion",
+				{"faction": faction})
 		push_error("AI director does not support scripted invasion faction: %s" % faction)
 		return 0
 	var side_options := _pick_sides(1)
@@ -263,10 +400,14 @@ func spawn_scripted_invasion(unit_counts: Dictionary, faction: String) -> int:
 	for historical_kind in unit_counts:
 		var historical_id := str(historical_kind)
 		if not SCRIPTED_INVASION_KIND_MAP.has(historical_id):
+			GameLogger.error("Скриптованное вторжение: неизвестный тип юнита", "ai/invasion",
+					{"unit": historical_id})
 			push_error("Unknown scripted invasion unit: %s" % historical_id)
 			continue
 		var count := int(unit_counts[historical_kind])
 		if count < 0:
+			GameLogger.error("Скриптованное вторжение: отрицательное число юнитов", "ai/invasion",
+					{"unit": historical_id})
 			push_error("Scripted invasion unit count cannot be negative: %s" % historical_id)
 			continue
 		var unit_kind: StringName = SCRIPTED_INVASION_KIND_MAP[historical_id]
@@ -303,6 +444,8 @@ func _spawn_wave_batch() -> void:
 		unit.ai_rally_point = spawn["rally_slot"]
 		unit.army_formation = str(spawn["formation"])
 	if not has_pending_wave_spawns():
+		GameLogger.perf("Волна заспавнена", "ai/waves",
+				{"юнитов": wave_spawn_index, "generals": generals.size()})
 		wave_spawn_queue.clear()
 		wave_spawn_index = 0
 		for general in generals:
@@ -313,7 +456,8 @@ func _spawn_wave_batch() -> void:
 
 func _pick_tactic() -> String:
 	var idx := clampi(game.difficulty_level, 0, 3)
-	var pool: Array = _cfg("tactic_weights_by_difficulty", {}).get(str(idx + 1), ["escalade"])
+	var tactic_weights: Dictionary = _cfg("tactic_weights_by_difficulty", {})
+	var pool: Array = tactic_weights.get(str(idx + 1), ["escalade"])
 	# Тактики не повторяются в партии.
 	var fresh: Array = []
 	for id in pool:
@@ -326,9 +470,61 @@ func _pick_tactic() -> String:
 				fresh.append(id)
 		if fresh.is_empty():
 			fresh = pool.duplicate()
-	var tactic_id: String = fresh[randi_range(0, fresh.size() - 1)]
+	var total_weight := 0
+	for candidate in fresh:
+		total_weight += _tactic_adaptation_weight(str(candidate), _wave_defense_profile)
+	var roll := randi_range(1, maxi(1, total_weight))
+	var tactic_id := str(fresh[0])
+	for candidate in fresh:
+		roll -= _tactic_adaptation_weight(str(candidate), _wave_defense_profile)
+		if roll <= 0:
+			tactic_id = str(candidate)
+			break
 	used_tactics.append(tactic_id)
 	return tactic_id
+
+
+func _tactic_adaptation_weight(tactic_id: String, profile: Dictionary) -> int:
+	var weight := 100
+	var wall_archers := int(profile.get("wall_archers", 0))
+	var gate_defenders := int(profile.get("gate_defenders", 0))
+	if wall_archers >= WALL_ARCHER_PRESSURE_THRESHOLD \
+			and tactic_id in ["wall_fire", "siege_engines", "sapping"]:
+		weight *= 3
+	if gate_defenders <= WEAK_GATE_DEFENDER_THRESHOLD \
+			and tactic_id in ["escalade", "sapping"]:
+		weight *= 2
+	return weight
+
+
+func analyze_defense() -> Dictionary:
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
+	var wall_archers := 0
+	for unit: BattleUnit in defenders:
+		if is_instance_valid(unit) and unit.on_wall and unit.attack_range >= 120.0:
+			wall_archers += 1
+
+	var weakest_gate_cell := Vector2i.ZERO
+	var weakest_gate_defenders := 2147483647
+	var world_map: WorldMap = game.world_map
+	for gate_cell: Vector2i in world_map.gate_cells:
+		var gate_position := world_map.to_world(gate_cell)
+		var gate_defenders := 0
+		for unit: BattleUnit in defenders:
+			if is_instance_valid(unit) \
+					and unit.global_position.distance_squared_to(gate_position) \
+					<= GATE_DEFENSE_RADIUS * GATE_DEFENSE_RADIUS:
+				gate_defenders += 1
+		if gate_defenders < weakest_gate_defenders:
+			weakest_gate_defenders = gate_defenders
+			weakest_gate_cell = gate_cell
+	if weakest_gate_defenders == 2147483647:
+		weakest_gate_defenders = 0
+	return {
+		"wall_archers": wall_archers,
+		"gate_defenders": weakest_gate_defenders,
+		"weak_gate_cell": weakest_gate_cell,
+	}
 
 
 func _next_general_name() -> String:
@@ -355,10 +551,7 @@ func _veteran_mult(wave: int) -> float:
 
 
 func _pick_sides(count: int) -> Array:
-	var defenders: Array[BattleUnit] = []
-	for unit in game.get_tree().get_nodes_in_group("battle_units"):
-		if unit is BattleUnit and unit.faction == &"defender" and is_instance_valid(unit):
-			defenders.append(unit)
+	var defenders: Array[BattleUnit] = game.get_active_defenders()
 	var sides: Array = []
 	for side in 4:
 		sides.append({"side": side, "score": _flank_defense_score(side, defenders)})
@@ -471,58 +664,25 @@ func _advance_point(side: int) -> Vector2:
 
 
 func assault_point(side: int) -> Vector2:
+	if int(_wave_defense_profile.get("gate_defenders", 0)) \
+			<= WEAK_GATE_DEFENDER_THRESHOLD \
+			and not game.world_map.gate_cells.is_empty():
+		var weak_gate_cell: Vector2i = _wave_defense_profile.get(
+				"weak_gate_cell", game.world_map.gate_cells[0])
+		return game.world_map.to_world(weak_gate_cell)
 	var direction := _side_direction(side)
 	var distance := _castle_wall_distance(direction) + float(WorldMap.TILE_SIZE)
 	return game.world_map.nearest_passable_world(
 			castle_world() + direction * distance, bool(game.get("gate_open")))
 
 
-## ---------- Обозы с едой ----------
+## ---------- Появление вражеской волны ----------
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not wave_active or game.current_phase != &"siege":
 		return
 	if has_pending_wave_spawns():
 		_spawn_wave_batch()
-		if has_pending_wave_spawns():
-			return
-	wagon_timer -= delta
-	if wagon_timer <= 0.0:
-		_spawn_wagon()
-		var base := float(_cfg("supply/wagon_interval", 26.0))
-		var jitter := float(_cfg("supply/wagon_interval_jitter", 6.0))
-		var interval := base + randf_range(-jitter, jitter)
-		if game.course_manager != null and game.course_manager.enabled:
-			interval *= game.course_manager.get_modifier("wagon_interval_mult")
-		wagon_timer = maxf(4.0, interval)
-
-
-func _spawn_wagon() -> void:
-	var wagon := WagonScene.instantiate() as SupplyWagon
-	game.add_child(wagon)
-	wagon.global_position = _edge_point(randi_range(0, 3))
-	wagon.configure(game, castle_world() + Vector2(randf_range(-40.0, 40.0), randf_range(-40.0, 40.0)),
-			float(_cfg("supply/wagon_food", 35.0)), float(_cfg("supply/wagon_hp", 140.0)),
-			float(_cfg("supply/wagon_speed", 60.0)))
-	wagon.arrived.connect(_on_wagon_arrived)
-	wagon.destroyed.connect(_on_wagon_destroyed)
-	wagons.append(wagon)
-	warning.emit("🛒 Обоз с продовольствием идёт к замку!")
-
-
-func _on_wagon_arrived(wagon: SupplyWagon) -> void:
-	wagons.erase(wagon)
-	if game != null:
-		game.on_wagon_arrived(wagon.cargo_food)
-
-
-func _on_wagon_destroyed(_wagon: SupplyWagon) -> void:
-	wagons.erase(_wagon)
-	warning.emit("🔥 Обоз перехвачен! Продовольствие потеряно.")
-
-
-func get_wagons() -> Array:
-	return wagons
 
 
 ## ---------- События генералов ----------
@@ -542,13 +702,16 @@ func on_general_broke(general: AIGeneral) -> void:
 ## ---------- Конец волны / загрузка ----------
 
 func wave_cleared() -> void:
+	GameLogger.info("Волна зачищена", "ai/waves", {"wave": current_wave})
+	if active_modifier != "":
+		last_wave_reward = ((WAVE_MODIFIERS.get(active_modifier, {}) as Dictionary)
+				.get("reward", {}) as Dictionary).duplicate()
+		active_modifier = ""
+		modifier_changed.emit("")
+	planned_wave = {}
 	wave_active = false
 	wave_spawn_queue.clear()
 	wave_spawn_index = 0
-	for wagon in wagons:
-		if is_instance_valid(wagon):
-			wagon.queue_free()
-	wagons.clear()
 	for general in generals:
 		if is_instance_valid(general):
 			general.queue_free()
@@ -556,16 +719,19 @@ func wave_cleared() -> void:
 
 
 func adopt_existing_enemies() -> void:
-	var survivors: Array[BattleUnit] = []
-	for node in game.get_tree().get_nodes_in_group("battle_units"):
-		if node is BattleUnit and node.faction == &"enemy" and is_instance_valid(node):
-			survivors.append(node)
+	var survivors: Array[BattleUnit] = game.get_active_enemies()
 	if survivors.is_empty():
 		return
 	var centroid := Vector2.ZERO
+	var survivor_count := 0
 	for unit in survivors:
+		if not is_instance_valid(unit):
+			continue
 		centroid += unit.global_position
-	centroid /= float(survivors.size())
+		survivor_count += 1
+	if survivor_count == 0:
+		return
+	centroid /= float(survivor_count)
 	var best_side := 0
 	var best_distance := INF
 	for side in 4:

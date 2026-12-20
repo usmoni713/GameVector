@@ -67,6 +67,8 @@ static func initialize(map: WorldMap) -> void:
 	})
 	_add_gatehouse_support_towers(map, map.fortification_gatehouses.back())
 	rebuild_wall_segments(map)
+	map.refresh_navigation_obstacles()
+	map.emit_signal("fortifications_changed")
 
 
 static func rebuild_wall_segments(map: WorldMap) -> void:
@@ -94,6 +96,7 @@ static func rebuild_wall_segments(map: WorldMap) -> void:
 		var tower_distances: Array[float] = []
 		for tower: Dictionary in map.towers:
 			if int(tower.get("edge_index", -1)) != edge_index \
+					or bool(tower.get("gate_support", false)) \
 					or not str(tower.get("kind", "")).begins_with("square"):
 				continue
 			var tower_position: Vector2 = tower.get("world_position", start)
@@ -129,12 +132,16 @@ static func _add_wall_range_with_towers(map: WorldMap, edge_index: int,
 
 
 static func upgrade_to_stone(map: WorldMap, resources: Dictionary) -> bool:
-	if map.fortification_level >= MaterialTier.STONE \
-			or not _can_afford(resources, UPGRADE_COST):
+	if not can_upgrade_to_stone(map, resources):
 		return false
 	_spend(resources, UPGRADE_COST)
 	_apply_stone_level(map)
 	return true
+
+
+static func can_upgrade_to_stone(map: WorldMap, resources: Dictionary) -> bool:
+	return map.fortification_level < MaterialTier.STONE \
+			and _can_afford(resources, UPGRADE_COST)
 
 
 static func build_gatehouse(map: WorldMap, edge_index: int,
@@ -192,6 +199,8 @@ static func build_gatehouse(map: WorldMap, edge_index: int,
 	_add_gatehouse_support_towers(map, gatehouse)
 	_carve_gatehouse_tiles(map, gatehouse)
 	rebuild_wall_segments(map)
+	map.refresh_navigation_obstacles()
+	map.emit_signal("fortifications_changed")
 	return true
 
 
@@ -199,6 +208,7 @@ static func set_gates_open(map: WorldMap, open: bool) -> void:
 	for gatehouse: Dictionary in map.fortification_gatehouses:
 		gatehouse["open"] = open
 	map.set_gate_open(open)
+	map.emit_signal("fortifications_changed")
 
 
 static func save_state(map: WorldMap) -> Dictionary:
@@ -282,34 +292,35 @@ static func _add_gatehouse_support_towers(map: WorldMap,
 		if bool(tower.get("gate_support", false)) \
 				and int(tower.get("edge_index", -1)) == edge_index:
 			existing_supports.append(tower)
-	if existing_supports.size() == 4:
+	if existing_supports.size() == 2:
 		for tower in existing_supports:
 			tower["level"] = material_tier
 			tower["material_tier"] = material_tier
+			tower["collision_radius"] = FortificationSystem.SQUARE_TOWER_SIZE * 0.5
 			_set_durability(tower, hp, STONE_ARMOR if material_tier \
 					== MaterialTier.STONE else WOOD_ARMOR)
 		return
 	var tangent: Vector2 = gatehouse["tangent"]
 	var side_offset := float(gatehouse["width"]) * 0.5 + WALL_THICKNESS * 0.5
-	for center_key in ["outer_center", "inner_center"]:
-		var center: Vector2 = gatehouse[center_key]
-		for side: float in [-1.0, 1.0]:
-			var position := center + tangent * side * side_offset
-			map.towers.append({
-				"cell": map.to_grid(position),
-				"world_position": position,
-				"kind": "square_wood",
-				"gate_support": true,
-				"collision_radius": GATE_SUPPORT_DIAMETER * 0.5,
-				"edge_index": edge_index,
-				"size": "large",
-				"level": material_tier,
-				"material_tier": material_tier,
-				"hp": hp,
-				"max_hp": hp,
-				"armor": STONE_ARMOR if material_tier == MaterialTier.STONE \
-						else WOOD_ARMOR,
-			})
+	var center: Vector2 = gatehouse["outer_center"].lerp(
+			gatehouse["inner_center"], 0.5)
+	for side: float in [-1.0, 1.0]:
+		var position := center + tangent * side * side_offset
+		map.towers.append({
+			"cell": map.to_grid(position),
+			"world_position": position,
+			"kind": "square_wood",
+			"gate_support": true,
+			"collision_radius": SQUARE_TOWER_SIZE * 0.5,
+			"edge_index": edge_index,
+			"size": "large",
+			"level": material_tier,
+			"material_tier": material_tier,
+			"hp": hp,
+			"max_hp": hp,
+			"armor": STONE_ARMOR if material_tier == MaterialTier.STONE \
+					else WOOD_ARMOR,
+		})
 
 
 static func _set_durability(structure: Dictionary, hp: float, armor: float) -> void:
@@ -332,6 +343,8 @@ static func _apply_stone_level(map: WorldMap) -> void:
 		gatehouse["level"] = MaterialTier.STONE
 		gatehouse["material_tier"] = MaterialTier.STONE
 		_set_durability(gatehouse, GATE_STONE_HP, STONE_ARMOR)
+	map.refresh_navigation_obstacles()
+	map.emit_signal("fortifications_changed")
 
 
 static func tier_for_level(level: int) -> int:

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/supply_routes_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/ui/supply_route_map.tscn" id="2_map"]
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="4_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="4_theme"]
 
 [node name="SupplyRoutesMenu" type="CanvasLayer"]
 script = ExtResource("1_script")

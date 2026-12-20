@@ -7,9 +7,12 @@ extends RefCounted
 ## Публичный API сохранён (от него зависит боевая логика): TILE_SIZE 32,
 ## процедурный замок игрока с воротами на юге, wall-функции, to_grid/to_world.
 
+signal fortifications_changed
+
 const TILE_SIZE := 32
-const NAV_CELL_SIZE := 16
-const NAV_CELLS_PER_TILE := 2
+const NAV_CELL_SIZE := 8
+const NAV_CELLS_PER_TILE := 4
+const WorldGenerationPipeline = preload("res://scripts/worldgen/world_generation_pipeline.gd")
 
 ## Ограничения размеров замка в клетках; фактическая форма и площадь меняются.
 const CASTLE_MIN_AREA_CELLS := 1800
@@ -41,14 +44,7 @@ enum Tile {
 	DEEP_WATER
 }
 
-enum NavigationStatus {
-	FREE,
-	WALL,
-	WATER,
-	GATE,
-	STRUCTURE,
-	OUTSIDE
-}
+enum NavigationStatus { FREE, WALL, WATER, GATE, STRUCTURE, DEEP_WATER, OUTSIDE }
 
 var columns: int
 var rows: int
@@ -66,6 +62,7 @@ var _path_grids: Dictionary = {}
 var _navigation_status := PackedByteArray()
 var navigation_status_overrides: Dictionary = {}
 var navigation_revision := 0
+var _fortification_navigation_cells: Array[Vector2i] = []
 ## Пропсы: {kind: String, cell: Vector2i, variant: int}
 var props: Array[Dictionary] = []
 ## Клетки ворот (2 шт., горизонтально) — рендер ставит по ним створки.
@@ -100,97 +97,42 @@ var wall_segments: Array[Dictionary] = []
 var wall_geometry_cells: Dictionary = {}
 var castle_road_cells: Dictionary = {}
 var castle_residential_road_cells: Dictionary = {}
+var _generation_random := RandomNumberGenerator.new()
+var _generation_stage_completed := -1
+var _generation_uses_subsystems := false
 
 
 func generate(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
-	generation_revision += 1
-	columns = p_columns
-	rows = p_rows
-	seed_value = p_seed if p_seed != 0 else randi()
-	_invalidate_navigation()
-	navigation_status_overrides.clear()
-	castle_position = Vector2i(columns / 2, rows / 2)
-	_castle_vertices.clear()
-	_castle_contains_cache.clear()
-	props.clear()
-	gate_cells.clear()
-	gate_open = true
-	inner_gate_cells.clear()
-	buildings.clear()
-	towers.clear()
-	rivers.clear()
-	lakes.clear()
-	river_depths.clear()
-	river_cells.clear()
-	highland_cells.clear()
-	cities.clear()
-	validation_log.clear()
-	elevation.clear()
-	moisture.clear()
-	reserved_rects.clear()
-	fortification_level = 0
-	fortification_gatehouses.clear()
-	wall_segments.clear()
-	wall_geometry_cells.clear()
-	castle_road_cells.clear()
-	castle_residential_road_cells.clear()
-	_castle_wall_buffer.clear()
-
-	var random := RandomNumberGenerator.new()
-	random.seed = seed_value
-	_configure_castle_shape(random)
-
-	if not _run_subsystems(random):
-		_legacy_generate(random)
-	# Отчёт валидатора в консоль (живой журнал генерации).
+	begin_generation(p_columns, p_rows, p_seed)
+	for stage in range(7):
+		if not generate_stage(stage):
+			return
 	for message in validation_log:
 		print("WorldGen: ", message)
 
 
+func begin_generation(p_columns: int, p_rows: int, p_seed: int = 0) -> void:
+	WorldGenerationPipeline.begin_generation(self, p_columns, p_rows, p_seed)
+
+
+func generate_stage(stage: int) -> bool:
+	return WorldGenerationPipeline.generate_stage(self, stage)
+
+
 ## Запуск подсистем по порядку ТЗ. false — если ключевых нет, уходим в запасную.
 func _run_subsystems(random: RandomNumberGenerator) -> bool:
-	var terrain_script := load("res://scripts/worldgen/terrain_generator.gd")
-	var river_script := load("res://scripts/worldgen/river_generator.gd")
-	var castle_script := load("res://scripts/worldgen/castle_generator.gd")
-	var forest_script := load("res://scripts/worldgen/forest_generator.gd")
-	var road_script := load("res://scripts/worldgen/road_generator.gd")
-	var decoration_script := load("res://scripts/worldgen/decoration_generator.gd")
-	var validator_script := load("res://scripts/worldgen/map_validator.gd")
-	if terrain_script == null or river_script == null or castle_script == null:
+	if not _generation_uses_subsystems:
 		return false
-	# 1. Рельеф (elevation/moisture, базовые тайлы, озёра, возвышенности).
-	var terrain = terrain_script.new()
-	terrain.generate(self, random)
-	_clear_water_near_castle()
-	# 2. Реки: исток → течение по рельефу → устье, притоки, берега.
-	var river_gen = river_script.new()
-	river_gen.generate(self, random)
-	# 3. Единственный замок игрока; внешние лагеря и поселения не создаются.
-	var castles = castle_script.new()
-	castles.generate(self, random)
-	# 4. Леса: массивы неправильной формы, рощи, поляны, береговой лес.
-	if forest_script != null:
-		var forest = forest_script.new()
-		forest.generate(self, random)
-	# 5. Дороги: главная дорога и природные тропы с мостами через реки.
-	if road_script != null:
-		var roads = road_script.new()
-		roads.generate(self, random)
-	# 6. Декор: только элементы природного ландшафта.
-	if decoration_script != null:
-		var decorations = decoration_script.new()
-		decorations.generate(self, random)
-	else:
-		_legacy_props(random)
-	# 7. Валидатор: проходы, мосты, целостность замка.
-	if validator_script != null:
-		var validator = validator_script.new()
-		validator.generate(self, random)
-		# Валидатор пишет находки прямо в map.validation_log.
+	_generation_random = random
+	_generation_stage_completed = -1
+	for stage in range(7):
+		if not generate_stage(stage):
+			return false
 	return true
 
 
 ## ---------- Запасная генерация (если подсистемы ещё не готовы) ----------
+
 
 func _legacy_generate(random: RandomNumberGenerator) -> void:
 	var elevation_noise := FastNoiseLite.new()
@@ -217,8 +159,13 @@ func _legacy_generate(random: RandomNumberGenerator) -> void:
 	_legacy_props(random)
 
 
-func _legacy_terrain_at(x: int, y: int, elevation_noise: FastNoiseLite,
-		moisture_noise: FastNoiseLite, woods_noise: FastNoiseLite) -> int:
+func _legacy_terrain_at(
+	x: int,
+	y: int,
+	elevation_noise: FastNoiseLite,
+	moisture_noise: FastNoiseLite,
+	woods_noise: FastNoiseLite
+) -> int:
 	var elev := elevation_noise.get_noise_2d(float(x), float(y))
 	if elev < -0.46:
 		return Tile.WATER
@@ -244,10 +191,8 @@ func castle_wall_buffer_cells() -> Dictionary:
 				_castle_wall_buffer[cell] = true
 	var radius_squared := CASTLE_WALL_CLEARANCE_CELLS * CASTLE_WALL_CLEARANCE_CELLS
 	for wall_cell in castle_wall_cells():
-		for dy in range(-CASTLE_WALL_CLEARANCE_CELLS,
-				CASTLE_WALL_CLEARANCE_CELLS + 1):
-			for dx in range(-CASTLE_WALL_CLEARANCE_CELLS,
-					CASTLE_WALL_CLEARANCE_CELLS + 1):
+		for dy in range(-CASTLE_WALL_CLEARANCE_CELLS, CASTLE_WALL_CLEARANCE_CELLS + 1):
+			for dx in range(-CASTLE_WALL_CLEARANCE_CELLS, CASTLE_WALL_CLEARANCE_CELLS + 1):
 				if dx * dx + dy * dy <= radius_squared:
 					_castle_wall_buffer[wall_cell + Vector2i(dx, dy)] = true
 	return _castle_wall_buffer
@@ -279,26 +224,50 @@ func _legacy_castle() -> void:
 		set_tile(cell.x, cell.y, Tile.GATE)
 	var chapel_cell := Vector2i(castle_position.x - 5, castle_position.y - 4)
 	for offset in [
-			Vector2i(0, 1), Vector2i(0, 2),
-			Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2), Vector2i(1, 3),
-			Vector2i(2, 0), Vector2i(2, 1), Vector2i(2, 2), Vector2i(2, 3),
-			Vector2i(3, 1), Vector2i(3, 2)]:
+		Vector2i(0, 1),
+		Vector2i(0, 2),
+		Vector2i(1, 0),
+		Vector2i(1, 1),
+		Vector2i(1, 2),
+		Vector2i(1, 3),
+		Vector2i(2, 0),
+		Vector2i(2, 1),
+		Vector2i(2, 2),
+		Vector2i(2, 3),
+		Vector2i(3, 1),
+		Vector2i(3, 2)
+	]:
 		set_tile(chapel_cell.x + offset.x, chapel_cell.y + offset.y, Tile.BUILDING)
-	buildings.append({"kind": "chapel", "cell": chapel_cell,
-			"w": 4, "h": 4, "district": "castle",
+	buildings.append(
+		{
+			"kind": "chapel",
+			"cell": chapel_cell,
+			"w": 4,
+			"h": 4,
+			"district": "castle",
 			"sprite_key": "civic/chapel/slate",
-			"door_cell": chapel_cell + Vector2i(1, 4)})
+			"door_cell": chapel_cell + Vector2i(1, 4)
+		}
+	)
 	var warehouse_cell := Vector2i(castle_position.x + 5, castle_position.y - 2)
 	for y in range(3):
 		for x in range(5):
 			set_tile(warehouse_cell.x + x, warehouse_cell.y + y, Tile.BUILDING)
-	buildings.append({"kind": "warehouse", "cell": warehouse_cell,
-			"w": 5, "h": 3, "district": "castle",
+	buildings.append(
+		{
+			"kind": "warehouse",
+			"cell": warehouse_cell,
+			"w": 5,
+			"h": 3,
+			"district": "castle",
 			"sprite_key": "warehouse/food/full",
-			"door_cell": warehouse_cell + Vector2i(2, 3)})
-	for y in range(gate_cells[0].y + 1, rows):
-		for gate_cell in gate_cells:
-			set_tile(gate_cell.x, y, Tile.ROAD)
+			"door_cell": warehouse_cell + Vector2i(2, 3)
+		}
+	)
+	if gate_cells.size() >= 2:
+		for y in range(gate_cells[0].y + 1, rows):
+			for gate_cell in gate_cells:
+				set_tile(gate_cell.x, y, Tile.ROAD)
 	for corner in castle_wall_vertices():
 		towers.append({"cell": corner, "kind": "round_stone", "size": "large"})
 
@@ -317,25 +286,41 @@ func _legacy_props(random: RandomNumberGenerator) -> void:
 				Tile.FOREST:
 					var roll := random.randf()
 					if roll < 0.7:
-						props.append({"kind": "tree/oak", "cell": cell,
-								"variant": random.randi_range(0, 2)})
+						props.append(
+							{"kind": "tree/oak", "cell": cell, "variant": random.randi_range(0, 2)}
+						)
 					elif roll < 0.85:
-						props.append({"kind": "tree/pine", "cell": cell,
-								"variant": random.randi_range(0, 1)})
+						props.append(
+							{"kind": "tree/pine", "cell": cell, "variant": random.randi_range(0, 1)}
+						)
 					elif roll < 0.9:
-						props.append({"kind": "tree/small", "cell": cell,
-								"variant": random.randi_range(0, 1)})
+						props.append(
+							{
+								"kind": "tree/small",
+								"cell": cell,
+								"variant": random.randi_range(0, 1)
+							}
+						)
 					elif roll < 0.94:
-						props.append({"kind": "bush", "cell": cell,
-								"variant": random.randi_range(0, 2)})
+						props.append(
+							{"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)}
+						)
 				Tile.GRASS, Tile.DRY_GRASS, Tile.DIRT:
 					var grass_roll := random.randf()
 					if grass_roll < 0.018:
-						props.append({"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)})
+						props.append(
+							{"kind": "bush", "cell": cell, "variant": random.randi_range(0, 2)}
+						)
 					elif grass_roll < 0.021:
 						props.append({"kind": "stump", "cell": cell, "variant": 0})
 					elif grass_roll < 0.024:
-						props.append({"kind": "tree/small", "cell": cell, "variant": random.randi_range(0, 1)})
+						props.append(
+							{
+								"kind": "tree/small",
+								"cell": cell,
+								"variant": random.randi_range(0, 1)
+							}
+						)
 
 
 func _configure_castle_shape(random: RandomNumberGenerator) -> void:
@@ -360,25 +345,24 @@ func _configure_castle_shape(random: RandomNumberGenerator) -> void:
 	var max_area: int
 	if castle_shape == "square":
 		var max_half_side := mini(max_half_w, max_half_h)
-		max_area = _polygon_area_cells(_castle_polygon_for_dimensions(
-				max_half_side, max_half_side, variant))
+		max_area = _polygon_area_cells(
+			_castle_polygon_for_dimensions(max_half_side, max_half_side, variant)
+		)
 	else:
-		max_area = _polygon_area_cells(_castle_polygon_for_dimensions(
-				max_half_w, max_half_h, variant))
+		max_area = _polygon_area_cells(
+			_castle_polygon_for_dimensions(max_half_w, max_half_h, variant)
+		)
 	var target_min := mini(CASTLE_MIN_AREA_CELLS + 100, max_area)
 	var target_max := mini(CASTLE_MAX_AREA_CELLS - 100, max_area)
 	castle_target_area_cells = random.randi_range(target_min, target_max)
 	var target_bounds_area := float(castle_target_area_cells) / area_ratio
-	var half_w := clampi(roundi(sqrt(target_bounds_area * aspect) * 0.5),
-			12, max_half_w)
-	var half_h := clampi(roundi(sqrt(target_bounds_area / aspect) * 0.5),
-			12, max_half_h)
+	var half_w := clampi(roundi(sqrt(target_bounds_area * aspect) * 0.5), 12, max_half_w)
+	var half_h := clampi(roundi(sqrt(target_bounds_area / aspect) * 0.5), 12, max_half_h)
 	var vertices := _castle_polygon_for_dimensions(half_w, half_h, variant)
 	var area := _polygon_area_cells(vertices)
 	var attempts := 0
 	while area < castle_target_area_cells and attempts < 100:
-		if castle_shape == "square" \
-				and half_w < max_half_w and half_h < max_half_h:
+		if castle_shape == "square" and half_w < max_half_w and half_h < max_half_h:
 			half_w += 1
 			half_h += 1
 		elif float(half_w) / float(half_h) < aspect and half_w < max_half_w:
@@ -394,9 +378,13 @@ func _configure_castle_shape(random: RandomNumberGenerator) -> void:
 		attempts += 1
 	if castle_shape == "square":
 		var half_side := mini(maxi(half_w, half_h), mini(max_half_w, max_half_h))
-		while half_side < mini(max_half_w, max_half_h) \
-				and _polygon_area_cells(_castle_polygon_for_dimensions(
-						half_side, half_side, variant)) < castle_target_area_cells:
+		while (
+			half_side < mini(max_half_w, max_half_h)
+			and (
+				_polygon_area_cells(_castle_polygon_for_dimensions(half_side, half_side, variant))
+				< castle_target_area_cells
+			)
+		):
 			half_side += 1
 		half_w = half_side
 		half_h = half_side
@@ -421,29 +409,34 @@ func _configure_castle_shape(random: RandomNumberGenerator) -> void:
 	_castle_vertices = vertices
 	_castle_contains_cache.clear()
 	castle_area_cells = area
-	if castle_area_cells < CASTLE_MIN_AREA_CELLS \
-			or castle_area_cells > CASTLE_MAX_AREA_CELLS:
-		push_error("Castle shape %s has invalid area %d (allowed %d-%d)" % [
-				castle_shape, castle_area_cells,
-				CASTLE_MIN_AREA_CELLS, CASTLE_MAX_AREA_CELLS])
+	if castle_area_cells < CASTLE_MIN_AREA_CELLS or castle_area_cells > CASTLE_MAX_AREA_CELLS:
+		push_error(
+			(
+				"Castle shape %s has invalid area %d (allowed %d-%d)"
+				% [castle_shape, castle_area_cells, CASTLE_MIN_AREA_CELLS, CASTLE_MAX_AREA_CELLS]
+			)
+		)
 
 
-func _castle_polygon_for_dimensions(half_w: int, half_h: int,
-		variant: int) -> Array[Vector2i]:
+func _castle_polygon_for_dimensions(half_w: int, half_h: int, variant: int) -> Array[Vector2i]:
 	var offsets: Array[Vector2i] = []
 	match castle_shape:
 		"square", "rectangle":
 			offsets = [
-				Vector2i(-half_w, -half_h), Vector2i(half_w, -half_h),
-				Vector2i(half_w, half_h), Vector2i(-half_w, half_h),
+				Vector2i(-half_w, -half_h),
+				Vector2i(half_w, -half_h),
+				Vector2i(half_w, half_h),
+				Vector2i(-half_w, half_h),
 			]
 		"pentagon":
 			if variant == 0:
 				var shoulder_y := -maxi(2, roundi(float(half_h) * 0.3))
 				var lower_x := roundi(float(half_w) * 0.86)
 				offsets = [
-					Vector2i(0, -half_h), Vector2i(half_w, shoulder_y),
-					Vector2i(lower_x, half_h), Vector2i(-lower_x, half_h),
+					Vector2i(0, -half_h),
+					Vector2i(half_w, shoulder_y),
+					Vector2i(lower_x, half_h),
+					Vector2i(-lower_x, half_h),
 					Vector2i(-half_w, shoulder_y),
 				]
 			else:
@@ -451,17 +444,21 @@ func _castle_polygon_for_dimensions(half_w: int, half_h: int,
 				var lower_x := roundi(float(half_w) * 0.8)
 				var shoulder_y := -maxi(2, roundi(float(half_h) * 0.45))
 				offsets = [
-					Vector2i(-shoulder_x, shoulder_y), Vector2i(0, -half_h),
-					Vector2i(shoulder_x, shoulder_y), Vector2i(lower_x, half_h),
+					Vector2i(-shoulder_x, shoulder_y),
+					Vector2i(0, -half_h),
+					Vector2i(shoulder_x, shoulder_y),
+					Vector2i(lower_x, half_h),
 					Vector2i(-lower_x, half_h),
 				]
 		"hexagon":
 			var cut_x := maxi(2, roundi(float(half_w) * 0.32))
 			offsets = [
 				Vector2i(-half_w + cut_x, -half_h),
-				Vector2i(half_w - cut_x, -half_h), Vector2i(half_w, 0),
+				Vector2i(half_w - cut_x, -half_h),
+				Vector2i(half_w, 0),
 				Vector2i(half_w - cut_x, half_h),
-				Vector2i(-half_w + cut_x, half_h), Vector2i(-half_w, 0),
+				Vector2i(-half_w + cut_x, half_h),
+				Vector2i(-half_w, 0),
 			]
 		"octagon":
 			var cut := maxi(2, roundi(float(mini(half_w, half_h)) * 0.35))
@@ -492,6 +489,7 @@ func _polygon_area_cells(vertices: Array[Vector2i]) -> int:
 
 ## ---------- Публичный API (зависимости боевой логики) ----------
 
+
 func get_tile(x: int, y: int) -> int:
 	if x < 0 or y < 0 or x >= columns or y >= rows:
 		return Tile.WATER
@@ -499,8 +497,7 @@ func get_tile(x: int, y: int) -> int:
 
 
 static func is_water_tile(tile: int) -> bool:
-	return tile == Tile.WATER or tile == Tile.SHALLOW_WATER \
-			or tile == Tile.DEEP_WATER
+	return tile == Tile.WATER or tile == Tile.SHALLOW_WATER or tile == Tile.DEEP_WATER
 
 
 func set_tile(x: int, y: int, tile: int) -> void:
@@ -518,23 +515,18 @@ func set_gate_open(open: bool) -> void:
 
 
 func to_grid(world_position: Vector2) -> Vector2i:
-	return Vector2i(
-		floori(world_position.x / TILE_SIZE),
-		floori(world_position.y / TILE_SIZE)
-	)
+	return Vector2i(floori(world_position.x / TILE_SIZE), floori(world_position.y / TILE_SIZE))
 
 
 func to_world(grid_position: Vector2i) -> Vector2:
 	return Vector2(
-		grid_position.x * TILE_SIZE + TILE_SIZE * 0.5,
-		grid_position.y * TILE_SIZE + TILE_SIZE * 0.5
+		grid_position.x * TILE_SIZE + TILE_SIZE * 0.5, grid_position.y * TILE_SIZE + TILE_SIZE * 0.5
 	)
 
 
 func navigation_grid(world_position: Vector2) -> Vector2i:
 	return Vector2i(
-		floori(world_position.x / NAV_CELL_SIZE),
-		floori(world_position.y / NAV_CELL_SIZE)
+		floori(world_position.x / NAV_CELL_SIZE), floori(world_position.y / NAV_CELL_SIZE)
 	)
 
 
@@ -572,16 +564,168 @@ func set_navigation_status_cells(cells: Array[Vector2i], status: int) -> void:
 		_invalidate_navigation()
 
 
-func is_navigation_cell_passable(cell: Vector2i, p_gate_open: bool = true,
-		allow_walls: bool = false) -> bool:
+func is_navigation_cell_passable(
+	cell: Vector2i,
+	p_gate_open: bool = true,
+	allow_walls: bool = false,
+	allow_water: bool = false
+) -> bool:
 	match navigation_status_at(cell):
 		NavigationStatus.FREE:
 			return true
+		NavigationStatus.WATER:
+			return allow_water
 		NavigationStatus.GATE:
 			return p_gate_open or allow_walls
 		NavigationStatus.WALL:
 			return allow_walls
 	return false
+
+
+func prepare_navigation() -> void:
+	_ensure_navigation_status()
+	for gate_is_open in [false, true]:
+		for allow_water in [false, true]:
+			_path_grid(gate_is_open, allow_water)
+
+
+func refresh_navigation_obstacles() -> void:
+	for cell in _fortification_navigation_cells:
+		if int(navigation_status_overrides.get(cell, -1)) == NavigationStatus.WALL:
+			navigation_status_overrides.erase(cell)
+	_fortification_navigation_cells.clear()
+	var size := navigation_size()
+	for tower in towers:
+		var center: Vector2 = tower.get("world_position",
+				to_world(tower.get("cell", Vector2i(-1, -1))))
+		var radius := float(tower.get("collision_radius", 16.0))
+		_mark_fortification_circle(center, radius, size)
+	for segment in wall_segments:
+		_mark_fortification_segment(
+			segment.get("start", Vector2.ZERO),
+			segment.get("finish", Vector2.ZERO),
+			float(segment.get("thickness", TILE_SIZE)),
+			size
+		)
+	for cell in _fortification_navigation_cells:
+		navigation_status_overrides[cell] = NavigationStatus.WALL
+	_invalidate_navigation()
+
+
+func _mark_fortification_circle(center: Vector2, radius: float, size: Vector2i) -> void:
+	var padding := radius + NAV_CELL_SIZE * 0.71
+	var min_cell := navigation_grid(center - Vector2.ONE * padding)
+	var max_cell := navigation_grid(center + Vector2.ONE * padding)
+	for y in range(maxi(0, min_cell.y), mini(size.y, max_cell.y + 1)):
+		for x in range(maxi(0, min_cell.x), mini(size.x, max_cell.x + 1)):
+			var cell := Vector2i(x, y)
+			if navigation_world(cell).distance_to(center) <= padding:
+				if not _fortification_navigation_cells.has(cell):
+					_fortification_navigation_cells.append(cell)
+
+
+func _mark_fortification_segment(
+	start: Vector2, finish: Vector2, thickness: float, size: Vector2i
+) -> void:
+	var padding := thickness * 0.5 + NAV_CELL_SIZE * 0.71
+	var bounds := Rect2(start, finish - start).abs().grow(padding)
+	var min_cell := navigation_grid(bounds.position)
+	var max_cell := navigation_grid(bounds.end)
+	var edge := finish - start
+	var edge_length_squared := edge.length_squared()
+	for y in range(maxi(0, min_cell.y), mini(size.y, max_cell.y + 1)):
+		for x in range(maxi(0, min_cell.x), mini(size.x, max_cell.x + 1)):
+			var cell := Vector2i(x, y)
+			var point := navigation_world(cell)
+			var ratio := 0.0
+			if edge_length_squared > 0.0:
+				ratio = clampf((point - start).dot(edge) / edge_length_squared, 0.0, 1.0)
+			if point.distance_to(start + edge * ratio) <= padding:
+				if not _fortification_navigation_cells.has(cell):
+					_fortification_navigation_cells.append(cell)
+
+
+func is_navigation_position_passable(
+	world_position: Vector2,
+	radius: float = 0.0,
+	p_gate_open: bool = true,
+	allow_walls: bool = false,
+	allow_water: bool = false
+) -> bool:
+	var safe_radius := maxf(radius, 0.0)
+	var min_cell := navigation_grid(world_position - Vector2.ONE * safe_radius)
+	var max_cell := navigation_grid(world_position + Vector2.ONE * safe_radius)
+	for y in range(min_cell.y, max_cell.y + 1):
+		for x in range(min_cell.x, max_cell.x + 1):
+			var cell := Vector2i(x, y)
+			if is_navigation_cell_passable(cell, p_gate_open, allow_walls, allow_water):
+				continue
+			var rect := Rect2(
+				Vector2(cell) * NAV_CELL_SIZE,
+				Vector2.ONE * NAV_CELL_SIZE
+			)
+			var closest := Vector2(
+				clampf(world_position.x, rect.position.x, rect.end.x),
+				clampf(world_position.y, rect.position.y, rect.end.y)
+			)
+			if world_position.distance_to(closest) <= safe_radius:
+				return false
+	return true
+
+
+func navigation_segment_passable(
+	start: Vector2,
+	finish: Vector2,
+	radius: float = 0.0,
+	p_gate_open: bool = true,
+	allow_walls: bool = false,
+	allow_water: bool = false
+) -> bool:
+	var distance := start.distance_to(finish)
+	var steps := maxi(1, ceili(distance / float(NAV_CELL_SIZE * 0.5)))
+	for step in range(steps + 1):
+		var point := start.lerp(finish, float(step) / float(steps))
+		if not is_navigation_position_passable(
+			point, radius, p_gate_open, allow_walls, allow_water
+		):
+			return false
+	return true
+
+
+func nearest_navigation_position(
+	world_position: Vector2,
+	radius: float = 0.0,
+	p_gate_open: bool = true,
+	allow_water: bool = false
+) -> Vector2:
+	if is_navigation_position_passable(
+		world_position, radius, p_gate_open, false, allow_water
+	):
+		return world_position
+	var origin := navigation_grid(world_position)
+	var size := navigation_size()
+	for search_radius in range(1, 13):
+		var best := Vector2(-1.0, -1.0)
+		var best_distance := INF
+		for dy in range(-search_radius, search_radius + 1):
+			for dx in range(-search_radius, search_radius + 1):
+				if maxi(absi(dx), absi(dy)) != search_radius:
+					continue
+				var cell := origin + Vector2i(dx, dy)
+				if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+					continue
+				var candidate := navigation_world(cell)
+				if not is_navigation_position_passable(
+					candidate, radius, p_gate_open, false, allow_water
+				):
+					continue
+				var candidate_distance := candidate.distance_squared_to(world_position)
+				if candidate_distance < best_distance:
+					best = candidate
+					best_distance = candidate_distance
+		if best.x >= 0.0:
+			return best
+	return Vector2(-1.0, -1.0)
 
 
 func _invalidate_navigation() -> void:
@@ -601,8 +745,12 @@ func _ensure_navigation_status() -> void:
 			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
 			var tile: int = get_tile(tile_x, tile_y)
 			var status := NavigationStatus.FREE
-			if is_water_tile(tile):
+			if tile == Tile.DEEP_WATER:
+				status = NavigationStatus.DEEP_WATER
+			elif tile == Tile.WATER:
 				status = NavigationStatus.WATER
+			elif tile == Tile.SHALLOW_WATER:
+				status = NavigationStatus.FREE
 			else:
 				match tile:
 					Tile.WALL:
@@ -614,18 +762,27 @@ func _ensure_navigation_status() -> void:
 			_navigation_status[y * size.x + x] = status
 	for cell: Vector2i in navigation_status_overrides:
 		if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
-			_navigation_status[cell.y * size.x + cell.x] = int(
-					navigation_status_overrides[cell])
+			var index := cell.y * size.x + cell.x
+			var tile_x := floori(float(cell.x) / float(NAV_CELLS_PER_TILE))
+			var tile_y := floori(float(cell.y) / float(NAV_CELLS_PER_TILE))
+			if get_tile(tile_x, tile_y) != Tile.GATE:
+				_navigation_status[index] = int(navigation_status_overrides[cell])
 
 
 func is_buildable(grid_position: Vector2i) -> bool:
-	if grid_position.x < 0 or grid_position.y < 0 or grid_position.x >= columns or grid_position.y >= rows:
+	if (
+		grid_position.x < 0
+		or grid_position.y < 0
+		or grid_position.x >= columns
+		or grid_position.y >= rows
+	):
 		return false
 	var tile := get_tile(grid_position.x, grid_position.y)
 	return tile == Tile.GRASS or tile == Tile.DRY_GRASS or tile == Tile.DIRT
 
 
 ## ---------- Периметр стен (гарнизон: подъём на башню, ходьба по стене) ----------
+
 
 ## Размер ограничивающего прямоугольника замка в клетках.
 func castle_wall_size() -> Vector2i:
@@ -634,9 +791,12 @@ func castle_wall_size() -> Vector2i:
 
 func castle_cell_bounds() -> Rect2i:
 	if _castle_vertices.is_empty():
-		return Rect2i(castle_position.x - CASTLE_HALF_W,
-				castle_position.y - CASTLE_HALF_H,
-				CASTLE_HALF_W * 2 + 1, CASTLE_HALF_H * 2 + 1)
+		return Rect2i(
+			castle_position.x - CASTLE_HALF_W,
+			castle_position.y - CASTLE_HALF_H,
+			CASTLE_HALF_W * 2 + 1,
+			CASTLE_HALF_H * 2 + 1
+		)
 	var min_x := _castle_vertices[0].x
 	var max_x := _castle_vertices[0].x
 	var min_y := _castle_vertices[0].y
@@ -646,12 +806,27 @@ func castle_cell_bounds() -> Rect2i:
 		max_x = maxi(max_x, vertex.x)
 		min_y = mini(min_y, vertex.y)
 		max_y = maxi(max_y, vertex.y)
-	return Rect2i(Vector2i(min_x, min_y),
-			Vector2i(max_x - min_x + 1, max_y - min_y + 1))
+	return Rect2i(Vector2i(min_x, min_y), Vector2i(max_x - min_x + 1, max_y - min_y + 1))
 
 
 func castle_wall_vertices() -> Array[Vector2i]:
 	return _castle_vertices.duplicate()
+
+
+func loading_outer_polygon() -> Array[Vector2]:
+	return [
+		Vector2.ZERO,
+		Vector2(columns * TILE_SIZE, 0.0),
+		Vector2(columns * TILE_SIZE, rows * TILE_SIZE),
+		Vector2(0.0, rows * TILE_SIZE),
+	]
+
+
+func loading_kingdom_polygon() -> Array[Vector2]:
+	var polygon: Array[Vector2] = []
+	for vertex in _castle_vertices:
+		polygon.append(to_world(vertex))
+	return polygon
 
 
 func castle_contains_cell(cell: Vector2i) -> bool:
@@ -662,8 +837,7 @@ func castle_contains_cell(cell: Vector2i) -> bool:
 	var polygon := PackedVector2Array()
 	for vertex in _castle_vertices:
 		polygon.append(Vector2(vertex) + Vector2(0.5, 0.5))
-	var contains := Geometry2D.is_point_in_polygon(
-			Vector2(cell) + Vector2(0.5, 0.5), polygon)
+	var contains := Geometry2D.is_point_in_polygon(Vector2(cell) + Vector2(0.5, 0.5), polygon)
 	_castle_contains_cache[cell] = contains
 	return contains
 
@@ -678,11 +852,14 @@ func castle_wall_cells() -> Array[Vector2i]:
 		var steps := maxi(absi(delta.x), absi(delta.y))
 		var previous := start
 		for step in range(steps + 1):
-			var cell := start + Vector2i(
-				roundi(float(delta.x) * float(step) / float(steps)),
-				roundi(float(delta.y) * float(step) / float(steps)))
-			if step > 0 and absi(cell.x - previous.x) == 1 \
-					and absi(cell.y - previous.y) == 1:
+			var cell := (
+				start
+				+ Vector2i(
+					roundi(float(delta.x) * float(step) / float(steps)),
+					roundi(float(delta.y) * float(step) / float(steps))
+				)
+			)
+			if step > 0 and absi(cell.x - previous.x) == 1 and absi(cell.y - previous.y) == 1:
 				var inner_a := Vector2i(cell.x, previous.y)
 				var inner_b := Vector2i(previous.x, cell.y)
 				var extra := inner_a if castle_contains_cell(inner_a) else inner_b
@@ -722,14 +899,20 @@ func wall_perimeter_length() -> float:
 	var perimeter := 0.0
 	for index in vertices.size():
 		perimeter += to_world(vertices[index]).distance_to(
-				to_world(vertices[(index + 1) % vertices.size()]))
+			to_world(vertices[(index + 1) % vertices.size()])
+		)
 	return perimeter
 
 
 ## Точка на стене; t — пиксели по периметру от первой вершины.
 func wall_point(t: float) -> Vector2:
 	var vertices := castle_wall_vertices()
-	var remaining := fposmod(t, wall_perimeter_length())
+	if vertices.is_empty():
+		return castle_center_world()
+	var perimeter := wall_perimeter_length()
+	if perimeter <= 0.0:
+		return to_world(vertices[0])
+	var remaining := fposmod(t, perimeter)
 	for index in vertices.size():
 		var start := to_world(vertices[index])
 		var finish := to_world(vertices[(index + 1) % vertices.size()])
@@ -775,20 +958,109 @@ func nearest_tower_world(world_point: Vector2) -> Vector2:
 ## Точки подъёма на стены в мировых координатах: башни внутри кольца замка.
 func climb_points_world() -> Array[Vector2]:
 	var points: Array[Vector2] = []
-	for tower in towers:
-		var cell: Vector2i = tower["cell"]
-		if castle_contains_cell(cell):
-			points.append(to_world(cell))
+	for cell in tower_climb_cells():
+		points.append(to_world(cell))
 	return points
+
+
+func tower_climb_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var wall_cells := castle_wall_cells()
+	for tower in towers:
+		var cell: Vector2i = tower.get("cell", Vector2i(-1, -1))
+		if wall_cells.has(cell) or castle_contains_cell(cell):
+			cells.append(cell)
+	return cells
+
+
+func is_tower_climb_cell(cell: Vector2i) -> bool:
+	return tower_climb_cells().has(cell)
+
+
+func is_wall_climb_cell(cell: Vector2i) -> bool:
+	return get_tile(cell.x, cell.y) == Tile.WALL \
+			and castle_wall_cells().has(cell) \
+			and not is_tower_climb_cell(cell)
+
+
+func wall_climb_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for cell in castle_wall_cells():
+		if is_wall_climb_cell(cell):
+			cells.append(cell)
+	return cells
+
+
+func is_tower_inner_side(cell: Vector2i, world_position: Vector2) -> bool:
+	var outward := (to_world(cell) - castle_center_world()).normalized()
+	return outward.length_squared() > 0.0 \
+			and (world_position - to_world(cell)).dot(outward) < 0.0
+
+
+func tower_entry_point(
+	cell: Vector2i, inside: bool, unit_radius: float = 0.0
+) -> Vector2:
+	if not is_tower_climb_cell(cell):
+		return Vector2.ZERO
+	var tower_center := to_world(cell)
+	var tower_radius := 0.0
+	for tower: Dictionary in towers:
+		if Vector2i(tower.get("cell", Vector2i(-1, -1))) != cell:
+			continue
+		tower_center = tower.get("world_position", tower_center)
+		tower_radius = float(tower.get("collision_radius", 0.0))
+		break
+	var outward := (tower_center - castle_center_world()).normalized()
+	if outward.length_squared() == 0.0:
+		outward = Vector2.DOWN
+	var side := -1.0 if inside else 1.0
+	var clearance := tower_radius + maxf(unit_radius, 0.0) \
+			+ NAV_CELL_SIZE * 1.42 + 1.0
+	return tower_center + outward * side * clearance
+
+
+func tower_collision_radius(cell: Vector2i) -> float:
+	for tower: Dictionary in towers:
+		if Vector2i(tower.get("cell", Vector2i(-1, -1))) == cell:
+			return float(tower.get("collision_radius", 0.0))
+	return 0.0
+
+
+func is_fortification_world_point(world_position: Vector2) -> bool:
+	var cell := to_grid(world_position)
+	if get_tile(cell.x, cell.y) in [Tile.WALL, Tile.GATE] \
+			or is_tower_climb_cell(cell):
+		return true
+	return wall_segment_index_at(world_position) >= 0
+
+
+func destroy_wall_segment(segment: Dictionary) -> void:
+	var index := wall_segments.find(segment)
+	if index < 0:
+		return
+	wall_segments.remove_at(index)
+	refresh_navigation_obstacles()
+	emit_signal("fortifications_changed")
+
+
+func destroy_tower(tower: Dictionary) -> void:
+	var index := towers.find(tower)
+	if index < 0:
+		return
+	towers.remove_at(index)
+	refresh_navigation_obstacles()
+	emit_signal("fortifications_changed")
 
 
 ## Прямоугольник замка в мировых координатах (для зон урона по замку).
 func castle_rect_world() -> Rect2:
 	var bounds := castle_cell_bounds()
 	return Rect2(
-			bounds.position.x * TILE_SIZE,
-			bounds.position.y * TILE_SIZE,
-			bounds.size.x * TILE_SIZE, bounds.size.y * TILE_SIZE)
+		bounds.position.x * TILE_SIZE,
+		bounds.position.y * TILE_SIZE,
+		bounds.size.x * TILE_SIZE,
+		bounds.size.y * TILE_SIZE
+	)
 
 
 func castle_center_world() -> Vector2:
@@ -799,34 +1071,40 @@ func wall_segment_index_at(world_position: Vector2) -> int:
 	var best_edge := -1
 	var best_distance := INF
 	var max_distance := 0.0
-	for segment: Dictionary in wall_segments:
+	for segment_index in wall_segments.size():
+		var segment: Dictionary = wall_segments[segment_index]
 		var start: Vector2 = segment["start"]
 		var finish: Vector2 = segment["finish"]
 		var edge := finish - start
 		var ratio := 0.0
 		if edge.length_squared() > 0.0:
-			ratio = clampf((world_position - start).dot(edge) \
-					/ edge.length_squared(), 0.0, 1.0)
+			ratio = clampf((world_position - start).dot(edge) / edge.length_squared(), 0.0, 1.0)
 		var distance := world_position.distance_to(start + edge * ratio)
 		if distance < best_distance:
 			best_distance = distance
-			best_edge = int(segment.get("edge_index", -1))
+			best_edge = int(segment.get("edge_index", segment_index))
 			max_distance = float(segment.get("thickness", TILE_SIZE)) * 0.5
 	return best_edge if best_distance <= max_distance else -1
 
 
 ## ---------- Поиск пути (BFS по сетке, обход стен/воды) ----------
 
+
 ## Проходима ли клетка для наземного движения (стены — только через ворота).
-func is_cell_passable(cell: Vector2i, p_gate_open: Variant = null) -> bool:
+func is_cell_passable(cell: Vector2i, p_gate_open: bool = true) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= columns or cell.y >= rows:
 		return false
 	var tile: int = tiles[cell.y][cell.x]
-	if is_water_tile(tile) or tile == Tile.KEEP or tile == Tile.BUILDING \
-			or tile == Tile.PALISADE or tile == Tile.WALL:
+	if (
+		is_water_tile(tile)
+		or tile == Tile.KEEP
+		or tile == Tile.BUILDING
+		or tile == Tile.PALISADE
+		or tile == Tile.WALL
+	):
 		return false
 	if tile == Tile.GATE:
-		return gate_open if p_gate_open == null else bool(p_gate_open)
+		return p_gate_open
 	return true
 
 
@@ -851,9 +1129,18 @@ func nearest_passable_world(point: Vector2, p_gate_open: bool = true) -> Vector2
 	return to_world(best) if best.x >= 0 else point
 
 
-func _path_grid(p_gate_open: bool) -> AStarGrid2D:
-	if _path_grids.has(p_gate_open):
-		return _path_grids[p_gate_open]
+func _path_grid(
+	p_gate_open: bool,
+	allow_water: bool = false,
+	clearance_radius: float = 0.0
+) -> AStarGrid2D:
+	var radius_key := ceili(maxf(clearance_radius, 0.0) * 2.0)
+	var grid_clearance_radius := float(radius_key) * 0.5
+	var cache_key := "%d:%d:%d" % [
+		int(p_gate_open), int(allow_water), radius_key,
+	]
+	if _path_grids.has(cache_key):
+		return _path_grids[cache_key]
 	var size := navigation_size()
 	var grid := AStarGrid2D.new()
 	grid.region = Rect2i(0, 0, size.x, size.y)
@@ -867,7 +1154,9 @@ func _path_grid(p_gate_open: bool) -> AStarGrid2D:
 			var tile_x := floori(float(x) / float(NAV_CELLS_PER_TILE))
 			var tile_y := floori(float(y) / float(NAV_CELLS_PER_TILE))
 			var tile: int = get_tile(tile_x, tile_y)
-			if not is_navigation_cell_passable(cell, p_gate_open):
+			var point := navigation_world(cell)
+			if not is_navigation_position_passable(
+					point, grid_clearance_radius, p_gate_open, false, allow_water):
 				grid.set_point_solid(cell, true)
 			else:
 				match tile:
@@ -877,39 +1166,55 @@ func _path_grid(p_gate_open: bool) -> AStarGrid2D:
 						grid.set_point_weight_scale(cell, 1.15)
 					Tile.FIELD:
 						grid.set_point_weight_scale(cell, 1.08)
-	_path_grids[p_gate_open] = grid
+	_path_grids[cache_key] = grid
 	return grid
 
 
 ## Оптимальный A* путь по клеткам (исключая старт, включая цель).
-func find_path(from_cell: Vector2i, to_cell: Vector2i, p_gate_open: bool = true) -> PackedVector2Array:
-	return find_path_world(to_world(from_cell), to_world(to_cell), p_gate_open)
+func find_path(
+	from_cell: Vector2i, to_cell: Vector2i, p_gate_open: bool = true,
+	clearance_radius: float = 0.0
+) -> PackedVector2Array:
+	return find_path_world(to_world(from_cell), to_world(to_cell), p_gate_open,
+			false, clearance_radius)
 
 
 ## A* по навигационным клеткам 16×16; вода/стены/здания заняты и непроходимы.
-func find_path_world(from_world: Vector2, to_world: Vector2,
-		p_gate_open: bool = true) -> PackedVector2Array:
+func find_path_world(
+	from_world: Vector2,
+	to_world: Vector2,
+	p_gate_open: bool = true,
+	allow_water: bool = false,
+	clearance_radius: float = 0.0
+) -> PackedVector2Array:
 	var path := PackedVector2Array()
 	var start := navigation_grid(from_world)
-	if not is_navigation_cell_passable(start, p_gate_open):
-		start = _nearest_passable_navigation_cell(start, p_gate_open)
+	if not is_navigation_position_passable(navigation_world(start),
+			clearance_radius, p_gate_open, false, allow_water):
+		start = _nearest_passable_navigation_cell(start, p_gate_open, allow_water,
+				clearance_radius)
 		if start.x < 0:
 			return path
 	var goal := navigation_grid(to_world)
-	if not is_navigation_cell_passable(goal, p_gate_open):
-		goal = _nearest_passable_navigation_cell(goal, p_gate_open)
+	if not is_navigation_position_passable(navigation_world(goal),
+			clearance_radius, p_gate_open, false, allow_water):
+		goal = _nearest_passable_navigation_cell(goal, p_gate_open, allow_water,
+				clearance_radius)
 		if goal.x < 0:
 			return path
 	if goal == start:
 		return path
-	var cells := _path_grid(p_gate_open).get_id_path(start, goal)
+	var cells := _path_grid(p_gate_open, allow_water, clearance_radius) \
+			.get_id_path(start, goal)
 	for index in range(1, cells.size()):
 		path.append(navigation_world(cells[index]))
 	return path
 
 
-func _nearest_passable_navigation_cell(cell: Vector2i,
-		p_gate_open: bool) -> Vector2i:
+func _nearest_passable_navigation_cell(
+	cell: Vector2i, p_gate_open: bool, allow_water: bool = false,
+	clearance_radius: float = 0.0
+) -> Vector2i:
 	var size := navigation_size()
 	for radius in range(9):
 		var best := Vector2i(-1, -1)
@@ -919,9 +1224,15 @@ func _nearest_passable_navigation_cell(cell: Vector2i,
 				if maxi(absi(dx), absi(dy)) != radius:
 					continue
 				var candidate := cell + Vector2i(dx, dy)
-				if candidate.x < 0 or candidate.y < 0 \
-						or candidate.x >= size.x or candidate.y >= size.y \
-						or not is_navigation_cell_passable(candidate, p_gate_open):
+				if (
+					candidate.x < 0
+					or candidate.y < 0
+					or candidate.x >= size.x
+					or candidate.y >= size.y
+					or not is_navigation_position_passable(
+							navigation_world(candidate), clearance_radius,
+							p_gate_open, false, allow_water)
+				):
 					continue
 				var distance := float(dx * dx + dy * dy)
 				if distance < best_distance:

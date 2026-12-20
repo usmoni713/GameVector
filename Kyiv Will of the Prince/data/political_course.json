@@ -275,6 +275,45 @@
           {"type": "add_gold", "value": 50}, {"type": "axes", "d": 5}]}
       ]
     },
+    "ev_return_priests": {
+      "title": "Греческие священники в Киеве", "year": 989, "icon": "icon/flag",
+      "text": "После Корсуни в Киев прибывают греческие священники. Их поддержка может помочь гарнизону, но решение князя повлияет на церковный путь.",
+      "options": [
+        {"id": "welcome", "label": "Принять священников", "effects": [
+          {"type": "set_flag", "id": "greek_clergy", "value": true},
+          {"type": "modifier", "id": "between_wave_healing", "value": 0.1},
+          {"type": "axes", "c": 5}]},
+        {"id": "delay", "label": "Отложить их проповедь", "effects": [
+          {"type": "set_flag", "id": "greek_clergy", "value": false},
+          {"type": "axes", "c": -5, "d": 5}]}
+      ]
+    },
+    "ev_baptism": {
+      "title": "Крещение на Днепре", "year": 989, "icon": "icon/food",
+      "text": "Киевляне собираются у Днепра. Князь может поддержать массовое крещение или отложить его.",
+      "options": [
+        {"id": "baptize", "label": "Провести массовое крещение", "effects": [
+          {"type": "set_flag", "id": "mass_baptism", "value": true},
+          {"type": "modifier", "id": "morale_mult", "value": 1.05},
+          {"type": "axes", "c": 10}]},
+        {"id": "postpone", "label": "Отложить обряд", "effects": [
+          {"type": "set_flag", "id": "mass_baptism", "value": false},
+          {"type": "axes", "c": -5}]}
+      ]
+    },
+    "ev_perun_dnieper": {
+      "title": "Идол Перуна", "year": 990, "icon": "icon/sword",
+      "text": "После крещения князь решает, что делать с идолом Перуна на холме.",
+      "options": [
+        {"id": "destroy", "label": "Свергнуть идол", "effects": [
+          {"type": "set_flag", "id": "perun_idol_destroyed", "value": true},
+          {"type": "modifier", "id": "morale_mult", "value": 1.03},
+          {"type": "axes", "c": 5, "d": -5}]},
+        {"id": "preserve", "label": "Оставить до времени", "effects": [
+          {"type": "set_flag", "id": "perun_idol_destroyed", "value": false},
+          {"type": "axes", "d": 5, "c": -5}]}
+      ]
+    },
     "jelly": {
       "title": "Белгородский кисель", "year": 997, "icon": "icon/food",
       "text": "Город осаждён, а запасы тают. Можно обмануть печенегов киселём и мёдом в колодцах или переждать блокаду.",

@@ -5,47 +5,33 @@ extends Node2D
 enum Part { WALLS, GATES, TOWERS, SELECTION }
 
 const FortificationSystem = preload("res://scripts/worldgen/fortification_system.gd")
-const WALL_TILE_LENGTH := WorldMap.TILE_SIZE
+const WALL_TILE_LENGTH := FortificationSystem.WALL_THICKNESS
 
 var world_map: WorldMap
 var structures_texture: Texture2D
 var frames: Dictionary = {}
-var wood_tower_texture: Texture2D
-var stone_tower_texture: Texture2D
-var wood_gate_texture: Texture2D
-var stone_gate_texture: Texture2D
-var round_wood_tower_texture: Texture2D
-var square_stone_tower_texture: Texture2D
-var wood_gate_textures: Dictionary = {}
-var stone_gate_textures: Dictionary = {}
+var wood_round_tower_texture: Texture2D
+var stone_square_tower_texture: Texture2D
+var wood_gatehouse_texture: Texture2D
+var stone_gatehouse_texture: Texture2D
 var part := Part.WALLS
 var selected_gatehouse_index := -1
 
 
 func configure(p_map: WorldMap, p_texture: Texture2D, p_frames: Dictionary,
-		p_wood_tower: Texture2D, p_stone_tower: Texture2D,
-		p_wood_gate: Texture2D, p_stone_gate: Texture2D,
+		p_wood_round_tower: Texture2D, p_stone_square_tower: Texture2D,
+		p_wood_gatehouse: Texture2D, p_stone_gatehouse: Texture2D,
 		p_part: int, p_z_index: int) -> void:
 	world_map = p_map
 	structures_texture = p_texture
 	frames = p_frames
-	wood_tower_texture = p_wood_tower
-	stone_tower_texture = p_stone_tower
-	wood_gate_texture = p_wood_gate
-	stone_gate_texture = p_stone_gate
+	wood_round_tower_texture = p_wood_round_tower
+	stone_square_tower_texture = p_stone_square_tower
+	wood_gatehouse_texture = p_wood_gatehouse
+	stone_gatehouse_texture = p_stone_gatehouse
 	part = p_part
 	z_index = p_z_index
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	if part == Part.TOWERS:
-		if wood_tower_texture != null and round_wood_tower_texture == null:
-			round_wood_tower_texture = _make_round_wood_texture(wood_tower_texture)
-		if stone_tower_texture != null and square_stone_tower_texture == null:
-			square_stone_tower_texture = _make_square_stone_texture(stone_tower_texture)
-	elif part == Part.GATES:
-		if wood_gate_textures.is_empty():
-			wood_gate_textures = _make_gate_states(wood_gate_texture)
-		if stone_gate_textures.is_empty():
-			stone_gate_textures = _make_gate_states(stone_gate_texture)
 	queue_redraw()
 
 
@@ -58,8 +44,7 @@ func _draw() -> void:
 				_draw_wall_segment(segment)
 		Part.GATES:
 			for gatehouse: Dictionary in world_map.fortification_gatehouses:
-				_draw_gate(gatehouse, gatehouse["outer_center"])
-				_draw_gate(gatehouse, gatehouse["inner_center"])
+				_draw_gatehouse(gatehouse)
 		Part.TOWERS:
 			for tower: Dictionary in world_map.towers:
 				_draw_tower(tower)
@@ -73,16 +58,19 @@ func _draw_gate_selection() -> void:
 		return
 	var gatehouse: Dictionary = world_map.fortification_gatehouses[
 			selected_gatehouse_index]
-	var width := float(gatehouse.get("width", FortificationSystem.GATE_WIDTH))
-	var height := float(gatehouse.get("thickness", FortificationSystem.WALL_THICKNESS))
+	var width := float(gatehouse.get("width", FortificationSystem.GATE_WIDTH)) \
+			+ FortificationSystem.WALL_THICKNESS * 2.0
 	var tangent: Vector2 = gatehouse.get("tangent", Vector2.RIGHT)
 	var frame_color := Color(1.0, 0.79, 0.29, 1.0)
-	for center_key in ["outer_center", "inner_center"]:
-		if not gatehouse.has(center_key):
-			continue
-		draw_set_transform(gatehouse[center_key], tangent.angle(), Vector2.ONE)
-		draw_rect(Rect2(-width * 0.5 - 4.0, -height * 0.5 - 4.0,
-				width + 8.0, height + 8.0), frame_color, false, 3.0)
+	if not gatehouse.has("outer_center") or not gatehouse.has("inner_center"):
+		return
+	var outer: Vector2 = gatehouse["outer_center"]
+	var inner: Vector2 = gatehouse["inner_center"]
+	var height := outer.distance_to(inner)
+	var center: Vector2 = outer.lerp(inner, 0.5)
+	draw_set_transform(center, tangent.angle(), Vector2.ONE)
+	draw_rect(Rect2(-width * 0.5 - 4.0, -height * 0.5 - 4.0,
+			width + 8.0, height + 8.0), frame_color, false, 3.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -104,120 +92,94 @@ func _draw_wall_segment(segment: Dictionary) -> void:
 	var offset := 0.0
 	while offset < length:
 		var draw_length := minf(WALL_TILE_LENGTH, length - offset)
+		var source_width := source.size.x * draw_length / WALL_TILE_LENGTH
 		draw_set_transform(start + direction * offset, direction.angle(), Vector2.ONE)
 		draw_texture_rect_region(structures_texture,
 				Rect2(0.0, -FortificationSystem.WALL_THICKNESS * 0.5,
 						draw_length, FortificationSystem.WALL_THICKNESS),
-				source, Color.WHITE, false, false)
-		offset += WALL_TILE_LENGTH
+				Rect2(source.position, Vector2(source_width, source.size.y)),
+				Color.WHITE, false, false)
+		offset += draw_length
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_tower(tower: Dictionary) -> void:
+	if bool(tower.get("gate_support", false)):
+		return
 	var square := str(tower.get("kind", "")).begins_with("square")
 	var level := int(tower.get("material_tier", tower.get("level",
 			world_map.fortification_level)))
-	var size := FortificationSystem.ROUND_TOWER_DIAMETER
-	if square:
-		size = FortificationSystem.SQUARE_TOWER_SIZE
+	var size := FortificationSystem.SQUARE_TOWER_SIZE
 	var tower_cell: Vector2i = tower.get("cell", Vector2i.ZERO)
 	var center: Vector2 = tower.get("world_position", world_map.to_world(tower_cell))
-	var destination := Rect2(center - Vector2.ONE * size * 0.5, Vector2.ONE * size)
+	var rotation := 0.0
+	var edge_index := int(tower.get("edge_index", -1))
+	var vertices := world_map.castle_wall_vertices()
+	if square and edge_index >= 0 and edge_index < vertices.size():
+		var start := world_map.to_world(vertices[edge_index])
+		var finish := world_map.to_world(vertices[(edge_index + 1) % vertices.size()])
+		rotation = (finish - start).angle()
+	draw_set_transform(center, rotation, Vector2.ONE)
+	var destination := Rect2(-size * 0.5, -size * 0.5, size, size)
 	if level < FortificationSystem.MaterialTier.STONE:
-		var wood_texture := wood_tower_texture if square else round_wood_tower_texture
-		if wood_texture == null:
+		if square:
+			_draw_atlas_tower("tower_exp/square", destination)
+		elif wood_round_tower_texture == null:
 			push_error("FortificationRenderLayer: не загружен деревянный спрайт башни")
-			return
-		draw_texture_rect(wood_texture, destination, false)
-		return
-	var stone_texture := square_stone_tower_texture if square else stone_tower_texture
-	if stone_texture == null:
-		push_error("FortificationRenderLayer: не загружен каменный спрайт башни")
-		return
-	draw_texture_rect(stone_texture, destination, false)
-
-
-func _draw_gate(gatehouse: Dictionary, center: Vector2) -> void:
-	var level := int(gatehouse.get("material_tier", gatehouse.get("level",
-			FortificationSystem.MaterialTier.WOOD)))
-	var state := "open" if bool(gatehouse.get("open", true)) else "closed"
-	var width := float(gatehouse.get("width", FortificationSystem.GATE_WIDTH))
-	var height := FortificationSystem.WALL_THICKNESS
-	var tangent: Vector2 = gatehouse["tangent"]
-	var gate_textures := wood_gate_textures if \
-			level < FortificationSystem.MaterialTier.STONE else stone_gate_textures
-	if not gate_textures.has(state):
-		push_error("FortificationRenderLayer: отсутствуют ворота состояния %s" % state)
-		return
-	draw_set_transform(center, tangent.angle(), Vector2.ONE)
-	draw_texture_rect(gate_textures[state],
-			Rect2(-width * 0.5, -height * 0.5, width, height), false)
+		else:
+			draw_texture_rect(wood_round_tower_texture, destination, false)
+	elif square:
+		if stone_square_tower_texture == null:
+			push_error("FortificationRenderLayer: не загружен каменный квадратный спрайт")
+		else:
+			draw_texture_rect(stone_square_tower_texture, destination, false)
+	else:
+		_draw_atlas_tower("tower_exp/round", destination)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _make_gate_states(source_texture: Texture2D) -> Dictionary:
-	if source_texture == null:
-		push_error("FortificationRenderLayer: не загружен спрайт ворот")
-		return {}
-	var closed_texture := source_texture
-	var image := source_texture.get_image()
-	if image == null:
-		push_error("FortificationRenderLayer: невозможно прочитать спрайт ворот")
-		return {}
-	image = image.duplicate()
-	var opening_left := roundi(float(image.get_width()) * 14.0 / 64.0)
-	var opening_right := roundi(float(image.get_width()) * 50.0 / 64.0)
-	var opening_top := roundi(float(image.get_height()) * 6.0 / 32.0)
-	var opening_bottom := roundi(float(image.get_height()) * 27.0 / 32.0)
-	for y in range(opening_top, opening_bottom):
-		for x in range(opening_left, opening_right):
-			image.set_pixel(x, y, Color.TRANSPARENT)
-	return {
-		"closed": closed_texture,
-		"open": ImageTexture.create_from_image(image),
-	}
+func _draw_atlas_tower(key: String, destination: Rect2) -> void:
+	if not frames.has(key):
+		push_error("FortificationRenderLayer: отсутствует спрайт башни %s" % key)
+		return
+	var source: Rect2 = frames[key]
+	draw_texture_rect_region(structures_texture, destination, source)
 
 
-func _make_square_stone_texture(source_texture: Texture2D) -> Texture2D:
-	# Каменный квадратный ассет отсутствует: преобразуем круглую кладку в квадратный силуэт.
-	var source := source_texture.get_image()
-	if source == null:
-		push_error("FortificationRenderLayer: невозможно прочитать каменную башню")
-		return null
-	var image := Image.create_empty(source.get_width(), source.get_height(),
-			false, source.get_format())
-	var center := Vector2(source.get_size()) * 0.5
-	var half_size := Vector2(source.get_size()) * 0.5
-	for y in source.get_height():
-		for x in source.get_width():
-			var normalized := Vector2(
-					(x + 0.5 - center.x) / half_size.x,
-					(y + 0.5 - center.y) / half_size.y)
-			var radius := normalized.length()
-			if radius <= 0.0001:
-				image.set_pixel(x, y, source.get_pixelv(Vector2i(center)))
-				continue
-			var square_radius := maxf(absf(normalized.x), absf(normalized.y))
-			var sample := center + normalized / radius * square_radius \
-					* minf(half_size.x, half_size.y) * 0.98
-			image.set_pixel(x, y, source.get_pixelv(Vector2i(
-					clampi(roundi(sample.x), 0, source.get_width() - 1),
-					clampi(roundi(sample.y), 0, source.get_height() - 1))))
-	return ImageTexture.create_from_image(image)
-
-
-func _make_round_wood_texture(source_texture: Texture2D) -> Texture2D:
-	var image := source_texture.get_image()
-	if image == null:
-		push_error("FortificationRenderLayer: невозможно прочитать текстуру башни")
-		return null
-	var center := Vector2(image.get_size()) * 0.5
-	var radius := minf(image.get_width(), image.get_height()) * 0.49
-	var radius_squared := radius * radius
-	for y in image.get_height():
-		for x in image.get_width():
-			if Vector2(x + 0.5, y + 0.5).distance_squared_to(center) > radius_squared:
-				var color := image.get_pixel(x, y)
-				color.a = 0.0
-				image.set_pixel(x, y, color)
-	return ImageTexture.create_from_image(image)
+func _draw_gatehouse(gatehouse: Dictionary) -> void:
+	var level := int(gatehouse.get("material_tier", gatehouse.get("level",
+			FortificationSystem.MaterialTier.WOOD)))
+	var state := "open" if bool(gatehouse.get("open", true)) else "closed"
+	var gatehouse_texture := wood_gatehouse_texture if \
+			level < FortificationSystem.MaterialTier.STONE else stone_gatehouse_texture
+	if gatehouse_texture == null:
+		push_error("FortificationRenderLayer: не загружен спрайт барбакана")
+		return
+	var tangent: Vector2 = gatehouse["tangent"]
+	var segment_width := float(gatehouse.get("width", FortificationSystem.GATE_WIDTH))
+	var sprite_width := segment_width + FortificationSystem.WALL_THICKNESS * 2.0
+	var texture_size := gatehouse_texture.get_size()
+	if texture_size.x <= 0.0 or texture_size.y <= 0.0:
+		push_error("FortificationRenderLayer: некорректный размер спрайта барбакана")
+		return
+	var sprite_size := Vector2(sprite_width,
+			sprite_width * texture_size.y / texture_size.x)
+	var frame_key := "gate_std/wood_%s" % state if \
+			level < FortificationSystem.MaterialTier.STONE \
+			else "gate_std/reinforced_%s" % state
+	if not frames.has(frame_key):
+		push_error("FortificationRenderLayer: отсутствует кадр створок %s" % frame_key)
+		return
+	var gate_frame: Rect2 = frames[frame_key]
+	var gate_size := Vector2(sprite_size.x / 3.0,
+			sprite_size.x / 3.0 * gate_frame.size.y / gate_frame.size.x)
+	if not gatehouse.has("outer_center") or not gatehouse.has("inner_center"):
+		return
+	var center: Vector2 = gatehouse["outer_center"].lerp(
+			gatehouse["inner_center"], 0.5)
+	draw_set_transform(center, tangent.angle(), Vector2.ONE)
+	draw_texture_rect(gatehouse_texture,
+			Rect2(-sprite_size * 0.5, sprite_size), false)
+	draw_texture_rect_region(structures_texture,
+			Rect2(-gate_size * 0.5, gate_size), gate_frame)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

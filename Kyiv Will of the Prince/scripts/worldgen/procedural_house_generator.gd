@@ -3,7 +3,7 @@ extends Node2D
 ## Размещает цельные спрайты домов из листа и соединяет входы с улицами.
 
 const HOUSE_TEXTURE_PATHS := {
-	"farmhouse": "res://assets_improved/pixel_native/structures/houses/house2_farmhouse.png",
+	"farmhouse": "res://Textures/Buildings/Houses/Legacy/house2_farmhouse.png",
 }
 const HOUSE_TEXTURE_SIZES := {
 	"farmhouse": Vector2i(128, 112),
@@ -50,19 +50,45 @@ const DIRECTIONS: Array[Vector2i] = [
 ]
 
 @export_range(0, 8, 1) var path_margin := 1
-@export_range(4, 12, 1) var min_house_spacing_pixels := 8
+@export_range(16, 40, 1) var min_house_spacing_pixels := 24
 
 var _house_textures: Array[Texture2D] = []
 var _house_regions: Array[Rect2i] = []
 var _house_shapes: Array[String] = []
 var _house_weights: Array[int] = []
 var _generated_sprites: Array[Sprite2D] = []
+var _generated_shadows: Array[Polygon2D] = []
 var _changed_tiles: Dictionary = {}
 var _connected_roads: Dictionary = {}
 var _prop_collision_bounds: Array[Rect2] = []
 var _navigation_blocked_cells: Array[Vector2i] = []
 var _active_map: WorldMap
 var _active_map_revision := -1
+
+
+static func sectors_for_map(map: WorldMap) -> Dictionary:
+	var sectors: Array[Rect2i] = [map.castle_cell_bounds()]
+	var sector_ids: Array[String] = ["residential_castle"]
+	for index in range(1, map.cities.size()):
+		var city: Dictionary = map.cities[index]
+		var center: Vector2i = city.get("cell", Vector2i(-1, -1))
+		if center.x < 0 or center.y < 0:
+			continue
+		var radius := 7 if str(city.get("layout", "")) == "town" else 6
+		var start := Vector2i(maxi(0, center.x - radius),
+				maxi(0, center.y - radius))
+		var finish := Vector2i(mini(map.columns, center.x + radius + 1),
+				mini(map.rows, center.y + radius + 1))
+		if finish.x <= start.x or finish.y <= start.y:
+			continue
+		sectors.append(Rect2i(start, finish - start))
+		sector_ids.append("settlement_%d" % index)
+	return {"sectors": sectors, "sector_ids": sector_ids}
+
+
+func _ready() -> void:
+	if not SettingsManager.settings_changed.is_connected(_on_user_settings_changed):
+		SettingsManager.settings_changed.connect(_on_user_settings_changed)
 
 
 ## sectors задаются прямоугольниками жилых районов в клетках карты.
@@ -144,6 +170,11 @@ func generate(map: WorldMap, sectors: Array[Rect2i],
 	if placed_cells.size() < mini(5, requested_count):
 		push_warning("ProceduralHouseGenerator: удалось разместить только %d домов; проверьте площадь жилых секторов" % placed_cells.size())
 	return placed_cells.size()
+
+
+func is_generated_for(map: WorldMap) -> bool:
+	return _active_map == map and _active_map_revision == map.generation_revision \
+			and not _generated_sprites.is_empty()
 
 
 func _load_house_textures() -> bool:
@@ -247,7 +278,7 @@ func _try_place_house_type(map: WorldMap, sectors: Array[Rect2i],
 		if sector_index < 0:
 			return
 		var sector := sectors[sector_index]
-		var gap := clampi(min_house_spacing_pixels, 4, 12)
+		var gap := clampi(min_house_spacing_pixels, 16, 40)
 		var inset := ceili(float(gap) * 0.5)
 		var min_x := sector.position.x * WorldMap.TILE_SIZE + inset
 		var min_y := sector.position.y * WorldMap.TILE_SIZE + inset
@@ -310,7 +341,7 @@ func _pick_sector_index(random: RandomNumberGenerator,
 	var total_weight := 0.0
 	for index in sector_indices:
 		var sector := sectors[index]
-		var gap := clampi(min_house_spacing_pixels, 4, 12)
+		var gap := clampi(min_house_spacing_pixels, 16, 40)
 		if sector.size.x * WorldMap.TILE_SIZE < house_size.x + gap \
 				or sector.size.y * WorldMap.TILE_SIZE < house_size.y + gap:
 			continue
@@ -542,6 +573,21 @@ func _place_house(map: WorldMap, definition_index: int, bounds: Rect2,
 	sprite.offset = Vector2(-bounds.size.x * 0.5, -bounds.size.y)
 	sprite.scale = Vector2.ONE
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var shadow := Polygon2D.new()
+	shadow.name = "HouseShadow_%d" % _generated_shadows.size()
+	shadow.position = sprite.position + Vector2(0.0, -3.0)
+	shadow.color = Color(0.0, 0.0, 0.0, 0.24)
+	shadow.z_index = -1
+	shadow.visible = bool(SettingsManager.get_setting("shadows", true))
+	var shadow_points := PackedVector2Array()
+	for point in 16:
+		var angle := TAU * float(point) / 16.0
+		shadow_points.append(Vector2(
+				cos(angle) * minf(bounds.size.x * 0.32, 38.0),
+				sin(angle) * 6.0))
+	shadow.polygon = shadow_points
+	add_child(shadow)
+	_generated_shadows.append(shadow)
 	add_child(sprite)
 	_generated_sprites.append(sprite)
 
@@ -613,5 +659,16 @@ func _clear_previous_generation(restore_tiles: bool) -> void:
 		if is_instance_valid(sprite):
 			sprite.free()
 	_generated_sprites.clear()
+	for shadow in _generated_shadows:
+		if is_instance_valid(shadow):
+			shadow.free()
+	_generated_shadows.clear()
 	_changed_tiles.clear()
 	_navigation_blocked_cells.clear()
+
+
+func _on_user_settings_changed(settings: Dictionary) -> void:
+	var shadows_enabled := bool(settings.get("shadows", true))
+	for shadow in _generated_shadows:
+		if is_instance_valid(shadow):
+			shadow.visible = shadows_enabled

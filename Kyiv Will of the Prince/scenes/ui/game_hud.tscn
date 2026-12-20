@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game_hud.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="2_theme"]
 
 [node name="GameHUD" type="CanvasLayer"]
 script = ExtResource("1_script")
@@ -40,7 +40,7 @@ layout_mode = 2
 [node name="ResourcePanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
 layout_mode = 2
 
-[node name="ResourceRow" type="VBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
+[node name="ResourceRow" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -74,6 +74,38 @@ stretch_mode = 5
 [node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/FoodStat"]
 layout_mode = 2
 text = "Еда: 0"
+mouse_filter = 2
+
+[node name="WoodStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WoodStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/WoodStat"]
+layout_mode = 2
+text = "Древесина: 0"
+mouse_filter = 2
+
+[node name="StoneStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/StoneStat"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/StoneStat"]
+layout_mode = 2
+text = "Камень: 0"
 mouse_filter = 2
 
 [node name="PopulationStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
@@ -140,34 +172,16 @@ layout_mode = 2
 text = "Оружие: 0"
 mouse_filter = 2
 
-[node name="OpkStat" type="HBoxContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 4
-tooltip_text = "ОПК — политическая сила, +0,1 в день"
-
-[node name="Icon" type="TextureRect" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/OpkStat"]
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Value" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/OpkStat"]
-layout_mode = 2
-text = "0.0"
-mouse_filter = 2
-
-[node name="CourseStatusPanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout"]
+[node name="CourseStatusPanel" type="PanelContainer" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow"]
 visible = false
 layout_mode = 2
 
-[node name="CourseStatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/CourseStatusPanel"]
+[node name="CourseStatusLabel" type="Label" parent="HUDRoot/MainMargin/MainLayout/ResourcePanel/ResourceRow/CourseStatusPanel"]
 layout_mode = 2
-horizontal_alignment = 1
 mouse_filter = 2
 
 [node name="PhasePanel" type="PanelContainer" parent="HUDRoot"]
+visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -214,53 +228,59 @@ layout_mode = 2
 text = "Отряды:"
 mouse_filter = 2
 
+[node name="GateSelectButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+text = "Ворота"
+tooltip_text = "Выбрать главные ворота"
+
 [node name="ShieldButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="ArcherButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="PikemanButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="LightSwordButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="CrossbowButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="LightCavalryButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="HeavyCavalryButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="VarangianButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="HorseArcherButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
 [node name="BogatyrButton" type="Button" parent="HUDRoot/SquadPanel/UnitBar"]
-custom_minimum_size = Vector2(62, 40)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 text = "0"
 
@@ -281,7 +301,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/HoldCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -299,7 +319,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/AttackCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -317,7 +337,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/RangeCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -335,7 +355,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/TightCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -353,7 +373,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/LineCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -371,7 +391,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/WallCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -389,7 +409,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/DismountCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -407,7 +427,7 @@ layout_mode = 2
 theme_override_constants/separation = 1
 
 [node name="Button" type="TextureButton" parent="HUDRoot/CommandPanel/CommandBar/GateCommand"]
-custom_minimum_size = Vector2(62, 42)
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 ignore_texture_size = true
 stretch_mode = 1
@@ -423,45 +443,35 @@ mouse_filter = 2
 [node name="RightActionPanel" type="PanelContainer" parent="HUDRoot"]
 mouse_filter = 2
 
-[node name="RightActionDock" type="VBoxContainer" parent="HUDRoot/RightActionPanel"]
+[node name="RightActionDock" type="GridContainer" parent="HUDRoot/RightActionPanel"]
 layout_mode = 2
-theme_override_constants/separation = 6
+columns = 3
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 5
 
 [node name="UnitsButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 text = "ЮНИТЫ НА КАРТЕ"
 
-[node name="PoliticalCoursesButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
-layout_mode = 2
-text = "ПОЛИТИЧЕСКИЕ КУРСЫ"
-visible = false
-
-[node name="DiplomacyButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
-layout_mode = 2
-text = "ДИПЛОМАТИЯ"
-visible = false
-
 [node name="HelpButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
-text = "СОВЕТЫ И УПРАВЛЕНИЕ"
+text = "ПОДСКАЗКИ"
 
 [node name="CouncilButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 text = "ВОЕННЫЙ СОВЕТ"
 visible = false
 
 [node name="MessageInboxButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 40)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 text = "СООБЩЕНИЯ"
 
 [node name="RoutesButton" type="Button" parent="HUDRoot/RightActionPanel/RightActionDock"]
-custom_minimum_size = Vector2(184, 48)
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 text = "КАРТА ПОСТАВОК"
 
@@ -490,6 +500,13 @@ theme_override_constants/separation = 4
 layout_mode = 2
 text = "СКОРОСТЬ"
 vertical_alignment = 1
+
+[node name="SpeedHalfButton" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
+custom_minimum_size = Vector2(42, 34)
+layout_mode = 2
+toggle_mode = true
+text = "½×"
+tooltip_text = "Замедлить игру вдвое"
 
 [node name="Speed1Button" type="Button" parent="HUDRoot/SpeedPanel/SpeedLayout/SpeedRow"]
 custom_minimum_size = Vector2(42, 34)
@@ -540,13 +557,13 @@ theme_override_constants/separation = 2
 
 [node name="WaveNumberLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 14
 text = "ВОЛНА 1"
 horizontal_alignment = 1
 
 [node name="WaveTimerLabel" type="Label" parent="HUDRoot/WaveStatusPanel/WaveStatusLayout"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 11
 text = "ДО НАЧАЛА: 45 СЕК"
 horizontal_alignment = 1
 
@@ -617,7 +634,7 @@ theme_override_constants/separation = 2
 
 [node name="HelpLine1" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "ЛКМ — выделить отряд | ПКМ — приказ/снятие выделения"
+text = "ЛКМ — выделить отряд | ПКМ — приказ | двойной ПКМ — сбросить выделение"
 autowrap_mode = 3
 
 [node name="HelpLine2" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
@@ -647,17 +664,17 @@ autowrap_mode = 3
 
 [node name="HelpLine7" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Кнопки команд: держать позицию, поиск и уничтожение,"
+text = "Кнопки команд: удерживать, рассыпаться, стена копий, огонь,"
 autowrap_mode = 3
 
 [node name="HelpLine8" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "держать дистанцию, плотный строй, растянуться (линией),"
+text = "стоп, разделить отряд, плотный/свободный строй, линия,"
 autowrap_mode = 3
 
 [node name="HelpLine9" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "на стены (через башни), сойти со стен."
+text = "на стены (через башни), сойти со стен, управлять воротами."
 autowrap_mode = 3
 
 [node name="HelpLine10" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
@@ -687,19 +704,21 @@ autowrap_mode = 3
 
 [node name="HelpLine15" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Справа: карта поставок, состав юнитов, советы и управление."
+text = "Справа внизу: курсы, совет, сообщения, поставки, список юнитов,"
 autowrap_mode = 3
 
 [node name="HelpLine16" type="Label" parent="HUDRoot/HelpPanel/Layout/HelpScroll/HelpContent"]
 layout_mode = 2
-text = "Снизу справа: скорость 1×, 2× или 3×. Слева — центр сообщений."
+text = "справка и слоты сохранения. Сверху: ресурсы, мораль, стены, таймер и скорость (пауза, ½×, 1×, 2×, 3×).\nВо время расстановки: WASD — камера, ПКМ/средняя кнопка — панорама, колесо — масштаб."
 autowrap_mode = 3
 
-[node name="SaveBar" type="HBoxContainer" parent="HUDRoot"]
+[node name="SaveBar" type="GridContainer" parent="HUDRoot"]
 visible = false
 offset_left = 20.0
 offset_top = 90.0
-theme_override_constants/separation = 6
+columns = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
 
 [node name="SaveSlot1" type="Button" parent="HUDRoot/SaveBar"]
 layout_mode = 2

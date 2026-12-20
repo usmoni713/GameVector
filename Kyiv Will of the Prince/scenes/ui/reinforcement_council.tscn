@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/reinforcement_council.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets_improved/pixel_kit/pixel_art_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres" id="2_theme"]
 
 [node name="ReinforcementCouncil" type="CanvasLayer"]
 script = ExtResource("1_script")

@@ -56,6 +56,16 @@ func _run_test() -> void:
 	if not last_sound_times.has("event_open"):
 		_fail("Opening a course event did not play its configured sound")
 		return
+	sfx.call("event_resolved", "ev_baptism", "baptize")
+	last_sound_times = sfx.get("_last_ms")
+	if not last_sound_times.has("baptism_water"):
+		_fail("Mass baptism outcome did not play its configured sound")
+		return
+	sfx.call("event_resolved", "ev_perun_dnieper", "destroy")
+	last_sound_times = sfx.get("_last_ms")
+	if not last_sound_times.has("idol_fall"):
+		_fail("Perun idol outcome did not play its configured sound")
+		return
 	sfx.call("event_resolved", "jelly", "trick", "failure")
 	last_sound_times = sfx.get("_last_ms")
 	if not last_sound_times.has("kissel_fail") or last_sound_times.has("kissel_success"):

@@ -5,7 +5,7 @@ func _ready() -> void:
 	var dialogue_data := GameConfig.load_dictionary(
 			"res://data/diplomatic_dialogues.json")
 	var portraits_file := FileAccess.open(
-			"res://assets_improved/pixel_kit/campaign/portraits.json",
+			"res://Textures/UI/Campaign/Atlases/portraits.json",
 			FileAccess.READ)
 	if portraits_file == null:
 		push_error("Diplomatic test could not open portraits.json")
@@ -27,7 +27,7 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 		var event_image := str(dialogue.get("event_image", ""))
-		var event_path := "res://assets_improved/pixel_kit/campaign/events/%s.png" % event_image
+		var event_path := "res://Textures/UI/Campaign/Events/%s.png" % event_image
 		if not FileAccess.file_exists(event_path):
 			push_error("Missing diplomatic event image: %s" % event_path)
 			get_tree().quit(1)

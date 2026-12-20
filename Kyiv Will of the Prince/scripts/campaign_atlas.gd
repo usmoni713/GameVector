@@ -1,7 +1,8 @@
 class_name CampaignAtlas
 extends RefCounted
 
-const ROOT := "res://assets_improved/pixel_kit/campaign"
+const ROOT := "res://Textures/UI/Campaign/Atlases"
+const EVENT_ROOT := "res://Textures/UI/Campaign/Events"
 
 static var _cache: Dictionary = {}
 static var _textures: Dictionary = {}
@@ -15,12 +16,12 @@ static func preload_all() -> void:
 	_load_atlas("focus_icons")
 	_load_external_atlas(
 			"ui",
-			"res://assets_improved/pixel_kit/atlases/ui.json",
-			"res://assets_improved/pixel_kit/atlases/ui.png")
+			"res://Textures/UI/HUD/Atlases/HUD_and_Windows__Atlases__pixel_kit__atlases__ui.json",
+			"res://Textures/UI/HUD/Atlases/HUD_and_Windows__Atlases__pixel_kit__atlases__ui.png")
 	_load_external_atlas(
 			"game_buttons",
-			"res://assets_improved/pixel_kit/game_buttons/game_buttons.json",
-			"res://assets_improved/pixel_kit/game_buttons/game_buttons.png")
+			"res://Textures/UI/Buttons/Buttons__atlases__pixel_kit__game_buttons__game_buttons.json",
+			"res://Textures/UI/Buttons/Buttons__atlases__pixel_kit__game_buttons__game_buttons.png")
 
 
 static func _load_external_atlas(atlas_name: String, json_path: String,
@@ -66,11 +67,11 @@ static func event_texture(image_name: String, prefer_x3: bool = false) -> Textur
 	if _event_textures.has(variant):
 		return _event_textures[variant]
 	var file_name := variant + ".png"
-	var texture := load(ROOT + "/events/" + file_name) as Texture2D
+	var texture := load(EVENT_ROOT + "/" + file_name) as Texture2D
 	if texture == null:
-		texture = load(ROOT + "/events/" + variant + ".jpg") as Texture2D
+		texture = load(EVENT_ROOT + "/" + variant + ".jpg") as Texture2D
 	if texture == null and prefer_x3:
-		texture = load(ROOT + "/events/" + image_name + ".jpg") as Texture2D
+		texture = load(EVENT_ROOT + "/" + image_name + ".jpg") as Texture2D
 	if texture != null:
 		_event_textures[variant] = texture
 	return texture

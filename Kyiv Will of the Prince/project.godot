@@ -11,14 +11,18 @@ config_version=5
 [application]
 
 config/name="Princes' Rooster Rumble"
+config/version="1189"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://Textures/UI/MainMenu/Branding/icon.svg"
 
 [autoload]
 
+GameLogger="*res://scripts/logger.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 Sfx="*res://scripts/audio_bank.gd"
+SettingsManager="*res://scripts/settings_manager.gd"
+NewAutoloadScript="*uid://mj8gib355fn1"
 
 [display]
 
@@ -35,6 +39,10 @@ project/assembly_name="Товер дефенс"
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
+
+[gui]
+
+theme/custom="res://assets_improved/pixel_kit_v3/pixel_art_theme.tres"
 
 [input]
 

@@ -193,7 +193,8 @@ func _add_focus_button(node_id: String, node_data: Dictionary, position: Vector2
 	button.position = position - Vector2(24, 24)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	button.tooltip_text = ""
-	button.texture_normal = _focus_texture(node_id, node_data)
+	PixelThemeScript.apply_texture_button_skin(
+			button, _focus_texture(node_id, node_data))
 	button.pressed.connect(_start_opk_focus.bind(node_id))
 	button.mouse_entered.connect(_show_focus_tooltip.bind(node_id, node_data))
 	button.mouse_exited.connect(_hide_focus_tooltip)

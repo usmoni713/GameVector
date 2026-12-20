@@ -60,7 +60,7 @@ func get_dialogue_ids() -> Array[String]:
 
 func portrait_key_exists(key: String) -> bool:
 	var file := FileAccess.open(
-			"res://assets_improved/pixel_kit/campaign/portraits.json",
+			"res://Textures/UI/Campaign/Atlases/portraits.json",
 			FileAccess.READ)
 	if file == null:
 		push_error("DiplomaticManager: portraits.json not found")

@@ -1,6 +1,6 @@
 class_name SupplyWagon
 extends Node2D
-## Обоз с продовольствием: идёт с края карты к замку во время осады.
+## Обоз с продовольствием идёт по южной дороге к воротам замка.
 ## Дошёл — гарнизон получает еду. Уничтожен рейдерами — еда потеряна.
 ## Нейтрален: юниты игрока его не атакуют (не в группе battle_units).
 
@@ -23,7 +23,17 @@ func configure(p_game: Node2D, p_destination: Vector2, p_food: float, p_hp: floa
 	max_hp = p_hp
 	hp = p_hp
 	speed = p_speed
+	dead = false
+	visible = true
+	set_process(true)
 	queue_redraw()
+
+
+func deactivate_for_pool() -> void:
+	dead = true
+	game = null
+	visible = false
+	set_process(false)
 
 
 func _process(delta: float) -> void:
@@ -33,7 +43,6 @@ func _process(delta: float) -> void:
 	if to_destination.length() <= 12.0:
 		dead = true
 		arrived.emit(self)
-		queue_free()
 		return
 	global_position += to_destination.normalized() * speed * delta
 	# лёгкое покачивание оси телеги
@@ -50,7 +59,6 @@ func take_damage(amount: float, _source: Vector2 = Vector2.ZERO,
 	if hp <= 0.0:
 		dead = true
 		destroyed.emit(self)
-		queue_free()
 
 
 func _draw() -> void:

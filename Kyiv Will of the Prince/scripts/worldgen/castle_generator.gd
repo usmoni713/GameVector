@@ -7,6 +7,7 @@ const KIND_ROUND := "round_stone"
 const CASTLE_WALL_CLEARANCE := 1
 const GATE_TOWER_BUILDING_CLEARANCE := 3
 const GATEHOUSE_DEPTH := 7
+const MIN_WALL_LENGTH_FOR_SQUARE_TOWER := FortificationSystem.SQUARE_TOWER_SIZE * 2.75
 const CHAPEL_SPRITE := "civic/chapel/slate"
 const CHAPEL_SIZE := Vector2i(4, 4)
 const CHAPEL_DOOR_X := 1
@@ -133,6 +134,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			"hp": FortificationSystem.TOWER_WOOD_HP,
 			"max_hp": FortificationSystem.TOWER_WOOD_HP,
 			"armor": FortificationSystem.WOOD_ARMOR,
+			"collision_radius": FortificationSystem.ROUND_TOWER_DIAMETER * 0.5,
 		})
 	for tower_cell in _midpoint_wall_tower_cells(map):
 		var edge_index := FortificationSystem._nearest_edge(map,
@@ -141,9 +143,7 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 		var edge_start := map.to_world(vertices[edge_index])
 		var edge_finish := map.to_world(vertices[(edge_index + 1) % vertices.size()])
 		var direction := (edge_finish - edge_start).normalized()
-		var edge_position := edge_start + direction * clampf(
-				(map.to_world(tower_cell) - edge_start).dot(direction),
-				0.0, edge_start.distance_to(edge_finish))
+		var edge_position := edge_start.lerp(edge_finish, 0.5)
 		map.towers.append({
 			"cell": tower_cell,
 			"world_position": edge_position,
@@ -155,23 +155,10 @@ func _build_player_castle(map: WorldMap, random: RandomNumberGenerator) -> void:
 			"hp": FortificationSystem.TOWER_WOOD_HP,
 			"max_hp": FortificationSystem.TOWER_WOOD_HP,
 			"armor": FortificationSystem.WOOD_ARMOR,
+			"collision_radius": FortificationSystem.SQUARE_TOWER_SIZE * 0.5,
 		})
-	var gate_edge := FortificationSystem._nearest_edge(map, map.to_world(map.gate_cells[0]))
 	for tower_cell in _gatehouse_tower_cells(map):
 		map.set_tile(tower_cell.x, tower_cell.y, WorldMap.Tile.WALL)
-		map.towers.append({
-			"cell": tower_cell,
-			"world_position": map.to_world(tower_cell),
-			"kind": "square_wood",
-			"size": "large",
-			"gate_support": true,
-			"edge_index": gate_edge,
-			"level": FortificationSystem.WOOD_LEVEL,
-			"material_tier": FortificationSystem.WOOD_LEVEL,
-			"hp": FortificationSystem.TOWER_WOOD_HP,
-			"max_hp": FortificationSystem.TOWER_WOOD_HP,
-			"armor": FortificationSystem.WOOD_ARMOR,
-		})
 	FortificationSystem.initialize(map)
 
 	map.cities.append({
@@ -203,7 +190,7 @@ func _midpoint_wall_tower_cells(map: WorldMap) -> Array[Vector2i]:
 		var start := map.to_world(vertices[edge_index])
 		var finish := map.to_world(vertices[(edge_index + 1) % vertices.size()])
 		var edge := finish - start
-		if edge.length() < FortificationSystem.SQUARE_TOWER_SIZE * 2.0:
+		if edge.length() < MIN_WALL_LENGTH_FOR_SQUARE_TOWER:
 			continue
 		var midpoint := start.lerp(finish, 0.5)
 		var best_cell := Vector2i(-1, -1)
@@ -256,16 +243,23 @@ func _gate_left_cell_candidates(map: WorldMap) -> Array[Vector2i]:
 
 
 func _gatehouse_tower_cells(map: WorldMap) -> Array[Vector2i]:
-	if map.gate_cells.size() != 2:
+	if map.gate_cells.size() != 2 or map.inner_gate_cells.size() != 2:
 		return []
-	var gate_y: int = map.gate_cells[0].y
-	var inner_gate_y: int = map.inner_gate_cells[0].y
-	return [
-		Vector2i(map.gate_cells[0].x - 3, gate_y),
-		Vector2i(map.gate_cells[1].x + 3, gate_y),
-		Vector2i(map.inner_gate_cells[0].x - 3, inner_gate_y),
-		Vector2i(map.inner_gate_cells[1].x + 3, inner_gate_y),
-	]
+	var side_offset := FortificationSystem.GATE_WIDTH * 0.5 \
+			+ FortificationSystem.WALL_THICKNESS * 0.5
+	var outer_center := (map.to_world(map.gate_cells[0])
+			+ map.to_world(map.gate_cells[1])) * 0.5
+	var inner_center := (map.to_world(map.inner_gate_cells[0])
+			+ map.to_world(map.inner_gate_cells[1])) * 0.5
+	var center := outer_center.lerp(inner_center, 0.5)
+	var tangent := FortificationSystem._edge_direction(map,
+			FortificationSystem._nearest_edge(map, outer_center))
+	var cells: Array[Vector2i] = []
+	for side: float in [-1.0, 1.0]:
+		var cell := map.to_grid(center + tangent * side * side_offset)
+		if not cells.has(cell):
+			cells.append(cell)
+	return cells
 
 
 func _generate_residential_district(map: WorldMap, random: RandomNumberGenerator,
@@ -382,6 +376,8 @@ func _connect_house_doors_to_roads(map: WorldMap,
 			continue
 		var path := _find_path_to_castle_road(map, random, door_cell)
 		if path.is_empty():
+			GameLogger.error("Дом не подключён к дороге замка", "worldgen/castle",
+					{"cell": str(building["cell"])})
 			push_error("CastleGenerator: cannot connect house at %s to a road" % str(
 					building["cell"]))
 			continue

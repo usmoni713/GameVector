@@ -683,6 +683,10 @@ func _show_next_event() -> void:
 		return
 	if game.council != null and game.council.visible:
 		return
+	if bool(SettingsManager.get_setting("autosave", false)) \
+			and int(game.active_save_slot) > 0:
+		if not game.save_slot(int(game.active_save_slot)):
+			game.hud.add_warning("Автосохранение перед событием не удалось.")
 	active_event_id = str(event_queue.pop_front())
 	if not events.has(active_event_id):
 		push_error("Political event is not defined: %s" % active_event_id)

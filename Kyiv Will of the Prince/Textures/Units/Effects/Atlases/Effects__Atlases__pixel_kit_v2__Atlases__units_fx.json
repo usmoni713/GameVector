@@ -1,0 +1,738 @@
+{
+ "meta": {
+  "image": "Effects__Atlases__pixel_kit_v2__Atlases__units_fx.png",
+  "size": {
+   "w": 512,
+   "h": 355
+  },
+  "scale": 1
+ },
+ "frames": {
+  "aura/heal/40/0": {
+   "frame": {
+    "x": 135,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/40/1": {
+   "frame": {
+    "x": 176,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/40/2": {
+   "frame": {
+    "x": 217,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/40/3": {
+   "frame": {
+    "x": 258,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/40/4": {
+   "frame": {
+    "x": 299,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/40/5": {
+   "frame": {
+    "x": 340,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_heal_40",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/0": {
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/1": {
+   "frame": {
+    "x": 57,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/2": {
+   "frame": {
+    "x": 114,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/3": {
+   "frame": {
+    "x": 171,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/4": {
+   "frame": {
+    "x": 228,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/heal/56/5": {
+   "frame": {
+    "x": 285,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_heal_56",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/0": {
+   "frame": {
+    "x": 381,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/1": {
+   "frame": {
+    "x": 422,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/2": {
+   "frame": {
+    "x": 463,
+    "y": 228,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/3": {
+   "frame": {
+    "x": 1,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/4": {
+   "frame": {
+    "x": 41,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/40/5": {
+   "frame": {
+    "x": 82,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_buff_40",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/0": {
+   "frame": {
+    "x": 342,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/1": {
+   "frame": {
+    "x": 399,
+    "y": 1,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/2": {
+   "frame": {
+    "x": 1,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/3": {
+   "frame": {
+    "x": 57,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/4": {
+   "frame": {
+    "x": 114,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/buff/56/5": {
+   "frame": {
+    "x": 171,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_buff_56",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/0": {
+   "frame": {
+    "x": 123,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/1": {
+   "frame": {
+    "x": 164,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/2": {
+   "frame": {
+    "x": 205,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/3": {
+   "frame": {
+    "x": 246,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/4": {
+   "frame": {
+    "x": 287,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/40/5": {
+   "frame": {
+    "x": 328,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_curse_40",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/0": {
+   "frame": {
+    "x": 228,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/1": {
+   "frame": {
+    "x": 285,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/2": {
+   "frame": {
+    "x": 342,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/3": {
+   "frame": {
+    "x": 399,
+    "y": 57,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/4": {
+   "frame": {
+    "x": 1,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/curse/56/5": {
+   "frame": {
+    "x": 57,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_curse_56",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/0": {
+   "frame": {
+    "x": 369,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/1": {
+   "frame": {
+    "x": 410,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/2": {
+   "frame": {
+    "x": 451,
+    "y": 273,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/3": {
+   "frame": {
+    "x": 1,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/4": {
+   "frame": {
+    "x": 41,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/40/5": {
+   "frame": {
+    "x": 82,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_frost_40",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/0": {
+   "frame": {
+    "x": 114,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/1": {
+   "frame": {
+    "x": 171,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/2": {
+   "frame": {
+    "x": 228,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/3": {
+   "frame": {
+    "x": 285,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/4": {
+   "frame": {
+    "x": 342,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/frost/56/5": {
+   "frame": {
+    "x": 399,
+    "y": 114,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_frost_56",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/0": {
+   "frame": {
+    "x": 123,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/1": {
+   "frame": {
+    "x": 164,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/2": {
+   "frame": {
+    "x": 205,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/3": {
+   "frame": {
+    "x": 246,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/4": {
+   "frame": {
+    "x": 287,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/40/5": {
+   "frame": {
+    "x": 328,
+    "y": 314,
+    "w": 40,
+    "h": 40
+   },
+   "anim": "aura_fire_40",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/0": {
+   "frame": {
+    "x": 1,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 0,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/1": {
+   "frame": {
+    "x": 57,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 1,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/2": {
+   "frame": {
+    "x": 114,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 2,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/3": {
+   "frame": {
+    "x": 171,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 3,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/4": {
+   "frame": {
+    "x": 228,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 4,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "aura/fire/56/5": {
+   "frame": {
+    "x": 285,
+    "y": 171,
+    "w": 56,
+    "h": 56
+   },
+   "anim": "aura_fire_56",
+   "frame_index": 5,
+   "note": "top-down ground aura; 40 px for infantry, 56 px for cavalry/carts; draw UNDER the unit, additive blend looks best (~10 fps)"
+  },
+  "levelup/burst/0": {
+   "frame": {
+    "x": 342,
+    "y": 171,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 0,
+   "note": "play once, centred on the unit"
+  },
+  "levelup/burst/1": {
+   "frame": {
+    "x": 387,
+    "y": 171,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 1,
+   "note": "play once, centred on the unit"
+  },
+  "levelup/burst/2": {
+   "frame": {
+    "x": 432,
+    "y": 171,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 2,
+   "note": "play once, centred on the unit"
+  },
+  "levelup/burst/3": {
+   "frame": {
+    "x": 1,
+    "y": 228,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 3,
+   "note": "play once, centred on the unit"
+  },
+  "levelup/burst/4": {
+   "frame": {
+    "x": 45,
+    "y": 228,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 4,
+   "note": "play once, centred on the unit"
+  },
+  "levelup/burst/5": {
+   "frame": {
+    "x": 90,
+    "y": 228,
+    "w": 44,
+    "h": 44
+   },
+   "anim": "levelup",
+   "frame_index": 5,
+   "note": "play once, centred on the unit"
+  }
+ }
+}

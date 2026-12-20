@@ -106,12 +106,9 @@
     "column":  {"название": "Колонна", "speed_mult": 1.2, "ranged_block": 0.0, "charge_mult": 1.0}
   },
   "supply": {
-    "wagon_interval": 26.0,
-    "wagon_interval_jitter": 6.0,
     "wagon_hp": 140.0,
     "wagon_food": 35.0,
-    "wagon_speed": 60.0,
-    "first_wagon_delay": 14.0
+    "wagon_speed": 60.0
   },
   "raid": {
     "start_wave": 3,

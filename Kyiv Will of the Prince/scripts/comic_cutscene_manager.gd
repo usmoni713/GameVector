@@ -1,7 +1,7 @@
 class_name ComicCutsceneManager
 extends CanvasLayer
 
-const ROOT := "res://assets_improved/pixel_kit/campaign/comics/"
+const ROOT := "res://Textures/UI/Campaign/Comics/"
 const PixelThemeScript = preload("res://scripts/pixel_art_theme.gd")
 const CUTSCENES := {
 	"ransom": "vladimir_arrival.jpg",
@@ -205,4 +205,3 @@ func _choose_option(option_id: String) -> void:
 	_frames.clear()
 	if callback.is_valid():
 		callback.call(option_id)
-
